@@ -5,8 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://npc/enemies/BaseEnemy.tscn" id="3_8fx1y"]
 
 [node name="World" instance=ExtResource("1_x28o6")]
-mission = "- Collect resources on asteroids
-- Upgrade some ships"
+mission = "Mine the asteroids for resources
+Upgrade your ships"
 
 [node name="Wormhole" parent="." index="1"]
 position = Vector2(2092, -1299)
