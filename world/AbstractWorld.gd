@@ -42,7 +42,15 @@ class_name AbstractWorld
 ## back along the way it came, and to its side
 const GUARD_BACK_DISTANCE = 80.0
 const GUARD_SIDE_DISTANCE = 280.0
-const SWALLOW_DURATION = 0.9
+## Ships keep their momentum when entering the wormhole, then curve toward its center
+## and speed up, shrinking as they get closer
+const SWALLOW_ACCELERATION = 350.0
+const SWALLOW_MAX_SPEED = 900.0
+const SWALLOW_TURN_RATE = 6.0
+const SWALLOW_MIN_SCALE = 0.05
+const SWALLOW_MAX_DURATION = 2.5
+## Enemy waves never show up closer to the wormhole than this, along the route
+const MIN_SPAWN_DISTANCE_BEFORE_WORMHOLE = 400.0
 ## The fleet rushes during the evacuation, so that it doesn't drag on
 const EVACUATION_SPEED_BOOST = 2.5
 ## Ships keep their place in the formation from one sector to the next.
@@ -53,6 +61,12 @@ var _started = false
 var _next_event = 0
 var _evacuating = false
 var _mothership_jumping = false
+## Direction of the sector's route, from the mothership's start to the wormhole.
+## Waves come from directions relative to it, so they make sense even when
+## the mothership sits right next to the wormhole.
+var _route_heading = Vector2.RIGHT
+## Ships being sucked into the wormhole: {ship, velocity, start_distance, on_swallowed}
+var _swallowing: Array[Dictionary] = []
 
 func _ready():
 	WorldReference.current_world = self
@@ -61,6 +75,7 @@ func _ready():
 		initial_flock.initialize()
 	get_tree().call_group("flock", "set_convoy_path", wormhole.global_position, mother_ship.global_position)
 	events.sort_custom(func(a, b): return a.at_progress < b.at_progress)
+	_route_heading = (wormhole.global_position - mother_ship.global_position).normalized()
 	if rift_opens_on_objectives:
 		wormhole.close()
 		Events.sector_objectives_completed.connect(_on_objectives_completed)
@@ -89,7 +104,8 @@ func _get_wormhole_percentage():
 	var initial_distance_to_wormhole_exterior = initial_distance_to_wormhole - wormhole.get_collision_size()
 	return  1 - (distance_to_wormhole_exterior / initial_distance_to_wormhole_exterior)
 
-func _physics_process(_delta):
+func _physics_process(delta):
+	_update_swallowing(delta)
 	var progress = _get_wormhole_percentage()
 	Events.mothership_advance.emit(progress)
 	if _started:
@@ -112,7 +128,7 @@ func _spawn_wave(event: SectorEvent):
 	if event.enemies.is_empty() or mother_ship == null:
 		return
 
-	var heading = (wormhole.global_position - mother_ship.global_position).normalized()
+	var heading = _route_heading
 	var direction = {
 		SectorEvent.Direction.AHEAD: heading,
 		SectorEvent.Direction.BEHIND: -heading,
@@ -120,6 +136,10 @@ func _spawn_wave(event: SectorEvent):
 		SectorEvent.Direction.RIGHT: -heading.orthogonal(),
 	}[event.direction]
 	var center = mother_ship.global_position + direction * event.distance
+	# Nothing comes out from beyond the wormhole
+	var beyond_wormhole = (center - wormhole.global_position).dot(heading) + MIN_SPAWN_DISTANCE_BEFORE_WORMHOLE
+	if beyond_wormhole > 0.0:
+		center -= heading * beyond_wormhole
 	var side = direction.orthogonal()
 	for i in event.enemies.size():
 		var enemy = event.enemies[i].instantiate()
@@ -178,14 +198,38 @@ func _check_evacuation_done():
 	if wormhole.overlaps_body(mother_ship):
 		_on_ship_entered_wormhole(mother_ship)
 
-## The ship spirals into the wormhole and vanishes
 func _swallow(ship: Node2D, on_swallowed: Callable):
-	ship.process_mode = Node.PROCESS_MODE_DISABLED
-	var tween = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_property(ship, "global_position", wormhole.global_position, SWALLOW_DURATION)
-	tween.tween_property(ship, "scale", Vector2.ONE * 0.1, SWALLOW_DURATION)
-	tween.tween_property(ship, "rotation", ship.rotation + TAU, SWALLOW_DURATION)
-	tween.chain().tween_callback(on_swallowed)
+	var velocity = ship.velocity
+	ship.enter_wormhole()
+	_swallowing.append({
+		"ship": ship,
+		"velocity": velocity,
+		"start_distance": maxf(ship.global_position.distance_to(wormhole.global_position), 60.0),
+		"on_swallowed": on_swallowed,
+		"time": 0.0,
+	})
+
+func _update_swallowing(delta: float):
+	var center = wormhole.global_position
+	for entry in _swallowing.duplicate():
+		var ship: Node2D = entry.ship
+		var to_center = center - ship.global_position
+		var distance = to_center.length()
+		var speed = minf(entry.velocity.length() + SWALLOW_ACCELERATION * delta, SWALLOW_MAX_SPEED)
+		entry.time += delta
+		# Reached the center (or circling around it for too long)
+		if distance <= maxf(speed * delta, 12.0) or entry.time > SWALLOW_MAX_DURATION:
+			_swallowing.erase(entry)
+			ship.global_position = center
+			wormhole.pulse()
+			entry.on_swallowed.call()
+			continue
+		var direction = entry.velocity.normalized() if entry.velocity.length() > 1.0 else to_center / distance
+		direction = direction.slerp(to_center / distance, 1.0 - exp(-SWALLOW_TURN_RATE * delta))
+		entry.velocity = direction * speed
+		ship.global_position += entry.velocity * delta
+		ship.rotation = lerp_angle(ship.rotation, direction.angle(), 1.0 - exp(-10.0 * delta))
+		ship.scale = Vector2.ONE * clampf(distance / entry.start_distance, SWALLOW_MIN_SCALE, 1.0)
 
 ## Brings back the ships that went through, around the mothership, in their place in the formation
 func restore_jumped_ships():
@@ -197,9 +241,7 @@ func restore_jumped_ships():
 			-heading * randf_range(150, 600) + heading.orthogonal() * randf_range(-300, 300))
 		ship.global_position = mother_ship.global_position + offset
 		ship.rotation = heading.angle()
-	mother_ship.scale = Vector2.ONE
-	mother_ship.process_mode = Node.PROCESS_MODE_INHERIT
-	mother_ship.reset_speed()
+	mother_ship.unpark()
 
 func get_global_position_to_fleet_proportion(node: Node2D) -> float:
 	return mother_ship.get_global_position_to_fleet_proportion(node)

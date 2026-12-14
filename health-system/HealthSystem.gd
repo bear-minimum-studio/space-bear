@@ -17,6 +17,8 @@ extends Node2D
 @onready var health = max_health
 
 @export var should_free_on_death = true
+## Hits are ignored, for instance while the ship goes through a wormhole
+var invulnerable = false
 
 const COLLISION_LAYER = 8
 
@@ -28,6 +30,8 @@ func on_hit(amount: int):
 
 	if health <= 0:
 		# already dead
+		return
+	if invulnerable:
 		return
 	
 	if health > 0:

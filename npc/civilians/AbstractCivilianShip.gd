@@ -30,6 +30,12 @@ func unselect():
 	selected = false
 
 
+## Going into a wormhole: no more control, no damage, no health bar
+func enter_wormhole():
+	process_mode = Node.PROCESS_MODE_DISABLED
+	$HealthSystem.invulnerable = true
+	$UI.visible = false
+
 ## Once through a wormhole, the ship waits out of play until the fleet reaches the next sector
 func park_after_jump():
 	remove_from_group("ally")
@@ -58,6 +64,8 @@ func unpark():
 	visible = true
 	scale = Vector2.ONE
 	process_mode = Node.PROCESS_MODE_INHERIT
+	$HealthSystem.invulnerable = false
+	$UI.visible = true
 
 func set_convoy_path(target_position: Vector2, mothership_position: Vector2):
 	# all allies should aim to reach the wormhole while keeping their relative position
