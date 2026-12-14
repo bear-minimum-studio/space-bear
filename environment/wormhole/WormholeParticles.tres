@@ -1,4 +1,4 @@
-[gd_resource type="ParticleProcessMaterial" load_steps=7 format=3 uid="uid://c1x47pghsee5q"]
+[gd_resource type="ParticleProcessMaterial" format=3 uid="uid://c1x47pghsee5q"]
 
 [sub_resource type="Gradient" id="Gradient_8if7v"]
 offsets = PackedFloat32Array(0.215827, 1)
@@ -8,8 +8,7 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
 gradient = SubResource("Gradient_8if7v")
 
 [sub_resource type="Curve" id="Curve_k14nc"]
-min_value = -50.0
-max_value = 50.0
+_limits = [-50.0, 50.0, 0.0, 1.0]
 _data = [Vector2(0, -4.11153), 0.0, 0.0, 0, 0, Vector2(1, 42.029), 0.0, 0.0, 0, 0]
 point_count = 2
 
@@ -24,17 +23,18 @@ point_count = 2
 curve = SubResource("Curve_7i3wc")
 
 [resource]
+particle_flag_disable_z = true
 emission_shape = 6
 emission_ring_axis = Vector3(0, 0, 1)
 emission_ring_height = 1.0
 emission_ring_radius = 128.0
 emission_ring_inner_radius = 80.0
-particle_flag_disable_z = true
+emission_ring_cone_angle = 90.0
 direction = Vector3(1, 2.08165e-12, 2.08165e-12)
 spread = 180.0
-gravity = Vector3(2.08165e-12, 2.08165e-12, 2.08165e-12)
 orbit_velocity_min = -0.1
 orbit_velocity_max = -0.1
+gravity = Vector3(2.08165e-12, 2.08165e-12, 2.08165e-12)
 radial_accel_min = -5.0
 radial_accel_max = -5.0
 radial_accel_curve = SubResource("CurveTexture_1rwks")

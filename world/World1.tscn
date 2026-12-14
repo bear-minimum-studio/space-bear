@@ -1,11 +1,11 @@
-[gd_scene load_steps=14 format=3 uid="uid://3usgbo78t4tm"]
+[gd_scene format=3 uid="uid://3usgbo78t4tm"]
 
 [ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_i5l10"]
 [ext_resource type="PackedScene" uid="uid://b6g43s4jgo74o" path="res://world/InitialFlock.tscn" id="2_ly6eh"]
 [ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://npc/enemies/BaseEnemy.tscn" id="3_pwdcx"]
-[ext_resource type="Script" path="res://world/objectives/Objective.gd" id="4_objective"]
-[ext_resource type="Script" path="res://world/SectorEvent.gd" id="5_event"]
-[ext_resource type="PackedScene" path="res://asteroids/Asteroid.tscn" id="6_asteroid"]
+[ext_resource type="Script" uid="uid://cf8tccabdttce" path="res://world/objectives/Objective.gd" id="4_objective"]
+[ext_resource type="Script" uid="uid://dvnb6b32id4xe" path="res://world/SectorEvent.gd" id="5_event"]
+[ext_resource type="PackedScene" uid="uid://dhhcyl4sosjuq" path="res://asteroids/Asteroid.tscn" id="6_asteroid"]
 
 [sub_resource type="Resource" id="Objective_mine"]
 script = ExtResource("4_objective")
@@ -17,7 +17,6 @@ target_count = 3
 script = ExtResource("4_objective")
 text = "Upgrade a ship"
 type = 1
-target_count = 1
 
 [sub_resource type="Resource" id="Objective_enemy"]
 script = ExtResource("4_objective")
@@ -30,7 +29,6 @@ script = ExtResource("5_event")
 at_progress = 0.15
 message = "Hostile scout ahead! Take it down before it reaches the convoy."
 enemies = Array[PackedScene]([ExtResource("3_pwdcx")])
-direction = 0
 distance = 1400.0
 
 [sub_resource type="Resource" id="SectorEvent_flank"]
@@ -39,46 +37,44 @@ at_progress = 0.45
 message = "Two more closing in on our left flank. Keep them off the civilians!"
 enemies = Array[PackedScene]([ExtResource("3_pwdcx"), ExtResource("3_pwdcx")])
 direction = 2
-distance = 1300.0
 
 [sub_resource type="Resource" id="SectorEvent_evacuation"]
 script = ExtResource("5_event")
 message = "Bandits on our six! Keep them off the stragglers!"
 enemies = Array[PackedScene]([ExtResource("3_pwdcx"), ExtResource("3_pwdcx")])
 direction = 1
-distance = 1300.0
 
-[node name="World" instance=ExtResource("1_i5l10")]
-evacuation_wave = SubResource("SectorEvent_evacuation")
+[node name="World" unique_id=1916299979 instance=ExtResource("1_i5l10")]
 objectives = Array[ExtResource("4_objective")]([SubResource("Objective_mine"), SubResource("Objective_upgrade"), SubResource("Objective_enemy")])
 keep_mission_visible = true
 intro_message = "Our scouts are stabilizing a rift ahead. Until then, mine those asteroids: we need ore to upgrade our ships."
 rift_opens_on_objectives = true
 events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_flank")])
+evacuation_wave = SubResource("SectorEvent_evacuation")
 
 [node name="Wormhole" parent="." index="1"]
 position = Vector2(3110, -2110)
 
-[node name="InitialFlock" parent="Flock" index="0" instance=ExtResource("2_ly6eh")]
+[node name="InitialFlock" parent="Flock" index="0" unique_id=653504296 instance=ExtResource("2_ly6eh")]
 position = Vector2(376, 132)
 
-[node name="Asteroid" parent="Asteroids" index="0" instance=ExtResource("6_asteroid")]
+[node name="Asteroid" parent="Asteroids" index="0" unique_id=2104708157 instance=ExtResource("6_asteroid")]
 position = Vector2(1300, -135)
 
-[node name="Asteroid2" parent="Asteroids" index="1" instance=ExtResource("6_asteroid")]
+[node name="Asteroid2" parent="Asteroids" index="1" unique_id=1493635414 instance=ExtResource("6_asteroid")]
 position = Vector2(1450, -225)
 
-[node name="Asteroid3" parent="Asteroids" index="2" instance=ExtResource("6_asteroid")]
+[node name="Asteroid3" parent="Asteroids" index="2" unique_id=316298317 instance=ExtResource("6_asteroid")]
 position = Vector2(1180, -25)
 
-[node name="Asteroid4" parent="Asteroids" index="3" instance=ExtResource("6_asteroid")]
+[node name="Asteroid4" parent="Asteroids" index="3" unique_id=925044670 instance=ExtResource("6_asteroid")]
 position = Vector2(1490, 5)
 
-[node name="Asteroid5" parent="Asteroids" index="4" instance=ExtResource("6_asteroid")]
+[node name="Asteroid5" parent="Asteroids" index="4" unique_id=963337159 instance=ExtResource("6_asteroid")]
 position = Vector2(1240, -305)
 
-[node name="Asteroid6" parent="Asteroids" index="5" instance=ExtResource("6_asteroid")]
+[node name="Asteroid6" parent="Asteroids" index="5" unique_id=2057567457 instance=ExtResource("6_asteroid")]
 position = Vector2(1360, 125)
 
-[node name="Asteroid7" parent="Asteroids" index="6" instance=ExtResource("6_asteroid")]
+[node name="Asteroid7" parent="Asteroids" index="6" unique_id=2046591824 instance=ExtResource("6_asteroid")]
 position = Vector2(1580, -125)
