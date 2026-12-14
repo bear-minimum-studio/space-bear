@@ -22,6 +22,9 @@ var brake_intensity:
 	get: return mass * max_speed / time_to_stop
 
 var current_direction: Vector2 = Vector2.ZERO
+## Off during cutscenes: the ship stays still and ignores the player's inputs,
+## while the rest of it (indicators, animations) keeps running
+var controls_enabled = true
 
 @onready var sfx = $SFX
 @onready var turret = $Turrets/Turret
@@ -45,11 +48,18 @@ func _ready():
 	var turrets = $Turrets.get_children()
 	for auto_turret in turrets:
 		auto_turret.init(self)
+	_deactivate_flammes()
 
 func _shoot():
 	turret.shoot()
 
 func _integrate_forces(state):
+	if not controls_enabled:
+		angular_velocity = 0.0
+		_brake(state)
+		_deactivate_flammes()
+		sfx.stop()
+		return
 	_torque()
 	if (Input.is_action_pressed("brake")):
 		_brake(state)
@@ -132,7 +142,7 @@ func _brake(state):
 		linear_velocity = linear_velocity.move_toward(Vector2.ZERO, 5)
 
 func _physics_process(_delta):
-	if (Input.is_action_pressed("fire")):
+	if controls_enabled and Input.is_action_pressed("fire"):
 		_shoot()
 
 func _on_health_system_hp_changed(health, max_health, difference):
@@ -146,7 +156,7 @@ func _on_health_system_hp_changed(health, max_health, difference):
 	damage_sprites.show_sprite_for_damage_level(float(health) / float(max_health))
 
 func _input(event):
-	if event.is_action_pressed("follow_me"):
+	if controls_enabled and event.is_action_pressed("follow_me"):
 		_follow_me()
 
 func _follow_me():

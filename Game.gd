@@ -66,7 +66,7 @@ func _arrive_from_prologue():
 	camera.zoom = initial_zoom * ESTABLISHING_CLOSE_ZOOM
 	for ui in gameplay_ui:
 		ui.modulate.a = 0.0
-	player.process_mode = Node.PROCESS_MODE_DISABLED
+	player.controls_enabled = false
 
 	await level_change.reveal()
 	get_tree().paused = false
@@ -93,7 +93,7 @@ func _arrive_from_prologue():
 	for ui in gameplay_ui:
 		back.tween_property(ui, "modulate:a", 1.0, 0.6).set_delay(ESTABLISHING_RETURN_DURATION * 0.6)
 	await back.finished
-	player.process_mode = Node.PROCESS_MODE_INHERIT
+	player.controls_enabled = true
 
 ## The fleet, plus the asteroids, enemies and wormhole close enough to it
 func _establishing_shot_rect() -> Rect2:
