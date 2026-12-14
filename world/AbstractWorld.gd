@@ -26,6 +26,8 @@ class_name AbstractWorld
 ## The wormhole stays a small unstable rift until every tracked objective is done
 @export var rift_opens_on_objectives = false
 @export_multiline var rift_open_message = "The rift is stable! All ships, into the wormhole!"
+## Said when the fleet reaches the rift before it is open, and starts circling around it
+@export_multiline var holding_message = "The rift is still unstable. All ships, hold around it until it opens!"
 ## Messages, enemy waves and drifting asteroids, triggered by the fleet's progress
 @export var events: Array[SectorEvent] = []
 
@@ -57,11 +59,21 @@ const EVACUATION_SPEED_BOOST = 2.5
 ## Ships with no recorded place go somewhere behind the mothership.
 const FORMATION_OFFSET_META = AbstractCivilianShip.FORMATION_OFFSET_META
 const ASTEROID_SCENE = preload("res://asteroids/Asteroid.tscn")
+## When the mothership gets this close to a closed rift, the fleet circles around it until it opens
+const HOLDING_START_DISTANCE = 400.0
+## Ships circle the rift between these distances: closer ones widen their circle,
+## the stragglers come closer
+const HOLDING_MIN_RADIUS = 300.0
+const HOLDING_MAX_RADIUS = 700.0
+## How far ahead along its circle each ship aims, so that it never reaches its target
+const HOLDING_LEAD_DISTANCE = 150.0
+const HOLDING_RADIUS_META = "holding_radius"
 
 var _started = false
 var _next_event = 0
 var _evacuating = false
 var _mothership_jumping = false
+var _holding = false
 ## Direction of the sector's route, from the mothership's start to the wormhole.
 ## Waves come from directions relative to it, so they make sense even when
 ## the mothership sits right next to the wormhole.
@@ -111,6 +123,13 @@ func _physics_process(delta):
 	Events.mothership_advance.emit(progress)
 	if _started:
 		_trigger_events(progress)
+		if not _holding and not wormhole.is_open and mother_ship != null \
+				and mother_ship.global_position.distance_to(wormhole.global_position) < HOLDING_START_DISTANCE:
+			_holding = true
+			if holding_message != "":
+				Events.radio_message.emit(holding_message)
+		if _holding and not _evacuating:
+			_update_holding_pattern()
 		if not _evacuating and wormhole.is_open and mother_ship != null \
 				and mother_ship.global_position.distance_to(wormhole.global_position) < evacuation_distance:
 			_start_evacuation()
@@ -173,6 +192,27 @@ func _spawn_drifting_asteroids(event: SectorEvent):
 		$Asteroids.add_child(asteroid)
 		asteroid.global_position = center + _route_heading * along_route + direction * behind
 		asteroid.drift(-direction * event.asteroid_speed * randf_range(0.85, 1.15))
+
+# --- Holding around a closed rift ---
+
+## Every ship of the fleet circles around the rift, all in the same direction, at its own distance.
+## Ships following the pilot keep following the pilot.
+func _update_holding_pattern():
+	var center = wormhole.global_position
+	for ship in _civilians() + [mother_ship]:
+		if ship.behavior == null or ship.behavior is SquadronShipBehavior:
+			continue
+		var from_center: Vector2 = ship.global_position - center
+		var distance = from_center.length()
+		# Each ship keeps the circle it started on
+		if not ship.has_meta(HOLDING_RADIUS_META):
+			ship.set_meta(HOLDING_RADIUS_META, clampf(distance, HOLDING_MIN_RADIUS, HOLDING_MAX_RADIUS))
+		var radius: float = ship.get_meta(HOLDING_RADIUS_META)
+		var lead_angle = HOLDING_LEAD_DISTANCE / maxf(distance, HOLDING_MIN_RADIUS)
+		# Aiming at a point of the circle would cut across it and spiral inward:
+		# aim along the tangent instead, pulled back toward the ship's circle
+		var aimed_radius = (radius + (radius - distance)) / cos(lead_angle)
+		ship.behavior.target_position = center + Vector2.from_angle(from_center.angle() + lead_angle) * aimed_radius
 
 # --- Evacuation through the wormhole ---
 
