@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3 uid="uid://by2at5u64ytxh"]
+[gd_scene load_steps=23 format=3 uid="uid://by2at5u64ytxh"]
 
 [ext_resource type="Script" path="res://Game.gd" id="1_6gu75"]
 [ext_resource type="PackedScene" uid="uid://3usgbo78t4tm" path="res://world/World1.tscn" id="2_7kfjg"]
@@ -21,6 +21,8 @@
 [ext_resource type="Theme" path="res://hud/HudTheme.tres" id="20_hudtheme"]
 [ext_resource type="StyleBox" path="res://hud/HudCornerPanelStyle.tres" id="21_hudpanel"]
 [ext_resource type="PackedScene" path="res://hud/UpgradeHint/UpgradeHint.tscn" id="22_upgradehint"]
+
+[ext_resource type="PackedScene" path="res://ui/title-card/TitleCard.tscn" id="23_titlecard"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_6gu75")
@@ -108,6 +110,8 @@ script = ExtResource("23_attacked")
 hud_panels = [NodePath("../HUD/TopLeft"), NodePath("../HUD/BottomLeft"), NodePath("../HUD/TopRight"), NodePath("../HUD/TopMiddle/SectorInfo/Mission")]
 
 [node name="UpgradeHint" parent="CanvasLayer" instance=ExtResource("22_upgradehint")]
+
+[node name="TitleCard" parent="CanvasLayer" instance=ExtResource("23_titlecard")]
 
 [node name="ShipUpgradeHandler" parent="CanvasLayer" instance=ExtResource("15_h3hr7")]
 

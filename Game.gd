@@ -6,6 +6,19 @@ extends Node2D
 @onready var level_end = $CanvasLayer/LevelEnd
 @onready var level_change = $CanvasLayer/LevelChange
 @onready var sector_info = $CanvasLayer/HUD/TopMiddle/SectorInfo
+@onready var title_card = $CanvasLayer/TitleCard
+## Hidden during the establishing shot, so that it looks like a movie
+@onready var gameplay_ui: Array[CanvasItem] = [$CanvasLayer/HUD, $CanvasLayer/UpgradeHint]
+
+## Establishing shot of the first sector, after the prologue
+const ESTABLISHING_CLOSE_ZOOM = 1.6
+const ESTABLISHING_PULL_BACK_DURATION = 3.0
+const ESTABLISHING_HOLD_DURATION = 1.6
+const ESTABLISHING_RETURN_DURATION = 1.4
+## Room around the fleet and the wormhole in the wide shot, in screen proportion
+const ESTABLISHING_MARGIN = 0.85
+## Top part of the screen left free for the title in the wide shot
+const ESTABLISHING_TITLE_SPACE = 0.3
 
 @export var worlds : Array[PackedScene] = []
 
@@ -36,13 +49,56 @@ func _ready():
 	sector_info.show_sector_objectives(world)
 	Events.game_ready.emit()
 
-## The prologue ends on the warp screen: finish that warp into sector 1
+## The prologue ends on the warp screen: finish that warp into sector 1,
+## then pull back to show the whole fleet and the wormhole it heads for
 func _arrive_from_prologue():
 	get_tree().paused = true
 	await level_change.cover_with("Escaped from Ursa Prime", "Warping to sector 1",
 		_civilians_at_sector_start, "Our homeworld is lost", level_change.LOSS_COLOR, true)
+
+	# Behind the warp screen: close on the pilot, no HUD, no control
+	var camera: Camera2D = world.camera
+	var player: Node2D = world.player
+	var initial_zoom = camera.zoom
+	camera.zoom = initial_zoom * ESTABLISHING_CLOSE_ZOOM
+	for ui in gameplay_ui:
+		ui.modulate.a = 0.0
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+
 	await level_change.reveal()
 	get_tree().paused = false
+
+	# Pull back until the fleet and the wormhole are both on screen, the title shows up
+	var wide_shot = _fleet_and_wormhole_rect()
+	var viewport_size = get_viewport().get_visible_rect().size
+	var framed_height = viewport_size.y * (1.0 - ESTABLISHING_TITLE_SPACE)
+	var wide_zoom = minf(viewport_size.x / wide_shot.size.x, framed_height / wide_shot.size.y) * ESTABLISHING_MARGIN
+	# Aim above the shot, so that it sits below the title
+	var wide_center = wide_shot.get_center() - Vector2(0, viewport_size.y * ESTABLISHING_TITLE_SPACE / 2.0 / wide_zoom)
+	var pull_back = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pull_back.tween_property(camera, "zoom", Vector2.ONE * wide_zoom, ESTABLISHING_PULL_BACK_DURATION)
+	pull_back.tween_property(camera, "offset", wide_center - player.global_position, ESTABLISHING_PULL_BACK_DURATION)
+	pull_back.chain().tween_interval(ESTABLISHING_HOLD_DURATION)
+	get_tree().create_timer(ESTABLISHING_PULL_BACK_DURATION * 0.5).timeout.connect(
+		title_card.play.bind(ESTABLISHING_HOLD_DURATION + 0.6))
+	await pull_back.finished
+
+	# Back to the pilot, the HUD slides in and the player takes over
+	var back = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	back.tween_property(camera, "zoom", initial_zoom, ESTABLISHING_RETURN_DURATION)
+	back.tween_property(camera, "offset", Vector2.ZERO, ESTABLISHING_RETURN_DURATION)
+	for ui in gameplay_ui:
+		back.tween_property(ui, "modulate:a", 1.0, 0.6).set_delay(ESTABLISHING_RETURN_DURATION * 0.6)
+	await back.finished
+	player.process_mode = Node.PROCESS_MODE_INHERIT
+
+func _fleet_and_wormhole_rect() -> Rect2:
+	var wormhole = world.wormhole
+	var radius = wormhole.get_collision_size() * wormhole.scale.x
+	var rect = Rect2(wormhole.global_position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+	for ship in get_tree().get_nodes_in_group("flock"):
+		rect = rect.expand(ship.global_position)
+	return rect.expand(world.player.global_position)
 
 func _on_convoy_reached_wormhole():
 	call_deferred("_level_change")
