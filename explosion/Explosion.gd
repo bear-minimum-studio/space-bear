@@ -1,6 +1,8 @@
 extends Sprite2D
 @onready var gpu_particles_2d = $GPUParticles2D
 
+const BURST_SCRIPT = preload("res://explosion/ExplosionBurst.gd")
+
 ## Screen shake of an explosion of scale 1 right under the camera, in screen pixels
 const SHAKE_PER_SCALE = 4.0
 ## Explosions further from the camera than this, in world units, don't shake the screen
@@ -8,6 +10,10 @@ const SHAKE_RANGE = 2500.0
 
 func _ready():
 	gpu_particles_2d.emitting = true
+	rotation = randf() * TAU
+	var burst = Node2D.new()
+	burst.set_script(BURST_SCRIPT)
+	add_child(burst)
 	_shake_camera()
 	
 	# Free the explosion a few seconds after it's mounted
