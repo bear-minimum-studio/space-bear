@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://dujcwt8umqhfd"]
+[gd_scene load_steps=9 format=3 uid="uid://dujcwt8umqhfd"]
 
 [ext_resource type="Script" path="res://npc/AbstractShip.gd" id="1_efvdm"]
 [ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://health-system/HealthSystem.tscn" id="2_butel"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://npc/UI.gd" id="4_7qtu0"]
 [ext_resource type="PackedScene" uid="uid://cy5srf1xm0us3" path="res://ui/ProgressBar.tscn" id="4_t6fe4"]
 [ext_resource type="Script" path="res://npc/ShipHealth.gd" id="6_pc2kh"]
+[ext_resource type="PackedScene" path="res://helpers/halo/Halo.tscn" id="7_halo"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_q60kr"]
 
@@ -43,6 +44,10 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("6_pc2kh")
 health_system = NodePath("../../HealthSystem")
+
+[node name="Halo" parent="." node_paths=PackedStringArray("fit_to") instance=ExtResource("7_halo")]
+modulate = Color(0.06, 0, 0.1, 0.6)
+fit_to = NodePath("../Ship")
 
 [connection signal="dead" from="HealthSystem" to="." method="_on_health_system_dead"]
 [connection signal="hp_changed" from="HealthSystem" to="." method="_on_health_system_hp_changed"]
