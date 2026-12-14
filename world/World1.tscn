@@ -31,6 +31,14 @@ message = "Hostile scout ahead! Take it down before it reaches the convoy."
 enemies = Array[PackedScene]([ExtResource("3_pwdcx")])
 distance = 1400.0
 
+[sub_resource type="Resource" id="SectorEvent_drift"]
+script = ExtResource("5_event")
+at_progress = 0.3
+message = "Debris field drifting across our path from starboard! Break up those rocks before they hit the convoy, they're full of ore."
+direction = 3
+distance = 1100.0
+drifting_asteroids = 4
+
 [sub_resource type="Resource" id="SectorEvent_flank"]
 script = ExtResource("5_event")
 at_progress = 0.45
@@ -49,7 +57,7 @@ objectives = Array[ExtResource("4_objective")]([SubResource("Objective_mine"), S
 keep_mission_visible = true
 intro_message = "Our scouts are stabilizing a rift ahead. Until then, mine those asteroids: we need ore to upgrade our ships."
 rift_opens_on_objectives = true
-events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_flank")])
+events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_drift"), SubResource("SectorEvent_flank")])
 evacuation_wave = SubResource("SectorEvent_evacuation")
 
 [node name="Wormhole" parent="." index="1"]
@@ -59,22 +67,25 @@ position = Vector2(3110, -2110)
 position = Vector2(376, 132)
 
 [node name="Asteroid" parent="Asteroids" index="0" unique_id=2104708157 instance=ExtResource("6_asteroid")]
-position = Vector2(1300, -135)
+position = Vector2(1321, -190)
 
 [node name="Asteroid2" parent="Asteroids" index="1" unique_id=1493635414 instance=ExtResource("6_asteroid")]
-position = Vector2(1450, -225)
+position = Vector2(1440, -265)
 
 [node name="Asteroid3" parent="Asteroids" index="2" unique_id=316298317 instance=ExtResource("6_asteroid")]
-position = Vector2(1180, -25)
+position = Vector2(1395, -85)
 
 [node name="Asteroid4" parent="Asteroids" index="3" unique_id=925044670 instance=ExtResource("6_asteroid")]
-position = Vector2(1490, 5)
+position = Vector2(1197, -1445)
 
 [node name="Asteroid5" parent="Asteroids" index="4" unique_id=963337159 instance=ExtResource("6_asteroid")]
-position = Vector2(1240, -305)
+position = Vector2(1085, -1370)
 
 [node name="Asteroid6" parent="Asteroids" index="5" unique_id=2057567457 instance=ExtResource("6_asteroid")]
-position = Vector2(1360, 125)
+position = Vector2(2798, -754)
 
 [node name="Asteroid7" parent="Asteroids" index="6" unique_id=2046591824 instance=ExtResource("6_asteroid")]
-position = Vector2(1580, -125)
+position = Vector2(2925, -700)
+
+[node name="Asteroid8" parent="Asteroids" index="7" unique_id=1739482265 instance=ExtResource("6_asteroid")]
+position = Vector2(2860, -870)

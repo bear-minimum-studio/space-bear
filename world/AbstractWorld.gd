@@ -26,7 +26,7 @@ class_name AbstractWorld
 ## The wormhole stays a small unstable rift until every tracked objective is done
 @export var rift_opens_on_objectives = false
 @export_multiline var rift_open_message = "The rift is stable! All ships, into the wormhole!"
-## Messages and enemy waves, triggered by the fleet's progress
+## Messages, enemy waves and drifting asteroids, triggered by the fleet's progress
 @export var events: Array[SectorEvent] = []
 
 @export_group("Evacuation")
@@ -56,6 +56,7 @@ const EVACUATION_SPEED_BOOST = 2.5
 ## Ships keep their place in the formation from one sector to the next.
 ## Ships with no recorded place go somewhere behind the mothership.
 const FORMATION_OFFSET_META = AbstractCivilianShip.FORMATION_OFFSET_META
+const ASTEROID_SCENE = preload("res://asteroids/Asteroid.tscn")
 
 var _started = false
 var _next_event = 0
@@ -123,23 +124,30 @@ func _trigger_event(event: SectorEvent):
 	if event.message != "":
 		Events.radio_message.emit(event.message)
 	_spawn_wave(event)
+	_spawn_drifting_asteroids(event)
 
-func _spawn_wave(event: SectorEvent):
-	if event.enemies.is_empty() or mother_ship == null:
-		return
-
+func _event_direction(event: SectorEvent) -> Vector2:
 	var heading = _route_heading
-	var direction = {
+	return {
 		SectorEvent.Direction.AHEAD: heading,
 		SectorEvent.Direction.BEHIND: -heading,
 		SectorEvent.Direction.LEFT: heading.orthogonal(),
 		SectorEvent.Direction.RIGHT: -heading.orthogonal(),
 	}[event.direction]
-	var center = mother_ship.global_position + direction * event.distance
-	# Nothing comes out from beyond the wormhole
-	var beyond_wormhole = (center - wormhole.global_position).dot(heading) + MIN_SPAWN_DISTANCE_BEFORE_WORMHOLE
+
+## Nothing comes out from beyond the wormhole
+func _before_wormhole(point: Vector2) -> Vector2:
+	var beyond_wormhole = (point - wormhole.global_position).dot(_route_heading) + MIN_SPAWN_DISTANCE_BEFORE_WORMHOLE
 	if beyond_wormhole > 0.0:
-		center -= heading * beyond_wormhole
+		point -= _route_heading * beyond_wormhole
+	return point
+
+func _spawn_wave(event: SectorEvent):
+	if event.enemies.is_empty() or mother_ship == null:
+		return
+
+	var direction = _event_direction(event)
+	var center = _before_wormhole(mother_ship.global_position + direction * event.distance)
 	var side = direction.orthogonal()
 	for i in event.enemies.size():
 		var enemy = event.enemies[i].instantiate()
@@ -147,6 +155,24 @@ func _spawn_wave(event: SectorEvent):
 		$Enemies.add_child(enemy)
 		enemy.global_position = center + side * offset
 		enemy.rotation = (-direction).angle()
+
+## A cloud of asteroids drifting toward the route, timed to cross it right where the fleet will be
+func _spawn_drifting_asteroids(event: SectorEvent):
+	if event.drifting_asteroids <= 0 or mother_ship == null:
+		return
+
+	var direction = _event_direction(event)
+	var travel_time = event.distance / event.asteroid_speed
+	var meeting_point = _before_wormhole(mother_ship.global_position + _route_heading * mother_ship.speed * travel_time)
+	var center = meeting_point + direction * event.distance
+	for i in event.drifting_asteroids:
+		var asteroid = ASTEROID_SCENE.instantiate()
+		var along_route = (i - (event.drifting_asteroids - 1) / 2.0) / maxf(event.drifting_asteroids - 1, 1) * event.asteroid_spread
+		# Staggered, so that they don't arrive as a wall
+		var behind = randf_range(0.0, event.distance * 0.35)
+		$Asteroids.add_child(asteroid)
+		asteroid.global_position = center + _route_heading * along_route + direction * behind
+		asteroid.drift(-direction * event.asteroid_speed * randf_range(0.85, 1.15))
 
 # --- Evacuation through the wormhole ---
 

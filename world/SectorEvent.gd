@@ -2,7 +2,7 @@ extends Resource
 class_name SectorEvent
 
 ## Something that happens once the fleet has gone far enough in the sector:
-## a message from the commander, enemies showing up, or both
+## a message from the commander, enemies showing up, drifting asteroids, or any of them
 
 enum Direction { AHEAD, BEHIND, LEFT, RIGHT }
 
@@ -16,3 +16,11 @@ enum Direction { AHEAD, BEHIND, LEFT, RIGHT }
 @export var distance = 1300.0
 ## Space between the enemies, side by side
 @export var spacing = 140.0
+
+@export_group("Drifting asteroids")
+## Asteroids full of ore drifting toward the fleet's route, from the event's direction.
+## They are aimed at where the fleet will be when they get there.
+@export_range(0, 20) var drifting_asteroids = 0
+@export var asteroid_speed = 70.0
+## How spread out the drifting asteroids are, along the fleet's route
+@export var asteroid_spread = 500.0

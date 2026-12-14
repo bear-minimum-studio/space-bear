@@ -3,6 +3,18 @@ extends RigidBody2D
 @export var has_resources = true
 @export_range(1, 100, 1) var kill_bonus = 10
 
+@export_group("Drift")
+## Damage dealt to a ship of the fleet (or the pilot) it crashes into, when drifting
+@export_range(0, 100, 1) var impact_damage = 15
+## Once it drifted that far without being mined, it is gone
+@export var drift_range = 3500.0
+
+## Layer of the fleet and the pilot, that a drifting asteroid crashes into
+const IMPACT_MASK = 8
+
+var _drifting = false
+var _drift_origin = Vector2.ZERO
+
 var sprites = [
 	{
 		"base": preload("res://asteroids/asteroide1.png"),
@@ -37,6 +49,39 @@ func _ready():
 	
 	if not has_resources:
 		_remove_resources()
+
+## Sends the asteroid across space: it crashes into the first ship of the fleet
+## it meets, unless it is mined before
+func drift(velocity: Vector2):
+	_drifting = true
+	_drift_origin = global_position
+	linear_damp_mode = RigidBody2D.DAMP_MODE_REPLACE
+	linear_damp = 0.0
+	linear_velocity = velocity
+	angular_velocity = randf_range(-1.0, 1.0)
+
+	var impact_area = Area2D.new()
+	impact_area.collision_layer = 0
+	impact_area.collision_mask = IMPACT_MASK
+	impact_area.add_child($CollisionShape2D.duplicate())
+	impact_area.body_entered.connect(_on_impact)
+	add_child(impact_area)
+
+func _physics_process(_delta):
+	if _drifting and global_position.distance_to(_drift_origin) > drift_range:
+		queue_free()
+
+func _on_impact(body: Node2D):
+	if not has_resources:
+		return
+	HealthSystem.hit_health_system(body, impact_damage)
+	# Shattered on the hull: the ore is lost
+	_remove_resources()
+	hurt_animation.animate_hurt(sprite_container)
+	mineral_particles.emitting = true
+	var tween = create_tween()
+	tween.tween_property(sprite_container, "modulate:a", 0.0, 0.4)
+	tween.tween_callback(queue_free)
 
 
 func _on_health_system_hp_changed(_health, _max_health, _difference):
