@@ -98,7 +98,7 @@ func _arrive_from_prologue():
 	var wide_center = wide_shot.get_center() - Vector2(0, viewport_size.y * ESTABLISHING_TITLE_SPACE / 2.0 / wide_zoom)
 	var pull_back = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	pull_back.tween_property(camera, "zoom", Vector2.ONE * wide_zoom, ESTABLISHING_PULL_BACK_DURATION)
-	pull_back.tween_property(camera, "offset", wide_center - player.global_position, ESTABLISHING_PULL_BACK_DURATION)
+	pull_back.tween_property(camera, "focus_offset", wide_center - player.global_position, ESTABLISHING_PULL_BACK_DURATION)
 	pull_back.chain().tween_interval(ESTABLISHING_HOLD_DURATION)
 	get_tree().create_timer(ESTABLISHING_PULL_BACK_DURATION * 0.5).timeout.connect(
 		title_card.play.bind(ESTABLISHING_HOLD_DURATION + 0.6))
@@ -107,7 +107,7 @@ func _arrive_from_prologue():
 	# Back to the pilot, the HUD slides in and the player takes over
 	var back = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	back.tween_property(camera, "zoom", initial_zoom, ESTABLISHING_RETURN_DURATION)
-	back.tween_property(camera, "offset", Vector2.ZERO, ESTABLISHING_RETURN_DURATION)
+	back.tween_property(camera, "focus_offset", Vector2.ZERO, ESTABLISHING_RETURN_DURATION)
 	for ui in gameplay_ui:
 		back.tween_property(ui, "modulate:a", 1.0, 0.6).set_delay(ESTABLISHING_RETURN_DURATION * 0.6)
 	await back.finished
