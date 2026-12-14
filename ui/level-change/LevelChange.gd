@@ -36,27 +36,44 @@ func _process(delta):
 
 ## Fades the warp screen in. Resolves once the screen is fully covered.
 func cover(cleared_sector: int, civilians_left: int, civilians_lost: int):
-	_civilians_left = civilians_left
-	cleared_label.text = "Sector %d cleared" % cleared_sector
-	title_label.text = "Warping to sector %d" % (cleared_sector + 1)
-	_set_count(0)
-
+	var losses_text: String
+	var losses_color: Color
 	if civilians_lost > 0:
-		losses_label.text = "%d lost in this sector" % civilians_lost
-		losses_label.add_theme_color_override("font_color", LOSS_COLOR)
+		losses_text = "%d lost in this sector" % civilians_lost
+		losses_color = LOSS_COLOR
 	elif civilians_lost < 0:
-		losses_label.text = "%d rescued in this sector" % -civilians_lost
-		losses_label.add_theme_color_override("font_color", NO_LOSS_COLOR)
+		losses_text = "%d rescued in this sector" % -civilians_lost
+		losses_color = NO_LOSS_COLOR
 	else:
-		losses_label.text = "No civilian lost!"
-		losses_label.add_theme_color_override("font_color", NO_LOSS_COLOR)
+		losses_text = "No civilian lost!"
+		losses_color = NO_LOSS_COLOR
+	await cover_with(
+		"Sector %d cleared" % cleared_sector,
+		"Warping to sector %d" % (cleared_sector + 1),
+		civilians_left, losses_text, losses_color)
 
-	modulate.a = 0.0
+## Same as cover, with custom texts. With instant, the screen is covered right away,
+## to pick up a warp that started in another scene.
+func cover_with(header: String, title: String, civilians_left: int, losses_text: String, losses_color: Color, instant := false):
+	_civilians_left = civilians_left
+	cleared_label.text = header
+	title_label.text = title
+	_set_count(0)
+	losses_label.text = losses_text
+	losses_label.add_theme_color_override("font_color", losses_color)
+
 	content.modulate.a = 0.0
 	band.modulate.a = 0.0
 	flash.color.a = 0.0
-	wormhole.scale = Vector2.ONE * 0.2
 	visible = true
+
+	if instant:
+		modulate.a = 1.0
+		wormhole.scale = Vector2.ONE
+		return
+
+	modulate.a = 0.0
+	wormhole.scale = Vector2.ONE * 0.2
 
 	var tween = create_tween()
 	tween.tween_property(self, "modulate:a", 1.0, FADE_IN_DURATION)

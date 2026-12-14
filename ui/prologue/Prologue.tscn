@@ -1,0 +1,161 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/prologue/Prologue.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://background/ParallaxBackground.tscn" id="2_bg"]
+[ext_resource type="Theme" path="res://default_theme.tres" id="3_theme"]
+[ext_resource type="Texture2D" path="res://hud/bear.png" id="4_bear"]
+[ext_resource type="PackedScene" path="res://ui/level-change/LevelChange.tscn" id="5_warp"]
+
+[node name="Prologue" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="ParallaxBackground" parent="." instance=ExtResource("2_bg")]
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(0.45, 0.45)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="UI" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3_theme")
+
+[node name="Flash" type="ColorRect" parent="CanvasLayer/UI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.75, 0.6, 0)
+
+[node name="Fade" type="ColorRect" parent="CanvasLayer/UI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="TopBar" type="ColorRect" parent="CanvasLayer/UI"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 30.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.03, 0.005, 0.04, 1)
+
+[node name="SkipHint" type="Label" parent="CanvasLayer/UI/TopBar"]
+modulate = Color(1, 1, 1, 0.5)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Esc / Start: skip"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BottomBar" type="ColorRect" parent="CanvasLayer/UI"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -46.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.03, 0.005, 0.04, 1)
+
+[node name="Dialogue" type="HBoxContainer" parent="CanvasLayer/UI/BottomBar"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 6.0
+offset_right = -40.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Portrait" type="TextureRect" parent="CanvasLayer/UI/BottomBar/Dialogue"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_bear")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="CanvasLayer/UI/BottomBar/Dialogue"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="Speaker" type="Label" parent="CanvasLayer/UI/BottomBar/Dialogue/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.88, 1)
+text = "Commander"
+uppercase = true
+
+[node name="Line" type="Label" parent="CanvasLayer/UI/BottomBar/Dialogue/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "..."
+autowrap_mode = 3
+
+[node name="Caption" type="CenterContainer" parent="CanvasLayer/UI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/UI/Caption"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Place" type="Label" parent="CanvasLayer/UI/Caption/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Ursa Prime"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="Subtitle" type="Label" parent="CanvasLayer/UI/Caption/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
+theme_override_constants/outline_size = 4
+text = "The day the bears left home"
+horizontal_alignment = 1
+
+[node name="LevelChange" parent="CanvasLayer" instance=ExtResource("5_warp")]
+visible = false

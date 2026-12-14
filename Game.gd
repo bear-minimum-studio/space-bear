@@ -29,10 +29,20 @@ func _ready():
 	
 	Events.convoy_reached_wormhole.connect(_on_convoy_reached_wormhole)
 	Events.player_reached_wormhole.connect(_on_player_reached_wormhole)
-	
+
 	sector_info.set_sector_number(current_world + 1)
+	if Prologue.consume_pending_warp():
+		await _arrive_from_prologue()
 	sector_info.show_sector_objectives(world)
 	Events.game_ready.emit()
+
+## The prologue ends on the warp screen: finish that warp into sector 1
+func _arrive_from_prologue():
+	get_tree().paused = true
+	await level_change.cover_with("Escaped from Ursa Prime", "Warping to sector 1",
+		_civilians_at_sector_start, "Our homeworld is lost", level_change.LOSS_COLOR, true)
+	await level_change.reveal()
+	get_tree().paused = false
 
 func _on_convoy_reached_wormhole():
 	call_deferred("_level_change")

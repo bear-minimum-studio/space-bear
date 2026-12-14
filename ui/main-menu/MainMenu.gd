@@ -1,6 +1,6 @@
 extends Control
 
-const GAME_SCENE = "res://Game.tscn"
+const PROLOGUE_SCENE = "res://ui/prologue/Prologue.tscn"
 const BACKGROUND_DRIFT_SPEED = Vector2(-12.0, -4.0)
 const FADE_DURATION = 0.4
 
@@ -30,7 +30,7 @@ func _on_play_pressed():
 	var tween = create_tween()
 	tween.tween_property(fade, "color:a", 1.0, FADE_DURATION)
 	await tween.finished
-	get_tree().change_scene_to_file(GAME_SCENE)
+	get_tree().change_scene_to_file(PROLOGUE_SCENE)
 
 func _on_quit_pressed():
 	get_tree().quit()
