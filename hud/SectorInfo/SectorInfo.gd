@@ -14,13 +14,21 @@ const OBJECTIVE_ROW_SCENE = preload("res://world/objectives/ObjectiveRow.tscn")
 
 var _mission_tween: Tween
 var _rows = []
+## Bumped each time a sector's objectives are shown, so that a reveal from
+## a previous sector that is still waiting does nothing
+var _generation = 0
 
 func set_sector_number(sector_number: int):
 	sector_number_label.text = "Sector %s" % sector_number
 
 ## Show the world's objectives at the start of the sector, then fade them out
-## so they don't cover the play area, unless the world keeps them visible
+## so they don't cover the play area, unless the world keeps them visible.
+## When the commander has something to say first, they show up once the commander is done talking.
+## They are tracked from the start anyway, so that nothing done meanwhile is lost.
 func show_sector_objectives(world: AbstractWorld):
+	_generation += 1
+	var generation = _generation
+	_cancel_fade()
 	for row in _rows:
 		row.queue_free()
 	_rows.clear()
@@ -33,8 +41,17 @@ func show_sector_objectives(world: AbstractWorld):
 		objectives_list.add_child(row)
 		_rows.append(row)
 
-	mission_panel.visible = _rows.size() > 0
-	mission_panel.modulate.a = 1.0
+	mission_panel.visible = false
+	if _rows.is_empty():
+		return
+	if world.intro_message != "":
+		await Events.radio_messages_done
+		if generation != _generation:
+			return
+
+	mission_panel.visible = true
+	mission_panel.modulate.a = 0.0
+	create_tween().tween_property(mission_panel, "modulate:a", 1.0, MISSION_FADE_DURATION)
 	if world.keep_mission_visible:
 		_cancel_fade()
 	else:

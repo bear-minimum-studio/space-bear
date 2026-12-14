@@ -30,6 +30,7 @@ func _play_queue():
 	while not _queue.is_empty():
 		await _show(_queue.pop_front())
 	_playing = false
+	Events.radio_messages_done.emit()
 
 func _show(text: String):
 	line_label.text = text

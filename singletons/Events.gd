@@ -17,6 +17,8 @@ signal mothership_advance
 signal sector_objectives_completed
 ## A message from the fleet's commander, shown by the HUD: (text: String)
 signal radio_message
+## Every queued commander message has been shown and faded out
+signal radio_messages_done
 
 signal asteroid_mined
 
