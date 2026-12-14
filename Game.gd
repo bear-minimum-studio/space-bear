@@ -10,8 +10,7 @@ extends Node2D
 @export var worlds : Array[PackedScene] = []
 
 var current_world = 0
-
-const BETWEEN_SECTORS_DURATION = 3
+var _civilians_at_sector_start = 0
 
 func _ready():
 	Engine.time_scale = 1.0
@@ -25,7 +24,8 @@ func _ready():
 	Events.dead_ship.connect(_on_dead_civilian)
 	Events.game_over.connect(_on_game_over)
 	Events.restart.connect(_on_restart)
-	_update_text(_count_civilians())
+	_civilians_at_sector_start = _count_civilians()
+	_update_text(_civilians_at_sector_start)
 	
 	Events.convoy_reached_wormhole.connect(_on_convoy_reached_wormhole)
 	Events.player_reached_wormhole.connect(_on_player_reached_wormhole)
@@ -48,6 +48,10 @@ func _level_change():
 		_show_end()
 		return
 	get_tree().paused = true
+
+	var civilians_left = _count_civilians()
+	await level_change.cover(current_world, civilians_left, _civilians_at_sector_start - civilians_left)
+	_civilians_at_sector_start = civilians_left
 
 	# Create a new world
 	var new_world_scene = worlds[current_world]
@@ -83,10 +87,7 @@ func _level_change():
 	self.add_child(new_world)
 	world = new_world
 
-	level_change.visible = true
-	level_change.set_civilians_left(_count_civilians())
-	await get_tree().create_timer(BETWEEN_SECTORS_DURATION).timeout
-	level_change.visible = false
+	await level_change.reveal()
 
 	get_tree().paused = false
 

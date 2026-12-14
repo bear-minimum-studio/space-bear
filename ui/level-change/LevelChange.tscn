@@ -1,9 +1,26 @@
-[gd_scene load_steps=3 format=3 uid="uid://c3j1rnw6mno83"]
+[gd_scene load_steps=10 format=3 uid="uid://c3j1rnw6mno83"]
 
 [ext_resource type="Script" path="res://ui/level-change/LevelChange.gd" id="1_5cvsd"]
-[ext_resource type="PackedScene" uid="uid://y06kauv13cvq" path="res://hud/CiviliansLeft.tscn" id="2_u8c6u"]
+[ext_resource type="Shader" path="res://ui/level-change/WarpTunnel.gdshader" id="2_warp"]
+[ext_resource type="Texture2D" uid="uid://cl8ky8qqpiv8y" path="res://environment/wormhole/worm.png" id="3_worm"]
+[ext_resource type="Texture2D" uid="uid://b0v7b6ticbp8o" path="res://environment/wormhole/hole.png" id="4_hole"]
+[ext_resource type="Texture2D" uid="uid://do8jwjuc4t3a0" path="res://hud/bear.png" id="5_bear"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_warp"]
+shader = ExtResource("2_warp")
+
+[sub_resource type="Gradient" id="Gradient_band"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(0.06, 0.015, 0.08, 0, 0.06, 0.015, 0.08, 0.8, 0.06, 0.015, 0.08, 0.8, 0.06, 0.015, 0.08, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_band"]
+gradient = SubResource("Gradient_band")
+width = 4
+height = 64
+fill_to = Vector2(0, 1)
 
 [node name="LevelChange" type="Control"]
+process_mode = 3
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,60 +29,138 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_5cvsd")
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Backdrop" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_warp")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+color = Color(0.06, 0.015, 0.08, 1)
 
-[node name="CenterContainer" type="CenterContainer" parent="Panel"]
+[node name="Wormhole" type="Control" parent="."]
+modulate = Color(1, 1, 1, 0.75)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Worm" type="Sprite2D" parent="Wormhole"]
+scale = Vector2(0.24, 0.24)
+offset = Vector2(25, 15)
+texture = ExtResource("3_worm")
+
+[node name="Hole" type="Sprite2D" parent="Wormhole"]
+scale = Vector2(0.24, 0.24)
+offset = Vector2(25, 15)
+texture = ExtResource("4_hole")
+
+[node name="Band" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -60.0
+offset_bottom = 60.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_band")
+expand_mode = 1
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/CenterContainer"]
+[node name="Content" type="VBoxContainer" parent="CenterContainer"]
 layout_mode = 2
+theme_override_constants/separation = 4
 
-[node name="Title" type="Label" parent="Panel/CenterContainer/VBoxContainer"]
-layout_mode = 2
-theme_type_variation = &"HeaderMedium"
-theme_override_font_sizes/font_size = 24
-text = "You reached the wormhole"
-horizontal_alignment = 1
-vertical_alignment = 1
-uppercase = true
-
-[node name="MovingOn" type="Label" parent="Panel/CenterContainer/VBoxContainer"]
-layout_mode = 2
-text = "Moving on to next sector..."
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Spacer" type="Control" parent="Panel/CenterContainer/VBoxContainer"]
-custom_minimum_size = Vector2(0, 10)
-layout_mode = 2
-
-[node name="CiviliansLeft" type="HBoxContainer" parent="Panel/CenterContainer/VBoxContainer"]
-layout_mode = 2
-alignment = 1
-
-[node name="Part1" type="Label" parent="Panel/CenterContainer/VBoxContainer/CiviliansLeft"]
-layout_mode = 2
-text = "There are"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="AmountCiviliansLeft" parent="Panel/CenterContainer/VBoxContainer/CiviliansLeft" instance=ExtResource("2_u8c6u")]
+[node name="Cleared" type="Label" parent="CenterContainer/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="Part2" type="Label" parent="Panel/CenterContainer/VBoxContainer/CiviliansLeft"]
-layout_mode = 2
-text = "civilians left in the fleet"
+theme_override_colors/font_color = Color(1, 0.6, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
+theme_override_constants/outline_size = 4
+text = "Sector 1 cleared"
 horizontal_alignment = 1
+uppercase = true
+
+[node name="Title" type="Label" parent="CenterContainer/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Warping to sector 2"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="Divider" type="ColorRect" parent="CenterContainer/Content"]
+custom_minimum_size = Vector2(160, 1)
+layout_mode = 2
+size_flags_horizontal = 4
+color = Color(1, 0.6, 0.88, 0.6)
+
+[node name="Spacer" type="Control" parent="CenterContainer/Content"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="Civilians" type="HBoxContainer" parent="CenterContainer/Content"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="CenterContainer/Content/Civilians"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_bear")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="CenterContainer/Content/Civilians"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+text = "2200"
 vertical_alignment = 1
+
+[node name="Aboard" type="Label" parent="CenterContainer/Content/Civilians"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
+theme_override_constants/outline_size = 4
+text = "civilians aboard"
+vertical_alignment = 1
+
+[node name="Losses" type="Label" parent="CenterContainer/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
+theme_override_constants/outline_size = 4
+text = "No civilian lost!"
+horizontal_alignment = 1
+
+[node name="Flash" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.92, 0.98, 0)
