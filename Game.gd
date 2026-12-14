@@ -22,6 +22,18 @@ const ESTABLISHING_TITLE_SPACE = 0.3
 ## The wide shot shows what is around the fleet up to that distance from the mothership
 const ESTABLISHING_RANGE = 1800.0
 
+## The pilot comes out of a small wormhole at the start of every sector
+const ARRIVAL_PORTAL_SCENE = preload("res://environment/wormhole/Wormhole.tscn")
+const ARRIVAL_PORTAL_SCALE = 0.3
+## Where the portal opens, behind the pilot's starting spot
+const ARRIVAL_DISTANCE = 220.0
+const ARRIVAL_OPEN_DURATION = 0.6
+const ARRIVAL_EMERGE_DURATION = 0.9
+const ARRIVAL_CLOSE_DURATION = 0.8
+## Speed the pilot comes out at, then the ship stabilizes before the player takes over
+const ARRIVAL_EXIT_SPEED = 150.0
+const ARRIVAL_STABILIZE_DURATION = 0.4
+
 @export var worlds : Array[PackedScene] = []
 
 var current_world = 0
@@ -48,12 +60,16 @@ func _ready():
 	sector_info.set_sector_number(current_world + 1)
 	if Prologue.consume_pending_warp():
 		await _arrive_from_prologue()
+	else:
+		_prepare_arrival()
+		await _play_arrival()
 	sector_info.show_sector_objectives(world)
 	world.start_sector()
 	Events.game_ready.emit()
 
 ## The prologue ends on the warp screen: finish that warp into sector 1,
-## then pull back to show the whole fleet and what lies ahead of it
+## the pilot comes out of a wormhole, then the camera pulls back to show
+## the whole fleet and what lies ahead of it
 func _arrive_from_prologue():
 	get_tree().paused = true
 	await level_change.cover_with("Escaped from Ursa Prime", "Warping to sector 1",
@@ -66,10 +82,12 @@ func _arrive_from_prologue():
 	camera.zoom = initial_zoom * ESTABLISHING_CLOSE_ZOOM
 	for ui in gameplay_ui:
 		ui.modulate.a = 0.0
-	player.controls_enabled = false
+	_prepare_arrival()
 
 	await level_change.reveal()
 	get_tree().paused = false
+	await _play_arrival()
+	player.controls_enabled = false
 
 	# Pull back until the fleet and what is around it are on screen, the title shows up
 	var wide_shot = _establishing_shot_rect()
@@ -93,6 +111,59 @@ func _arrive_from_prologue():
 	for ui in gameplay_ui:
 		back.tween_property(ui, "modulate:a", 1.0, 0.6).set_delay(ESTABLISHING_RETURN_DURATION * 0.6)
 	await back.finished
+	player.controls_enabled = true
+
+## Hides the pilot where it will come out of the wormhole, before the sector shows up
+func _prepare_arrival():
+	var player: Player = world.player
+	player.controls_enabled = false
+	player.freeze = true
+	player.linear_velocity = Vector2.ZERO
+	var heading = (world.wormhole.global_position - player.global_position).normalized()
+	player.rotation = heading.angle()
+	player.sprites.scale = Vector2.ZERO
+	player.get_node("PlayerHUD").visible = false
+
+## A small wormhole opens behind the pilot's starting spot, the pilot shoots out of it
+## and it closes. The player gets control back once out.
+func _play_arrival():
+	var player: Player = world.player
+	var heading = Vector2.from_angle(player.rotation)
+	var destination = player.global_position
+	var origin = destination - heading * ARRIVAL_DISTANCE
+	player.global_position = origin
+
+	var portal = ARRIVAL_PORTAL_SCENE.instantiate()
+	portal.monitoring = false
+	portal.monitorable = false
+	portal.scale = Vector2.ZERO
+	portal.modulate.a = 0.0
+	world.add_child(portal)
+	portal.global_position = origin
+
+	var opening = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	opening.tween_property(portal, "scale", Vector2.ONE * ARRIVAL_PORTAL_SCALE, ARRIVAL_OPEN_DURATION)
+	opening.tween_property(portal, "modulate:a", 1.0, ARRIVAL_OPEN_DURATION * 0.5)
+	await opening.finished
+
+	var emerging = create_tween().set_parallel()
+	emerging.tween_property(player, "global_position", destination, ARRIVAL_EMERGE_DURATION) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	emerging.tween_property(player.sprites, "scale", Vector2.ONE, ARRIVAL_EMERGE_DURATION * 0.7) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	portal.pulse()
+	await emerging.finished
+
+	# The wormhole closes behind the pilot, who keeps a bit of momentum
+	var closing = portal.create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	closing.tween_property(portal, "scale", Vector2.ZERO, ARRIVAL_CLOSE_DURATION)
+	closing.tween_property(portal, "modulate:a", 0.0, ARRIVAL_CLOSE_DURATION)
+	closing.chain().tween_callback(portal.queue_free)
+	player.freeze = false
+	player.linear_velocity = heading * ARRIVAL_EXIT_SPEED
+	player.get_node("PlayerHUD").visible = true
+	# Brakes while the controls are off
+	await get_tree().create_timer(ARRIVAL_STABILIZE_DURATION, false).timeout
 	player.controls_enabled = true
 
 ## The fleet, plus the asteroids, enemies and wormhole close enough to it
@@ -166,10 +237,12 @@ func _level_change():
 	new_world.add_child(current_player)
 	self.add_child(new_world)
 	world = new_world
+	_prepare_arrival()
 
 	await level_change.reveal()
 
 	get_tree().paused = false
+	await _play_arrival()
 
 	sector_info.set_sector_number(current_world + 1)
 	sector_info.show_sector_objectives(new_world)
