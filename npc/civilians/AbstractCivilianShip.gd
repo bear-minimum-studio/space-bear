@@ -51,6 +51,7 @@ func upgrade(ship_upgrade: ShipCatalogResourceElement):
 	parent.add_child(new_ship)
 	
 	new_ship.animate_construction()
+	Events.ship_upgraded.emit(new_ship)
 
 	self.queue_free()
 

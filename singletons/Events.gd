@@ -15,6 +15,7 @@ signal restart
 signal mothership_advance
 
 signal selected_ship_changed
+signal ship_upgraded
 
 signal opening_ship_upgrades
 signal closing_ship_upgrades

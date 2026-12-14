@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://upooccvpprh4"]
+[gd_scene load_steps=3 format=3 uid="uid://upooccvpprh4"]
 
 [ext_resource type="Script" path="res://hud/SectorInfo/SectorInfo.gd" id="1_can0q"]
+[ext_resource type="StyleBox" path="res://hud/HudCornerPanelStyle.tres" id="2_panel"]
 
 [node name="SectorInfo" type="VBoxContainer"]
 script = ExtResource("1_can0q")
@@ -13,13 +14,12 @@ text = "Sector 1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SectorMission" type="Label" parent="."]
-custom_minimum_size = Vector2(200, 0)
+[node name="Mission" type="PanelContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
-theme_override_font_sizes/font_size = 6
-text = "An enemy is coming. Destroy him before he has time to damage your friends!"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 2
+theme_override_styles/panel = ExtResource("2_panel")
+
+[node name="Objectives" type="VBoxContainer" parent="Mission"]
+layout_mode = 2
+theme_override_constants/separation = 2

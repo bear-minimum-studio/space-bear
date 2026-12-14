@@ -31,7 +31,7 @@ func _ready():
 	Events.player_reached_wormhole.connect(_on_player_reached_wormhole)
 	
 	sector_info.set_sector_number(current_world + 1)
-	sector_info.set_sector_mission(world.mission)
+	sector_info.show_sector_objectives(world)
 	Events.game_ready.emit()
 
 func _on_convoy_reached_wormhole():
@@ -91,7 +91,7 @@ func _level_change():
 	get_tree().paused = false
 
 	sector_info.set_sector_number(current_world + 1)
-	sector_info.set_sector_mission(new_world.mission)
+	sector_info.show_sector_objectives(new_world)
 
 func _input(event):
 	if InputMode.is_controller():

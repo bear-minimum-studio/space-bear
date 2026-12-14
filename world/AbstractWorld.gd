@@ -14,7 +14,11 @@ class_name AbstractWorld
 @onready var squadrons_handler = $SquadronsHandler
 @onready var initial_distance_to_wormhole = (wormhole.global_position - mother_ship.global_position).length()
 
+## Objectives tracked during the sector. When empty, the mission text is shown instead, one objective per line
+@export var objectives: Array[Objective] = []
 @export_multiline var mission = ""
+## Keep the mission on screen for the whole sector instead of fading it out
+@export var keep_mission_visible = false
 
 func _ready():
 	WorldReference.current_world = self
@@ -39,4 +43,3 @@ func _physics_process(_delta):
 
 func get_global_position_to_fleet_proportion(node: Node2D) -> float:
 	return mother_ship.get_global_position_to_fleet_proportion(node)
-
