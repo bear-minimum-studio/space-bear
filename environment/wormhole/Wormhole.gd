@@ -3,17 +3,24 @@ extends Area2D
 const CLOSED_SCALE = 0.3
 const CLOSED_OPACITY = 0.6
 const OPEN_DURATION = 1.5
-const PULSE_SCALE = 1.08
-const PULSE_DURATION = 0.25
+## Each swallowed ship swells the wormhole a bit, up to a limit, and the swell fades away.
+## Only the sprites swell: the collision shape and the particles keep their size.
+const SWELL_PER_SHIP = 0.04
+const MAX_SWELL = 0.12
+## How fast the swell fades, and how fast the sprites follow it, per second
+const SWELL_DECAY = 0.15
+const SWELL_SMOOTHING = 8.0
 
 ## A ship of the fleet (not the player) reached the wormhole
 signal ship_entered(ship: Node2D)
 
 @onready var collision_shape_2d = $CollisionShape2D
+@onready var swelling_sprites: Array[Node2D] = [$SpriteContainer, $HoleContainer]
 
 var is_open = true
 var _enabled = false
-var _pulse_tween: Tween
+var _swell_target = 0.0
+var _swell = 0.0
 func _ready():
 	# Stupid hack because somehow when changing levels the wormhole
 	# detects collisions again. This is probably fixable in a cleaner way but
@@ -46,15 +53,21 @@ func open():
 	monitoring = true
 	is_open = true
 
-## A short swell when it swallows a ship
+## Swells a bit when it swallows a ship
 func pulse():
 	if not is_open:
 		return
-	if _pulse_tween:
-		_pulse_tween.kill()
-	scale = Vector2.ONE * PULSE_SCALE
-	_pulse_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_pulse_tween.tween_property(self, "scale", Vector2.ONE, PULSE_DURATION)
+	_swell_target = minf(_swell_target + SWELL_PER_SHIP, MAX_SWELL)
+
+func _process(delta):
+	if _swell_target == 0.0 and _swell == 0.0:
+		return
+	_swell_target = move_toward(_swell_target, 0.0, SWELL_DECAY * delta)
+	_swell = lerpf(_swell, _swell_target, 1.0 - exp(-SWELL_SMOOTHING * delta))
+	if _swell_target == 0.0 and _swell < 0.001:
+		_swell = 0.0
+	for sprite in swelling_sprites:
+		sprite.scale = Vector2.ONE * (1.0 + _swell)
 
 func get_collision_size():
 	return collision_shape_2d.shape.radius
