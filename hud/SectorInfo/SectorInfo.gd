@@ -44,6 +44,7 @@ func _on_objective_completed():
 	var tracked_rows = _rows.filter(func(row): return row.objective.type != Objective.Type.NONE)
 	if tracked_rows.all(func(row): return row.is_completed):
 		_fade_out_after(COMPLETED_DISPLAY_DURATION)
+		Events.sector_objectives_completed.emit()
 
 func _cancel_fade():
 	if _mission_tween:

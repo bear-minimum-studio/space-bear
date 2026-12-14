@@ -13,6 +13,12 @@ signal player_reached_wormhole
 signal game_over
 signal restart
 signal mothership_advance
+## Every tracked objective of the sector is done
+signal sector_objectives_completed
+## A message from the fleet's commander, shown by the HUD: (text: String)
+signal radio_message
+
+signal asteroid_mined
 
 signal selected_ship_changed
 signal ship_upgraded

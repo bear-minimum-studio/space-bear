@@ -1,0 +1,56 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://hud/RadioMessage/RadioMessage.gd" id="1_script"]
+[ext_resource type="Theme" path="res://hud/HudTheme.tres" id="2_theme"]
+[ext_resource type="StyleBox" path="res://hud/HudCornerPanelStyle.tres" id="3_panel"]
+[ext_resource type="Texture2D" path="res://hud/bear.png" id="4_bear"]
+
+[node name="RadioMessage" type="PanelContainer"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -8.0
+offset_top = -30.0
+offset_right = -8.0
+offset_bottom = -30.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+theme_override_styles/panel = ExtResource("3_panel")
+script = ExtResource("1_script")
+
+[node name="HBox" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Portrait" type="TextureRect" parent="HBox"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_bear")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Speaker" type="Label" parent="HBox/Text"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.88, 1)
+theme_override_font_sizes/font_size = 8
+text = "Commander"
+uppercase = true
+
+[node name="Line" type="Label" parent="HBox/Text"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "..."
+autowrap_mode = 3

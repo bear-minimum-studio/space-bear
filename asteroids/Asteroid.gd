@@ -46,6 +46,7 @@ func _on_health_system_hp_changed(_health, _max_health, _difference):
 func _on_health_system_dead():
 	_remove_resources()
 	FlockResources.earn_resources(kill_bonus)
+	Events.asteroid_mined.emit()
 
 	var bonus_resources = bonus_resources_scene.instantiate()
 	bonus_resources.init(kill_bonus)

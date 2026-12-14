@@ -30,6 +30,8 @@ func _ready():
 			Events.ship_upgraded.connect(_on_ship_upgraded)
 		Objective.Type.DESTROY_ENEMIES:
 			Events.dead_ship.connect(_on_dead_ship)
+		Objective.Type.MINE_ASTEROIDS:
+			Events.asteroid_mined.connect(_advance)
 
 func _on_ship_upgraded(_ship):
 	_advance()

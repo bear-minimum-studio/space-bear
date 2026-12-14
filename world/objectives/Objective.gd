@@ -6,6 +6,7 @@ enum Type {
 	NONE,
 	UPGRADE_SHIPS,
 	DESTROY_ENEMIES,
+	MINE_ASTEROIDS,
 }
 
 @export var text = ""

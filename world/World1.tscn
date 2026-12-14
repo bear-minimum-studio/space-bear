@@ -1,9 +1,17 @@
-[gd_scene load_steps=7 format=3 uid="uid://3usgbo78t4tm"]
+[gd_scene load_steps=12 format=3 uid="uid://3usgbo78t4tm"]
 
 [ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_i5l10"]
 [ext_resource type="PackedScene" uid="uid://b6g43s4jgo74o" path="res://world/InitialFlock.tscn" id="2_ly6eh"]
 [ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://npc/enemies/BaseEnemy.tscn" id="3_pwdcx"]
 [ext_resource type="Script" path="res://world/objectives/Objective.gd" id="4_objective"]
+[ext_resource type="Script" path="res://world/SectorEvent.gd" id="5_event"]
+[ext_resource type="PackedScene" path="res://asteroids/Asteroid.tscn" id="6_asteroid"]
+
+[sub_resource type="Resource" id="Objective_mine"]
+script = ExtResource("4_objective")
+text = "Mine asteroids"
+type = 3
+target_count = 3
 
 [sub_resource type="Resource" id="Objective_upgrade"]
 script = ExtResource("4_objective")
@@ -13,19 +21,56 @@ target_count = 1
 
 [sub_resource type="Resource" id="Objective_enemy"]
 script = ExtResource("4_objective")
-text = "Destroy the incoming enemy"
+text = "Destroy the enemies"
 type = 2
-target_count = 1
+target_count = 3
+
+[sub_resource type="Resource" id="SectorEvent_scout"]
+script = ExtResource("5_event")
+at_progress = 0.15
+message = "Hostile scout ahead! Take it down before it reaches the convoy."
+enemies = Array[PackedScene]([ExtResource("3_pwdcx")])
+direction = 0
+distance = 1400.0
+
+[sub_resource type="Resource" id="SectorEvent_flank"]
+script = ExtResource("5_event")
+at_progress = 0.45
+message = "Two more closing in on our left flank. Keep them off the civilians!"
+enemies = Array[PackedScene]([ExtResource("3_pwdcx"), ExtResource("3_pwdcx")])
+direction = 2
+distance = 1300.0
 
 [node name="World" instance=ExtResource("1_i5l10")]
-objectives = Array[ExtResource("4_objective")]([SubResource("Objective_upgrade"), SubResource("Objective_enemy")])
+objectives = Array[ExtResource("4_objective")]([SubResource("Objective_mine"), SubResource("Objective_upgrade"), SubResource("Objective_enemy")])
 keep_mission_visible = true
+intro_message = "Our scouts are stabilizing a rift ahead. Until then, mine those asteroids: we need ore to upgrade our ships."
+rift_opens_on_objectives = true
+events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_flank")])
 
 [node name="Wormhole" parent="." index="1"]
-position = Vector2(1613, -882)
+position = Vector2(3110, -2110)
 
 [node name="InitialFlock" parent="Flock" index="0" instance=ExtResource("2_ly6eh")]
 position = Vector2(376, 132)
 
-[node name="BaseEnemy" parent="Enemies" index="0" instance=ExtResource("3_pwdcx")]
-position = Vector2(1762, 287)
+[node name="Asteroid" parent="Asteroids" index="0" instance=ExtResource("6_asteroid")]
+position = Vector2(1300, -135)
+
+[node name="Asteroid2" parent="Asteroids" index="1" instance=ExtResource("6_asteroid")]
+position = Vector2(1450, -225)
+
+[node name="Asteroid3" parent="Asteroids" index="2" instance=ExtResource("6_asteroid")]
+position = Vector2(1180, -25)
+
+[node name="Asteroid4" parent="Asteroids" index="3" instance=ExtResource("6_asteroid")]
+position = Vector2(1490, 5)
+
+[node name="Asteroid5" parent="Asteroids" index="4" instance=ExtResource("6_asteroid")]
+position = Vector2(1240, -305)
+
+[node name="Asteroid6" parent="Asteroids" index="5" instance=ExtResource("6_asteroid")]
+position = Vector2(1360, 125)
+
+[node name="Asteroid7" parent="Asteroids" index="6" instance=ExtResource("6_asteroid")]
+position = Vector2(1580, -125)

@@ -19,6 +19,8 @@ const ESTABLISHING_RETURN_DURATION = 1.4
 const ESTABLISHING_MARGIN = 0.85
 ## Top part of the screen left free for the title in the wide shot
 const ESTABLISHING_TITLE_SPACE = 0.3
+## The wide shot shows what is around the fleet up to that distance from the mothership
+const ESTABLISHING_RANGE = 1800.0
 
 @export var worlds : Array[PackedScene] = []
 
@@ -47,10 +49,11 @@ func _ready():
 	if Prologue.consume_pending_warp():
 		await _arrive_from_prologue()
 	sector_info.show_sector_objectives(world)
+	world.start_sector()
 	Events.game_ready.emit()
 
 ## The prologue ends on the warp screen: finish that warp into sector 1,
-## then pull back to show the whole fleet and the wormhole it heads for
+## then pull back to show the whole fleet and what lies ahead of it
 func _arrive_from_prologue():
 	get_tree().paused = true
 	await level_change.cover_with("Escaped from Ursa Prime", "Warping to sector 1",
@@ -68,8 +71,8 @@ func _arrive_from_prologue():
 	await level_change.reveal()
 	get_tree().paused = false
 
-	# Pull back until the fleet and the wormhole are both on screen, the title shows up
-	var wide_shot = _fleet_and_wormhole_rect()
+	# Pull back until the fleet and what is around it are on screen, the title shows up
+	var wide_shot = _establishing_shot_rect()
 	var viewport_size = get_viewport().get_visible_rect().size
 	var framed_height = viewport_size.y * (1.0 - ESTABLISHING_TITLE_SPACE)
 	var wide_zoom = minf(viewport_size.x / wide_shot.size.x, framed_height / wide_shot.size.y) * ESTABLISHING_MARGIN
@@ -92,13 +95,23 @@ func _arrive_from_prologue():
 	await back.finished
 	player.process_mode = Node.PROCESS_MODE_INHERIT
 
-func _fleet_and_wormhole_rect() -> Rect2:
-	var wormhole = world.wormhole
-	var radius = wormhole.get_collision_size() * wormhole.scale.x
-	var rect = Rect2(wormhole.global_position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+## The fleet, plus the asteroids, enemies and wormhole close enough to it
+func _establishing_shot_rect() -> Rect2:
+	var center = world.mother_ship.global_position
+	var rect = Rect2(world.player.global_position, Vector2.ZERO)
 	for ship in get_tree().get_nodes_in_group("flock"):
 		rect = rect.expand(ship.global_position)
-	return rect.expand(world.player.global_position)
+
+	var surroundings = world.get_node("Asteroids").get_children() + world.get_node("Enemies").get_children()
+	for node in surroundings:
+		if node.global_position.distance_to(center) < ESTABLISHING_RANGE:
+			rect = rect.expand(node.global_position)
+
+	var wormhole = world.wormhole
+	if wormhole.global_position.distance_to(center) < ESTABLISHING_RANGE:
+		var radius = wormhole.get_collision_size() * wormhole.scale.x
+		rect = rect.merge(Rect2(wormhole.global_position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0))
+	return rect
 
 func _on_convoy_reached_wormhole():
 	call_deferred("_level_change")
@@ -159,6 +172,7 @@ func _level_change():
 
 	sector_info.set_sector_number(current_world + 1)
 	sector_info.show_sector_objectives(new_world)
+	new_world.start_sector()
 
 func _input(event):
 	if InputMode.is_controller():
