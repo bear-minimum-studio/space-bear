@@ -8,7 +8,12 @@ uniform int pattern : hint_range(0, 2) = 0; // diamond, circle, square
 uniform bool inside = false;
 uniform bool add_margins = true; // only useful when inside is false
 
+// The node's modulate (e.g. the red hurt flash) comes in through the vertex color.
+// The fragment overwrites COLOR with the raw texture, so it is applied back at the end.
+varying vec4 modulate;
+
 void vertex() {
+	modulate = COLOR;
 	if (add_margins) {
 		VERTEX += (UV * 2.0 - 1.0) * width;
 	}
@@ -63,4 +68,6 @@ void fragment() {
 		COLOR.rgb = inside ? mix(COLOR.rgb, color.rgb, color.a) : color.rgb;
 		COLOR.a += (1.0 - COLOR.a) * color.a;
 	}
+
+	COLOR *= modulate;
 }
