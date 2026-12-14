@@ -23,7 +23,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="space-bear"
-run/main_scene="res://Game.tscn"
+run/main_scene="res://ui/main-menu/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://hud/bear.png"
 
