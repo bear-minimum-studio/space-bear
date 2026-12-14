@@ -70,8 +70,8 @@ lifetime_randomness = 0.51
 particle_flag_disable_z = true
 spread = 180.0
 gravity = Vector3(2.08165e-12, 2.08165e-12, 2.08165e-12)
-initial_velocity_min = 100.0
-initial_velocity_max = 100.0
+initial_velocity_min = 60.0
+initial_velocity_max = 260.0
 angular_velocity_min = -200.0
 angular_velocity_max = 200.0
 orbit_velocity_min = 0.0
@@ -96,9 +96,9 @@ libraries = {
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="."]
 emitting = false
-amount = 30
+amount = 40
 process_material = SubResource("ParticleProcessMaterial_jlfyi")
 texture = ExtResource("3_dqbeo")
-lifetime = 0.5
+lifetime = 0.8
 one_shot = true
 explosiveness = 1.0
