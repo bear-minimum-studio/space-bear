@@ -6,10 +6,18 @@ enum PlayerOrMothership {
 }
 @export var player_or_mothership = PlayerOrMothership.PLAYER
 
-@onready var health_bar = $Superpose/Health
+@onready var health_bar = $Bars/Health
 @onready var ship_icon = $ShipIcon
-@onready var shield_health_bar = $Superpose/ShieldHealth
+@onready var shield_health_bar = $Bars/ShieldHealth
 @onready var hurt_animation = $ShipIcon/HurtAnimation
+@onready var normal_health_tint = health_bar.tint_progress
+
+## Below this health ratio, the health bar pulses to warn the player
+const LOW_HEALTH_RATIO = 0.3
+const LOW_HEALTH_TINT = Color(1.0, 0.25, 0.3)
+const LOW_HEALTH_PULSE_DURATION = 0.35
+
+var _low_health_tween: Tween
 
 const icon_mapping = {
 	PlayerOrMothership.PLAYER: preload("res://hud/vaisseau_joueur_ui.png"),
@@ -35,7 +43,8 @@ func _ready():
 func _on_hp_changed(health, max_health, difference):
 	health_bar.max_value = max_health
 	health_bar.value = health
-	
+	_update_low_health_warning(float(health) / float(max_health))
+
 	if difference == 0:
 		return
 	elif difference > 0:
@@ -46,3 +55,18 @@ func _on_hp_changed(health, max_health, difference):
 func _on_shield_hp_changed(health, max_health, _difference):
 	shield_health_bar.max_value = max_health
 	shield_health_bar.value = health
+	shield_health_bar.visible = max_health > 0
+
+func _update_low_health_warning(ratio: float):
+	var is_low = ratio > 0 and ratio <= LOW_HEALTH_RATIO
+	if is_low == (_low_health_tween != null):
+		return
+
+	if _low_health_tween:
+		_low_health_tween.kill()
+		_low_health_tween = null
+	health_bar.tint_progress = normal_health_tint
+	if is_low:
+		_low_health_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+		_low_health_tween.tween_property(health_bar, "tint_progress", LOW_HEALTH_TINT, LOW_HEALTH_PULSE_DURATION)
+		_low_health_tween.tween_property(health_bar, "tint_progress", normal_health_tint, LOW_HEALTH_PULSE_DURATION)
