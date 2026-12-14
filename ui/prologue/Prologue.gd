@@ -83,6 +83,16 @@ const LINE_HOLD = 1.3
 const PLAYER_BULLET_COLOR = Color(1, 0.49, 0.9)
 const ENEMY_BULLET_COLOR = Color(1, 0.42, 0.48)
 
+## Pilot flight: it accelerates toward its waypoints and slows down when arriving
+const PILOT_MAX_SPEED = 480.0
+const PILOT_ACCELERATION = 1100.0
+const PILOT_ARRIVAL_RADIUS = 170.0
+## Distance at which a waypoint is passed and the next one is aimed at
+const PILOT_WAYPOINT_RADIUS = 70.0
+## Turning behaves like a damped spring, it lags and settles smoothly
+const PILOT_TURN_STIFFNESS = 70.0
+const PILOT_TURN_DAMPING = 13.0
+
 @onready var background: ParallaxBackground = $ParallaxBackground
 @onready var world: Node2D = $World
 @onready var camera: Camera2D = $Camera2D
@@ -108,10 +118,13 @@ var _player: Node2D
 var _pursuers: Array[Node2D] = []
 var _wormhole: Node2D
 
-## While steering, the pilot faces its aim target, or where it flies when it has none
-var _player_steering = false
+## While flying, the pilot follows its route, facing its aim target,
+## or where it flies when it has none, or the fleet's heading when idle
+var _player_flying = false
+var _player_route: Array[Vector2] = []
 var _player_aim: Node2D
-var _player_last_position = Vector2.ZERO
+var _player_velocity = Vector2.ZERO
+var _player_angular_velocity = 0.0
 
 var _fleet_speed = 0.0
 var _battle_active = true
@@ -170,8 +183,8 @@ func _process(delta):
 		_update_battle(delta)
 	if _pursuers_firing:
 		_update_pursuers_fire(delta)
-	if _player_steering:
-		_steer_player(delta)
+	if _player_flying:
+		_fly_player(delta)
 
 func _unhandled_input(event):
 	if event.is_action_pressed("pause"):
@@ -224,12 +237,10 @@ func _play():
 	_launch_player()
 	_camera_target = func(): return _player.global_position + Vector2(-80, 0)
 	_zoom_to(0.6, 1.0)
-	if not await _wait(0.8): return
+	if not await _wait(0.5): return
 	# Loops back toward the pursuers
-	_player_steering = true
-	_player_last_position = _player.position
-	_fly_curve(_player, Vector2(-380, 60), Vector2(60, -120), 1.1)
-	if not await _wait(0.8): return
+	_player_route.assign([Vector2(-60, 60), Vector2(-380, 40)])
+	if not await _wait(1.3): return
 	# Strafing runs: weaves past each pursuer, shooting on the move
 	var side = 1.0
 	for pursuer in _pursuers.duplicate():
@@ -237,19 +248,15 @@ func _play():
 			continue
 		_player_aim = pursuer
 		var run_end = pursuer.position + Vector2(260, side * 110)
-		var run_control = (_player.position + run_end) / 2.0 + Vector2(0, -side * 170)
-		_fly_curve(_player, run_end, run_control, 0.9)
+		var run_via = (_player.position + run_end) / 2.0 + Vector2(0, -side * 150)
+		_player_route.assign([run_via, run_end])
 		_volley(pursuer, 5, 0.1)
-		if not await _wait(0.9): return
+		if not await _wait(1.0): return
 		side = -side
 	_player_aim = null
 	_pursuers_firing = false
-	# Back to its escort position, a wide turn to face the way again
-	_fly_curve(_player, Vector2(-60, 170), Vector2(-420, 240), 1.6)
-	var straighten = _player.create_tween()
-	straighten.tween_interval(1.6)
-	straighten.tween_callback(func(): _player_steering = false)
-	straighten.tween_property(_player, "rotation", _turn_angle(_player, 0.0), 0.4)
+	# Back to its escort position with a wide turn, then it settles facing the way
+	_player_route.assign([Vector2(-420, 230), Vector2(-60, 170)])
 	_camera_target = func(): return _fleet.position + Vector2(-150, 60)
 	_zoom_to(0.55, 1.4)
 	if not await _say(COMMANDER, LINES[3]): return
@@ -481,31 +488,42 @@ func _launch_player():
 	_player.z_index = -1
 	_fleet.add_child(_player)
 
+	# Ejected from the hangar, then it brakes on its own
+	_player_velocity = Vector2(80, 520)
+	_player_angular_velocity = 0.0
+	_player_route.assign([Vector2(90, 200)])
+	_player_flying = true
+
 	var launch = _player.create_tween()
-	launch.tween_property(_player, "position", Vector2(90, 200), 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	launch.parallel().tween_property(_player, "scale", Vector2.ONE, 0.6)
+	launch.tween_property(_player, "scale", Vector2.ONE, 0.5)
 	launch.tween_callback(func():
 		_player.z_index = 1
 		_shake = 8.0)
 
-## Turns the pilot toward its target, or toward where it flies
-func _steer_player(delta: float):
-	var desired = _player.rotation
-	if is_instance_valid(_player_aim):
-		desired = (_player_aim.position - _player.position).angle()
-	else:
-		var motion = _player.position - _player_last_position
-		if motion.length() > 0.5:
-			desired = motion.angle()
-	_player.rotation = lerp_angle(_player.rotation, desired, 1.0 - exp(-12.0 * delta))
-	_player_last_position = _player.position
+## Moves the pilot along its route with inertia: limited acceleration,
+## braking when reaching the last waypoint, turning like a damped spring
+func _fly_player(delta: float):
+	var desired_velocity = Vector2.ZERO
+	if not _player_route.is_empty():
+		var to_waypoint = _player_route[0] - _player.position
+		if _player_route.size() > 1 and to_waypoint.length() < PILOT_WAYPOINT_RADIUS:
+			_player_route.pop_front()
+			to_waypoint = _player_route[0] - _player.position
+		var speed = PILOT_MAX_SPEED
+		if _player_route.size() == 1:
+			speed *= clampf(to_waypoint.length() / PILOT_ARRIVAL_RADIUS, 0.0, 1.0)
+		desired_velocity = to_waypoint.normalized() * speed
+	_player_velocity += (desired_velocity - _player_velocity).limit_length(PILOT_ACCELERATION * delta)
+	_player.position += _player_velocity * delta
 
-## Flies along a curve bending toward control (a quadratic Bezier)
-func _fly_curve(node: Node2D, end: Vector2, control: Vector2, duration: float):
-	var start = node.position
-	node.create_tween().tween_method(func(t: float):
-		node.position = start.lerp(control, t).lerp(control.lerp(end, t), t),
-		0.0, 1.0, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var desired_rotation = 0.0
+	if is_instance_valid(_player_aim):
+		desired_rotation = (_player_aim.position - _player.position).angle()
+	elif _player_velocity.length() > 60.0:
+		desired_rotation = _player_velocity.angle()
+	var turn = wrapf(desired_rotation - _player.rotation, -PI, PI)
+	_player_angular_velocity += (turn * PILOT_TURN_STIFFNESS - _player_angular_velocity * PILOT_TURN_DAMPING) * delta
+	_player.rotation += _player_angular_velocity * delta
 
 ## A burst of shots at a pursuer, the last one destroys it
 func _volley(pursuer: Node2D, shots: int, interval: float):
@@ -566,6 +584,8 @@ func _jump_into_wormhole() -> float:
 		var jump = ship.create_tween()
 		jump.tween_interval(delay)
 		jump.tween_callback(func():
+			if ship == _player:
+				_player_flying = false
 			ship.reparent(world)
 			ship.rotation = _turn_angle(ship, (_wormhole.position - ship.position).angle()))
 		jump.tween_property(ship, "position", _wormhole.position, suck_duration).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
@@ -613,24 +633,26 @@ func _animated(frames: Array) -> AnimatedTexture:
 func _turn_angle(node: Node2D, angle: float) -> float:
 	return node.rotation + wrapf(angle - node.rotation, -PI, PI)
 
-func _make_bullet(parent: Node2D, from: Vector2, color: Color) -> Sprite2D:
+## The projectile sprite points up, it is turned to point where it flies
+func _make_bullet(parent: Node2D, from: Vector2, angle: float, color: Color) -> Sprite2D:
 	var bullet = Sprite2D.new()
 	bullet.texture = PROJECTILE_TEXTURE
 	bullet.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	bullet.scale = Vector2.ONE * 0.52
 	bullet.modulate = color
 	bullet.position = from
+	bullet.rotation = angle + PI / 2
 	parent.add_child(bullet)
 	return bullet
 
 func _fire(parent: Node2D, from: Vector2, angle: float, color: Color, speed: float, lifetime: float):
-	var bullet = _make_bullet(parent, from, color)
+	var bullet = _make_bullet(parent, from, angle, color)
 	var flight = bullet.create_tween()
 	flight.tween_property(bullet, "position", from + Vector2.from_angle(angle) * speed * lifetime, lifetime)
 	flight.tween_callback(bullet.queue_free)
 
 func _shoot_at(parent: Node2D, from: Vector2, to: Vector2, color: Color, duration: float, on_arrival: Callable):
-	var bullet = _make_bullet(parent, from, color)
+	var bullet = _make_bullet(parent, from, (to - from).angle(), color)
 	var flight = bullet.create_tween()
 	flight.tween_property(bullet, "position", to, duration)
 	flight.tween_callback(on_arrival)
