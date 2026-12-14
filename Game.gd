@@ -139,6 +139,7 @@ func _level_change():
 	# Get the new mothership position to compute the offset with ours
 	# then move every ship in the fleet back by the offset, so that
 	# we start over at the proper position
+	world.restore_jumped_ships()
 	var current_flock = world.get_node("Flock")
 	var current_mothership = current_flock.get_node("MotherShip")
 	var new_empty_flock = new_world.get_node("Flock")
@@ -207,7 +208,8 @@ func _on_dead_civilian(dead_ship: Node2D):
 
 func _count_civilians():
 	var number_of_civilians = 0
-	for ship in get_tree().get_nodes_in_group("flock"):
+	# Ships that already went through the wormhole are still part of the fleet
+	for ship in get_tree().get_nodes_in_group("flock") + get_tree().get_nodes_in_group("jumped"):
 		if ship is AbstractCivilianShip:
 			number_of_civilians += ship.number_of_passengers
 	return number_of_civilians

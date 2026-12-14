@@ -29,8 +29,30 @@ class_name AbstractWorld
 ## Messages and enemy waves, triggered by the fleet's progress
 @export var events: Array[SectorEvent] = []
 
+@export_group("Evacuation")
+## Once the mothership is this close to the open wormhole, it moves aside to guard it
+## and the civilians go through, one after the other
+@export var evacuation_distance = 650.0
+@export_multiline var evacuation_message = "All civilians, through the rift! Pilot, cover them until the last one is through."
+## Enemies attacking while the civilians go through. Its progress is not used.
+@export var evacuation_wave: SectorEvent
+@export_multiline var mothership_jump_message = "Everyone is through. Mothership jumping, stay close, pilot!"
+
+## Where the mothership waits during the evacuation, from the wormhole:
+## back along the way it came, and to its side
+const GUARD_BACK_DISTANCE = 80.0
+const GUARD_SIDE_DISTANCE = 280.0
+const SWALLOW_DURATION = 0.9
+## The fleet rushes during the evacuation, so that it doesn't drag on
+const EVACUATION_SPEED_BOOST = 2.5
+## Ships keep their place in the formation from one sector to the next.
+## Ships with no recorded place go somewhere behind the mothership.
+const FORMATION_OFFSET_META = AbstractCivilianShip.FORMATION_OFFSET_META
+
 var _started = false
 var _next_event = 0
+var _evacuating = false
+var _mothership_jumping = false
 
 func _ready():
 	WorldReference.current_world = self
@@ -42,10 +64,12 @@ func _ready():
 	if rift_opens_on_objectives:
 		wormhole.close()
 		Events.sector_objectives_completed.connect(_on_objectives_completed)
+	wormhole.ship_entered.connect(_on_ship_entered_wormhole)
 
 ## Called by Game once the sector is on screen and the player has control
 func start_sector():
 	_started = true
+	_record_formation()
 	if intro_message != "":
 		Events.radio_message.emit(intro_message)
 
@@ -70,6 +94,9 @@ func _physics_process(_delta):
 	Events.mothership_advance.emit(progress)
 	if _started:
 		_trigger_events(progress)
+		if not _evacuating and wormhole.is_open and mother_ship != null \
+				and mother_ship.global_position.distance_to(wormhole.global_position) < evacuation_distance:
+			_start_evacuation()
 
 func _trigger_events(progress: float):
 	while _next_event < events.size() and progress >= events[_next_event].at_progress:
@@ -79,6 +106,9 @@ func _trigger_events(progress: float):
 func _trigger_event(event: SectorEvent):
 	if event.message != "":
 		Events.radio_message.emit(event.message)
+	_spawn_wave(event)
+
+func _spawn_wave(event: SectorEvent):
 	if event.enemies.is_empty() or mother_ship == null:
 		return
 
@@ -97,6 +127,79 @@ func _trigger_event(event: SectorEvent):
 		$Enemies.add_child(enemy)
 		enemy.global_position = center + side * offset
 		enemy.rotation = (-direction).angle()
+
+# --- Evacuation through the wormhole ---
+
+func _civilians() -> Array:
+	return get_tree().get_nodes_in_group("flock").filter(
+		func(ship): return ship is AbstractCivilianShip and not ship is MotherShip)
+
+func _record_formation():
+	for ship in _civilians():
+		ship.set_meta(FORMATION_OFFSET_META, ship.global_position - mother_ship.global_position)
+
+## The mothership moves aside to guard the wormhole, the civilians head straight into it
+func _start_evacuation():
+	_evacuating = true
+	Events.radio_message.emit(evacuation_message)
+	if evacuation_wave != null:
+		if evacuation_wave.message != "":
+			Events.radio_message.emit(evacuation_wave.message)
+		_spawn_wave(evacuation_wave)
+
+	var heading = (wormhole.global_position - mother_ship.global_position).normalized()
+	mother_ship.behavior.target_position = wormhole.global_position \
+		- heading * GUARD_BACK_DISTANCE + heading.orthogonal() * GUARD_SIDE_DISTANCE
+	for ship in _civilians():
+		ship.behavior.target_position = wormhole.global_position
+		ship.boost_speed(EVACUATION_SPEED_BOOST)
+	_check_evacuation_done()
+
+func _on_ship_entered_wormhole(ship: Node2D):
+	# Already being swallowed
+	if ship.process_mode == Node.PROCESS_MODE_DISABLED:
+		return
+	if ship is MotherShip:
+		if _mothership_jumping:
+			_swallow(ship, func(): Events.convoy_reached_wormhole.emit())
+	elif ship is AbstractCivilianShip and ship.is_in_group("flock"):
+		_swallow(ship, func():
+			ship.park_after_jump()
+			_check_evacuation_done())
+
+func _check_evacuation_done():
+	if not _evacuating or _mothership_jumping or not _civilians().is_empty():
+		return
+	_mothership_jumping = true
+	Events.radio_message.emit(mothership_jump_message)
+	mother_ship.behavior.target_position = wormhole.global_position
+	mother_ship.boost_speed(EVACUATION_SPEED_BOOST)
+	# Already in the wormhole: it will not enter it again
+	if wormhole.overlaps_body(mother_ship):
+		_on_ship_entered_wormhole(mother_ship)
+
+## The ship spirals into the wormhole and vanishes
+func _swallow(ship: Node2D, on_swallowed: Callable):
+	ship.process_mode = Node.PROCESS_MODE_DISABLED
+	var tween = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(ship, "global_position", wormhole.global_position, SWALLOW_DURATION)
+	tween.tween_property(ship, "scale", Vector2.ONE * 0.1, SWALLOW_DURATION)
+	tween.tween_property(ship, "rotation", ship.rotation + TAU, SWALLOW_DURATION)
+	tween.chain().tween_callback(on_swallowed)
+
+## Brings back the ships that went through, around the mothership, in their place in the formation
+func restore_jumped_ships():
+	# The mothership itself is in the wormhole by now: its rotation still tells where the fleet was going
+	var heading = Vector2.from_angle(mother_ship.rotation)
+	for ship in get_tree().get_nodes_in_group("jumped"):
+		ship.unpark()
+		var offset = ship.get_meta(FORMATION_OFFSET_META,
+			-heading * randf_range(150, 600) + heading.orthogonal() * randf_range(-300, 300))
+		ship.global_position = mother_ship.global_position + offset
+		ship.rotation = heading.angle()
+	mother_ship.scale = Vector2.ONE
+	mother_ship.process_mode = Node.PROCESS_MODE_INHERIT
+	mother_ship.reset_speed()
 
 func get_global_position_to_fleet_proportion(node: Node2D) -> float:
 	return mother_ship.get_global_position_to_fleet_proportion(node)

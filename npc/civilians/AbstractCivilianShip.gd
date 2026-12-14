@@ -6,6 +6,10 @@ class_name AbstractCivilianShip
 @export var ship_model = ShipCatalog.ShipModels.CIVILIAN
 @export var is_ship_upgradable = true
 
+const CRUISE_SPEED_META = "cruise_speed"
+## Place in the fleet relative to the mothership, kept from one sector to the next
+const FORMATION_OFFSET_META = "formation_offset"
+
 var contour_material = preload("res://ContourMaterial.tres")
 var civilian_malus_scene = preload("res://hud/CivilianMalus.tscn")
 
@@ -25,6 +29,35 @@ func select():
 func unselect():
 	selected = false
 
+
+## Once through a wormhole, the ship waits out of play until the fleet reaches the next sector
+func park_after_jump():
+	remove_from_group("ally")
+	remove_from_group("flock")
+	add_to_group("jumped")
+	visible = false
+	process_mode = Node.PROCESS_MODE_DISABLED
+
+## Full throttle, to rush through the wormhole
+func boost_speed(factor: float):
+	if not has_meta(CRUISE_SPEED_META):
+		set_meta(CRUISE_SPEED_META, speed)
+	speed = get_meta(CRUISE_SPEED_META) * factor
+
+func reset_speed():
+	if has_meta(CRUISE_SPEED_META):
+		speed = get_meta(CRUISE_SPEED_META)
+		remove_meta(CRUISE_SPEED_META)
+
+## Back in play in the next sector
+func unpark():
+	reset_speed()
+	remove_from_group("jumped")
+	add_to_group("ally")
+	add_to_group("flock")
+	visible = true
+	scale = Vector2.ONE
+	process_mode = Node.PROCESS_MODE_INHERIT
 
 func set_convoy_path(target_position: Vector2, mothership_position: Vector2):
 	# all allies should aim to reach the wormhole while keeping their relative position
@@ -49,6 +82,11 @@ func upgrade(ship_upgrade: ShipCatalogResourceElement):
 	new_ship.set_behavior(self.behavior)
 
 	parent.add_child(new_ship)
+	# The new ship takes the old one's place in the fleet, at the same pace
+	if has_meta(FORMATION_OFFSET_META):
+		new_ship.set_meta(FORMATION_OFFSET_META, get_meta(FORMATION_OFFSET_META))
+	if has_meta(CRUISE_SPEED_META):
+		new_ship.boost_speed(speed / get_meta(CRUISE_SPEED_META))
 	
 	new_ship.animate_construction()
 	Events.ship_upgraded.emit(new_ship)
