@@ -24,6 +24,8 @@ const BLINK_SPEED = 8.0
 ## HUD panels the arrows must not cover
 @export var hud_panels: Array[Control] = []
 
+var arrow_color = COLOR
+
 ## ship -> remaining time under attack
 var _attacked_ships = {}
 var _time = 0.0
@@ -117,5 +119,5 @@ func _draw_arrow(tip: Vector2, direction: Vector2, arrow_scale: float, alpha: fl
 	])
 	var outline = PackedVector2Array(points)
 	outline.append(tip)
-	draw_colored_polygon(points, Color(COLOR, alpha))
+	draw_colored_polygon(points, Color(arrow_color, alpha))
 	draw_polyline(outline, Color(OUTLINE_COLOR, alpha), 1.0)
