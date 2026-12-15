@@ -24,15 +24,22 @@ const ESTABLISHING_RANGE = 1800.0
 
 ## The pilot comes out of a small wormhole at the start of every sector
 const ARRIVAL_PORTAL_SCENE = preload("res://environment/wormhole/Wormhole.tscn")
-const ARRIVAL_PORTAL_SCALE = 0.3
+const ARRIVAL_PORTAL_SCALE = 0.22
 ## Where the portal opens, behind the pilot's starting spot
-const ARRIVAL_DISTANCE = 220.0
-const ARRIVAL_OPEN_DURATION = 0.6
-const ARRIVAL_EMERGE_DURATION = 0.9
-const ARRIVAL_CLOSE_DURATION = 0.8
-## Speed the pilot comes out at, then the ship stabilizes before the player takes over
-const ARRIVAL_EXIT_SPEED = 150.0
-const ARRIVAL_STABILIZE_DURATION = 0.4
+const ARRIVAL_DISTANCE = 260.0
+const ARRIVAL_OPEN_DURATION = 0.8
+## The pilot shoots out at full speed and slows down until the end of it
+const ARRIVAL_EMERGE_DURATION = 1.2
+const ARRIVAL_CLOSE_DURATION = 1.0
+## Coming out, the ship is a streak of light stretched along its way,
+## and takes its shape back as it slows down
+const ARRIVAL_STREAK_STRETCH = Vector2(2.6, 0.25)
+const ARRIVAL_STREAK_DURATION = 0.45
+const ARRIVAL_GLOW = 3.0
+const ARRIVAL_GLOW_DURATION = 0.8
+## Speed left at the end, then the ship stabilizes before the player takes over
+const ARRIVAL_EXIT_SPEED = 40.0
+const ARRIVAL_STABILIZE_DURATION = 0.3
 
 @export var worlds : Array[PackedScene] = []
 
@@ -123,6 +130,7 @@ func _prepare_arrival():
 	player.rotation = heading.angle()
 	player.sprites.scale = Vector2.ZERO
 	player.get_node("PlayerHUD").visible = false
+	player.get_node("Shield").modulate.a = 0.0
 
 ## A small wormhole opens behind the pilot's starting spot, the pilot shoots out of it
 ## and it closes. The player gets control back once out.
@@ -141,26 +149,33 @@ func _play_arrival():
 	world.add_child(portal)
 	portal.global_position = origin
 
-	var opening = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var opening = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	opening.tween_property(portal, "scale", Vector2.ONE * ARRIVAL_PORTAL_SCALE, ARRIVAL_OPEN_DURATION)
 	opening.tween_property(portal, "modulate:a", 1.0, ARRIVAL_OPEN_DURATION * 0.5)
 	await opening.finished
 
+	player.sprites.scale = ARRIVAL_STREAK_STRETCH
+	player.sprites.modulate = Color.WHITE * ARRIVAL_GLOW
 	var emerging = create_tween().set_parallel()
 	emerging.tween_property(player, "global_position", destination, ARRIVAL_EMERGE_DURATION) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	emerging.tween_property(player.sprites, "scale", Vector2.ONE, ARRIVAL_EMERGE_DURATION * 0.7) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await emerging.finished
-
-	# The wormhole closes behind the pilot, who keeps a bit of momentum
-	var closing = portal.create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	closing.tween_property(portal, "scale", Vector2.ZERO, ARRIVAL_CLOSE_DURATION)
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	emerging.tween_property(player.sprites, "scale", Vector2.ONE, ARRIVAL_STREAK_DURATION) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	emerging.tween_property(player.sprites, "modulate", Color.WHITE, ARRIVAL_GLOW_DURATION) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	# The wormhole starts closing as soon as the pilot is out
+	var closing = portal.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	closing.tween_interval(ARRIVAL_EMERGE_DURATION * 0.3)
+	closing.chain().tween_property(portal, "scale", Vector2.ZERO, ARRIVAL_CLOSE_DURATION)
 	closing.tween_property(portal, "modulate:a", 0.0, ARRIVAL_CLOSE_DURATION)
 	closing.chain().tween_callback(portal.queue_free)
+	await emerging.finished
+
+	# The pilot keeps a bit of momentum
 	player.freeze = false
 	player.linear_velocity = heading * ARRIVAL_EXIT_SPEED
 	player.get_node("PlayerHUD").visible = true
+	create_tween().tween_property(player.get_node("Shield"), "modulate:a", 1.0, 0.4)
 	# Brakes while the controls are off
 	await get_tree().create_timer(ARRIVAL_STABILIZE_DURATION, false).timeout
 	player.controls_enabled = true
