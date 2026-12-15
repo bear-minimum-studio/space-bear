@@ -83,10 +83,12 @@ curve = SubResource("Curve_s40q0")
 particle_flag_disable_z = true
 spread = 180.0
 gravity = Vector3(2.08165e-12, 2.08165e-12, 2.08165e-12)
-initial_velocity_min = 100.0
-initial_velocity_max = 100.0
+initial_velocity_min = 80.0
+initial_velocity_max = 260.0
 orbit_velocity_min = 0.0
 orbit_velocity_max = 0.0
+damping_min = 60.0
+damping_max = 120.0
 scale_min = 0.5
 scale_max = 2.0
 scale_curve = SubResource("CurveTexture_w27hm")
@@ -127,7 +129,7 @@ should_free_on_death = false
 
 [node name="MineralParticles" type="GPUParticles2D" parent="."]
 emitting = false
-amount = 10
+amount = 26
 process_material = SubResource("ParticleProcessMaterial_2yr4r")
 texture = ExtResource("6_3i4h0")
 one_shot = true
