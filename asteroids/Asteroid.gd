@@ -14,8 +14,13 @@ const IMPACT_MASK = 8
 ## Drifting asteroids that still threaten the fleet
 const DRIFTING_GROUP = "drifting-asteroids"
 
+const METEOR_EFFECT_SCRIPT = preload("res://asteroids/MeteorEffect.gd")
+## Drifting asteroids are tinted, so that they stand out from the harmless ones
+const DRIFTING_TINT = Color(1.0, 0.78, 0.72)
+
 var _drifting = false
 var _drift_origin = Vector2.ZERO
+var _meteor_effect: Node2D
 
 var sprites = [
 	{
@@ -58,6 +63,10 @@ func drift(velocity: Vector2):
 	_drifting = true
 	_drift_origin = global_position
 	add_to_group(DRIFTING_GROUP)
+	_meteor_effect = Node2D.new()
+	_meteor_effect.set_script(METEOR_EFFECT_SCRIPT)
+	add_child(_meteor_effect)
+	sprite.modulate = DRIFTING_TINT
 	linear_damp_mode = RigidBody2D.DAMP_MODE_REPLACE
 	linear_damp = 0.0
 	linear_velocity = velocity
@@ -109,3 +118,7 @@ func _remove_resources():
 	has_resources = false
 	self.remove_from_group("resources-deposit")
 	remove_from_group(DRIFTING_GROUP)
+	if is_instance_valid(_meteor_effect):
+		_meteor_effect.extinguish()
+		_meteor_effect = null
+		create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.4)
