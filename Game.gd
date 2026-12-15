@@ -151,7 +151,6 @@ func _play_arrival():
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	emerging.tween_property(player.sprites, "scale", Vector2.ONE, ARRIVAL_EMERGE_DURATION * 0.7) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	portal.pulse()
 	await emerging.finished
 
 	# The wormhole closes behind the pilot, who keeps a bit of momentum

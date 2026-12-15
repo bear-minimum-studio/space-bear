@@ -287,7 +287,6 @@ func _update_swallowing(delta: float):
 		if distance <= maxf(speed * delta, 12.0) or entry.time > SWALLOW_MAX_DURATION:
 			_swallowing.erase(entry)
 			ship.global_position = center
-			wormhole.pulse()
 			entry.on_swallowed.call()
 			continue
 		var direction = entry.velocity.normalized() if entry.velocity.length() > 1.0 else to_center / distance
