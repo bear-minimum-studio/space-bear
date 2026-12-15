@@ -16,6 +16,9 @@ enum Direction { AHEAD, BEHIND, LEFT, RIGHT }
 @export var distance = 1300.0
 ## Space between the enemies, side by side
 @export var spacing = 140.0
+## The enemies jump in through small wormholes instead of flying in from afar.
+## Keep the distance short, so that the player sees them come out.
+@export var warp_in = false
 
 @export_group("Drifting asteroids")
 ## Asteroids full of ore drifting toward the fleet's route, from the event's direction.

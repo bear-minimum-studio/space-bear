@@ -68,6 +68,10 @@ const HOLDING_MAX_RADIUS = 700.0
 ## How far ahead along its circle each ship aims, so that it never reaches its target
 const HOLDING_LEAD_DISTANCE = 150.0
 const HOLDING_RADIUS_META = "holding_radius"
+## Enemies jumping in come out one after the other
+const WARP_IN_STAGGER = 0.3
+## Their wormholes open on screen, at least this far from its edges, in screen proportion
+const WARP_IN_SCREEN_MARGIN = 0.25
 
 var _started = false
 var _next_event = 0
@@ -171,9 +175,40 @@ func _spawn_wave(event: SectorEvent):
 	for i in event.enemies.size():
 		var enemy = event.enemies[i].instantiate()
 		var offset = (i - (event.enemies.size() - 1) / 2.0) * event.spacing
+		var spawn_position = center + side * offset
+		if event.warp_in:
+			_warp_in_enemy(enemy, spawn_position, i * WARP_IN_STAGGER)
+			continue
 		$Enemies.add_child(enemy)
-		enemy.global_position = center + side * offset
+		enemy.global_position = spawn_position
 		enemy.rotation = (-direction).angle()
+
+## The enemy comes out of a small wormhole, headed for the fleet. It can't act
+## nor be hurt until it is out.
+func _warp_in_enemy(enemy: Node2D, destination: Vector2, delay: float):
+	if delay > 0.0:
+		await get_tree().create_timer(delay, false).timeout
+	if mother_ship == null:
+		enemy.queue_free()
+		return
+	# The wormhole opens on screen, so that the player sees the enemy come out
+	var origin = _clamp_on_screen(destination, WARP_IN_SCREEN_MARGIN)
+	var heading = (mother_ship.global_position - origin).normalized()
+	destination = origin + heading * WarpArrival.DISTANCE
+	enemy.process_mode = Node.PROCESS_MODE_DISABLED
+	$Enemies.add_child(enemy)
+	enemy.global_position = destination
+	enemy.rotation = heading.angle()
+	var ui = enemy.get_node("UI")
+	ui.visible = false
+	enemy.health_system.invulnerable = true
+
+	await WarpArrival.play(enemy, enemy, destination, self)
+	if not is_instance_valid(enemy):
+		return
+	enemy.process_mode = Node.PROCESS_MODE_INHERIT
+	enemy.health_system.invulnerable = false
+	ui.visible = true
 
 ## A cloud of asteroids drifting toward the route, timed to cross it right where the fleet will be
 func _spawn_drifting_asteroids(event: SectorEvent):
@@ -213,6 +248,11 @@ func _update_holding_pattern():
 		# aim along the tangent instead, pulled back toward the ship's circle
 		var aimed_radius = (radius + (radius - distance)) / cos(lead_angle)
 		ship.behavior.target_position = center + Vector2.from_angle(from_center.angle() + lead_angle) * aimed_radius
+
+func _clamp_on_screen(point: Vector2, margin: float) -> Vector2:
+	var half_size = get_viewport().get_visible_rect().size / camera.zoom / 2.0 * (1.0 - margin * 2.0)
+	var center = camera.get_screen_center_position()
+	return point.clamp(center - half_size, center + half_size)
 
 # --- Evacuation through the wormhole ---
 

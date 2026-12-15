@@ -47,7 +47,8 @@ static func play(ship: Node2D, visual: CanvasItem, destination: Vector2, parent:
 
 	visual.scale = visual_scale * STREAK_STRETCH
 	visual.modulate = Color.WHITE * GLOW
-	var emerging = ship.create_tween().set_parallel()
+	# Driven by the parent: the ship itself may be paused while it comes out
+	var emerging = parent.create_tween().set_parallel()
 	emerging.tween_property(ship, "global_position", destination, EMERGE_DURATION) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	emerging.tween_property(visual, "scale", visual_scale, STREAK_DURATION) \

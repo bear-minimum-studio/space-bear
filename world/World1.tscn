@@ -46,6 +46,16 @@ message = "Two more closing in on our left flank. Keep them off the civilians!"
 enemies = Array[PackedScene]([ExtResource("3_pwdcx"), ExtResource("3_pwdcx")])
 direction = 2
 
+[sub_resource type="Resource" id="SectorEvent_ambush"]
+script = ExtResource("5_event")
+at_progress = 0.65
+message = "Ships jumping in right on top of us! Pilot, take them out!"
+enemies = Array[PackedScene]([ExtResource("3_pwdcx"), ExtResource("3_pwdcx")])
+direction = 3
+distance = 550.0
+spacing = 260.0
+warp_in = true
+
 [sub_resource type="Resource" id="SectorEvent_evacuation"]
 script = ExtResource("5_event")
 message = "Bandits on our six! Keep them off the stragglers!"
@@ -57,7 +67,7 @@ objectives = Array[ExtResource("4_objective")]([SubResource("Objective_mine"), S
 keep_mission_visible = true
 intro_message = "Our scouts are stabilizing a rift ahead. Until then, mine those asteroids: we need ore to upgrade our ships."
 rift_opens_on_objectives = true
-events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_drift"), SubResource("SectorEvent_flank")])
+events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_drift"), SubResource("SectorEvent_flank"), SubResource("SectorEvent_ambush")])
 evacuation_wave = SubResource("SectorEvent_evacuation")
 
 [node name="Wormhole" parent="." index="1"]
