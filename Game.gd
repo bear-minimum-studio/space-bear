@@ -216,13 +216,6 @@ func _level_change():
 	new_world.start_sector()
 
 func _input(event):
-	if InputMode.is_controller():
-		if event is InputEventMouseMotion or event is InputEventKey:
-			InputMode.use_mouse()
-	if InputMode.is_mouse():
-		if event is InputEventJoypadButton or event is InputEventJoypadMotion:
-			InputMode.use_controller()
-	
 	if OS.is_debug_build() and event.is_action_pressed("debug1"):
 		_level_change()
 	

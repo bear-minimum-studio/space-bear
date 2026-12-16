@@ -21,3 +21,8 @@ func set_reason(defeat_reason: Reasons):
 		return
 	
 	reason.text = "Your ship got destroyed."
+
+## Space or a controller restart, on a touch screen it's the action button
+func _process(_delta):
+	if visible and InputMode.is_touch():
+		$Panel/CenterContainer/VBoxContainer/Label2.text = "Tap the button to restart..."

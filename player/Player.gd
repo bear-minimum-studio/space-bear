@@ -113,7 +113,7 @@ func _compensate_inertia(state):
 ## out of damping zone -> scale with angle of rotation
 func _rotation_damping(remainder_angle: float) -> float:
 	var angle = abs(remainder_angle)
-	if InputMode.is_controller() and (angle < rotation_dead_zone):
+	if InputMode.aims_with_stick() and (angle < rotation_dead_zone):
 		return 0
 	if angle < rotation_damping_zone:
 		return 1 - (rotation_damping_zone - angle) / rotation_damping_zone
@@ -124,7 +124,7 @@ func _torque():
 	if InputMode.is_mouse():
 		intensity = 1
 		current_direction = get_viewport().get_mouse_position() - get_global_transform_with_canvas().origin
-	elif InputMode.is_controller():
+	else:
 		var direction = Input.get_vector("look_left", "look_right", "look_up", "look_down")
 		intensity = direction.length()
 		if intensity > 0:

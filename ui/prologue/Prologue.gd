@@ -105,6 +105,7 @@ const PILOT_TURN_DAMPING = 13.0
 @onready var place_label: Label = %Place
 @onready var subtitle_label: Label = %Subtitle
 @onready var level_change = $CanvasLayer/LevelChange
+@onready var skip_hint: Label = $CanvasLayer/UI/TopBar/SkipHint
 
 ## Set when the prologue hands over to Game in the middle of the warp
 static var _warp_pending = false
@@ -169,6 +170,8 @@ func _ready():
 
 func _process(delta):
 	_time += delta
+	if InputMode.is_touch():
+		skip_hint.text = "Tap: next   Button: skip"
 	_fleet.position.x += _fleet_speed * delta
 
 	camera.position = camera.position.lerp(_camera_target.call(), 1.0 - exp(-CAMERA_FOLLOW_SPEED * delta))

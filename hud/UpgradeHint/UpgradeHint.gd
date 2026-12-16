@@ -7,6 +7,7 @@ extends Label
 
 const MOUSE_TEXT = "Hold right-click to upgrade"
 const CONTROLLER_TEXT = "Hold RB to upgrade"
+const TOUCH_TEXT = "Hold the upgrade button"
 const FADE_DURATION = 0.2
 ## Keeps the hint up when the selection briefly drops or switches ship
 const HIDE_DELAY = 0.5
@@ -37,7 +38,7 @@ func _process(delta):
 
 	if _has_target:
 		_time_without_target = 0.0
-		text = CONTROLLER_TEXT if InputMode.is_controller() else MOUSE_TEXT
+		text = _hint_text()
 		_fade(true)
 	else:
 		_time_without_target += delta
@@ -52,3 +53,8 @@ func _fade(show_hint: bool):
 		_fade_tween.kill()
 	_fade_tween = create_tween()
 	_fade_tween.tween_property(self, "modulate:a", 1.0 if show_hint else 0.0, FADE_DURATION)
+
+func _hint_text() -> String:
+	if InputMode.is_touch():
+		return TOUCH_TEXT
+	return CONTROLLER_TEXT if InputMode.is_controller() else MOUSE_TEXT
