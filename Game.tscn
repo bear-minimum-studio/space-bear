@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3 uid="uid://by2at5u64ytxh"]
+[gd_scene load_steps=30 format=3 uid="uid://by2at5u64ytxh"]
 
 [ext_resource type="Script" path="res://Game.gd" id="1_6gu75"]
 [ext_resource type="PackedScene" uid="uid://b7tutsec1ra8" path="res://world/World1.tscn" id="1_tutorial"]
@@ -28,6 +28,7 @@
 
 [ext_resource type="PackedScene" path="res://ui/title-card/TitleCard.tscn" id="23_titlecard"]
 [ext_resource type="PackedScene" path="res://hud/RadioMessage/RadioMessage.tscn" id="24_radio"]
+[ext_resource type="PackedScene" path="res://hud/WormholePrompt/WormholePrompt.tscn" id="25_wormholeprompt"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_minimap"]
 
@@ -149,6 +150,8 @@ hud_panels = [NodePath("../HUD/TopLeft"), NodePath("../HUD/BottomLeft"), NodePat
 [node name="UpgradeHint" parent="CanvasLayer" instance=ExtResource("22_upgradehint")]
 
 [node name="RadioMessage" parent="CanvasLayer" instance=ExtResource("24_radio")]
+
+[node name="WormholePrompt" parent="CanvasLayer" instance=ExtResource("25_wormholeprompt")]
 
 [node name="TitleCard" parent="CanvasLayer" instance=ExtResource("23_titlecard")]
 

@@ -118,6 +118,8 @@ func _prepare_arrival():
 	var player: Player = world.player
 	player.controls_enabled = false
 	player.freeze = true
+	# Invulnerable while it went through the wormhole
+	player.health_system.invulnerable = false
 	player.linear_velocity = Vector2.ZERO
 	# Flies through the fleet without bumping into it
 	player.get_node("CollisionShape2D").set_deferred("disabled", true)

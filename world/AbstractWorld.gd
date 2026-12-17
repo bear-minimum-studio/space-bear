@@ -46,7 +46,7 @@ class_name AbstractWorld
 ## Each wave comes once that share of the civilians is through, its progress from 0 to 1.
 ## The last ones are the safest to make big: few civilians are left to protect by then.
 @export var evacuation_horde: Array[SectorEvent] = []
-@export_multiline var mothership_jump_message = "Everyone is through. Mothership jumping, stay close, pilot!"
+@export_multiline var mothership_jump_message = "Everyone is through. Mothership jumping, follow us through, pilot!"
 
 ## Where the mothership waits during the evacuation, from the wormhole:
 ## back along the way it came, and to its side
@@ -58,6 +58,8 @@ const SWALLOW_ACCELERATION = 350.0
 const SWALLOW_MAX_SPEED = 900.0
 const SWALLOW_TURN_RATE = 6.0
 const SWALLOW_MIN_SCALE = 0.05
+## How long the pilot takes to be sucked into the wormhole
+const PILOT_SWALLOW_DURATION = 0.9
 const SWALLOW_MAX_DURATION = 2.5
 ## Enemy waves never show up closer to the wormhole than this, along the route
 const MIN_SPAWN_DISTANCE_BEFORE_WORMHOLE = 400.0
@@ -84,6 +86,9 @@ var _evacuating_civilians = 0
 ## Waves of the evacuation horde still to come, in order
 var _horde: Array[SectorEvent] = []
 var _mothership_jumping = false
+## The fleet is through, the sector ends once the pilot is
+var _waiting_for_pilot = false
+var _pilot_jumping = false
 var _rift_appeared = false
 ## Direction of the sector's route, from the mothership's start to the wormhole.
 ## Waves come from directions relative to it, so they make sense even when
@@ -110,6 +115,7 @@ func _ready():
 	_progress_events.sort_custom(func(a, b): return a.at_progress < b.at_progress)
 	Events.objective_step_shown.connect(_on_objective_step_shown)
 	wormhole.ship_entered.connect(_on_ship_entered_wormhole)
+	Events.player_reached_wormhole.connect(_on_player_reached_wormhole)
 
 ## Called by Game once the sector is on screen and the player has control
 func start_sector():
@@ -309,12 +315,41 @@ func _on_ship_entered_wormhole(ship: Node2D):
 		return
 	if ship is MotherShip:
 		if _mothership_jumping:
-			_swallow(ship, func(): Events.convoy_reached_wormhole.emit())
+			_swallow(ship, _on_mothership_through)
 	elif ship is AbstractCivilianShip and ship.is_in_group("flock"):
 		_swallow(ship, func():
 			ship.park_after_jump()
 			_trigger_horde()
 			_check_evacuation_done())
+
+## The last of the fleet is through: the pilot goes last
+func _on_mothership_through():
+	_waiting_for_pilot = true
+	Events.pilot_must_jump.emit()
+	# Already in the wormhole: it will not enter it again
+	if wormhole.overlaps_body(player):
+		_swallow_pilot()
+
+func _on_player_reached_wormhole():
+	if _waiting_for_pilot:
+		_swallow_pilot()
+
+## The pilot is sucked in like the fleet, then the sector ends
+func _swallow_pilot():
+	if _pilot_jumping:
+		return
+	_pilot_jumping = true
+	Events.pilot_jumping.emit()
+	player.controls_enabled = false
+	player.freeze = true
+	player.health_system.invulnerable = true
+	player.get_node("CollisionShape2D").set_deferred("disabled", true)
+	var center = wormhole.global_position
+	var tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tween.tween_property(player, "global_position", center, PILOT_SWALLOW_DURATION)
+	tween.tween_property(player, "rotation", player.rotation + TAU, PILOT_SWALLOW_DURATION)
+	tween.tween_property(player.sprites, "scale", Vector2.ONE * SWALLOW_MIN_SCALE, PILOT_SWALLOW_DURATION)
+	tween.chain().tween_callback(Events.convoy_reached_wormhole.emit)
 
 ## Sends the horde's waves whose share of the civilians is through
 func _trigger_horde():

@@ -10,6 +10,10 @@ signal ship_hurt
 signal game_ready
 signal convoy_reached_wormhole
 signal player_reached_wormhole
+## The whole fleet is through the wormhole: the pilot must fly into it to leave the sector
+signal pilot_must_jump
+## The pilot is going through the wormhole
+signal pilot_jumping
 signal game_over
 signal restart
 signal mothership_advance
