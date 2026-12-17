@@ -1,7 +1,6 @@
-[gd_scene load_steps=6 format=3 uid="uid://cgjq1jul4iip3"]
+[gd_scene load_steps=5 format=3 uid="uid://cgjq1jul4iip3"]
 
 [ext_resource type="PackedScene" uid="uid://cxxrm5lvp7lfs" path="res://npc/enemies/AbstractEnemy.tscn" id="1_vfgof"]
-[ext_resource type="Script" path="res://npc/enemies/Enemy.gd" id="2_56xao"]
 [ext_resource type="PackedScene" uid="uid://cd5agnegfannm" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.tscn" id="3_1eig1"]
 [ext_resource type="PackedScene" uid="uid://cwbvuhuqg5ceb" path="res://npc/ship-behaviors/AutoTargetShipBehavior.tscn" id="3_2pc3l"]
 
@@ -9,7 +8,6 @@
 radius = 35.0
 
 [node name="Enemy" instance=ExtResource("1_vfgof")]
-script = ExtResource("2_56xao")
 proximity_ratio = 0.7
 explosion_scale = 2.0
 default_behavior_scene = ExtResource("3_2pc3l")
