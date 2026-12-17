@@ -33,3 +33,11 @@ enum Direction { AHEAD, BEHIND, LEFT, RIGHT }
 @export var asteroid_speed = 70.0
 ## How spread out the drifting asteroids are, along the fleet's route
 @export var asteroid_spread = 500.0
+## Size of the rocks: small ones make a rain, with less ore and lighter impacts
+@export_range(0.2, 1.5, 0.05) var asteroid_scale = 1.0
+## Where along the convoy the asteroids are aimed, from its head (0) to its tail (1):
+## the middle rather than the head, where the turret ships of the rearguard can help
+@export_range(0.0, 1.0, 0.05) var asteroid_aim_along_fleet = 0.75
+## How far from the route the asteroids start, instead of the event's distance:
+## far enough to leave time to intercept them
+@export var asteroid_distance = 1900.0

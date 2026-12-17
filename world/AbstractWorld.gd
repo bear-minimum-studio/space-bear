@@ -264,17 +264,26 @@ func _spawn_drifting_asteroids(event: SectorEvent):
 		return
 
 	var direction = _event_direction(event)
-	var travel_time = event.distance / event.asteroid_speed
-	var meeting_point = _before_wormhole(mother_ship.global_position + _route_heading * mother_ship.speed * travel_time)
-	var center = meeting_point + direction * event.distance
+	var travel_time = event.asteroid_distance / event.asteroid_speed
+	var meeting_point = _before_wormhole(mother_ship.global_position + _route_heading * mother_ship.speed * travel_time) \
+		- _route_heading * _convoy_length() * event.asteroid_aim_along_fleet
+	var center = meeting_point + direction * event.asteroid_distance
 	for i in event.drifting_asteroids:
 		var asteroid = ASTEROID_SCENE.instantiate()
+		asteroid.resize(event.asteroid_scale)
 		var along_route = (i - (event.drifting_asteroids - 1) / 2.0) / maxf(event.drifting_asteroids - 1, 1) * event.asteroid_spread
 		# Staggered, so that they don't arrive as a wall
-		var behind = randf_range(0.0, event.distance * 0.35)
+		var behind = randf_range(0.0, event.asteroid_distance * 0.35)
 		$Asteroids.add_child(asteroid)
 		asteroid.global_position = center + _route_heading * along_route + direction * behind
 		asteroid.drift(-direction * event.asteroid_speed * randf_range(0.85, 1.15))
+
+## How far the last civilian trails behind the mothership, along the route
+func _convoy_length() -> float:
+	var length = 0.0
+	for ship in _civilians():
+		length = maxf(length, (mother_ship.global_position - ship.global_position).dot(_route_heading))
+	return length
 
 func _clamp_on_screen(point: Vector2, margin: float) -> Vector2:
 	var half_size = get_viewport().get_visible_rect().size / camera.zoom / 2.0 * (1.0 - margin * 2.0)
