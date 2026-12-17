@@ -1,0 +1,69 @@
+extends TestCase
+
+## The fleet the ships live in during a test
+var fleet: Node2D
+var upgraded: Array = []
+
+func before_each():
+	FlockResources.reset()
+	upgraded = []
+	fleet = Node2D.new()
+	add_child(fleet)
+	Events.ship_upgraded.connect(_on_ship_upgraded)
+
+func after_each():
+	Events.ship_upgraded.disconnect(_on_ship_upgraded)
+	fleet.free()
+	FlockResources.reset()
+
+func _on_ship_upgraded(ship):
+	upgraded.append(ship)
+
+func _spawn(scene_path: String) -> AbstractCivilianShip:
+	var ship: AbstractCivilianShip = load(scene_path).instantiate()
+	ship.position = Vector2(120, -40)
+	ship.rotation = 0.7
+	fleet.add_child(ship)
+	return ship
+
+func _first_upgrade(model: ShipCatalog.ShipModels) -> ShipCatalogResourceElement:
+	return Helpers.find_in_array(ShipCatalog.catalog.ships, func(e): return e.ship_model == model)
+
+func test_upgrade_replaces_the_ship_in_place():
+	var ship = _spawn("res://npc/civilians/CivilianShip.tscn")
+	var behavior = ship.behavior
+	ship.set_meta(AbstractCivilianShip.FORMATION_OFFSET_META, Vector2(-80, 30))
+
+	ship.upgrade(_first_upgrade(ShipCatalog.ShipModels.SMALL_TURRET))
+
+	assert_eq(upgraded.size(), 1)
+	var new_ship: AbstractCivilianShip = upgraded[0]
+	# Checked before the ships move again
+	assert_eq(new_ship.global_position, Vector2(120, -40))
+	assert_almost_eq(new_ship.global_rotation, 0.7)
+	await next_frame()
+	assert_false(is_instance_valid(ship), "the old ship is gone")
+	assert_eq(new_ship.get_parent(), fleet)
+	assert_eq(new_ship.ship_model, ShipCatalog.ShipModels.SMALL_TURRET)
+	assert_eq(new_ship.behavior, behavior, "the new ship keeps flying with the fleet")
+	assert_eq(new_ship.get_meta(AbstractCivilianShip.FORMATION_OFFSET_META), Vector2(-80, 30),
+		"the new ship keeps its place in the formation")
+
+func test_upgrade_keeps_a_boosted_ship_boosted():
+	var ship = _spawn("res://npc/civilians/CivilianShip.tscn")
+	ship.boost_speed(3.0)
+	ship.upgrade(_first_upgrade(ShipCatalog.ShipModels.SMALL_TURRET))
+	await next_frame()
+	var new_ship: AbstractCivilianShip = upgraded[0]
+	var cruise_speed = new_ship.get_meta(AbstractCivilianShip.CRUISE_SPEED_META)
+	assert_almost_eq(new_ship.speed, cruise_speed * 3.0)
+	new_ship.reset_speed()
+	assert_almost_eq(new_ship.speed, cruise_speed)
+
+## The wheel uses the scene of the ship to find which upgrades come next
+func test_an_upgraded_ship_is_offered_its_own_upgrades():
+	var ship = _spawn("res://npc/civilians/CivilianShip.tscn")
+	var turret = _first_upgrade(ShipCatalog.ShipModels.SMALL_TURRET)
+	ship.upgrade(turret)
+	await next_frame()
+	assert_eq(ShipCatalog.find_ship_in_tree(upgraded[0]).upgrades, turret.upgrades)
