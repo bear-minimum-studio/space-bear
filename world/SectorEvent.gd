@@ -20,6 +20,8 @@ enum Direction { AHEAD, BEHIND, LEFT, RIGHT }
 @export var distance = 1300.0
 ## Space between the enemies, side by side
 @export var spacing = 140.0
+## How far each enemy may be from its place in the line, at random, so that a horde looks like one
+@export var scatter = 0.0
 ## The enemies jump in through small wormholes instead of flying in from afar.
 ## Keep the distance short, so that the player sees them come out.
 @export var warp_in = false

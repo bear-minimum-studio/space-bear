@@ -43,6 +43,9 @@ class_name AbstractWorld
 @export_multiline var evacuation_message = "All civilians, through the rift! Pilot, cover them until the last one is through."
 ## Enemies attacking while the civilians go through. Its progress is not used.
 @export var evacuation_wave: SectorEvent
+## More waves while the civilians go through, each one its delay after the evacuation starts:
+## a horde of small enemies coming from everywhere. Their progress is not used.
+@export var evacuation_horde: Array[SectorEvent] = []
 @export_multiline var mothership_jump_message = "Everyone is through. Mothership jumping, stay close, pilot!"
 
 ## Where the mothership waits during the evacuation, from the wormhole:
@@ -66,9 +69,6 @@ const FORMATION_OFFSET_META = AbstractCivilianShip.FORMATION_OFFSET_META
 const ASTEROID_SCENE = preload("res://asteroids/Asteroid.tscn")
 ## Until the rift opens, the fleet heads for a point that far along its route, that it never reaches
 const CRUISE_DISTANCE = 100000.0
-## Share of the progress bar filled by the objectives, before the rift opens.
-## The approach to the rift fills the rest.
-const OBJECTIVES_PROGRESS_SHARE = 0.8
 ## Enemies jumping in come out one after the other
 const WARP_IN_STAGGER = 0.3
 ## Their wormholes open on screen, at least this far from its edges, in screen proportion
@@ -80,7 +80,6 @@ var _next_event = 0
 var _progress_events: Array[SectorEvent] = []
 var _evacuating = false
 var _mothership_jumping = false
-var _objectives_progress = 0.0
 var _rift_appeared = false
 ## Direction of the sector's route, from the mothership's start to the wormhole.
 ## Waves come from directions relative to it, so they make sense even when
@@ -101,7 +100,6 @@ func _ready():
 		get_tree().call_group("flock", "set_convoy_path",
 			mother_ship.global_position + _route_heading * CRUISE_DISTANCE, mother_ship.global_position)
 		Events.sector_objectives_completed.connect(_on_objectives_completed)
-		Events.objectives_progress.connect(func(progress): _objectives_progress = progress)
 	else:
 		get_tree().call_group("flock", "set_convoy_path", wormhole.global_position, mother_ship.global_position)
 	_progress_events.assign(events.filter(func(event): return event.after_step < 0))
@@ -130,14 +128,6 @@ func _on_objectives_completed():
 	wormhole.visible = true
 	wormhole.open()
 
-## Fills the progress bar with the objectives, then with the approach to the rift once it is open
-func _get_progress() -> float:
-	if not rift_appears_on_objectives:
-		return _get_wormhole_percentage()
-	if not _rift_appeared:
-		return _objectives_progress * OBJECTIVES_PROGRESS_SHARE
-	return OBJECTIVES_PROGRESS_SHARE + clampf(_get_wormhole_percentage(), 0.0, 1.0) * (1.0 - OBJECTIVES_PROGRESS_SHARE)
-
 ## Events waiting for an objective step go off a while after it shows up, unless the sector is over by then
 func _on_objective_step_shown(step: int):
 	for event in events:
@@ -163,7 +153,9 @@ func _get_wormhole_percentage():
 
 func _physics_process(delta):
 	_update_swallowing(delta)
-	Events.mothership_advance.emit(_get_progress())
+	# No progress to show when the rift opens on objectives: the HUD hides it
+	if not rift_appears_on_objectives:
+		Events.mothership_advance.emit(_get_wormhole_percentage())
 	if _started:
 		if not rift_appears_on_objectives:
 			_trigger_events(_get_wormhole_percentage())
@@ -211,7 +203,7 @@ func _spawn_wave(event: SectorEvent):
 	for i in event.enemies.size():
 		var enemy = event.enemies[i].instantiate()
 		var offset = (i - (event.enemies.size() - 1) / 2.0) * event.spacing
-		var spawn_position = center + side * offset
+		var spawn_position = center + side * offset + Vector2.from_angle(randf() * TAU) * randf() * event.scatter
 		if event.warp_in:
 			_warp_in_enemy(enemy, spawn_position, i * WARP_IN_STAGGER)
 			continue
@@ -287,6 +279,10 @@ func _start_evacuation():
 		if evacuation_wave.message != "":
 			Events.radio_message.emit(evacuation_wave.message)
 		_spawn_wave(evacuation_wave)
+	for event in evacuation_horde:
+		get_tree().create_timer(event.delay, false).timeout.connect(func():
+			if is_inside_tree() and not _mothership_jumping:
+				_trigger_event(event))
 
 	var heading = (wormhole.global_position - mother_ship.global_position).normalized()
 	mother_ship.behavior.target_position = wormhole.global_position \

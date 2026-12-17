@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://bu7nycnekir1f" path="res://hud/HealthHUD.tscn" id="2_7pate"]
 [ext_resource type="PackedScene" uid="uid://cgkkbhp6eam8m" path="res://world/World3.tscn" id="2_i7yh8"]
 [ext_resource type="PackedScene" uid="uid://d2r8gk2at0gdw" path="res://world/World4.tscn" id="3_eor2y"]
-[ext_resource type="PackedScene" uid="uid://d16posr0pgyus" path="res://world/World5.tscn" id="4_8ycno"]
+[ext_resource type="PackedScene" uid="uid://dl8n2awvl8hkn" path="res://world/World5.tscn" id="4_8ycno"]
 [ext_resource type="PackedScene" uid="uid://y06kauv13cvq" path="res://hud/CiviliansLeft.tscn" id="5_5vxw4"]
 [ext_resource type="PackedScene" uid="uid://upooccvpprh4" path="res://hud/SectorInfo/SectorInfo.tscn" id="6_ixfnp"]
 [ext_resource type="PackedScene" uid="uid://dsmalws6v4e8y" path="res://ui/game-over/GameOver.tscn" id="8_rpob0"]

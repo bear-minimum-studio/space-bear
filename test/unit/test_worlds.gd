@@ -25,6 +25,7 @@ func test_sector_events_are_valid():
 		var sector = world_scene.resource_path.get_file()
 		for event in world.events:
 			assert_true(event.at_progress >= 0.0 and event.at_progress <= 1.0, "%s: event outside the route" % sector)
+		for event in world.events + world.evacuation_horde:
 			for enemy in event.enemies:
 				assert_not_null(enemy, "%s: an event spawns an empty enemy" % sector)
 		for objective in world.objectives:

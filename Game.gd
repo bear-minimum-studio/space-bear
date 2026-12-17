@@ -7,6 +7,7 @@ extends Node2D
 @onready var level_change = $CanvasLayer/LevelChange
 @onready var sector_info = $CanvasLayer/HUD/TopMiddle/SectorInfo
 @onready var title_card = $CanvasLayer/TitleCard
+@onready var fleet_progression = $CanvasLayer/HUD/TopRight/FleetProgression
 ## Hidden during the establishing shot, so that it looks like a movie
 @onready var gameplay_ui: Array[CanvasItem] = [$CanvasLayer/HUD, $CanvasLayer/UpgradeHint]
 
@@ -56,6 +57,8 @@ func _ready():
 	Events.convoy_reached_wormhole.connect(_on_convoy_reached_wormhole)
 
 	sector_info.set_sector_number(current_world + 1)
+	# Progress toward the wormhole only matters when there is one to reach
+	fleet_progression.visible = not world.rift_appears_on_objectives
 	if Prologue.consume_pending_warp():
 		await _arrive_from_prologue()
 	else:
@@ -232,6 +235,8 @@ func _level_change():
 	world = new_world
 	_prepare_arrival()
 	sector_info.set_sector_number(current_world + 1)
+	# Progress toward the wormhole only matters when there is one to reach
+	fleet_progression.visible = not world.rift_appears_on_objectives
 
 	await _reveal_arrival()
 

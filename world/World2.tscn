@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://cf8tccabdttce" path="res://world/objectives/Objective.gd" id="4_objective"]
 [ext_resource type="Script" uid="uid://dvnb6b32id4xe" path="res://world/SectorEvent.gd" id="5_event"]
 [ext_resource type="PackedScene" uid="uid://dhhcyl4sosjuq" path="res://asteroids/Asteroid.tscn" id="6_asteroid"]
+[ext_resource type="PackedScene" uid="uid://b5wrmenemy8sq" path="res://npc/enemies/SwarmEnemy.tscn" id="7_swarm"]
 
 [sub_resource type="Resource" id="Objective_prepare"]
 script = ExtResource("4_objective")
@@ -73,6 +74,64 @@ message = "Bandits on our six! Keep them off the stragglers!"
 enemies = Array[PackedScene]([ExtResource("3_pwdcx"), ExtResource("3_pwdcx")])
 direction = 1
 
+[sub_resource type="Resource" id="SectorEvent_horde1"]
+script = ExtResource("5_event")
+delay = 3.0
+message = "A swarm closing in from starboard!"
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+direction = 3
+distance = 1000.0
+spacing = 70.0
+scatter = 60.0
+
+[sub_resource type="Resource" id="SectorEvent_horde2"]
+script = ExtResource("5_event")
+delay = 7.0
+message = "[Civilian] They're all over us!"
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+direction = 2
+distance = 1000.0
+spacing = 70.0
+scatter = 60.0
+
+[sub_resource type="Resource" id="SectorEvent_horde3"]
+script = ExtResource("5_event")
+delay = 11.0
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+direction = 1
+distance = 1000.0
+spacing = 70.0
+scatter = 60.0
+
+[sub_resource type="Resource" id="SectorEvent_horde4"]
+script = ExtResource("5_event")
+delay = 15.0
+message = "They're jumping in right in the middle of the convoy!"
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+distance = 550.0
+spacing = 70.0
+scatter = 60.0
+warp_in = true
+
+[sub_resource type="Resource" id="SectorEvent_horde5"]
+script = ExtResource("5_event")
+delay = 19.0
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+direction = 2
+distance = 1000.0
+spacing = 70.0
+scatter = 60.0
+
+[sub_resource type="Resource" id="SectorEvent_horde6"]
+script = ExtResource("5_event")
+delay = 23.0
+message = "[Civilian] Go, go, go!"
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+direction = 3
+distance = 1000.0
+spacing = 70.0
+scatter = 60.0
+
 [node name="World" unique_id=1916299979 instance=ExtResource("1_i5l10")]
 objectives = Array[ExtResource("4_objective")]([SubResource("Objective_prepare"), SubResource("Objective_mine"), SubResource("Objective_enemy")])
 keep_mission_visible = true
@@ -83,6 +142,7 @@ intro_message = "Phew... We're out of that mess. All ships, report in.
 rift_appears_on_objectives = true
 events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_drift"), SubResource("SectorEvent_flank"), SubResource("SectorEvent_ambush")])
 evacuation_wave = SubResource("SectorEvent_evacuation")
+evacuation_horde = Array[ExtResource("5_event")]([SubResource("SectorEvent_horde1"), SubResource("SectorEvent_horde2"), SubResource("SectorEvent_horde3"), SubResource("SectorEvent_horde4"), SubResource("SectorEvent_horde5"), SubResource("SectorEvent_horde6")])
 
 [node name="Wormhole" parent="." index="1"]
 position = Vector2(3110, -2110)

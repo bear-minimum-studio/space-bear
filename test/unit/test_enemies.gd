@@ -4,6 +4,7 @@ const ENEMIES = {
 	"res://npc/enemies/BaseEnemy.tscn": 0.7,
 	"res://npc/enemies/Enemy.tscn": 0.7,
 	"res://npc/enemies/VultureEnemy.tscn": 1.35,
+	"res://npc/enemies/SwarmEnemy.tscn": 0.7,
 }
 
 var _world: Node2D

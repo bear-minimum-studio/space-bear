@@ -51,7 +51,6 @@ func show_sector_objectives(world: AbstractWorld):
 		var row = OBJECTIVE_ROW_SCENE.instantiate()
 		row.setup(objective)
 		row.completed.connect(_on_objective_completed)
-		row.progressed.connect(_on_objective_progressed)
 		row.visible = false
 		objectives_list.add_child(row)
 		_rows.append(row)
@@ -92,16 +91,6 @@ func _reveal_next_step(generation: int):
 	_revealing = false
 	# Done before it even showed up
 	_on_objective_completed()
-
-func _on_objective_progressed():
-	var tracked_rows = _rows.filter(func(row): return row.objective.type != Objective.Type.NONE)
-	var done = 0.0
-	var total = 0.0
-	for row in tracked_rows:
-		done += mini(row.progress, row.objective.target_count)
-		total += row.objective.target_count
-	if total > 0.0:
-		Events.objectives_progress.emit(done / total)
 
 func _is_step_done(step: Array) -> bool:
 	return step.all(func(row): return row.objective.type == Objective.Type.NONE or row.is_completed)
