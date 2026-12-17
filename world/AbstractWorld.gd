@@ -43,8 +43,9 @@ class_name AbstractWorld
 @export_multiline var evacuation_message = "All civilians, through the rift! Pilot, cover them until the last one is through."
 ## Enemies attacking while the civilians go through. Its progress is not used.
 @export var evacuation_wave: SectorEvent
-## More waves while the civilians go through, each one its delay after the evacuation starts:
-## a horde of small enemies coming from everywhere. Their progress is not used.
+## More waves while the civilians go through: a horde of small enemies coming from everywhere.
+## Each wave comes once that share of the civilians is through, its progress from 0 to 1.
+## The last ones are the safest to make big: few civilians are left to protect by then.
 @export var evacuation_horde: Array[SectorEvent] = []
 @export_multiline var mothership_jump_message = "Everyone is through. Mothership jumping, stay close, pilot!"
 
@@ -79,6 +80,10 @@ var _next_event = 0
 ## Events triggered by the fleet's progress, in order
 var _progress_events: Array[SectorEvent] = []
 var _evacuating = false
+## Civilians when the evacuation started
+var _evacuating_civilians = 0
+## Waves of the evacuation horde still to come, in order
+var _horde: Array[SectorEvent] = []
 var _mothership_jumping = false
 var _rift_appeared = false
 ## Direction of the sector's route, from the mothership's start to the wormhole.
@@ -279,10 +284,10 @@ func _start_evacuation():
 		if evacuation_wave.message != "":
 			Events.radio_message.emit(evacuation_wave.message)
 		_spawn_wave(evacuation_wave)
-	for event in evacuation_horde:
-		get_tree().create_timer(event.delay, false).timeout.connect(func():
-			if is_inside_tree() and not _mothership_jumping:
-				_trigger_event(event))
+	_evacuating_civilians = _civilians().size()
+	_horde.assign(evacuation_horde)
+	_horde.sort_custom(func(a, b): return a.at_progress < b.at_progress)
+	_trigger_horde()
 
 	var heading = (wormhole.global_position - mother_ship.global_position).normalized()
 	mother_ship.behavior.target_position = wormhole.global_position \
@@ -302,7 +307,16 @@ func _on_ship_entered_wormhole(ship: Node2D):
 	elif ship is AbstractCivilianShip and ship.is_in_group("flock"):
 		_swallow(ship, func():
 			ship.park_after_jump()
+			_trigger_horde()
 			_check_evacuation_done())
+
+## Sends the horde's waves whose share of the civilians is through
+func _trigger_horde():
+	if _mothership_jumping or _evacuating_civilians == 0:
+		return
+	var through = 1.0 - float(_civilians().size()) / _evacuating_civilians
+	while not _horde.is_empty() and through >= _horde[0].at_progress:
+		_trigger_event(_horde.pop_front())
 
 func _check_evacuation_done():
 	if not _evacuating or _mothership_jumping or not _civilians().is_empty():

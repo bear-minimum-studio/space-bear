@@ -47,47 +47,45 @@ distance = 900.0
 
 [sub_resource type="Resource" id="SectorEvent_evacuation"]
 script = ExtResource("5_event")
-message = "More of them, right on our tail!
+message = "Hostiles incoming!
 
 Keep calm and keep moving! Pilot, hold them off until the last ship is through!"
-enemies = Array[PackedScene]([ExtResource("3_enemy"), ExtResource("3_enemy")])
-direction = 1
-distance = 1100.0
-spacing = 300.0
 
 [sub_resource type="Resource" id="SectorEvent_horde1"]
 script = ExtResource("5_event")
-delay = 3.0
-message = "Contacts on our left! A whole swarm of them!"
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+at_progress = 0.1
+message = "A few small ones on our left! Keep them busy, pilot!"
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 2
-distance = 1000.0
+distance = 900.0
 spacing = 70.0
 scatter = 60.0
 
 [sub_resource type="Resource" id="SectorEvent_horde2"]
 script = ExtResource("5_event")
-delay = 7.0
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+at_progress = 0.4
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 3
-distance = 1000.0
+distance = 900.0
 spacing = 70.0
 scatter = 60.0
 
 [sub_resource type="Resource" id="SectorEvent_horde3"]
 script = ExtResource("5_event")
-delay = 11.0
-message = "[Civilian] There's more of them! They're everywhere!"
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+at_progress = 0.75
+message = "[Civilian] A whole swarm behind us! They're everywhere!"
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 1
-distance = 1000.0
+distance = 700.0
 spacing = 70.0
 scatter = 60.0
 
 [sub_resource type="Resource" id="SectorEvent_horde4"]
 script = ExtResource("5_event")
-delay = 15.0
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+at_progress = 0.85
+message = "[Civilian] Go, go, go! Get us out of here!"
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+direction = 2
 distance = 550.0
 spacing = 70.0
 scatter = 60.0
@@ -95,22 +93,22 @@ warp_in = true
 
 [sub_resource type="Resource" id="SectorEvent_horde5"]
 script = ExtResource("5_event")
-delay = 19.0
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
-direction = 2
-distance = 1000.0
+at_progress = 0.9
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+direction = 3
+distance = 700.0
 spacing = 70.0
 scatter = 60.0
 
 [sub_resource type="Resource" id="SectorEvent_horde6"]
 script = ExtResource("5_event")
-delay = 23.0
-message = "[Civilian] Hurry up, hurry up!"
+at_progress = 0.95
+message = "Last ones through! Pilot, get to the rift!"
 enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
-direction = 3
-distance = 1000.0
+distance = 550.0
 spacing = 70.0
 scatter = 60.0
+warp_in = true
 
 [node name="World" instance=ExtResource("1_world")]
 objectives = Array[ExtResource("4_objective")]([SubResource("Objective_mine"), SubResource("Objective_upgrade"), SubResource("Objective_enemies")])

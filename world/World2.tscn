@@ -76,9 +76,9 @@ direction = 1
 
 [sub_resource type="Resource" id="SectorEvent_horde1"]
 script = ExtResource("5_event")
-delay = 3.0
+at_progress = 0.0
 message = "A swarm closing in from starboard!"
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 3
 distance = 1000.0
 spacing = 70.0
@@ -86,9 +86,8 @@ scatter = 60.0
 
 [sub_resource type="Resource" id="SectorEvent_horde2"]
 script = ExtResource("5_event")
-delay = 7.0
-message = "[Civilian] They're all over us!"
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+at_progress = 0.25
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 2
 distance = 1000.0
 spacing = 70.0
@@ -96,18 +95,19 @@ scatter = 60.0
 
 [sub_resource type="Resource" id="SectorEvent_horde3"]
 script = ExtResource("5_event")
-delay = 11.0
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+at_progress = 0.5
+message = "[Civilian] They're all over us!"
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 1
-distance = 1000.0
+distance = 900.0
 spacing = 70.0
 scatter = 60.0
 
 [sub_resource type="Resource" id="SectorEvent_horde4"]
 script = ExtResource("5_event")
-delay = 15.0
+at_progress = 0.75
 message = "They're jumping in right in the middle of the convoy!"
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 distance = 550.0
 spacing = 70.0
 scatter = 60.0
@@ -115,20 +115,20 @@ warp_in = true
 
 [sub_resource type="Resource" id="SectorEvent_horde5"]
 script = ExtResource("5_event")
-delay = 19.0
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+at_progress = 0.85
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 2
-distance = 1000.0
+distance = 700.0
 spacing = 70.0
 scatter = 60.0
 
 [sub_resource type="Resource" id="SectorEvent_horde6"]
 script = ExtResource("5_event")
-delay = 23.0
+at_progress = 0.9
 message = "[Civilian] Go, go, go!"
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 3
-distance = 1000.0
+distance = 700.0
 spacing = 70.0
 scatter = 60.0
 
