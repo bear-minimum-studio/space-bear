@@ -54,3 +54,14 @@ func test_the_fleet_and_the_player_move_to_the_next_sector():
 		assert_eq(ships[i].get_parent(), new_world.flock)
 		var offset = ships[i].global_position - mother_ship.global_position
 		assert_true(offset.distance_to(formation[i]) < 5.0, "ship %d keeps its place in the formation" % i)
+
+## The next sector comes with its own empty fleet and pilot: they are replaced, not kept aside
+func test_the_next_sector_leaves_no_fleet_or_pilot_behind():
+	await game._level_change()
+	await next_frame()
+	var left_behind = Node.get_orphan_node_ids() \
+		.map(func(id): return instance_from_id(id)) \
+		.filter(func(node): return node is Player or (node != null and node.name == "Flock"))
+	assert_eq(left_behind.size(), 0, "orphan nodes %s" % [left_behind])
+	for node in left_behind:
+		node.free()
