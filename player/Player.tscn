@@ -23,7 +23,6 @@
 [ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://helpers/hurt-animation/HurtAnimation.tscn" id="12_uwy2g"]
 [ext_resource type="PackedScene" uid="uid://ba06loe142qwy" path="res://player/SelectionZone.tscn" id="13_n8rio"]
 [ext_resource type="PackedScene" uid="uid://dvf582hv62snf" path="res://weapons/turrets/bullet-turrets/BulletTurret.tscn" id="14_0m4ls"]
-[ext_resource type="PackedScene" uid="uid://g2uw1el2x1ea" path="res://hud/radar/PlayerRadar.tscn" id="14_fhr4g"]
 [ext_resource type="Texture2D" uid="uid://837ubqfblgba" path="res://player/damage/vaisseau_joueur_degats1-1.png" id="15_mwcnb"]
 [ext_resource type="Script" uid="uid://5fr8s3dpelas" path="res://player/damage/DamageSprites.gd" id="15_yty34"]
 [ext_resource type="Texture2D" uid="uid://cpri2qtaygvjt" path="res://player/damage/vaisseau_joueur_degats1-2.png" id="16_51tfr"]
@@ -196,10 +195,6 @@ health_system = NodePath("../../HealthSystem")
 [node name="UnderAttack" parent="PlayerHUD" unique_id=23007679 instance=ExtResource("17_umsx8")]
 offset_top = -64.0
 offset_bottom = -64.0
-
-[node name="PlayerRadarResources" parent="PlayerHUD" unique_id=177345389 instance=ExtResource("14_fhr4g")]
-modulate = Color(0.588235, 0.654902, 0.917647, 0.47451)
-radar_type = 1
 
 [node name="Shield" parent="." unique_id=402556927 instance=ExtResource("26_ou017")]
 max_health = 40
