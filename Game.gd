@@ -48,7 +48,6 @@ func _ready():
 	_update_text(_civilians_at_sector_start)
 	
 	Events.convoy_reached_wormhole.connect(_on_convoy_reached_wormhole)
-	Events.player_reached_wormhole.connect(_on_player_reached_wormhole)
 
 	sector_info.set_sector_number(current_world + 1)
 	if Prologue.consume_pending_warp():
@@ -153,10 +152,6 @@ func _establishing_shot_rect() -> Rect2:
 
 func _on_convoy_reached_wormhole():
 	call_deferred("_level_change")
-	print('level ended')
-
-func _on_player_reached_wormhole():
-	print('you reached the level end')
 
 func _level_change():
 	current_world += 1
@@ -191,10 +186,12 @@ func _level_change():
 	var new_player_position = new_player.global_position
 	current_player.global_position = new_player_position
 
-	# Remove the new empty flock
-	# then move the current flock to the new world to replace it
+	# Remove the new empty flock and pilot
+	# then move the current flock to the new world to replace them
 	new_world.remove_child(new_empty_flock)
 	new_world.remove_child(new_player)
+	new_empty_flock.queue_free()
+	new_player.queue_free()
 	
 	# Delete the old world, add the new one after seeing the between-sectors screen
 	world.remove_child(current_flock)

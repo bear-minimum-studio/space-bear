@@ -15,7 +15,7 @@ func _process(delta):
 
 func _set_target():
 	if turret.shooter == null:
-		print("AbstractTurretBehavior has no shooter")
+		push_warning("AbstractTurretBehavior has no shooter")
 		return
 	
 	if shoot_target != null and turret.shooter.global_position.distance_to(shoot_target.global_position) < turret.turret_range:
@@ -27,11 +27,11 @@ func _set_target():
 	
 func _set_rotation_target():
 	if turret == null:
-		print("AbstractTurretBehavior has no turret")
+		push_warning("AbstractTurretBehavior has no turret")
 		return
 	
 	if turret.shooter == null:
-		print("AbstractTurretBehavior's turret has no shooter")
+		push_warning("AbstractTurretBehavior's turret has no shooter")
 		return
 	
 	_set_target()

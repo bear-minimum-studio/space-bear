@@ -22,6 +22,7 @@ func _ready():
 
 var do_focus_on_node_animation = false
 var selected_focused_node = null
+var _return_tween: Tween
 
 ## Shakes the screen, adding up with the shakes already going on
 func add_shake(screen_pixels: float):
@@ -29,19 +30,22 @@ func add_shake(screen_pixels: float):
 
 func _process(delta):
 	_update_shake(delta)
+	_update_focus(delta)
+
+## Follows the focused node smoothly. The node moves, so the camera eases toward it
+## every frame, at the pace a focus_zoom_animation_speed tween would have.
+func _update_focus(delta: float):
 	if not do_focus_on_node_animation:
+		return
+	if not is_instance_valid(selected_focused_node):
+		# The ship was destroyed while in focus: stay where we are
+		do_focus_on_node_animation = false
 		return
 
 	var target_offset = selected_focused_node.global_position - (self.get_screen_center_position() - self.offset)
-
-	# TODO is that okay in terms of performance? We're creating a new tween on each frame...
-	# It seems fluid but I am quite surprised
-	(create_tween()
-		.tween_property(self, "focus_offset", target_offset, focus_zoom_animation_speed)
-		.set_ease(Tween.EASE_IN_OUT))
-	(create_tween()
-		.tween_property(self, "zoom", focus_zoom_animation_vector, focus_zoom_animation_speed)
-		.set_ease(Tween.EASE_IN_OUT))
+	var weight = 1.0 - exp(-delta / focus_zoom_animation_speed)
+	focus_offset = focus_offset.lerp(target_offset, weight)
+	zoom = zoom.lerp(focus_zoom_animation_vector, weight)
 
 func _on_opening_ship_upgrades(ship: Node2D):
 	do_focus_animation(ship)
@@ -49,18 +53,21 @@ func _on_opening_ship_upgrades(ship: Node2D):
 func _on_closing_ship_upgrades():
 	do_focus_on_node_animation = false
 
-	(self
-		.create_tween()
-		.tween_property(self, "focus_offset", Vector2.ZERO, focus_zoom_animation_speed)
-		.set_ease(Tween.EASE_IN_OUT))
-	(self
-		.create_tween()
-		.tween_property(self, "zoom", initial_zoom, focus_zoom_animation_speed)
-		.set_ease(Tween.EASE_IN_OUT))
+	_kill_return_tween()
+	_return_tween = create_tween().set_parallel().set_ease(Tween.EASE_IN_OUT)
+	_return_tween.tween_property(self, "focus_offset", Vector2.ZERO, focus_zoom_animation_speed)
+	_return_tween.tween_property(self, "zoom", initial_zoom, focus_zoom_animation_speed)
 
 func do_focus_animation(node: Node2D):
+	# The focus takes over a camera still going back from the previous one
+	_kill_return_tween()
 	do_focus_on_node_animation = true
 	selected_focused_node = node
+
+func _kill_return_tween():
+	if _return_tween != null:
+		_return_tween.kill()
+		_return_tween = null
 
 func _update_shake(delta: float):
 	_shake *= exp(-SHAKE_FADE * delta)
