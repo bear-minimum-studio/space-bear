@@ -36,14 +36,23 @@ func use_controller():
 func use_touch():
 	source = TOUCH
 
+## Mouse motion this soon after a touch comes from the finger, not from a mouse
+const TOUCH_MOUSE_GUARD_MSEC = 1000
+
+var _last_touch_msec = -TOUCH_MOUSE_GUARD_MSEC
+
 func _input(event):
-	if event is InputEventScreenTouch:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		_last_touch_msec = Time.get_ticks_msec()
 		if not is_touch():
 			use_touch()
 		return
 	if not is_mouse():
-		# Touches also send emulated mouse events, which must not switch back to mouse
-		var real_mouse_motion = event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION
+		# Fingers also move the mouse: Godot emulates it from touches, and on the web
+		# the browser's pointer events report fingers as mouse motion too
+		var real_mouse_motion = event is InputEventMouseMotion \
+			and event.device != InputEvent.DEVICE_ID_EMULATION \
+			and Time.get_ticks_msec() - _last_touch_msec > TOUCH_MOUSE_GUARD_MSEC
 		if real_mouse_motion or event is InputEventKey:
 			use_mouse()
 	if not is_controller():
