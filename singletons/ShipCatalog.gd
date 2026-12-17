@@ -36,6 +36,11 @@ func upgrades_of(ship: AbstractCivilianShip) -> Array[ShipCatalogResourceElement
 	var in_catalog = find_ship_in_tree(ship)
 	return catalog.ships if in_catalog == null else in_catalog.upgrades
 
+## The ship can still become something else: not the mothership, a transport or a fully upgraded ship
+func is_upgradable(ship: Node) -> bool:
+	return ship is AbstractCivilianShip and ship.get("is_ship_upgradable") == true \
+		and not upgrades_of(ship).is_empty()
+
 ## The fleet has enough ore for one of the ship's upgrades
 func can_afford_an_upgrade(ship: Node) -> bool:
 	if not ship is AbstractCivilianShip or ship.get("is_ship_upgradable") != true:

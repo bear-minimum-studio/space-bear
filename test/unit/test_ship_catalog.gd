@@ -46,3 +46,17 @@ func test_select_next_ship_loops_back_to_the_first():
 	for i in catalog.size():
 		catalog.select_next_ship()
 	assert_eq(catalog.current_selection, 0)
+
+## Selecting a ship is only for upgrading it
+func test_only_ships_with_upgrades_left_are_upgradable():
+	var civilian = load("res://npc/civilians/CivilianShip.tscn").instantiate()
+	assert_true(ShipCatalog.is_upgradable(civilian))
+	civilian.free()
+	for path in ["res://npc/mother-ship/MotherShip.tscn", "res://npc/civilians/TransportShip.tscn"]:
+		var ship = load(path).instantiate()
+		assert_false(ShipCatalog.is_upgradable(ship), path)
+		ship.free()
+	for element in _all_elements():
+		var ship = element.scene.instantiate()
+		assert_eq(ShipCatalog.is_upgradable(ship), not element.upgrades.is_empty(), element.display_name)
+		ship.free()
