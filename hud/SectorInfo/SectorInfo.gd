@@ -51,6 +51,7 @@ func show_sector_objectives(world: AbstractWorld):
 		var row = OBJECTIVE_ROW_SCENE.instantiate()
 		row.setup(objective)
 		row.completed.connect(_on_objective_completed)
+		row.faded.connect(_on_objective_faded)
 		row.visible = false
 		objectives_list.add_child(row)
 		_rows.append(row)
@@ -91,6 +92,13 @@ func _reveal_next_step(generation: int):
 	_revealing = false
 	# A step with nothing to track is done right away
 	_on_objective_completed()
+
+## Nothing left to show: the panel goes away until the next step
+func _on_objective_faded():
+	if _revealing or not mission_panel.visible:
+		return
+	if _rows.all(func(row): return not row.visible):
+		_fade_out_after(0.0)
 
 func _is_step_done(step: Array) -> bool:
 	return step.all(func(row): return row.objective.type == Objective.Type.NONE or row.is_completed)

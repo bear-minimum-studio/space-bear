@@ -71,6 +71,14 @@ func test_an_objective_counts_once_it_is_shown():
 	Events.ship_upgraded.emit(null)
 	assert_true(completed)
 
+func test_a_done_objective_fades_away():
+	world.objectives = [_objective(Objective.Type.MINE_ASTEROIDS), _objective(Objective.Type.UPGRADE_SHIPS)]
+	sector_info.show_sector_objectives(world)
+	Events.asteroid_mined.emit()
+	var row = _rows()[0]
+	await get_tree().create_timer(row.POP_DURATION + row.COMPLETED_HOLD_DURATION + row.FADE_DURATION + 0.2).timeout
+	assert_eq(_rows().map(func(r): return r.visible), [false, true])
+
 func test_a_radio_line_can_name_its_speaker():
 	var radio = load("res://hud/RadioMessage/RadioMessage.gd")
 	assert_eq(radio.parse_line("[Civilian] Help!"), ["Civilian", "Help!"])

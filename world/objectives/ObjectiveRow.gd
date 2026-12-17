@@ -3,10 +3,15 @@ extends HBoxContainer
 ## Displays one objective and tracks its progress through Events, once it is shown
 
 signal completed
+## Done, it faded away and no longer takes room in the list
+signal faded
 
 const COMPLETED_COLOR = Color(1.0, 0.85, 0.3)
 const POP_SCALE = 1.3
 const POP_DURATION = 0.3
+## Once completed, how long it stays checked before fading away
+const COMPLETED_HOLD_DURATION = 1.5
+const FADE_DURATION = 0.6
 
 @onready var checkbox: Panel = $Checkbox
 @onready var bullet: Label = $Bullet
@@ -63,6 +68,11 @@ func _complete():
 
 	pivot_offset = Vector2(0, size.y / 2)
 	scale = Vector2.ONE * POP_SCALE
-	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT) \
-		.tween_property(self, "scale", Vector2.ONE, POP_DURATION)
+	var tween = create_tween()
+	tween.tween_property(self, "scale", Vector2.ONE, POP_DURATION).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(COMPLETED_HOLD_DURATION)
+	tween.tween_property(self, "modulate:a", 0.0, FADE_DURATION)
+	tween.tween_callback(func():
+		visible = false
+		faded.emit())
 	completed.emit()
