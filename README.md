@@ -5,7 +5,7 @@
 ## Tests
 
 Automated tests live in `test/unit/`: every `test_*.gd` file extends `TestCase`
-and every `test_*` method in it is a test. Run them headless with Godot 4.7:
+and every `test_*` method in it is a test. Run them headless with Godot 4.8:
 
 ```sh
 godot --headless --path . res://test/TestRunner.tscn
