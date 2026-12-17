@@ -19,6 +19,9 @@ class_name AbstractWorld
 @export_multiline var mission = ""
 ## Keep the mission on screen for the whole sector instead of fading it out
 @export var keep_mission_visible = false
+## The objectives show up one step at a time, each step once the previous one is done,
+## instead of all at once. They all count from the start of the sector anyway.
+@export var objectives_in_steps = false
 
 @export_group("Story")
 ## Said by the commander when the sector starts

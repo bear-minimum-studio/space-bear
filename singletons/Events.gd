@@ -19,6 +19,8 @@ signal sector_objectives_completed
 signal radio_message
 ## Every queued commander message has been shown and faded out
 signal radio_messages_done
+## A message has been shown and faded out, all of its lines: (text: String), as it was sent
+signal radio_message_done
 
 signal asteroid_mined
 

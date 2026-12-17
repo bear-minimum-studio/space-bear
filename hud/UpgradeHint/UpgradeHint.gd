@@ -1,7 +1,7 @@
 extends Label
 
-## Shows how to open the upgrade wheel while an upgradable ship is selected,
-## until the player has opened it once.
+## Shows how to open the upgrade wheel while a ship that the fleet can afford to upgrade
+## is selected, until the player has opened it once.
 ## It stays at a fixed spot on screen: following the selected ship jitters,
 ## since the selection keeps jumping between nearby ships.
 
@@ -15,7 +15,7 @@ const HIDE_DELAY = 0.5
 ## Static so the hint doesn't come back after a restart in the same session
 static var _player_knows_how_to_upgrade = false
 
-var _has_target = false
+var _selected_ship: Node2D
 var _time_without_target = 0.0
 var _fade_tween: Tween
 var _shown = false
@@ -26,7 +26,15 @@ func _ready():
 	Events.opening_ship_upgrades.connect(_on_opening_ship_upgrades)
 
 func _on_selected_ship_changed(ship):
-	_has_target = ship != null and ship.get("is_ship_upgradable") == true
+	_selected_ship = ship if ship != null and ship.get("is_ship_upgradable") == true else null
+
+## The fleet has enough ore for one of the selected ship's upgrades
+func _can_afford_an_upgrade() -> bool:
+	if not is_instance_valid(_selected_ship):
+		return false
+	var in_catalog = ShipCatalog.find_ship_in_tree(_selected_ship)
+	var upgrades = ShipCatalog.catalog.ships if in_catalog == null else in_catalog.upgrades
+	return upgrades.any(func(upgrade): return upgrade.price <= FlockResources.get_resources())
 
 func _on_opening_ship_upgrades(_ship):
 	_player_knows_how_to_upgrade = true
@@ -36,7 +44,7 @@ func _process(delta):
 	if _player_knows_how_to_upgrade:
 		return
 
-	if _has_target:
+	if _can_afford_an_upgrade():
 		_time_without_target = 0.0
 		text = _hint_text()
 		_fade(true)

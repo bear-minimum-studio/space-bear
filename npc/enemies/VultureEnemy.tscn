@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://d1xfryswpwhff" path="res://npc/enemies/bad_guy_2_flammes.png" id="4_vbl3j"]
 
 [node name="VultureEnemy" instance=ExtResource("1_i1wmw")]
+kill_bonus = 30
 proximity_ratio = 1.35
 speed = 350.0
 acceleration = 100.0
