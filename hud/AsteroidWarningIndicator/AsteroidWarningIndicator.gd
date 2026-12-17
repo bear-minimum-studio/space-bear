@@ -51,7 +51,8 @@ func _draw():
 		var arrow_scale = lerpf(1.0, MAX_PROXIMITY_SCALE, closeness)
 		var blink_speed = WARNING_BLINK_SPEED * (1.0 + closeness)
 		var alpha = 0.7 + 0.3 * sin(_time * blink_speed)
-		var tip = _move_out_of_hud_panels(_project_on_rect_edge(center, direction, inner_screen), inner_screen)
+		var tip = _move_out_of_hud_panels(_project_on_rect_edge(center, direction, inner_screen), inner_screen,
+			(ARROW_LENGTH + ROCK_RADIUS * 2.0 + 2.0) * arrow_scale)
 		_draw_arrow(tip, direction, arrow_scale, alpha)
 		_draw_rock(tip - direction * (ARROW_LENGTH + ROCK_RADIUS + 2.0) * arrow_scale, arrow_scale, alpha)
 

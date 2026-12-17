@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3 uid="uid://by2at5u64ytxh"]
+[gd_scene load_steps=27 format=3 uid="uid://by2at5u64ytxh"]
 
 [ext_resource type="Script" path="res://Game.gd" id="1_6gu75"]
 [ext_resource type="PackedScene" uid="uid://b7tutsec1ra8" path="res://world/World1.tscn" id="1_tutorial"]
@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://dsln0u30vj1sa" path="res://ui/pause_menu.tscn" id="9_dsyis"]
 [ext_resource type="Script" path="res://hud/AttackedShipsIndicator/AttackedShipsIndicator.gd" id="23_attacked"]
 [ext_resource type="Script" path="res://hud/AsteroidWarningIndicator/AsteroidWarningIndicator.gd" id="25_asteroidwarning"]
+[ext_resource type="Script" path="res://hud/EnemyWarningIndicator/EnemyWarningIndicator.gd" id="26_enemywarning"]
 [ext_resource type="PackedScene" uid="uid://cg2fbsneh5pmk" path="res://hud/ResourcesHUD.tscn" id="10_xm5jn"]
 [ext_resource type="Script" path="res://test/FPS.gd" id="11_ni3o8"]
 [ext_resource type="PackedScene" uid="uid://c3j1rnw6mno83" path="res://ui/level-change/LevelChange.tscn" id="11_x5wsm"]
@@ -121,6 +122,17 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("25_asteroidwarning")
+hud_panels = [NodePath("../HUD/TopLeft"), NodePath("../HUD/BottomLeft"), NodePath("../HUD/TopRight"), NodePath("../HUD/TopMiddle/SectorInfo/Mission")]
+
+[node name="EnemyWarningIndicator" type="Control" parent="CanvasLayer" node_paths=PackedStringArray("hud_panels")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("26_enemywarning")
 hud_panels = [NodePath("../HUD/TopLeft"), NodePath("../HUD/BottomLeft"), NodePath("../HUD/TopRight"), NodePath("../HUD/TopMiddle/SectorInfo/Mission")]
 
 [node name="UpgradeHint" parent="CanvasLayer" instance=ExtResource("22_upgradehint")]
