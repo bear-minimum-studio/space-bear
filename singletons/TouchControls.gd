@@ -6,6 +6,10 @@ extends CanvasLayer
 ## and the action button sends the actions the scene listens to.
 ## They only show up once the player touches the screen (InputMode.TOUCH).
 ##
+## The upgrade wheel opens while the button is held, and the left stick picks a ship.
+## A quick tap pins it open instead: touching a slice of the wheel picks that ship,
+## touching its center or tapping the button again closes it.
+##
 ## Both sticks are floating: each one appears where its finger lands,
 ## on its own half of the screen.
 
@@ -28,6 +32,10 @@ const BUTTON_POSITION = Vector2(445, 100)
 const BUTTON_RADIUS = 17.0
 ## The button is a bit easier to hit than it looks
 const BUTTON_TOUCH_RADIUS = 26.0
+## A press shorter than this pins the upgrade wheel open
+const TAP_MSEC = 300
+## Touching the wheel this close to its center picks nothing, like its own dead zone
+const WHEEL_DEAD_ZONE = 25.0
 
 const IDLE_ALPHA = 0.25
 const ACTIVE_ALPHA = 0.6
@@ -54,6 +62,12 @@ var _layout = Layout.NONE
 var _move_stick = Stick.new(["go_left", "go_right", "go_up", "go_down"], MOVE_STICK_REST)
 var _aim_stick = Stick.new(["look_left", "look_right", "look_up", "look_down"], AIM_STICK_REST)
 var _button_finger = -1
+var _button_press_msec = 0
+## The button press that closed a pinned wheel: its release does nothing else
+var _button_closed_wheel = false
+var _wheel_open = false
+var _wheel_pinned = false
+var _wheel_finger = -1
 var _canvas: Control
 
 func _ready():
@@ -66,6 +80,8 @@ func _ready():
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw_controls)
 	add_child(_canvas)
+	Events.opening_ship_upgrades.connect(func(_ship): _wheel_open = true)
+	Events.closing_ship_upgrades.connect(_on_wheel_closed)
 
 func _process(_delta):
 	var layout = _layout_for_scene() if InputMode.is_touch() else Layout.NONE
@@ -105,6 +121,10 @@ func _on_touch(event: InputEventScreenTouch):
 		if _button_finger == -1 and touch_position.distance_to(BUTTON_POSITION) <= BUTTON_TOUCH_RADIUS:
 			_button_finger = event.index
 			_press_button(true)
+		elif _wheel_pinned:
+			if _wheel_finger == -1:
+				_wheel_finger = event.index
+				_point_wheel(touch_position)
 		elif _layout == Layout.CINEMATIC:
 			# Tapping anywhere else moves the dialogue along
 			_send_action("ui_accept", true)
@@ -117,6 +137,9 @@ func _on_touch(event: InputEventScreenTouch):
 		if event.index == _button_finger:
 			_button_finger = -1
 			_press_button(false)
+		elif event.index == _wheel_finger:
+			_wheel_finger = -1
+			_pick_on_wheel(touch_position)
 		elif event.index == _move_stick.finger:
 			_release_stick(_move_stick)
 		elif event.index == _aim_stick.finger:
@@ -125,6 +148,9 @@ func _on_touch(event: InputEventScreenTouch):
 
 func _on_drag(event: InputEventScreenDrag):
 	var touch_position = _canvas.make_input_local(event).position
+	if event.index == _wheel_finger:
+		_point_wheel(touch_position)
+		return
 	for stick in [_move_stick, _aim_stick]:
 		if stick.finger == event.index:
 			_move_knob(stick, touch_position)
@@ -153,12 +179,16 @@ func _release_stick(stick: Stick):
 	_apply_stick(stick)
 
 func _apply_stick(stick: Stick):
-	_set_strength(stick.actions[0], -stick.value.x)
-	_set_strength(stick.actions[1], stick.value.x)
-	_set_strength(stick.actions[2], -stick.value.y)
-	_set_strength(stick.actions[3], stick.value.y)
+	_set_vector(stick.actions, stick.value)
 	if stick == _aim_stick:
 		_set_strength("fire", 1.0 if stick.value.length() >= FIRE_THRESHOLD else 0.0)
+
+## Feeds a direction to four actions: left, right, up, down
+func _set_vector(actions: Array[String], value: Vector2):
+	_set_strength(actions[0], -value.x)
+	_set_strength(actions[1], value.x)
+	_set_strength(actions[2], -value.y)
+	_set_strength(actions[3], value.y)
 
 func _set_strength(action: String, strength: float):
 	if strength > 0.0:
@@ -173,9 +203,52 @@ func _press_button(pressed: bool):
 			_send_action("pause", true)
 			_send_action("pause", false)
 		return
-	# Held to keep the upgrade wheel open, also restarts after a game over or a won run
-	_send_action("upgrade", pressed)
+	# Also restarts after a game over or a won run
 	_send_action("restart", pressed)
+	if pressed:
+		if _wheel_pinned:
+			# Tapping the button again closes the wheel without picking anything
+			_button_closed_wheel = true
+			_set_vector(_move_stick.actions, Vector2.ZERO)
+			_close_wheel()
+			return
+		_button_press_msec = Time.get_ticks_msec()
+		_send_action("upgrade", true)
+	elif _button_closed_wheel:
+		_button_closed_wheel = false
+	elif _wheel_open and Time.get_ticks_msec() - _button_press_msec < TAP_MSEC:
+		# A tap: the wheel stays open until a slice is touched
+		_wheel_pinned = true
+		_canvas.queue_redraw()
+	else:
+		# Picks what the left stick points at, if anything
+		_send_action("upgrade", false)
+
+## The wheel's selection follows the stick actions: point them from the screen center to the finger
+func _point_wheel(touch_position: Vector2):
+	var offset = touch_position - _canvas.size / 2
+	var direction = offset.normalized() if offset.length() > WHEEL_DEAD_ZONE else Vector2.ZERO
+	_set_vector(_move_stick.actions, direction)
+
+func _pick_on_wheel(touch_position: Vector2):
+	_point_wheel(touch_position)
+	# The wheel reads its selection every frame: let it see the finger's last spot
+	await get_tree().process_frame
+	if _wheel_pinned:
+		_close_wheel()
+
+## Closes a pinned wheel, picking whatever it points at
+func _close_wheel():
+	_wheel_pinned = false
+	_send_action("upgrade", false)
+
+func _on_wheel_closed():
+	_wheel_open = false
+	_wheel_pinned = false
+	_wheel_finger = -1
+	# Back to what the left stick says
+	_apply_stick(_move_stick)
+	_canvas.queue_redraw()
 
 ## Goes through the whole input pipeline, so that _input and _unhandled_input see it
 func _send_action(action: String, pressed: bool):
@@ -188,8 +261,10 @@ func _send_action(action: String, pressed: bool):
 func _release_everything():
 	_release_stick(_move_stick)
 	_release_stick(_aim_stick)
-	if _button_finger != -1:
+	_wheel_finger = -1
+	if _button_finger != -1 or _wheel_pinned:
 		_button_finger = -1
+		_wheel_pinned = false
 		if _layout == Layout.GAME:
 			_send_action("upgrade", false)
 			_send_action("restart", false)

@@ -7,7 +7,7 @@ extends Label
 
 const MOUSE_TEXT = "Hold right-click to upgrade"
 const CONTROLLER_TEXT = "Hold RB to upgrade"
-const TOUCH_TEXT = "Hold the upgrade button"
+const TOUCH_TEXT = "Tap the upgrade button"
 const FADE_DURATION = 0.2
 ## Keeps the hint up when the selection briefly drops or switches ship
 const HIDE_DELAY = 0.5
