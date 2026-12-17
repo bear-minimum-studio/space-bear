@@ -1,10 +1,897 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/prologue/Prologue.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://background/ParallaxBackground.tscn" id="2_bg"]
 [ext_resource type="Theme" path="res://default_theme.tres" id="3_theme"]
 [ext_resource type="Texture2D" path="res://hud/bear.png" id="4_bear"]
 [ext_resource type="PackedScene" path="res://ui/level-change/LevelChange.tscn" id="5_warp"]
+[ext_resource type="PackedScene" path="res://ui/prologue/CinematicShip.tscn" id="ship"]
+[ext_resource type="Script" path="res://ui/prologue/Homeworld.gd" id="homeworld"]
+[ext_resource type="Script" path="res://ui/prologue/CinematicCamera.gd" id="camera"]
+[ext_resource type="PackedScene" path="res://environment/wormhole/Wormhole.tscn" id="wormhole"]
+[ext_resource type="Texture2D" path="res://background/planete.png" id="t1"]
+[ext_resource type="Texture2D" path="res://npc/mother-ship/mothership.png" id="t2"]
+[ext_resource type="Texture2D" path="res://npc/mother-ship/mothership_flammes1.png" id="t3"]
+[ext_resource type="Texture2D" path="res://npc/mother-ship/mothership_flammes2.png" id="t4"]
+[ext_resource type="Texture2D" path="res://npc/mother-ship/mothership_flammes3.png" id="t5"]
+[ext_resource type="Texture2D" path="res://npc/mother-ship/mothership_flammes4.png" id="t6"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_civil_1.png" id="t7"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_civil_1_flammes.png" id="t8"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_civil_2.png" id="t9"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_civil_2_flammes.png" id="t10"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_transport.png" id="t11"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_transport_flammes.png" id="t12"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_civil_3.png" id="t13"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_civil_3_flammes.png" id="t14"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_civil_4.png" id="t15"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_civil_4_flammes.png" id="t16"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_civil_5.png" id="t17"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_civil_5_flammes.png" id="t18"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_soin.png" id="t19"]
+[ext_resource type="Texture2D" path="res://npc/civilians/vaisseau_soin_flammes.png" id="t20"]
+[ext_resource type="Texture2D" path="res://npc/enemies/bad_guy.png" id="t21"]
+[ext_resource type="Texture2D" path="res://npc/enemies/bad_guy_flammes.png" id="t22"]
+[ext_resource type="Texture2D" path="res://npc/enemies/bad_guy_2.png" id="t23"]
+[ext_resource type="Texture2D" path="res://npc/enemies/bad_guy_2_flammes.png" id="t24"]
+[ext_resource type="Texture2D" path="res://npc/enemies/bad_guy_3.png" id="t25"]
+[ext_resource type="Texture2D" path="res://npc/enemies/bad_guy_3_flammes.png" id="t26"]
+[ext_resource type="Texture2D" path="res://player/vaisseau.png" id="t27"]
+[ext_resource type="Texture2D" path="res://player/flames/vaisseau_joueur_flammes_bas1.png" id="t28"]
+[ext_resource type="Texture2D" path="res://player/flames/vaisseau_joueur_flammes_bas2.png" id="t29"]
+[ext_resource type="Texture2D" path="res://player/flames/vaisseau_joueur_flammes_bas3.png" id="t30"]
+
+[sub_resource type="Gradient" id="GlowGradient"]
+offsets = PackedFloat32Array(0, 0.68, 1)
+colors = PackedColorArray(1, 0.45, 0.3, 0.8, 1, 0.4, 0.3, 0.5, 1, 0.3, 0.45, 0)
+
+[sub_resource type="GradientTexture2D" id="GlowTexture"]
+gradient = SubResource("GlowGradient")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Curve2D" id="PilotCurve"]
+_data = {
+"points": PackedVector2Array(0, 0, 1.2896, 5.7955, 30, 0, -7.5232, -25.5405, 7.5232, 25.5405, 37.7378, 34.7729, -6.2948, -20.8791, 6.2948, 20.8791, 75.1394, 153.2429, 0.5079, -1.7108, -0.5079, 1.7108, 75.5068, 160.0476, 2.77, -0.1172, -2.77, 0.1172, 72.092, 163.5076, 5.7547, 2.56, -5.7547, -2.56, 58.8869, 160.7509, 16.2217, 12.3324, -16.2217, -12.3324, 37.5639, 148.1477, 19.7159, 13.4707, -19.7159, -13.4707, -38.4434, 86.7562, 13.984, 4.6163, -13.984, -4.6163, -80.7316, 67.3238, 38.1785, 3.6936, -38.1785, -3.6936, -122.3475, 59.0583, 34.2853, 3.4856, -34.2853, -3.4856, -309.8026, 45.1623, 5.9047, 4.4329, -5.9047, -4.4329, -328.0592, 38.1447, 4.7966, 8.2544, -4.7966, -8.2544, -345.2309, 18.5651, 2.6926, 9.9045, -2.6926, -9.9045, -356.8387, -11.3819, 1.2811, 17.8898, -1.2811, -17.8898, -361.3864, -40.8616, 1.1004, 16.0471, -1.1004, -16.0471, -364.5252, -118.7207, 1.3306, 4.3165, -1.3306, -4.3165, -367.989, -137.1442, 1.7782, 0.3871, -1.7782, -0.3871, -372.5089, -144.6194, 2.1056, -4.2116, -2.1056, 4.2116, -378.6585, -139.4669, 4.8987, -27.4955, -4.8987, 27.4955, -385.1426, -119.3497, 5.0974, -28.8839, -5.0974, 28.8839, -408.0505, 25.5063, 2.4687, -6.4253, -2.4687, 6.4253, -415.7268, 53.9536, 1.919, -1.0273, -1.919, 1.0273, -422.8624, 64.0582, 1.3147, 2.8471, -1.3147, -2.8471, -427.2407, 60.1176, 1.2703, 13.3114, -1.2703, -13.3114, -430.7503, 46.9757, 1.3153, 12.7497, -1.3153, -12.7497, -434.8628, -19.7507, 2.0116, -7.9673, -2.0116, 7.9673, -438.6423, -29.5227, 2.8149, -31.5225, -2.8149, 31.5225, -446.9327, 28.053, 0.9775, -24.5843, -0.9775, 24.5843, -455.5317, 159.6125, -1.5009, -4.9295, 1.5009, 4.9295, -452.7978, 175.5588, -4.765, -5.5522, 4.765, 5.5522, -446.5262, 189.1894, -9.5923, -4.972, 9.5923, 4.972, -424.2078, 208.8723, -13.4702, -1.6726, 13.4702, 1.6726, -388.9722, 219.0216, -54.8287, 8.1703, 54.8287, -8.1703, -343.3867, 218.9081, -47.2311, 8.1513, 0, 0, -60, 170)
+}
+point_count = 35
+
+[sub_resource type="Animation" id="Animation_prologue"]
+resource_name = "prologue"
+length = 38.27
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("CanvasLayer/UI/Caption/VBox/Place:visible_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("CanvasLayer/UI/Caption/VBox/Subtitle:modulate:a")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("CanvasLayer/UI/Caption:modulate:a")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 3.4, 4.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [1.0, 1.0, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("CanvasLayer/UI/Fade:color:a")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 3.4, 5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [1.0, 1.0, 0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".:fleet_speed")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 3.4, 5.4, 35.049, 35.05),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 110.0, 110.0, 0.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("World/Fleet/Civilians/Civilian1:visible")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 3.4, 36.51),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("World/Fleet/Civilians/Civilian1:position")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 3.4, 6, 35.41, 36.51),
+"transitions": PackedFloat32Array(1, 0.3333, 1, 5, 1),
+"update": 0,
+"values": [Vector2(-344.9095, -24.821), Vector2(-344.9095, -24.821), Vector2(-200, -110), Vector2(-200, -110), Vector2(803.5, -20)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("World/Fleet/Civilians/Civilian1:scale")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 3.4, 4.8, 35.41, 36.51),
+"transitions": PackedFloat32Array(1, 1, 1, 2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(1, 1), Vector2(1, 1), Vector2(0.05, 0.05)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("World/Fleet/Civilians/Civilian1:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 3.4, 6, 35.409, 35.41),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1),
+"update": 0,
+"values": [-0.5314, -0.5314, 0.0, 0.0, 0.0894]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("World/Fleet/Civilians/Civilian2:visible")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 3.58, 36.63),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("World/Fleet/Civilians/Civilian2:position")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 3.58, 6.18, 35.53, 36.63),
+"transitions": PackedFloat32Array(1, 0.3333, 1, 5, 1),
+"update": 0,
+"values": [Vector2(-398.2382, -115.2863), Vector2(-398.2382, -115.2863), Vector2(-215, 105), Vector2(-215, 105), Vector2(803.5, -20)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("World/Fleet/Civilians/Civilian2:scale")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 3.58, 4.98, 35.53, 36.63),
+"transitions": PackedFloat32Array(1, 1, 1, 2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(1, 1), Vector2(1, 1), Vector2(0.05, 0.05)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("World/Fleet/Civilians/Civilian2:rotation")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 3.58, 6.18, 35.529, 35.53),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1),
+"update": 0,
+"values": [0.877, 0.877, 0.0, 0.0, -0.1221]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("World/Fleet/Civilians/Civilian3:visible")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 3.76, 36.75),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("World/Fleet/Civilians/Civilian3:position")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 3.76, 6.36, 35.65, 36.75),
+"transitions": PackedFloat32Array(1, 0.3333, 1, 5, 1),
+"update": 0,
+"values": [Vector2(-343.5488, 170.3064), Vector2(-343.5488, 170.3064), Vector2(-330, -20), Vector2(-330, -20), Vector2(803.5, -20)]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("World/Fleet/Civilians/Civilian3:scale")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 3.76, 5.16, 35.65, 36.75),
+"transitions": PackedFloat32Array(1, 1, 1, 2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(1, 1), Vector2(1, 1), Vector2(0.05, 0.05)]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("World/Fleet/Civilians/Civilian3:rotation")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 3.76, 6.36, 35.649, 35.65),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1),
+"update": 0,
+"values": [-1.4997, -1.4997, 0.0, 0.0, 0.0]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("World/Fleet/Civilians/Civilian4:visible")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0, 3.94, 36.27),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("World/Fleet/Civilians/Civilian4:position")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0, 3.94, 6.54, 35.17, 36.27),
+"transitions": PackedFloat32Array(1, 0.3333, 1, 5, 1),
+"update": 0,
+"values": [Vector2(-438.7218, -149.2263), Vector2(-438.7218, -149.2263), Vector2(-120, -175), Vector2(-120, -175), Vector2(803.5, -20)]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("World/Fleet/Civilians/Civilian4:scale")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0, 3.94, 5.34, 35.17, 36.27),
+"transitions": PackedFloat32Array(1, 1, 1, 2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(1, 1), Vector2(1, 1), Vector2(0.05, 0.05)]
+}
+tracks/20/type = "value"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("World/Fleet/Civilians/Civilian4:rotation")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = {
+"times": PackedFloat32Array(0, 3.94, 6.54, 35.169, 35.17),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1),
+"update": 0,
+"values": [-0.0807, -0.0807, 0.0, 0.0, 0.1663]
+}
+tracks/21/type = "value"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("World/Fleet/Civilians/Civilian5:visible")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = {
+"times": PackedFloat32Array(0, 4.12, 36.39),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/22/type = "value"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("World/Fleet/Civilians/Civilian5:position")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = {
+"times": PackedFloat32Array(0, 4.12, 6.72, 35.29, 36.39),
+"transitions": PackedFloat32Array(1, 0.3333, 1, 5, 1),
+"update": 0,
+"values": [Vector2(-341.2878, 101.7796), Vector2(-341.2878, 101.7796), Vector2(-130, 175), Vector2(-130, 175), Vector2(803.5, -20)]
+}
+tracks/23/type = "value"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("World/Fleet/Civilians/Civilian5:scale")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = {
+"times": PackedFloat32Array(0, 4.12, 5.52, 35.29, 36.39),
+"transitions": PackedFloat32Array(1, 1, 1, 2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(1, 1), Vector2(1, 1), Vector2(0.05, 0.05)]
+}
+tracks/24/type = "value"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("World/Fleet/Civilians/Civilian5:rotation")
+tracks/24/interp = 1
+tracks/24/loop_wrap = true
+tracks/24/keys = {
+"times": PackedFloat32Array(0, 4.12, 6.72, 35.289, 35.29),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1),
+"update": 0,
+"values": [0.3336, 0.3336, 0.0, 0.0, -0.2059]
+}
+tracks/25/type = "value"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("World/Fleet/Civilians/Civilian6:visible")
+tracks/25/interp = 1
+tracks/25/loop_wrap = true
+tracks/25/keys = {
+"times": PackedFloat32Array(0, 4.3, 36.87),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/26/type = "value"
+tracks/26/imported = false
+tracks/26/enabled = true
+tracks/26/path = NodePath("World/Fleet/Civilians/Civilian6:position")
+tracks/26/interp = 1
+tracks/26/loop_wrap = true
+tracks/26/keys = {
+"times": PackedFloat32Array(0, 4.3, 6.9, 35.77, 36.87),
+"transitions": PackedFloat32Array(1, 0.3333, 1, 5, 1),
+"update": 0,
+"values": [Vector2(-359.4182, -0.6162), Vector2(-359.4182, -0.6162), Vector2(-350, -170), Vector2(-350, -170), Vector2(803.5, -20)]
+}
+tracks/27/type = "value"
+tracks/27/imported = false
+tracks/27/enabled = true
+tracks/27/path = NodePath("World/Fleet/Civilians/Civilian6:scale")
+tracks/27/interp = 1
+tracks/27/loop_wrap = true
+tracks/27/keys = {
+"times": PackedFloat32Array(0, 4.3, 5.7, 35.77, 36.87),
+"transitions": PackedFloat32Array(1, 1, 1, 2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(1, 1), Vector2(1, 1), Vector2(0.05, 0.05)]
+}
+tracks/28/type = "value"
+tracks/28/imported = false
+tracks/28/enabled = true
+tracks/28/path = NodePath("World/Fleet/Civilians/Civilian6:rotation")
+tracks/28/interp = 1
+tracks/28/loop_wrap = true
+tracks/28/keys = {
+"times": PackedFloat32Array(0, 4.3, 6.9, 35.769, 35.77),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1),
+"update": 0,
+"values": [-1.5153, -1.5153, 0.0, 0.0, 0.1293]
+}
+tracks/29/type = "value"
+tracks/29/imported = false
+tracks/29/enabled = true
+tracks/29/path = NodePath("World/Fleet/Civilians/Civilian7:visible")
+tracks/29/interp = 1
+tracks/29/loop_wrap = true
+tracks/29/keys = {
+"times": PackedFloat32Array(0, 4.48, 36.99),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/30/type = "value"
+tracks/30/imported = false
+tracks/30/enabled = true
+tracks/30/path = NodePath("World/Fleet/Civilians/Civilian7:position")
+tracks/30/interp = 1
+tracks/30/loop_wrap = true
+tracks/30/keys = {
+"times": PackedFloat32Array(0, 4.48, 7.08, 35.89, 36.99),
+"transitions": PackedFloat32Array(1, 0.3333, 1, 5, 1),
+"update": 0,
+"values": [Vector2(-469.4798, -154.8846), Vector2(-469.4798, -154.8846), Vector2(-360, 150), Vector2(-360, 150), Vector2(803.5, -20)]
+}
+tracks/31/type = "value"
+tracks/31/imported = false
+tracks/31/enabled = true
+tracks/31/path = NodePath("World/Fleet/Civilians/Civilian7:scale")
+tracks/31/interp = 1
+tracks/31/loop_wrap = true
+tracks/31/keys = {
+"times": PackedFloat32Array(0, 4.48, 5.88, 35.89, 36.99),
+"transitions": PackedFloat32Array(1, 1, 1, 2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(1, 1), Vector2(1, 1), Vector2(0.05, 0.05)]
+}
+tracks/32/type = "value"
+tracks/32/imported = false
+tracks/32/enabled = true
+tracks/32/path = NodePath("World/Fleet/Civilians/Civilian7:rotation")
+tracks/32/interp = 1
+tracks/32/loop_wrap = true
+tracks/32/keys = {
+"times": PackedFloat32Array(0, 4.48, 7.08, 35.889, 35.89),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1),
+"update": 0,
+"values": [1.226, 1.226, 0.0, 0.0, -0.1451]
+}
+tracks/33/type = "value"
+tracks/33/imported = false
+tracks/33/enabled = true
+tracks/33/path = NodePath("World/Fleet/Civilians/Civilian8:visible")
+tracks/33/interp = 1
+tracks/33/loop_wrap = true
+tracks/33/keys = {
+"times": PackedFloat32Array(0, 4.66, 37.11),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/34/type = "value"
+tracks/34/imported = false
+tracks/34/enabled = true
+tracks/34/path = NodePath("World/Fleet/Civilians/Civilian8:position")
+tracks/34/interp = 1
+tracks/34/loop_wrap = true
+tracks/34/keys = {
+"times": PackedFloat32Array(0, 4.66, 7.26, 36.01, 37.11),
+"transitions": PackedFloat32Array(1, 0.3333, 1, 5, 1),
+"update": 0,
+"values": [Vector2(-369.9426, 84.517), Vector2(-369.9426, 84.517), Vector2(-470, 60), Vector2(-470, 60), Vector2(803.5, -20)]
+}
+tracks/35/type = "value"
+tracks/35/imported = false
+tracks/35/enabled = true
+tracks/35/path = NodePath("World/Fleet/Civilians/Civilian8:scale")
+tracks/35/interp = 1
+tracks/35/loop_wrap = true
+tracks/35/keys = {
+"times": PackedFloat32Array(0, 4.66, 6.06, 36.01, 37.11),
+"transitions": PackedFloat32Array(1, 1, 1, 2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(1, 1), Vector2(1, 1), Vector2(0.05, 0.05)]
+}
+tracks/36/type = "value"
+tracks/36/imported = false
+tracks/36/enabled = true
+tracks/36/path = NodePath("World/Fleet/Civilians/Civilian8:rotation")
+tracks/36/interp = 1
+tracks/36/loop_wrap = true
+tracks/36/keys = {
+"times": PackedFloat32Array(0, 4.66, 7.26, 36.009, 36.01),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1),
+"update": 0,
+"values": [-2.9013, -2.9013, 0.0, 0.0, -0.0627]
+}
+tracks/37/type = "value"
+tracks/37/imported = false
+tracks/37/enabled = true
+tracks/37/path = NodePath("World/Fleet/Civilians/Civilian9:visible")
+tracks/37/interp = 1
+tracks/37/loop_wrap = true
+tracks/37/keys = {
+"times": PackedFloat32Array(0, 4.84, 37.23),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/38/type = "value"
+tracks/38/imported = false
+tracks/38/enabled = true
+tracks/38/path = NodePath("World/Fleet/Civilians/Civilian9:position")
+tracks/38/interp = 1
+tracks/38/loop_wrap = true
+tracks/38/keys = {
+"times": PackedFloat32Array(0, 4.84, 7.44, 36.13, 37.23),
+"transitions": PackedFloat32Array(1, 0.3333, 1, 5, 1),
+"update": 0,
+"values": [Vector2(-504.2188, -162.5826), Vector2(-504.2188, -162.5826), Vector2(-480, -90), Vector2(-480, -90), Vector2(803.5, -20)]
+}
+tracks/39/type = "value"
+tracks/39/imported = false
+tracks/39/enabled = true
+tracks/39/path = NodePath("World/Fleet/Civilians/Civilian9:scale")
+tracks/39/interp = 1
+tracks/39/loop_wrap = true
+tracks/39/keys = {
+"times": PackedFloat32Array(0, 4.84, 6.24, 36.13, 37.23),
+"transitions": PackedFloat32Array(1, 1, 1, 2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(1, 1), Vector2(1, 1), Vector2(0.05, 0.05)]
+}
+tracks/40/type = "value"
+tracks/40/imported = false
+tracks/40/enabled = true
+tracks/40/path = NodePath("World/Fleet/Civilians/Civilian9:rotation")
+tracks/40/interp = 1
+tracks/40/loop_wrap = true
+tracks/40/keys = {
+"times": PackedFloat32Array(0, 4.84, 7.44, 36.129, 36.13),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1),
+"update": 0,
+"values": [1.2487, 1.2487, 0.0, 0.0, 0.0545]
+}
+tracks/41/type = "value"
+tracks/41/imported = false
+tracks/41/enabled = true
+tracks/41/path = NodePath("World/Fleet/Civilians/Civilian10:visible")
+tracks/41/interp = 1
+tracks/41/loop_wrap = true
+tracks/41/keys = {
+"times": PackedFloat32Array(0, 5.02, 37.35),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/42/type = "value"
+tracks/42/imported = false
+tracks/42/enabled = true
+tracks/42/path = NodePath("World/Fleet/Civilians/Civilian10:position")
+tracks/42/interp = 1
+tracks/42/loop_wrap = true
+tracks/42/keys = {
+"times": PackedFloat32Array(0, 5.02, 7.62, 36.25, 37.35),
+"transitions": PackedFloat32Array(1, 0.3333, 1, 5, 1),
+"update": 0,
+"values": [Vector2(-401.0918, 39.808), Vector2(-401.0918, 39.808), Vector2(-580, 0), Vector2(-580, 0), Vector2(803.5, -20)]
+}
+tracks/43/type = "value"
+tracks/43/imported = false
+tracks/43/enabled = true
+tracks/43/path = NodePath("World/Fleet/Civilians/Civilian10:scale")
+tracks/43/interp = 1
+tracks/43/loop_wrap = true
+tracks/43/keys = {
+"times": PackedFloat32Array(0, 5.02, 6.42, 36.25, 37.35),
+"transitions": PackedFloat32Array(1, 1, 1, 2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(1, 1), Vector2(1, 1), Vector2(0.05, 0.05)]
+}
+tracks/44/type = "value"
+tracks/44/imported = false
+tracks/44/enabled = true
+tracks/44/path = NodePath("World/Fleet/Civilians/Civilian10:rotation")
+tracks/44/interp = 1
+tracks/44/loop_wrap = true
+tracks/44/keys = {
+"times": PackedFloat32Array(0, 5.02, 7.62, 36.249, 36.25),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1),
+"update": 0,
+"values": [-2.9227, -2.9227, 0.0, 0.0, -0.0145]
+}
+tracks/45/type = "value"
+tracks/45/imported = false
+tracks/45/enabled = true
+tracks/45/path = NodePath("World/Homeworld:battle_active")
+tracks/45/interp = 1
+tracks/45/loop_wrap = true
+tracks/45/keys = {
+"times": PackedFloat32Array(0, 17.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/46/type = "value"
+tracks/46/imported = false
+tracks/46/enabled = true
+tracks/46/path = NodePath("World/Fleet/Pursuers/Pursuer1:visible")
+tracks/46/interp = 1
+tracks/46/loop_wrap = true
+tracks/46/keys = {
+"times": PackedFloat32Array(0, 17.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/47/type = "value"
+tracks/47/imported = false
+tracks/47/enabled = true
+tracks/47/path = NodePath("World/Fleet/Pursuers/Pursuer1:position")
+tracks/47/interp = 1
+tracks/47/loop_wrap = true
+tracks/47/keys = {
+"times": PackedFloat32Array(0, 17.8, 19.8, 23.8),
+"transitions": PackedFloat32Array(1, 0.5, 0.5, 1),
+"update": 0,
+"values": [Vector2(-1150, -130), Vector2(-1150, -130), Vector2(-720, -130), Vector2(-660, -110)]
+}
+tracks/48/type = "value"
+tracks/48/imported = false
+tracks/48/enabled = true
+tracks/48/path = NodePath("World/Fleet/Pursuers/Pursuer2:visible")
+tracks/48/interp = 1
+tracks/48/loop_wrap = true
+tracks/48/keys = {
+"times": PackedFloat32Array(0, 17.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/49/type = "value"
+tracks/49/imported = false
+tracks/49/enabled = true
+tracks/49/path = NodePath("World/Fleet/Pursuers/Pursuer2:position")
+tracks/49/interp = 1
+tracks/49/loop_wrap = true
+tracks/49/keys = {
+"times": PackedFloat32Array(0, 17.8, 19.8, 23.8),
+"transitions": PackedFloat32Array(1, 0.5, 0.5, 1),
+"update": 0,
+"values": [Vector2(-1210, 0), Vector2(-1210, 0), Vector2(-750, 0), Vector2(-690, 0)]
+}
+tracks/50/type = "value"
+tracks/50/imported = false
+tracks/50/enabled = true
+tracks/50/path = NodePath("World/Fleet/Pursuers/Pursuer3:visible")
+tracks/50/interp = 1
+tracks/50/loop_wrap = true
+tracks/50/keys = {
+"times": PackedFloat32Array(0, 17.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/51/type = "value"
+tracks/51/imported = false
+tracks/51/enabled = true
+tracks/51/path = NodePath("World/Fleet/Pursuers/Pursuer3:position")
+tracks/51/interp = 1
+tracks/51/loop_wrap = true
+tracks/51/keys = {
+"times": PackedFloat32Array(0, 17.8, 19.8, 23.8),
+"transitions": PackedFloat32Array(1, 0.5, 0.5, 1),
+"update": 0,
+"values": [Vector2(-1270, 130), Vector2(-1270, 130), Vector2(-780, 130), Vector2(-720, 110)]
+}
+tracks/52/type = "value"
+tracks/52/imported = false
+tracks/52/enabled = true
+tracks/52/path = NodePath(".:pursuers_firing")
+tracks/52/interp = 1
+tracks/52/loop_wrap = true
+tracks/52/keys = {
+"times": PackedFloat32Array(0, 19.4, 27.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/53/type = "value"
+tracks/53/imported = false
+tracks/53/enabled = true
+tracks/53/path = NodePath("World/Fleet/PilotPath/PilotFollow/Pilot:visible")
+tracks/53/interp = 1
+tracks/53/loop_wrap = true
+tracks/53/keys = {
+"times": PackedFloat32Array(0, 22.8, 37.97),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/54/type = "value"
+tracks/54/imported = false
+tracks/54/enabled = true
+tracks/54/path = NodePath("World/Fleet/PilotPath/PilotFollow/Pilot:z_index")
+tracks/54/interp = 1
+tracks/54/loop_wrap = true
+tracks/54/keys = {
+"times": PackedFloat32Array(0, 23.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [-1, 1]
+}
+tracks/55/type = "value"
+tracks/55/imported = false
+tracks/55/enabled = true
+tracks/55/path = NodePath("World/Fleet/PilotPath/PilotFollow/Pilot:scale")
+tracks/55/interp = 1
+tracks/55/loop_wrap = true
+tracks/55/keys = {
+"times": PackedFloat32Array(0, 22.8, 23.3, 36.87, 37.97),
+"transitions": PackedFloat32Array(1, 1, 1, 2, 1),
+"update": 0,
+"values": [Vector2(0.4, 0.4), Vector2(0.4, 0.4), Vector2(1, 1), Vector2(1, 1), Vector2(0.05, 0.05)]
+}
+tracks/56/type = "value"
+tracks/56/imported = false
+tracks/56/enabled = true
+tracks/56/path = NodePath("World/Fleet/PilotPath/PilotFollow:progress_ratio")
+tracks/56/interp = 1
+tracks/56/loop_wrap = true
+tracks/56/keys = {
+"times": PackedFloat32Array(0, 22.8, 22.9625, 23.1167, 23.3042, 23.5542, 23.7042, 23.8208, 24.3208, 24.4, 24.5208, 24.8458, 25.175, 25.3042, 25.525, 25.65, 25.775, 25.9875, 26.1292, 26.2208, 26.4333, 26.5208, 26.6542, 26.7375, 26.8208, 26.9917, 27.1208, 27.2167, 27.3625, 27.45, 27.8458, 28.0042, 28.1333, 28.4083, 28.5167, 28.6667, 28.8458, 29.0333, 29.2625, 29.9458, 36.8667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 0.0436, 0.071, 0.0913, 0.1059, 0.1268, 0.1523, 0.2858, 0.3045, 0.3257, 0.3691, 0.4379, 0.4536, 0.4642, 0.4772, 0.4999, 0.5516, 0.574, 0.582, 0.5922, 0.6019, 0.6238, 0.634, 0.6399, 0.6454, 0.6592, 0.6761, 0.7105, 0.7274, 0.7816, 0.8084, 0.8379, 0.913, 0.9365, 0.9585, 0.9751, 0.9854, 0.9924, 0.9989, 1.0]
+}
+tracks/57/type = "value"
+tracks/57/imported = false
+tracks/57/enabled = true
+tracks/57/path = NodePath("World/Fleet/PilotPath/PilotFollow/Pilot:rotation")
+tracks/57/interp = 1
+tracks/57/loop_wrap = true
+tracks/57/keys = {
+"times": PackedFloat32Array(0, 22.8, 22.825, 22.85, 23.0042, 23.1, 23.2083, 23.3792, 23.4375, 23.4708, 23.5042, 23.6458, 23.725, 23.7708, 23.8208, 23.8708, 23.9167, 23.975, 24.0417, 24.2792, 24.4375, 24.6208, 24.8417, 24.9708, 25.1, 25.3583, 25.3917, 25.4125, 25.4333, 25.4792, 25.4958, 25.5167, 25.5375, 25.5583, 25.6458, 25.7125, 25.7833, 25.8667, 25.9625, 26.2042, 26.3792, 26.4417, 26.6, 26.6292, 26.6542, 26.6833, 26.8542, 26.9042, 26.9583, 27.0333, 27.1208, 27.2292, 27.3542, 27.3917, 27.4375, 27.5833, 27.825, 28.0583, 28.1542, 28.2208, 28.2875, 28.3583, 28.4375, 28.5792, 29.1083, 29.3958, 29.6417, 36.8667, 36.869, 36.87),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 0.0325, 0.1066, 0.7753, 1.0644, 1.2271, 1.3145, 1.4348, 1.5727, 1.7597, 2.7462, 3.2021, 3.4043, 3.576, 3.7027, 3.7758, 3.807, 3.7688, 3.3696, 3.2353, 3.2114, 3.4493, 3.4961, 3.4347, 3.1724, 3.2011, 3.2552, 3.3761, 3.7297, 3.7922, 3.8136, 3.7828, 3.7111, 3.2314, 2.9778, 2.8375, 2.799, 2.8641, 3.1807, 3.3524, 3.5341, 4.1751, 4.2186, 4.1862, 4.093, 3.2404, 3.0463, 2.8894, 2.7545, 2.6906, 2.7044, 2.8013, 2.7647, 2.6228, 2.0458, 1.3893, 0.562, 0.2633, 0.0951, -0.0293, -0.1139, -0.1637, -0.1877, -0.1727, -0.0305, 0.0027, 0.0, 0.0, -0.2166]
+}
+tracks/58/type = "value"
+tracks/58/imported = false
+tracks/58/enabled = true
+tracks/58/path = NodePath("World/Wormhole:scale")
+tracks/58/interp = 1
+tracks/58/loop_wrap = true
+tracks/58/keys = {
+"times": PackedFloat32Array(0, 31.9, 32.9, 33.4),
+"transitions": PackedFloat32Array(1, 0.5, -2, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(0, 0), Vector2(1.1, 1.1), Vector2(1, 1)]
+}
+tracks/59/type = "value"
+tracks/59/imported = false
+tracks/59/enabled = true
+tracks/59/path = NodePath("World/Wormhole:position")
+tracks/59/interp = 1
+tracks/59/loop_wrap = true
+tracks/59/keys = {
+"times": PackedFloat32Array(0, 31.9, 35.05),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(1150, -20), Vector2(1150, -20), Vector2(803.5, -20)]
+}
+tracks/60/type = "value"
+tracks/60/imported = false
+tracks/60/enabled = true
+tracks/60/path = NodePath("World/Fleet/Mothership:position")
+tracks/60/interp = 1
+tracks/60/loop_wrap = true
+tracks/60/keys = {
+"times": PackedFloat32Array(0, 35.05, 36.15),
+"transitions": PackedFloat32Array(1, 5, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(0, 0), Vector2(803.5, -20)]
+}
+tracks/61/type = "value"
+tracks/61/imported = false
+tracks/61/enabled = true
+tracks/61/path = NodePath("World/Fleet/Mothership:scale")
+tracks/61/interp = 1
+tracks/61/loop_wrap = true
+tracks/61/keys = {
+"times": PackedFloat32Array(0, 35.05, 36.15),
+"transitions": PackedFloat32Array(1, 2, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1, 1), Vector2(0.05, 0.05)]
+}
+tracks/62/type = "value"
+tracks/62/imported = false
+tracks/62/enabled = true
+tracks/62/path = NodePath("World/Fleet/Mothership:rotation")
+tracks/62/interp = 1
+tracks/62/loop_wrap = true
+tracks/62/keys = {
+"times": PackedFloat32Array(0, 35.049, 35.05),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, -0.0249]
+}
+tracks/63/type = "value"
+tracks/63/imported = false
+tracks/63/enabled = true
+tracks/63/path = NodePath("World/Fleet/Mothership:visible")
+tracks/63/interp = 1
+tracks/63/loop_wrap = true
+tracks/63/keys = {
+"times": PackedFloat32Array(0, 36.15),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/64/type = "value"
+tracks/64/imported = false
+tracks/64/enabled = true
+tracks/64/path = NodePath("World/Fleet/PilotPath/PilotFollow/Pilot:position")
+tracks/64/interp = 1
+tracks/64/loop_wrap = true
+tracks/64/keys = {
+"times": PackedFloat32Array(0, 36.87, 37.97),
+"transitions": PackedFloat32Array(1, 5, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(0, 0), Vector2(863.5, -190)]
+}
+tracks/65/type = "value"
+tracks/65/imported = false
+tracks/65/enabled = true
+tracks/65/path = NodePath("World/Fleet/CameraTarget:position")
+tracks/65/interp = 1
+tracks/65/loop_wrap = true
+tracks/65/keys = {
+"times": PackedFloat32Array(0, 3.4, 5.199, 5.2, 8.599, 8.6, 17.799, 17.8, 22.799, 22.8, 22.9792, 23.1583, 23.3708, 23.4583, 23.55, 23.6458, 23.7417, 23.8958, 24.0083, 24.1042, 24.3875, 24.5083, 24.6583, 24.7667, 24.8792, 24.9708, 25.0958, 25.2, 25.3167, 25.4333, 25.5542, 25.675, 25.7833, 26, 26.0917, 26.1792, 26.2917, 26.4042, 26.5125, 26.6583, 26.7458, 26.85, 26.9542, 27.05, 27.1458, 27.2333, 27.4125, 27.599, 27.6, 31.899, 31.9, 35.049, 35.05),
+"transitions": PackedFloat32Array(1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-320, 20), Vector2(-320, 20), Vector2(-409.1, 20), Vector2(-260, 0), Vector2(-260, 0), Vector2(-40, 0), Vector2(-40, 0), Vector2(-420, 30), Vector2(-420, 30), Vector2(-50, 0), Vector2(-28.2536, 79.1577), Vector2(-12.9149, 127.6124), Vector2(-4.3472, 159.3831), Vector2(-8.5624, 163.6543), Vector2(-19.1863, 161.5685), Vector2(-36.7942, 151.9465), Vector2(-60.6624, 134.3991), Vector2(-110.6719, 91.8998), Vector2(-155.3656, 69.097), Vector2(-198.4056, 59.4622), Vector2(-329.5729, 49.6269), Vector2(-367.8335, 46.8029), Vector2(-400.4094, 42.4031), Vector2(-419.1518, 27.5297), Vector2(-433.7462, -0.6597), Vector2(-440.6056, -32.5812), Vector2(-442.2336, -83.4353), Vector2(-444.1819, -115.6495), Vector2(-448.1585, -137.6745), Vector2(-453.5531, -144.796), Vector2(-460.0388, -136.4161), Vector2(-466.8321, -111.9828), Vector2(-473.2776, -76.4296), Vector2(-485.8058, 13.8101), Vector2(-491.2971, 39.67), Vector2(-496.4507, 55.7329), Vector2(-502.6472, 64.0183), Vector2(-507.9526, 58.4117), Vector2(-511.7377, 39.9238), Vector2(-513.6862, -1.0187), Vector2(-514.7978, -19.0994), Vector2(-516.7167, -29.6595), Vector2(-519.1703, -28.2958), Vector2(-521.8011, -16.5062), Vector2(-524.6922, 5.3823), Vector2(-527.4662, 34.1893), Vector2(-532.4553, 105.356), Vector2(-535.5705, 152.6919), Vector2(-150, 60), Vector2(-150, 60), Vector2(575, -10), Vector2(401.75, -10), Vector2(453.5, -20)]
+}
+tracks/66/type = "value"
+tracks/66/imported = false
+tracks/66/enabled = true
+tracks/66/path = NodePath("Camera2D:zoom")
+tracks/66/interp = 1
+tracks/66/loop_wrap = true
+tracks/66/keys = {
+"times": PackedFloat32Array(0, 8.6, 11.1, 17.8, 19.3, 22.8, 23.8, 27.6, 29, 31.9, 33.9),
+"transitions": PackedFloat32Array(1, -2, 1, -2, 1, -2, 1, -2, 1, -2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(0.7, 0.7), Vector2(0.7, 0.7), Vector2(0.5, 0.5), Vector2(0.5, 0.5), Vector2(0.6, 0.6), Vector2(0.6, 0.6), Vector2(0.55, 0.55), Vector2(0.55, 0.55), Vector2(0.3, 0.3)]
+}
+tracks/67/type = "method"
+tracks/67/imported = false
+tracks/67/enabled = true
+tracks/67/path = NodePath(".")
+tracks/67/interp = 1
+tracks/67/loop_wrap = true
+tracks/67/keys = {
+"times": PackedFloat32Array(5.2, 7, 8.6, 12.75, 12.85, 17.7, 19.4, 22.7, 24.6, 25.6, 26.6, 27.6, 31.8, 31.9, 34.95, 35.05, 36.15, 36.2705, 36.391, 36.5115, 36.632, 36.7525, 36.873, 36.9935, 37.114, 37.2345, 37.355, 37.9755, 38.17),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"values": [{"args": [], "method": &"big_blast"}, {"args": [], "method": &"big_blast"}, {"args": ["Commander", "All ships, this is your Commander. Ursa Prime has fallen."], "method": &"say"}, {"args": [], "method": &"wait_line"}, {"args": ["Commander", "Every bear we could save is aboard. Stay together, and don't look back."], "method": &"say"}, {"args": [], "method": &"wait_line"}, {"args": ["Commander", "Pilot! Bandits on our tail. Launch, now!"], "method": &"say"}, {"args": [], "method": &"wait_line"}, {"args": [NodePath("World/Fleet/Pursuers/Pursuer1")], "method": &"volley"}, {"args": [NodePath("World/Fleet/Pursuers/Pursuer2")], "method": &"volley"}, {"args": [NodePath("World/Fleet/Pursuers/Pursuer3")], "method": &"volley"}, {"args": ["Commander", "Nice shooting, pilot. Our scouts have opened a rift ahead."], "method": &"say"}, {"args": [], "method": &"wait_line"}, {"args": ["Commander", "All ships, into the wormhole. Jump!"], "method": &"say"}, {"args": [], "method": &"wait_line"}, {"args": [], "method": &"hide_dialogue"}, {"args": [0.12, 0.25], "method": &"flash"}, {"args": [0.12, 0.25], "method": &"flash"}, {"args": [0.12, 0.25], "method": &"flash"}, {"args": [0.12, 0.25], "method": &"flash"}, {"args": [0.12, 0.25], "method": &"flash"}, {"args": [0.12, 0.25], "method": &"flash"}, {"args": [0.12, 0.25], "method": &"flash"}, {"args": [0.12, 0.25], "method": &"flash"}, {"args": [0.12, 0.25], "method": &"flash"}, {"args": [0.12, 0.25], "method": &"flash"}, {"args": [0.12, 0.25], "method": &"flash"}, {"args": [0.12, 0.25], "method": &"flash"}, {"args": [], "method": &"go_to_game"}]
+}
+tracks/68/type = "method"
+tracks/68/imported = false
+tracks/68/enabled = true
+tracks/68/path = NodePath("Camera2D")
+tracks/68/interp = 1
+tracks/68/loop_wrap = true
+tracks/68/keys = {
+"times": PackedFloat32Array(23.3, 31.9),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{"args": [8.0], "method": &"shake"}, {"args": [6.0], "method": &"shake"}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_prologue"]
+_data = {
+&"prologue": SubResource("Animation_prologue")
+}
 
 [node name="Prologue" type="Node2D"]
 script = ExtResource("1_script")
@@ -13,8 +900,165 @@ script = ExtResource("1_script")
 
 [node name="World" type="Node2D" parent="."]
 
-[node name="Camera2D" type="Camera2D" parent="."]
-zoom = Vector2(0.45, 0.45)
+[node name="Homeworld" type="Node2D" parent="World"]
+z_index = -10
+position = Vector2(-630, 80)
+script = ExtResource("homeworld")
+
+[node name="Planet" type="Sprite2D" parent="World/Homeworld"]
+modulate = Color(1, 0.62, 0.58, 1)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("t1")
+
+[node name="Glow" type="Sprite2D" parent="World/Homeworld/Planet"]
+show_behind_parent = true
+scale = Vector2(2.6, 2.6)
+texture = SubResource("GlowTexture")
+
+[node name="Battle" type="Node2D" parent="World/Homeworld"]
+z_index = 5
+
+[node name="Fleet" type="Node2D" parent="World"]
+z_index = 1
+
+[node name="Mothership" parent="World/Fleet" instance=ExtResource("ship")]
+texture = ExtResource("t2")
+flames = Array[Texture2D]([ExtResource("t3"), ExtResource("t4"), ExtResource("t5"), ExtResource("t6")])
+ship_scale = 2
+
+[node name="Civilians" type="Node2D" parent="World/Fleet"]
+
+[node name="Civilian1" parent="World/Fleet/Civilians" instance=ExtResource("ship")]
+visible = false
+position = Vector2(-200, -110)
+texture = ExtResource("t7")
+flames = Array[Texture2D]([ExtResource("t8")])
+ship_scale = 1.5
+
+[node name="Civilian2" parent="World/Fleet/Civilians" instance=ExtResource("ship")]
+visible = false
+position = Vector2(-215, 105)
+texture = ExtResource("t9")
+flames = Array[Texture2D]([ExtResource("t10")])
+ship_scale = 1.5
+
+[node name="Civilian3" parent="World/Fleet/Civilians" instance=ExtResource("ship")]
+visible = false
+position = Vector2(-330, -20)
+texture = ExtResource("t11")
+flames = Array[Texture2D]([ExtResource("t12")])
+ship_scale = 1.2
+
+[node name="Civilian4" parent="World/Fleet/Civilians" instance=ExtResource("ship")]
+visible = false
+position = Vector2(-120, -175)
+texture = ExtResource("t13")
+flames = Array[Texture2D]([ExtResource("t14")])
+ship_scale = 1.5
+
+[node name="Civilian5" parent="World/Fleet/Civilians" instance=ExtResource("ship")]
+visible = false
+position = Vector2(-130, 175)
+texture = ExtResource("t15")
+flames = Array[Texture2D]([ExtResource("t16")])
+ship_scale = 1.5
+
+[node name="Civilian6" parent="World/Fleet/Civilians" instance=ExtResource("ship")]
+visible = false
+position = Vector2(-350, -170)
+texture = ExtResource("t17")
+flames = Array[Texture2D]([ExtResource("t18")])
+ship_scale = 1.5
+
+[node name="Civilian7" parent="World/Fleet/Civilians" instance=ExtResource("ship")]
+visible = false
+position = Vector2(-360, 150)
+texture = ExtResource("t19")
+flames = Array[Texture2D]([ExtResource("t20")])
+ship_scale = 1.2
+
+[node name="Civilian8" parent="World/Fleet/Civilians" instance=ExtResource("ship")]
+visible = false
+position = Vector2(-470, 60)
+texture = ExtResource("t7")
+flames = Array[Texture2D]([ExtResource("t8")])
+ship_scale = 1.5
+
+[node name="Civilian9" parent="World/Fleet/Civilians" instance=ExtResource("ship")]
+visible = false
+position = Vector2(-480, -90)
+texture = ExtResource("t13")
+flames = Array[Texture2D]([ExtResource("t14")])
+ship_scale = 1.5
+
+[node name="Civilian10" parent="World/Fleet/Civilians" instance=ExtResource("ship")]
+visible = false
+position = Vector2(-580, 0)
+texture = ExtResource("t9")
+flames = Array[Texture2D]([ExtResource("t10")])
+ship_scale = 1.5
+
+[node name="Pursuers" type="Node2D" parent="World/Fleet"]
+
+[node name="Pursuer1" parent="World/Fleet/Pursuers" instance=ExtResource("ship")]
+visible = false
+position = Vector2(-660, -110)
+texture = ExtResource("t21")
+flames = Array[Texture2D]([ExtResource("t22")])
+ship_scale = 1.5
+is_enemy = true
+
+[node name="Pursuer2" parent="World/Fleet/Pursuers" instance=ExtResource("ship")]
+visible = false
+position = Vector2(-690, 0)
+texture = ExtResource("t23")
+flames = Array[Texture2D]([ExtResource("t24")])
+ship_scale = 1.5
+is_enemy = true
+
+[node name="Pursuer3" parent="World/Fleet/Pursuers" instance=ExtResource("ship")]
+visible = false
+position = Vector2(-720, 110)
+texture = ExtResource("t25")
+flames = Array[Texture2D]([ExtResource("t26")])
+ship_scale = 1.5
+is_enemy = true
+
+[node name="PilotPath" type="Path2D" parent="World/Fleet"]
+curve = SubResource("PilotCurve")
+
+[node name="PilotFollow" type="PathFollow2D" parent="World/Fleet/PilotPath"]
+position = Vector2(30, 0)
+rotates = false
+loop = false
+
+[node name="Pilot" parent="World/Fleet/PilotPath/PilotFollow" instance=ExtResource("ship")]
+unique_name_in_owner = true
+visible = false
+z_index = -1
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("t27")
+flames = Array[Texture2D]([ExtResource("t28"), ExtResource("t29"), ExtResource("t30")])
+ship_scale = 1.5
+
+[node name="CameraTarget" type="Marker2D" parent="World/Fleet"]
+position = Vector2(-320, 20)
+gizmo_extents = 40.0
+
+[node name="Wormhole" parent="World" instance=ExtResource("wormhole")]
+position = Vector2(1150, -20)
+scale = Vector2(0, 0)
+
+[node name="Camera2D" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+position = Vector2(-320, 20)
+zoom = Vector2(0.3, 0.3)
+script = ExtResource("camera")
+target = NodePath("../World/Fleet/CameraTarget")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_prologue")
+}
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 

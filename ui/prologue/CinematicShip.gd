@@ -1,0 +1,69 @@
+@tool
+extends Node2D
+class_name CinematicShip
+
+## A ship for cinematics: its sprite heading right, its flames, a slight bobbing.
+## Not a gameplay ship: no physics, no collisions, it is moved by animations.
+
+const ENEMY_RIM_MATERIAL = preload("res://materials/EnemyRimMaterial.tres")
+const BOB_AMPLITUDE = 3.0
+const BOB_SPEED = 2.0
+const RECOIL_DISTANCE = 5.0
+const RECOIL_DURATION = 0.08
+const HIT_FLASH_DURATION = 0.2
+
+@export var texture: Texture2D:
+	set(value):
+		texture = value
+		_apply()
+## One texture for still flames, several to cycle through
+@export var flames: Array[Texture2D] = []:
+	set(value):
+		flames = value
+		_apply()
+@export var ship_scale := 1.5:
+	set(value):
+		ship_scale = value
+		_apply()
+## Enemies get the red rim of the gameplay enemies
+@export var is_enemy := false:
+	set(value):
+		is_enemy = value
+		_apply()
+
+@onready var hull: Node2D = $Hull
+@onready var body: Sprite2D = $Hull/Body
+@onready var flames_sprite: FlipbookSprite = $Hull/Flames
+
+var _phase = 0.0
+var _time = 0.0
+
+func _ready():
+	_phase = randf() * TAU
+	_apply()
+
+func _process(delta):
+	if Engine.is_editor_hint():
+		return
+	_time += delta
+	hull.position.y = sin(_time * BOB_SPEED + _phase) * BOB_AMPLITUDE
+
+## Brief white flash when hit
+func hit():
+	modulate = Color(3, 3, 3)
+	create_tween().tween_property(self, "modulate", Color.WHITE, HIT_FLASH_DURATION)
+
+## Small kick backward of the hull on each shot
+func recoil():
+	hull.position.x = -RECOIL_DISTANCE
+	hull.create_tween().tween_property(hull, "position:x", 0.0, RECOIL_DURATION)
+
+func _apply():
+	if not is_node_ready():
+		return
+	body.texture = texture
+	body.scale = Vector2.ONE * ship_scale
+	body.material = ENEMY_RIM_MATERIAL if is_enemy else null
+	flames_sprite.frames = flames
+	flames_sprite.visible = not flames.is_empty()
+	flames_sprite.scale = Vector2.ONE * ship_scale
