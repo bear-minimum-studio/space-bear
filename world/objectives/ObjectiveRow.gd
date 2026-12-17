@@ -3,6 +3,7 @@ extends HBoxContainer
 ## Displays one objective and tracks its progress through Events
 
 signal completed
+signal progressed
 
 const COMPLETED_COLOR = Color(1.0, 0.85, 0.3)
 const POP_SCALE = 1.3
@@ -45,6 +46,7 @@ func _advance():
 		return
 	progress += 1
 	_update_text()
+	progressed.emit()
 	if progress >= objective.target_count:
 		_complete()
 

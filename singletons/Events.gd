@@ -19,8 +19,10 @@ signal sector_objectives_completed
 signal radio_message
 ## Every queued commander message has been shown and faded out
 signal radio_messages_done
-## A message has been shown and faded out, all of its lines: (text: String), as it was sent
-signal radio_message_done
+## An objective step of the sector shows up: (step: int), counted from 0
+signal objective_step_shown
+## How much of the sector's tracked objectives is done: (progress: float), from 0 to 1
+signal objectives_progress
 
 signal asteroid_mined
 

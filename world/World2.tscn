@@ -20,7 +20,7 @@ script = ExtResource("4_objective")
 text = "Mine asteroids"
 type = 3
 target_count = 3
-message = "Good work. Our scouts are stabilizing a rift ahead.
+message = "Good work. Our scouts are looking for a way out of this system.
 
 Until then, mine those asteroids for more ore, and keep the convoy safe."
 
@@ -33,14 +33,16 @@ with_previous = true
 
 [sub_resource type="Resource" id="SectorEvent_scout"]
 script = ExtResource("5_event")
-at_progress = 0.3
+after_step = 1
+delay = 1.0
 message = "Hostile scout ahead! Take it down before it reaches the convoy."
 enemies = Array[PackedScene]([ExtResource("3_pwdcx")])
 distance = 1400.0
 
 [sub_resource type="Resource" id="SectorEvent_drift"]
 script = ExtResource("5_event")
-at_progress = 0.4
+after_step = 1
+delay = 20.0
 message = "Debris field drifting across our path from starboard! Break up those rocks before they hit the convoy, they're full of ore."
 direction = 3
 distance = 1100.0
@@ -48,14 +50,16 @@ drifting_asteroids = 4
 
 [sub_resource type="Resource" id="SectorEvent_flank"]
 script = ExtResource("5_event")
-at_progress = 0.55
+after_step = 1
+delay = 12.0
 message = "Two more closing in on our left flank. Keep them off the civilians!"
 enemies = Array[PackedScene]([ExtResource("3_pwdcx"), ExtResource("3_pwdcx")])
 direction = 2
 
 [sub_resource type="Resource" id="SectorEvent_ambush"]
 script = ExtResource("5_event")
-at_progress = 0.7
+after_step = 1
+delay = 32.0
 message = "Ships jumping in right on top of us! Pilot, take them out!"
 enemies = Array[PackedScene]([ExtResource("3_pwdcx"), ExtResource("3_pwdcx")])
 direction = 3
@@ -76,7 +80,7 @@ objectives_in_steps = true
 intro_message = "Phew... We're out of that mess. All ships, report in.
 
 [Civilian] We're still in one piece, Commander. Barely."
-rift_opens_on_objectives = true
+rift_appears_on_objectives = true
 events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_drift"), SubResource("SectorEvent_flank"), SubResource("SectorEvent_ambush")])
 evacuation_wave = SubResource("SectorEvent_evacuation")
 

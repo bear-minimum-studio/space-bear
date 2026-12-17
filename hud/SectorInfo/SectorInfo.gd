@@ -31,9 +31,8 @@ func set_sector_number(sector_number: int):
 
 ## Show the world's objectives at the start of the sector, then fade them out
 ## so they don't cover the play area, unless the world keeps them visible.
-## When the commander has something to say first, they show up once the commander is done talking.
 ## In a world with objectives in steps, each step shows up once the previous one is done,
-## after its objectives' messages.
+## along with its objectives' messages.
 ## They are all tracked from the start anyway, so that nothing done meanwhile is lost.
 func show_sector_objectives(world: AbstractWorld):
 	_generation += 1
@@ -52,6 +51,7 @@ func show_sector_objectives(world: AbstractWorld):
 		var row = OBJECTIVE_ROW_SCENE.instantiate()
 		row.setup(objective)
 		row.completed.connect(_on_objective_completed)
+		row.progressed.connect(_on_objective_progressed)
 		row.visible = false
 		objectives_list.add_child(row)
 		_rows.append(row)
@@ -63,13 +63,9 @@ func show_sector_objectives(world: AbstractWorld):
 	mission_panel.visible = false
 	if _rows.is_empty():
 		return
-	if world.intro_message != "":
-		await _radio_message_done(world.intro_message)
-		if generation != _generation:
-			return
 	_reveal_next_step(generation)
 
-## Shows the objectives of the next step, once the commander has announced them
+## Shows the objectives of the next step, while the commander announces them
 func _reveal_next_step(generation: int):
 	_revealing = true
 	_current_step += 1
@@ -78,14 +74,10 @@ func _reveal_next_step(generation: int):
 		await get_tree().create_timer(STEP_DELAY, false).timeout
 		if generation != _generation:
 			return
-	var messages = step.map(func(row): return row.objective.message).filter(func(message): return message != "")
-	for message in messages:
-		Events.radio_message.emit(message)
-	# Other messages may be said meanwhile: only the step's own ones are waited for
-	if not messages.is_empty():
-		await _radio_message_done(messages[-1])
-		if generation != _generation:
-			return
+	for row in step:
+		if row.objective.message != "":
+			Events.radio_message.emit(row.objective.message)
+	Events.objective_step_shown.emit(_current_step)
 
 	for row in step:
 		row.visible = true
@@ -101,11 +93,15 @@ func _reveal_next_step(generation: int):
 	# Done before it even showed up
 	_on_objective_completed()
 
-func _radio_message_done(message: String):
-	while true:
-		var done = await Events.radio_message_done
-		if done == message:
-			return
+func _on_objective_progressed():
+	var tracked_rows = _rows.filter(func(row): return row.objective.type != Objective.Type.NONE)
+	var done = 0.0
+	var total = 0.0
+	for row in tracked_rows:
+		done += mini(row.progress, row.objective.target_count)
+		total += row.objective.target_count
+	if total > 0.0:
+		Events.objectives_progress.emit(done / total)
 
 func _is_step_done(step: Array) -> bool:
 	return step.all(func(row): return row.objective.type == Objective.Type.NONE or row.is_completed)

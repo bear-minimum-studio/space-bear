@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://d16posr0pgyus"]
+[gd_scene format=3 uid="uid://dl8n2awvl8hkn"]
 
 [ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_fj8i6"]
 [ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://npc/enemies/BaseEnemy.tscn" id="2_gvp05"]

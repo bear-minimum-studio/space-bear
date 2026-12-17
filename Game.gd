@@ -61,8 +61,9 @@ func _ready():
 	else:
 		_prepare_arrival()
 		await _play_arrival()
-	sector_info.show_sector_objectives(world)
+	# The commander's intro comes before the objectives' messages
 	world.start_sector()
+	sector_info.show_sector_objectives(world)
 	Events.game_ready.emit()
 
 ## The prologue ends on the warp screen: finish that warp into sector 1,
@@ -173,7 +174,7 @@ func _establishing_shot_rect() -> Rect2:
 			rect = rect.expand(node.global_position)
 
 	var wormhole = world.wormhole
-	if wormhole.global_position.distance_to(center) < ESTABLISHING_RANGE:
+	if wormhole.visible and wormhole.global_position.distance_to(center) < ESTABLISHING_RANGE:
 		var radius = wormhole.get_collision_size() * wormhole.scale.x
 		rect = rect.merge(Rect2(wormhole.global_position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0))
 	return rect
@@ -234,8 +235,8 @@ func _level_change():
 
 	await _reveal_arrival()
 
-	sector_info.show_sector_objectives(new_world)
 	new_world.start_sector()
+	sector_info.show_sector_objectives(new_world)
 
 func _input(event):
 	if OS.is_debug_build() and event.is_action_pressed("debug1"):

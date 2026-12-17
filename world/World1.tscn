@@ -11,33 +11,38 @@
 script = ExtResource("4_objective")
 text = "Mine the asteroid"
 type = 3
-message = "An asteroid, dead ahead! Pilot, break it open: we need its ore."
+message = "Pilot, break that asteroid open: we need its ore."
 
 [sub_resource type="Resource" id="Objective_upgrade"]
 script = ExtResource("4_objective")
 text = "Upgrade a ship"
 type = 1
-message = "Good haul! That's enough ore to refit a ship.
-
-Pick one of our civilian ships and turn it into something that can fight back."
+message = "Good haul! Use it to refit one of our civilian ships, so it can fight back."
 
 [sub_resource type="Resource" id="Objective_enemies"]
 script = ExtResource("4_objective")
 text = "Destroy the enemies"
 type = 2
-target_count = 3
-message = "Now head for the rift ahead, it's our way out of this system.
+target_count = 2
+message = "Stay sharp, pilot. Something's showing up on our sensors."
 
-Stay sharp, pilot. Our sensors are picking up movement around it."
-
-[sub_resource type="Resource" id="SectorEvent_ambush"]
+[sub_resource type="Resource" id="SectorEvent_scout"]
 script = ExtResource("5_event")
-at_progress = 0.8
-message = "Ships jumping in by the rift! They're after the convoy, take them down!"
-enemies = Array[PackedScene]([ExtResource("3_enemy"), ExtResource("3_enemy"), ExtResource("3_enemy")])
+after_step = 2
+delay = 3.0
+message = "A hostile ship jumping in! Take it down before it reaches the convoy!"
+enemies = Array[PackedScene]([ExtResource("3_enemy")])
 distance = 600.0
-spacing = 220.0
 warp_in = true
+
+[sub_resource type="Resource" id="SectorEvent_second"]
+script = ExtResource("5_event")
+after_step = 2
+delay = 12.0
+message = "Another one, on our left!"
+enemies = Array[PackedScene]([ExtResource("3_enemy")])
+direction = 2
+distance = 900.0
 
 [sub_resource type="Resource" id="SectorEvent_evacuation"]
 script = ExtResource("5_event")
@@ -48,20 +53,19 @@ message = "More of them, right on our tail!
 [Civilian] Go, go, go! Get us out of here!
 
 Keep calm and keep moving! Pilot, hold them off until the last ship is through!"
-enemies = Array[PackedScene]([ExtResource("3_enemy"), ExtResource("3_enemy"), ExtResource("3_enemy")])
+enemies = Array[PackedScene]([ExtResource("3_enemy"), ExtResource("3_enemy")])
 direction = 1
 distance = 1100.0
+spacing = 300.0
 
 [node name="World" instance=ExtResource("1_world")]
 objectives = Array[ExtResource("4_objective")]([SubResource("Objective_mine"), SubResource("Objective_upgrade"), SubResource("Objective_enemies")])
 keep_mission_visible = true
 objectives_in_steps = true
-intro_message = "All ships, this is the mothership. We made it out of Ursa Prime.
-
-Our holds are empty: not a gram of ore left to repair or refit anything."
-rift_opens_on_objectives = true
-holding_message = "The rift is still unstable. All ships, circle around it until it opens!"
-events = Array[ExtResource("5_event")]([SubResource("SectorEvent_ambush")])
+intro_message = "All ships, we made it out of Ursa Prime. But our holds are empty."
+rift_appears_on_objectives = true
+rift_open_message = "Our scouts found a way out: a rift is opening right ahead! All ships, go!"
+events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_second")])
 evacuation_wave = SubResource("SectorEvent_evacuation")
 
 [node name="Wormhole" parent="." index="1"]

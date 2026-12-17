@@ -9,7 +9,7 @@ extends PanelContainer
 const FADE_DURATION = 0.25
 ## Seconds per character for the typewriter
 const TYPE_SPEED = 0.03
-const HOLD_DURATION = 2.5
+const HOLD_DURATION = 1.8
 ## Extra reading time per character
 const HOLD_PER_CHARACTER = 0.03
 
@@ -18,8 +18,7 @@ const DEFAULT_SPEAKER = "Commander"
 @onready var line_label: Label = %Line
 @onready var speaker_label: Label = $HBox/Text/Speaker
 
-## Lines to show: {line, message}, message being set on the last line of a message only
-var _queue: Array[Dictionary] = []
+var _queue: Array[String] = []
 var _playing = false
 
 func _ready():
@@ -28,23 +27,16 @@ func _ready():
 	Events.radio_message.connect(_on_radio_message)
 
 func _on_radio_message(text: String):
-	var lines = Array(text.split("\n\n", false)).map(func(line): return line.strip_edges()) \
-		.filter(func(line): return line != "")
-	if lines.is_empty():
-		Events.radio_message_done.emit(text)
-		return
-	for i in lines.size():
-		_queue.append({"line": lines[i], "message": text if i == lines.size() - 1 else null})
+	for line in text.split("\n\n", false):
+		if line.strip_edges() != "":
+			_queue.append(line.strip_edges())
 	if not _playing:
 		_play_queue()
 
 func _play_queue():
 	_playing = true
 	while not _queue.is_empty():
-		var entry = _queue.pop_front()
-		await _show(entry.line)
-		if entry.message != null:
-			Events.radio_message_done.emit(entry.message)
+		await _show(_queue.pop_front())
 	_playing = false
 	Events.radio_messages_done.emit()
 
