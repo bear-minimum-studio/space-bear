@@ -5,7 +5,7 @@ func _set_target():
 		push_warning("AbstractTurretBehavior's turret has no shooter")
 		return
 	
-	if shoot_target != null:
+	if is_instance_valid(shoot_target):
 		var health_system = HealthSystem.get_health_system(shoot_target)
 
 		var distance_to_target = turret.shooter.global_position.distance_to(shoot_target.global_position)

@@ -5,7 +5,7 @@
 
 [node name="AbstractTurret" type="Area2D"]
 collision_layer = 0
-collision_mask = 10
+collision_mask = 14
 script = ExtResource("1_2j8rm")
 
 [node name="Icon" type="Sprite2D" parent="."]
