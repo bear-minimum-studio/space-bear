@@ -45,3 +45,18 @@ func test_killing_an_enemy_earns_its_bonus():
 	WorldReference.current_world = previous_world
 	bonus_world.free()
 	FlockResources.reset()
+
+## Once the pilot is called into the wormhole, staying behind to farm the horde pays nothing
+func test_killing_an_enemy_earns_nothing_once_the_pilot_must_jump():
+	FlockResources.reset()
+	var previous_world = WorldReference.current_world
+	var bonus_world = AbstractWorld.new()
+	bonus_world.kills_pay = false
+	WorldReference.current_world = bonus_world
+	var enemy = load("res://npc/enemies/BaseEnemy.tscn").instantiate()
+	_world.add_child(enemy)
+	HealthSystem.hit_health_system(enemy, 100000)
+	assert_eq(FlockResources.get_resources(), FlockResources.initial_resources)
+	WorldReference.current_world = previous_world
+	bonus_world.free()
+	FlockResources.reset()

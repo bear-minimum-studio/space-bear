@@ -89,6 +89,9 @@ var _mothership_jumping = false
 ## The fleet is through, the sector ends once the pilot is
 var _waiting_for_pilot = false
 var _pilot_jumping = false
+## Enemies killed give ore. Not while the pilot is called into the wormhole: it would be
+## too easy to stay behind and farm the horde
+var kills_pay = true
 var _rift_appeared = false
 ## Direction of the sector's route, from the mothership's start to the wormhole.
 ## Waves come from directions relative to it, so they make sense even when
@@ -325,6 +328,7 @@ func _on_ship_entered_wormhole(ship: Node2D):
 ## The last of the fleet is through: the pilot goes last
 func _on_mothership_through():
 	_waiting_for_pilot = true
+	kills_pay = false
 	Events.pilot_must_jump.emit()
 	# Already in the wormhole: it will not enter it again
 	if wormhole.overlaps_body(player):

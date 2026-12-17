@@ -17,6 +17,9 @@ func _ready():
 
 func _on_dead():
 	super._on_dead()
+	var world = WorldReference.current_world
+	if world != null and not world.kills_pay:
+		return
 	FlockResources.earn_resources(kill_bonus)
 
 	var bonus_resources = bonus_resources_scene.instantiate()
