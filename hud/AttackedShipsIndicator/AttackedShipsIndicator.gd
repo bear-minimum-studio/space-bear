@@ -2,7 +2,6 @@ extends Control
 
 ## Draws arrows on the screen edges pointing at fleet ships that are
 ## under attack outside of the screen.
-## Ships visible on screen already show their own "!" marker.
 
 ## How long a ship is considered under attack after being hurt
 const ATTACK_DISPLAY_DURATION = 2.0
