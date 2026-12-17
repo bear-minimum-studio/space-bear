@@ -39,69 +39,7 @@
 [ext_resource type="PackedScene" uid="uid://cy5srf1xm0us3" path="res://ui/ProgressBar.tscn" id="28_3yh50"]
 [ext_resource type="Script" uid="uid://ntttq2ti5oed" path="res://npc/ShipHealth.gd" id="29_6cpgu"]
 [ext_resource type="PackedScene" path="res://helpers/halo/Halo.tscn" id="40_halo"]
-
-[sub_resource type="AnimatedTexture" id="AnimatedTexture_78gkf"]
-frames = 3
-speed_scale = 6.0
-frame_0/texture = ExtResource("2_7f437")
-frame_1/texture = ExtResource("3_n32fx")
-frame_1/duration = 1.0
-frame_2/texture = ExtResource("4_7wy83")
-frame_2/duration = 1.0
-
-[sub_resource type="AnimatedTexture" id="AnimatedTexture_e2sss"]
-frames = 3
-speed_scale = 6.0
-frame_0/texture = ExtResource("5_062d7")
-frame_1/texture = ExtResource("6_3kcqh")
-frame_1/duration = 1.0
-frame_2/texture = ExtResource("7_uvi1j")
-frame_2/duration = 1.0
-
-[sub_resource type="AnimatedTexture" id="AnimatedTexture_fkjee"]
-frames = 3
-speed_scale = 6.0
-frame_0/texture = ExtResource("3_ff32p")
-frame_1/texture = ExtResource("4_jyq88")
-frame_1/duration = 1.0
-frame_2/texture = ExtResource("5_xr15s")
-frame_2/duration = 1.0
-
-[sub_resource type="AnimatedTexture" id="AnimatedTexture_uu57v"]
-frames = 3
-speed_scale = 6.0
-frame_0/texture = ExtResource("6_ydsah")
-frame_1/texture = ExtResource("7_mh4ko")
-frame_1/duration = 1.0
-frame_2/texture = ExtResource("8_6pe7v")
-frame_2/duration = 1.0
-
-[sub_resource type="AnimatedTexture" id="AnimatedTexture_85e30"]
-frames = 3
-speed_scale = 6.0
-frame_0/texture = ExtResource("15_mwcnb")
-frame_1/texture = ExtResource("16_51tfr")
-frame_1/duration = 1.0
-frame_2/texture = ExtResource("17_hfgue")
-frame_2/duration = 1.0
-
-[sub_resource type="AnimatedTexture" id="AnimatedTexture_d8as1"]
-frames = 3
-speed_scale = 6.0
-frame_0/texture = ExtResource("18_ea1ar")
-frame_1/texture = ExtResource("19_d5nhr")
-frame_1/duration = 1.0
-frame_2/texture = ExtResource("20_bj8o4")
-frame_2/duration = 1.0
-
-[sub_resource type="AnimatedTexture" id="AnimatedTexture_0r401"]
-frames = 3
-speed_scale = 6.0
-frame_0/texture = ExtResource("17_0ci7u")
-frame_1/texture = ExtResource("16_d77lt")
-frame_1/duration = 1.0
-frame_2/texture = ExtResource("17_nhghw")
-frame_2/duration = 1.0
+[ext_resource type="Script" path="res://helpers/flipbook/FlipbookSprite.gd" id="flipbook_script"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nobpd"]
 radius = 97.6997
@@ -140,25 +78,37 @@ texture_filter = 3
 position = Vector2(0, -9.09495e-13)
 rotation = 1.57079
 scale = Vector2(1.5, 1.5)
-texture = SubResource("AnimatedTexture_78gkf")
+texture = ExtResource("2_7f437")
+script = ExtResource("flipbook_script")
+frames = Array[Texture2D]([ExtResource("2_7f437"), ExtResource("3_n32fx"), ExtResource("4_7wy83")])
+fps = 6.0
 
 [node name="FlammesRight" type="Sprite2D" parent="Sprites" unique_id=603735]
 texture_filter = 3
 rotation = 1.5708
 scale = Vector2(1.5, 1.5)
-texture = SubResource("AnimatedTexture_e2sss")
+texture = ExtResource("5_062d7")
+script = ExtResource("flipbook_script")
+frames = Array[Texture2D]([ExtResource("5_062d7"), ExtResource("6_3kcqh"), ExtResource("7_uvi1j")])
+fps = 6.0
 
 [node name="FlammesLeft" type="Sprite2D" parent="Sprites" unique_id=1395994381]
 texture_filter = 3
 rotation = 1.5708
 scale = Vector2(1.5, 1.5)
-texture = SubResource("AnimatedTexture_fkjee")
+texture = ExtResource("3_ff32p")
+script = ExtResource("flipbook_script")
+frames = Array[Texture2D]([ExtResource("3_ff32p"), ExtResource("4_jyq88"), ExtResource("5_xr15s")])
+fps = 6.0
 
 [node name="FlammesDown" type="Sprite2D" parent="Sprites" unique_id=942873771]
 texture_filter = 3
 rotation = 1.5708
 scale = Vector2(1.5, 1.5)
-texture = SubResource("AnimatedTexture_uu57v")
+texture = ExtResource("6_ydsah")
+script = ExtResource("flipbook_script")
+frames = Array[Texture2D]([ExtResource("6_ydsah"), ExtResource("7_mh4ko"), ExtResource("8_6pe7v")])
+fps = 6.0
 
 [node name="Player" type="Sprite2D" parent="Sprites" unique_id=319939813]
 texture_filter = 3
@@ -173,15 +123,24 @@ script = ExtResource("15_yty34")
 
 [node name="Damage1" type="Sprite2D" parent="Sprites/DamageSprites" unique_id=1814472094]
 visible = false
-texture = SubResource("AnimatedTexture_85e30")
+texture = ExtResource("15_mwcnb")
+script = ExtResource("flipbook_script")
+frames = Array[Texture2D]([ExtResource("15_mwcnb"), ExtResource("16_51tfr"), ExtResource("17_hfgue")])
+fps = 6.0
 
 [node name="Damage2" type="Sprite2D" parent="Sprites/DamageSprites" unique_id=623422799]
 visible = false
-texture = SubResource("AnimatedTexture_d8as1")
+texture = ExtResource("18_ea1ar")
+script = ExtResource("flipbook_script")
+frames = Array[Texture2D]([ExtResource("18_ea1ar"), ExtResource("19_d5nhr"), ExtResource("20_bj8o4")])
+fps = 6.0
 
 [node name="Damage3" type="Sprite2D" parent="Sprites/DamageSprites" unique_id=1770731501]
 visible = false
-texture = SubResource("AnimatedTexture_0r401")
+texture = ExtResource("17_0ci7u")
+script = ExtResource("flipbook_script")
+frames = Array[Texture2D]([ExtResource("17_0ci7u"), ExtResource("16_d77lt"), ExtResource("17_nhghw")])
+fps = 6.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1543345189]
 position = Vector2(2, 7.10543e-15)

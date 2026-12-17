@@ -11,17 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://b2x5fvauju7v7" path="res://npc/mother-ship/mothership_flammes4.png" id="7_6n25w"]
 [ext_resource type="Script" path="res://npc/mother-ship/FleetPositionIndicator.gd" id="7_o1eq3"]
 [ext_resource type="Texture2D" uid="uid://c5s81dgpgp4ib" path="res://icon.svg" id="8_doa43"]
-
-[sub_resource type="AnimatedTexture" id="AnimatedTexture_huoyw"]
-frames = 4
-speed_scale = 6.0
-frame_0/texture = ExtResource("4_l0wre")
-frame_1/texture = ExtResource("5_0wri5")
-frame_1/duration = 1.0
-frame_2/texture = ExtResource("6_hklbc")
-frame_2/duration = 1.0
-frame_3/texture = ExtResource("7_6n25w")
-frame_3/duration = 1.0
+[ext_resource type="Script" path="res://helpers/flipbook/FlipbookSprite.gd" id="flipbook_script"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_tks0q"]
 radius = 71.0
@@ -39,7 +29,10 @@ texture = ExtResource("3_kencp")
 
 [node name="Flammes" parent="." index="1"]
 scale = Vector2(2, 2)
-texture = SubResource("AnimatedTexture_huoyw")
+texture = ExtResource("4_l0wre")
+script = ExtResource("flipbook_script")
+frames = Array[Texture2D]([ExtResource("4_l0wre"), ExtResource("5_0wri5"), ExtResource("6_hklbc"), ExtResource("7_6n25w")])
+fps = 6.0
 
 [node name="CollisionShape2D" parent="." index="2"]
 rotation = 1.5708

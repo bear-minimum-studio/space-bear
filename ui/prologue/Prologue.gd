@@ -423,7 +423,7 @@ func _build_fleet():
 	_fleet.z_index = 1
 	world.add_child(_fleet)
 
-	_mothership = _make_ship(MOTHERSHIP_TEXTURE, _animated(MOTHERSHIP_FLAMES), 2.0)
+	_mothership = _make_ship(MOTHERSHIP_TEXTURE, MOTHERSHIP_FLAMES, 2.0)
 	_fleet.add_child(_mothership)
 
 	for slot in FLEET_SLOTS:
@@ -485,7 +485,7 @@ func _update_pursuers_fire(delta: float):
 
 ## The pilot leaves the mothership's hangar
 func _launch_player():
-	_player = _make_ship(PLAYER_TEXTURE, _animated(PLAYER_FLAMES), 1.5)
+	_player = _make_ship(PLAYER_TEXTURE, PLAYER_FLAMES, 1.5)
 	_player.position = Vector2(30, 0)
 	_player.scale = Vector2.ONE * 0.4
 	_player.z_index = -1
@@ -600,8 +600,9 @@ func _jump_into_wormhole() -> float:
 
 # --- Helpers ---
 
-## A ship sprite heading right, with its flames, bobbing slightly
-func _make_ship(texture: Texture2D, flames: Texture2D, ship_scale: float, is_enemy := false) -> Node2D:
+## A ship sprite heading right, with its flames, bobbing slightly.
+## The flames are a texture, or an array of textures to cycle through.
+func _make_ship(texture: Texture2D, flames, ship_scale: float, is_enemy := false) -> Node2D:
 	var ship = Node2D.new()
 	var hull = Node2D.new()
 	hull.add_to_group("prologue_bobbing")
@@ -617,20 +618,17 @@ func _make_ship(texture: Texture2D, flames: Texture2D, ship_scale: float, is_ene
 	hull.add_child(body)
 
 	if flames:
-		var flames_sprite = Sprite2D.new()
-		flames_sprite.texture = flames
+		var flames_sprite: Sprite2D
+		if flames is Array:
+			flames_sprite = FlipbookSprite.new()
+			flames_sprite.frames.assign(flames)
+		else:
+			flames_sprite = Sprite2D.new()
+			flames_sprite.texture = flames
 		flames_sprite.rotation = PI / 2
 		flames_sprite.scale = Vector2.ONE * ship_scale
 		hull.add_child(flames_sprite)
 	return ship
-
-func _animated(frames: Array) -> AnimatedTexture:
-	var texture = AnimatedTexture.new()
-	texture.frames = frames.size()
-	texture.speed_scale = 6.0
-	for i in frames.size():
-		texture.set_frame_texture(i, frames[i])
-	return texture
 
 ## The rotation closest to the current one that points toward the given angle
 func _turn_angle(node: Node2D, angle: float) -> float:
