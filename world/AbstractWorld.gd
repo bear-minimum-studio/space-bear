@@ -71,9 +71,9 @@ const ASTEROID_SCENE = preload("res://asteroids/Asteroid.tscn")
 ## Until the rift opens, the fleet heads for a point that far along its route, that it never reaches
 const CRUISE_DISTANCE = 100000.0
 ## Enemies jumping in come out one after the other
-const WARP_IN_STAGGER = 0.3
+const WARP_IN_STAGGER = 0.5
 ## Their wormholes open on screen, at least this far from its edges, in screen proportion
-const WARP_IN_SCREEN_MARGIN = 0.25
+const WARP_IN_SCREEN_MARGIN = 0.12
 
 var _started = false
 var _next_event = 0
@@ -210,11 +210,18 @@ func _spawn_wave(event: SectorEvent):
 		var offset = (i - (event.enemies.size() - 1) / 2.0) * event.spacing
 		var spawn_position = center + side * offset + Vector2.from_angle(randf() * TAU) * randf() * event.scatter
 		if event.warp_in:
-			_warp_in_enemy(enemy, spawn_position, i * WARP_IN_STAGGER)
+			_warp_in_enemy(enemy, _warp_in_point(direction, i, event.enemies.size()), i * WARP_IN_STAGGER)
 			continue
 		$Enemies.add_child(enemy)
 		enemy.global_position = spawn_position
 		enemy.rotation = (-direction).angle()
+
+## Enemies jumping in come out spread around the screen, so that their wormholes don't pile up:
+## the first ones on the event's side, the others all around
+func _warp_in_point(direction: Vector2, index: int, count: int) -> Vector2:
+	var half_size = get_viewport().get_visible_rect().size / camera.zoom / 2.0 * (1.0 - WARP_IN_SCREEN_MARGIN * 2.0)
+	var angle = direction.angle() + (index - (count - 1) / 2.0) * TAU / maxi(count, 1)
+	return camera.get_screen_center_position() + Vector2(cos(angle) * half_size.x, sin(angle) * half_size.y)
 
 ## The enemy comes out of a small wormhole, headed for the fleet. It can't act
 ## nor be hurt until it is out.

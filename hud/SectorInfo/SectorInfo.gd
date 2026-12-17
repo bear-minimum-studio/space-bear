@@ -33,7 +33,7 @@ func set_sector_number(sector_number: int):
 ## so they don't cover the play area, unless the world keeps them visible.
 ## In a world with objectives in steps, each step shows up once the previous one is done,
 ## along with its objectives' messages.
-## They are all tracked from the start anyway, so that nothing done meanwhile is lost.
+## An objective only counts what happens once it is shown.
 func show_sector_objectives(world: AbstractWorld):
 	_generation += 1
 	var generation = _generation
@@ -74,12 +74,12 @@ func _reveal_next_step(generation: int):
 		if generation != _generation:
 			return
 	for row in step:
+		row.visible = true
+		row.is_tracking = true
 		if row.objective.message != "":
 			Events.radio_message.emit(row.objective.message)
 	Events.objective_step_shown.emit(_current_step)
 
-	for row in step:
-		row.visible = true
 	_cancel_fade()
 	if not mission_panel.visible or mission_panel.modulate.a < 1.0:
 		mission_panel.visible = true
@@ -89,7 +89,7 @@ func _reveal_next_step(generation: int):
 	if not _keep_visible:
 		_fade_out_after(MISSION_DISPLAY_DURATION)
 	_revealing = false
-	# Done before it even showed up
+	# A step with nothing to track is done right away
 	_on_objective_completed()
 
 func _is_step_done(step: Array) -> bool:

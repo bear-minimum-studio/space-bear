@@ -7,34 +7,25 @@
 [ext_resource type="PackedScene" uid="uid://dhhcyl4sosjuq" path="res://asteroids/Asteroid.tscn" id="6_asteroid"]
 [ext_resource type="PackedScene" uid="uid://b5wrmenemy8sq" path="res://npc/enemies/SwarmEnemy.tscn" id="7_swarm"]
 
-[sub_resource type="Resource" id="Objective_prepare"]
-script = ExtResource("4_objective")
-text = "Upgrade ships"
-type = 1
-target_count = 3
-message = "We won't get that lucky twice. Let's get ready for what's coming.
-
-Use the ore we collected to refit more ships: the more of them can shoot back, the better."
-
 [sub_resource type="Resource" id="Objective_mine"]
 script = ExtResource("4_objective")
 text = "Mine asteroids"
 type = 3
 target_count = 3
-message = "Good work. Our scouts are looking for a way out of this system.
-
-Until then, mine those asteroids for more ore, and keep the convoy safe."
+with_previous = true
 
 [sub_resource type="Resource" id="Objective_enemy"]
 script = ExtResource("4_objective")
 text = "Destroy the enemies"
 type = 2
-target_count = 3
-with_previous = true
+target_count = 5
+message = "No time to rest: they followed us. Hostiles inbound!
+
+Pilot, take them all down while our scouts look for a way out. And grab whatever ore you find."
 
 [sub_resource type="Resource" id="SectorEvent_scout"]
 script = ExtResource("5_event")
-after_step = 1
+after_step = 0
 delay = 1.0
 message = "Hostile scout ahead! Take it down before it reaches the convoy."
 enemies = Array[PackedScene]([ExtResource("3_pwdcx")])
@@ -42,7 +33,7 @@ distance = 1400.0
 
 [sub_resource type="Resource" id="SectorEvent_drift"]
 script = ExtResource("5_event")
-after_step = 1
+after_step = 0
 delay = 20.0
 message = "Debris field drifting across our path from starboard! Break up those rocks before they hit the convoy, they're full of ore."
 direction = 3
@@ -51,7 +42,7 @@ drifting_asteroids = 4
 
 [sub_resource type="Resource" id="SectorEvent_flank"]
 script = ExtResource("5_event")
-after_step = 1
+after_step = 0
 delay = 12.0
 message = "Two more closing in on our left flank. Keep them off the civilians!"
 enemies = Array[PackedScene]([ExtResource("3_pwdcx"), ExtResource("3_pwdcx")])
@@ -59,7 +50,7 @@ direction = 2
 
 [sub_resource type="Resource" id="SectorEvent_ambush"]
 script = ExtResource("5_event")
-after_step = 1
+after_step = 0
 delay = 32.0
 message = "Ships jumping in right on top of us! Pilot, take them out!"
 enemies = Array[PackedScene]([ExtResource("3_pwdcx"), ExtResource("3_pwdcx")])
@@ -80,18 +71,18 @@ at_progress = 0.0
 message = "A swarm closing in from starboard!"
 enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 3
-distance = 1000.0
-spacing = 70.0
-scatter = 60.0
+distance = 1100.0
+spacing = 80.0
+scatter = 80.0
 
 [sub_resource type="Resource" id="SectorEvent_horde2"]
 script = ExtResource("5_event")
 at_progress = 0.25
 enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 2
-distance = 1000.0
-spacing = 70.0
-scatter = 60.0
+distance = 1100.0
+spacing = 80.0
+scatter = 80.0
 
 [sub_resource type="Resource" id="SectorEvent_horde3"]
 script = ExtResource("5_event")
@@ -99,28 +90,28 @@ at_progress = 0.5
 message = "[Civilian] They're all over us!"
 enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 1
-distance = 900.0
-spacing = 70.0
-scatter = 60.0
+distance = 1100.0
+spacing = 80.0
+scatter = 80.0
 
 [sub_resource type="Resource" id="SectorEvent_horde4"]
 script = ExtResource("5_event")
 at_progress = 0.75
-message = "They're jumping in right in the middle of the convoy!"
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
-distance = 550.0
-spacing = 70.0
-scatter = 60.0
+message = "They're jumping in right on top of us!"
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+distance = 700.0
+spacing = 180.0
+scatter = 100.0
 warp_in = true
 
 [sub_resource type="Resource" id="SectorEvent_horde5"]
 script = ExtResource("5_event")
-at_progress = 0.85
+at_progress = 0.82
 enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 2
-distance = 700.0
-spacing = 70.0
-scatter = 60.0
+distance = 1100.0
+spacing = 80.0
+scatter = 80.0
 
 [sub_resource type="Resource" id="SectorEvent_horde6"]
 script = ExtResource("5_event")
@@ -128,12 +119,12 @@ at_progress = 0.9
 message = "[Civilian] Go, go, go!"
 enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 3
-distance = 700.0
-spacing = 70.0
-scatter = 60.0
+distance = 1100.0
+spacing = 80.0
+scatter = 80.0
 
 [node name="World" unique_id=1916299979 instance=ExtResource("1_i5l10")]
-objectives = Array[ExtResource("4_objective")]([SubResource("Objective_prepare"), SubResource("Objective_mine"), SubResource("Objective_enemy")])
+objectives = Array[ExtResource("4_objective")]([SubResource("Objective_enemy"), SubResource("Objective_mine")])
 keep_mission_visible = true
 objectives_in_steps = true
 intro_message = "Phew... We're out of that mess. All ships, report in.

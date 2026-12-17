@@ -27,14 +27,22 @@ type = 2
 target_count = 2
 message = "Stay sharp, pilot. Something's showing up on our sensors."
 
+[sub_resource type="Resource" id="Objective_more_upgrades"]
+script = ExtResource("4_objective")
+text = "Upgrade ships"
+type = 1
+target_count = 2
+message = "Nice shooting! Their wrecks are full of ore.
+
+Refit two more ships before we find a way out. We'll need them."
+
 [sub_resource type="Resource" id="SectorEvent_scout"]
 script = ExtResource("5_event")
 after_step = 2
-delay = 3.0
-message = "A hostile ship jumping in! Take it down before it reaches the convoy!"
+delay = 2.0
+message = "A hostile ship, dead ahead! Take it down before it reaches the convoy!"
 enemies = Array[PackedScene]([ExtResource("3_enemy")])
-distance = 600.0
-warp_in = true
+distance = 1000.0
 
 [sub_resource type="Resource" id="SectorEvent_second"]
 script = ExtResource("5_event")
@@ -57,18 +65,18 @@ at_progress = 0.1
 message = "A few small ones on our left! Keep them busy, pilot!"
 enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 2
-distance = 900.0
-spacing = 70.0
-scatter = 60.0
+distance = 1100.0
+spacing = 80.0
+scatter = 80.0
 
 [sub_resource type="Resource" id="SectorEvent_horde2"]
 script = ExtResource("5_event")
 at_progress = 0.4
 enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 3
-distance = 900.0
-spacing = 70.0
-scatter = 60.0
+distance = 1100.0
+spacing = 80.0
+scatter = 80.0
 
 [sub_resource type="Resource" id="SectorEvent_horde3"]
 script = ExtResource("5_event")
@@ -76,42 +84,41 @@ at_progress = 0.75
 message = "[Civilian] A whole swarm behind us! They're everywhere!"
 enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 1
-distance = 700.0
-spacing = 70.0
-scatter = 60.0
+distance = 1100.0
+spacing = 80.0
+scatter = 80.0
 
 [sub_resource type="Resource" id="SectorEvent_horde4"]
 script = ExtResource("5_event")
-at_progress = 0.85
+at_progress = 0.82
 message = "[Civilian] Go, go, go! Get us out of here!"
 enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 2
-distance = 550.0
-spacing = 70.0
-scatter = 60.0
-warp_in = true
+distance = 1100.0
+spacing = 80.0
+scatter = 80.0
 
 [sub_resource type="Resource" id="SectorEvent_horde5"]
 script = ExtResource("5_event")
-at_progress = 0.9
+at_progress = 0.88
 enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 3
-distance = 700.0
-spacing = 70.0
-scatter = 60.0
+distance = 1100.0
+spacing = 80.0
+scatter = 80.0
 
 [sub_resource type="Resource" id="SectorEvent_horde6"]
 script = ExtResource("5_event")
-at_progress = 0.95
+at_progress = 0.94
 message = "Last ones through! Pilot, get to the rift!"
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
-distance = 550.0
-spacing = 70.0
-scatter = 60.0
+enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
+distance = 700.0
+spacing = 180.0
+scatter = 100.0
 warp_in = true
 
 [node name="World" instance=ExtResource("1_world")]
-objectives = Array[ExtResource("4_objective")]([SubResource("Objective_mine"), SubResource("Objective_upgrade"), SubResource("Objective_enemies")])
+objectives = Array[ExtResource("4_objective")]([SubResource("Objective_mine"), SubResource("Objective_upgrade"), SubResource("Objective_enemies"), SubResource("Objective_more_upgrades")])
 keep_mission_visible = true
 objectives_in_steps = true
 intro_message = "All ships, we made it out of Ursa Prime. But our holds are empty."

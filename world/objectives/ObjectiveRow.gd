@@ -1,6 +1,6 @@
 extends HBoxContainer
 
-## Displays one objective and tracks its progress through Events
+## Displays one objective and tracks its progress through Events, once it is shown
 
 signal completed
 
@@ -15,6 +15,8 @@ const POP_DURATION = 0.3
 var objective: Objective
 var progress = 0
 var is_completed = false
+## Only what happens once the objective is shown counts
+var is_tracking = false
 
 func setup(new_objective: Objective):
 	objective = new_objective
@@ -41,7 +43,7 @@ func _on_dead_ship(ship):
 		_advance()
 
 func _advance():
-	if is_completed:
+	if is_completed or not is_tracking:
 		return
 	progress += 1
 	_update_text()

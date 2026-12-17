@@ -57,17 +57,18 @@ func test_each_step_shows_up_once_the_previous_one_is_done():
 	assert_eq(_rows().map(func(row): return row.visible), [true, true, true], "the second step shows up as a whole")
 	assert_false(completed)
 
-## Done before showing up: the sector does not get stuck on it
-func test_an_objective_done_early_still_counts():
+## What happens before an objective is shown does not count
+func test_an_objective_counts_once_it_is_shown():
 	world.objectives_in_steps = true
-	world.objectives = [_objective(Objective.Type.UPGRADE_SHIPS), _objective(Objective.Type.MINE_ASTEROIDS)]
+	world.objectives = [_objective(Objective.Type.UPGRADE_SHIPS), _objective(Objective.Type.UPGRADE_SHIPS, false, 2)]
 	sector_info.show_sector_objectives(world)
-	Events.asteroid_mined.emit()
-	assert_false(completed, "the first step is not done yet")
-
 	Events.ship_upgraded.emit(null)
 	await _wait_for_next_step()
 	assert_true(_rows()[1].visible)
+	assert_eq(_rows()[1].progress, 0, "the first upgrade was for the first step")
+
+	Events.ship_upgraded.emit(null)
+	Events.ship_upgraded.emit(null)
 	assert_true(completed)
 
 func test_a_radio_line_can_name_its_speaker():
