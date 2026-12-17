@@ -1,13 +1,17 @@
 extends Resource
 class_name SectorEvent
 
-## Something that happens once the fleet has gone far enough in the sector:
+## Something that happens once the fleet has gone far enough in the sector, or once an objective step shows up:
 ## a message from the commander, enemies showing up, drifting asteroids, or any of them
 
 enum Direction { AHEAD, BEHIND, LEFT, RIGHT }
 
 ## Fleet progress toward the wormhole that triggers the event, from 0 to 1
 @export_range(0.0, 1.0, 0.01) var at_progress = 0.5
+## Triggered by an objective step showing up instead, counted from 0. -1: by the fleet's progress
+@export var after_step = -1
+## Seconds between the step showing up and the event
+@export var delay = 0.0
 @export_multiline var message = ""
 @export var enemies: Array[PackedScene] = []
 ## Where the enemies come from, relative to the fleet's heading
@@ -16,6 +20,8 @@ enum Direction { AHEAD, BEHIND, LEFT, RIGHT }
 @export var distance = 1300.0
 ## Space between the enemies, side by side
 @export var spacing = 140.0
+## How far each enemy may be from its place in the line, at random, so that a horde looks like one
+@export var scatter = 0.0
 ## The enemies jump in through small wormholes instead of flying in from afar.
 ## Keep the distance short, so that the player sees them come out.
 @export var warp_in = false

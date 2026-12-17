@@ -7,6 +7,7 @@ extends Node2D
 @onready var level_change = $CanvasLayer/LevelChange
 @onready var sector_info = $CanvasLayer/HUD/TopMiddle/SectorInfo
 @onready var title_card = $CanvasLayer/TitleCard
+@onready var fleet_progression = $CanvasLayer/HUD/TopRight/FleetProgression
 ## Hidden during the establishing shot, so that it looks like a movie
 @onready var gameplay_ui: Array[CanvasItem] = [$CanvasLayer/HUD, $CanvasLayer/UpgradeHint]
 
@@ -56,13 +57,16 @@ func _ready():
 	Events.convoy_reached_wormhole.connect(_on_convoy_reached_wormhole)
 
 	sector_info.set_sector_number(current_world + 1)
+	# Progress toward the wormhole only matters when there is one to reach
+	fleet_progression.visible = not world.rift_appears_on_objectives
 	if Prologue.consume_pending_warp():
 		await _arrive_from_prologue()
 	else:
 		_prepare_arrival()
 		await _play_arrival()
-	sector_info.show_sector_objectives(world)
+	# The commander's intro comes before the objectives' messages
 	world.start_sector()
+	sector_info.show_sector_objectives(world)
 	Events.game_ready.emit()
 
 ## The prologue ends on the warp screen: finish that warp into sector 1,
@@ -173,7 +177,7 @@ func _establishing_shot_rect() -> Rect2:
 			rect = rect.expand(node.global_position)
 
 	var wormhole = world.wormhole
-	if wormhole.global_position.distance_to(center) < ESTABLISHING_RANGE:
+	if wormhole.visible and wormhole.global_position.distance_to(center) < ESTABLISHING_RANGE:
 		var radius = wormhole.get_collision_size() * wormhole.scale.x
 		rect = rect.merge(Rect2(wormhole.global_position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0))
 	return rect
@@ -231,11 +235,13 @@ func _level_change():
 	world = new_world
 	_prepare_arrival()
 	sector_info.set_sector_number(current_world + 1)
+	# Progress toward the wormhole only matters when there is one to reach
+	fleet_progression.visible = not world.rift_appears_on_objectives
 
 	await _reveal_arrival()
 
-	sector_info.show_sector_objectives(new_world)
 	new_world.start_sector()
+	sector_info.show_sector_objectives(new_world)
 
 func _input(event):
 	if OS.is_debug_build() and event.is_action_pressed("debug1"):

@@ -19,16 +19,21 @@ class_name AbstractWorld
 @export_multiline var mission = ""
 ## Keep the mission on screen for the whole sector instead of fading it out
 @export var keep_mission_visible = false
+## The objectives show up one step at a time, each step once the previous one is done,
+## instead of all at once. They all count from the start of the sector anyway.
+@export var objectives_in_steps = false
 
 @export_group("Story")
 ## Said by the commander when the sector starts
 @export_multiline var intro_message = ""
-## The wormhole stays a small unstable rift until every tracked objective is done
-@export var rift_opens_on_objectives = false
-@export_multiline var rift_open_message = "The rift is stable! All ships, into the wormhole!"
-## Said when the fleet reaches the rift before it is open, and starts circling around it
-@export_multiline var holding_message = "The rift is still unstable. All ships, hold around it until it opens!"
+## No wormhole to wait for: the fleet cruises along its route, and once every tracked objective
+## is done, a rift opens right ahead of it. The wormhole's place in the scene only gives the route's direction.
+@export var rift_appears_on_objectives = false
+## How far ahead of the mothership the rift opens
+@export var rift_distance = 1100.0
+@export_multiline var rift_open_message = "A rift is opening right ahead! All ships, head for it!"
 ## Messages, enemy waves and drifting asteroids, triggered by the fleet's progress
+## or by the objective steps showing up
 @export var events: Array[SectorEvent] = []
 
 @export_group("Evacuation")
@@ -38,6 +43,10 @@ class_name AbstractWorld
 @export_multiline var evacuation_message = "All civilians, through the rift! Pilot, cover them until the last one is through."
 ## Enemies attacking while the civilians go through. Its progress is not used.
 @export var evacuation_wave: SectorEvent
+## More waves while the civilians go through: a horde of small enemies coming from everywhere.
+## Each wave comes once that share of the civilians is through, its progress from 0 to 1.
+## The last ones are the safest to make big: few civilians are left to protect by then.
+@export var evacuation_horde: Array[SectorEvent] = []
 @export_multiline var mothership_jump_message = "Everyone is through. Mothership jumping, stay close, pilot!"
 
 ## Where the mothership waits during the evacuation, from the wormhole:
@@ -59,25 +68,24 @@ const EVACUATION_SPEED_BOOST = 2.5
 ## Ships with no recorded place go somewhere behind the mothership.
 const FORMATION_OFFSET_META = AbstractCivilianShip.FORMATION_OFFSET_META
 const ASTEROID_SCENE = preload("res://asteroids/Asteroid.tscn")
-## When the mothership gets this close to a closed rift, the fleet circles around it until it opens
-const HOLDING_START_DISTANCE = 400.0
-## Ships circle the rift between these distances: closer ones widen their circle,
-## the stragglers come closer
-const HOLDING_MIN_RADIUS = 300.0
-const HOLDING_MAX_RADIUS = 700.0
-## How far ahead along its circle each ship aims, so that it never reaches its target
-const HOLDING_LEAD_DISTANCE = 150.0
-const HOLDING_RADIUS_META = "holding_radius"
+## Until the rift opens, the fleet heads for a point that far along its route, that it never reaches
+const CRUISE_DISTANCE = 100000.0
 ## Enemies jumping in come out one after the other
-const WARP_IN_STAGGER = 0.3
+const WARP_IN_STAGGER = 0.5
 ## Their wormholes open on screen, at least this far from its edges, in screen proportion
-const WARP_IN_SCREEN_MARGIN = 0.25
+const WARP_IN_SCREEN_MARGIN = 0.12
 
 var _started = false
 var _next_event = 0
+## Events triggered by the fleet's progress, in order
+var _progress_events: Array[SectorEvent] = []
 var _evacuating = false
+## Civilians when the evacuation started
+var _evacuating_civilians = 0
+## Waves of the evacuation horde still to come, in order
+var _horde: Array[SectorEvent] = []
 var _mothership_jumping = false
-var _holding = false
+var _rift_appeared = false
 ## Direction of the sector's route, from the mothership's start to the wormhole.
 ## Waves come from directions relative to it, so they make sense even when
 ## the mothership sits right next to the wormhole.
@@ -90,12 +98,18 @@ func _ready():
 	var initial_flock = get_node_or_null("Flock/InitialFlock")
 	if initial_flock != null:
 		initial_flock.initialize()
-	get_tree().call_group("flock", "set_convoy_path", wormhole.global_position, mother_ship.global_position)
-	events.sort_custom(func(a, b): return a.at_progress < b.at_progress)
 	_route_heading = (wormhole.global_position - mother_ship.global_position).normalized()
-	if rift_opens_on_objectives:
+	if rift_appears_on_objectives:
 		wormhole.close()
+		wormhole.visible = false
+		get_tree().call_group("flock", "set_convoy_path",
+			mother_ship.global_position + _route_heading * CRUISE_DISTANCE, mother_ship.global_position)
 		Events.sector_objectives_completed.connect(_on_objectives_completed)
+	else:
+		get_tree().call_group("flock", "set_convoy_path", wormhole.global_position, mother_ship.global_position)
+	_progress_events.assign(events.filter(func(event): return event.after_step < 0))
+	_progress_events.sort_custom(func(a, b): return a.at_progress < b.at_progress)
+	Events.objective_step_shown.connect(_on_objective_step_shown)
 	wormhole.ship_entered.connect(_on_ship_entered_wormhole)
 
 ## Called by Game once the sector is on screen and the player has control
@@ -105,10 +119,31 @@ func start_sector():
 	if intro_message != "":
 		Events.radio_message.emit(intro_message)
 
+## The rift opens right ahead of the fleet, which heads for it
 func _on_objectives_completed():
+	if _rift_appeared or mother_ship == null:
+		return
+	_rift_appeared = true
 	if rift_open_message != "":
 		Events.radio_message.emit(rift_open_message)
+	wormhole.global_position = mother_ship.global_position + _route_heading * rift_distance
+	initial_distance_to_wormhole = rift_distance
+	get_tree().call_group("flock", "set_convoy_path", wormhole.global_position, mother_ship.global_position)
+	wormhole.scale = Vector2.ONE * 0.01
+	wormhole.visible = true
 	wormhole.open()
+
+## Events waiting for an objective step go off a while after it shows up, unless the sector is over by then
+func _on_objective_step_shown(step: int):
+	for event in events:
+		if event.after_step != step:
+			continue
+		if event.delay > 0.0:
+			get_tree().create_timer(event.delay, false).timeout.connect(func():
+				if is_inside_tree() and not _evacuating:
+					_trigger_event(event))
+		elif not _evacuating:
+			_trigger_event(event)
 
 func _get_wormhole_percentage():
 	if mother_ship == null:
@@ -123,24 +158,19 @@ func _get_wormhole_percentage():
 
 func _physics_process(delta):
 	_update_swallowing(delta)
-	var progress = _get_wormhole_percentage()
-	Events.mothership_advance.emit(progress)
+	# No progress to show when the rift opens on objectives: the HUD hides it
+	if not rift_appears_on_objectives:
+		Events.mothership_advance.emit(_get_wormhole_percentage())
 	if _started:
-		_trigger_events(progress)
-		if not _holding and not wormhole.is_open and mother_ship != null \
-				and mother_ship.global_position.distance_to(wormhole.global_position) < HOLDING_START_DISTANCE:
-			_holding = true
-			if holding_message != "":
-				Events.radio_message.emit(holding_message)
-		if _holding and not _evacuating:
-			_update_holding_pattern()
+		if not rift_appears_on_objectives:
+			_trigger_events(_get_wormhole_percentage())
 		if not _evacuating and wormhole.is_open and mother_ship != null \
 				and mother_ship.global_position.distance_to(wormhole.global_position) < evacuation_distance:
 			_start_evacuation()
 
 func _trigger_events(progress: float):
-	while _next_event < events.size() and progress >= events[_next_event].at_progress:
-		_trigger_event(events[_next_event])
+	while _next_event < _progress_events.size() and progress >= _progress_events[_next_event].at_progress:
+		_trigger_event(_progress_events[_next_event])
 		_next_event += 1
 
 func _trigger_event(event: SectorEvent):
@@ -160,6 +190,9 @@ func _event_direction(event: SectorEvent) -> Vector2:
 
 ## Nothing comes out from beyond the wormhole
 func _before_wormhole(point: Vector2) -> Vector2:
+	# No wormhole ahead yet
+	if rift_appears_on_objectives and not _rift_appeared:
+		return point
 	var beyond_wormhole = (point - wormhole.global_position).dot(_route_heading) + MIN_SPAWN_DISTANCE_BEFORE_WORMHOLE
 	if beyond_wormhole > 0.0:
 		point -= _route_heading * beyond_wormhole
@@ -175,13 +208,20 @@ func _spawn_wave(event: SectorEvent):
 	for i in event.enemies.size():
 		var enemy = event.enemies[i].instantiate()
 		var offset = (i - (event.enemies.size() - 1) / 2.0) * event.spacing
-		var spawn_position = center + side * offset
+		var spawn_position = center + side * offset + Vector2.from_angle(randf() * TAU) * randf() * event.scatter
 		if event.warp_in:
-			_warp_in_enemy(enemy, spawn_position, i * WARP_IN_STAGGER)
+			_warp_in_enemy(enemy, _warp_in_point(direction, i, event.enemies.size()), i * WARP_IN_STAGGER)
 			continue
 		$Enemies.add_child(enemy)
 		enemy.global_position = spawn_position
 		enemy.rotation = (-direction).angle()
+
+## Enemies jumping in come out spread around the screen, so that their wormholes don't pile up:
+## the first ones on the event's side, the others all around
+func _warp_in_point(direction: Vector2, index: int, count: int) -> Vector2:
+	var half_size = get_viewport().get_visible_rect().size / camera.zoom / 2.0 * (1.0 - WARP_IN_SCREEN_MARGIN * 2.0)
+	var angle = direction.angle() + (index - (count - 1) / 2.0) * TAU / maxi(count, 1)
+	return camera.get_screen_center_position() + Vector2(cos(angle) * half_size.x, sin(angle) * half_size.y)
 
 ## The enemy comes out of a small wormhole, headed for the fleet. It can't act
 ## nor be hurt until it is out.
@@ -228,27 +268,6 @@ func _spawn_drifting_asteroids(event: SectorEvent):
 		asteroid.global_position = center + _route_heading * along_route + direction * behind
 		asteroid.drift(-direction * event.asteroid_speed * randf_range(0.85, 1.15))
 
-# --- Holding around a closed rift ---
-
-## Every ship of the fleet circles around the rift, all in the same direction, at its own distance.
-## Ships following the pilot keep following the pilot.
-func _update_holding_pattern():
-	var center = wormhole.global_position
-	for ship in _civilians() + [mother_ship]:
-		if ship.behavior == null or ship.behavior is SquadronShipBehavior:
-			continue
-		var from_center: Vector2 = ship.global_position - center
-		var distance = from_center.length()
-		# Each ship keeps the circle it started on
-		if not ship.has_meta(HOLDING_RADIUS_META):
-			ship.set_meta(HOLDING_RADIUS_META, clampf(distance, HOLDING_MIN_RADIUS, HOLDING_MAX_RADIUS))
-		var radius: float = ship.get_meta(HOLDING_RADIUS_META)
-		var lead_angle = HOLDING_LEAD_DISTANCE / maxf(distance, HOLDING_MIN_RADIUS)
-		# Aiming at a point of the circle would cut across it and spiral inward:
-		# aim along the tangent instead, pulled back toward the ship's circle
-		var aimed_radius = (radius + (radius - distance)) / cos(lead_angle)
-		ship.behavior.target_position = center + Vector2.from_angle(from_center.angle() + lead_angle) * aimed_radius
-
 func _clamp_on_screen(point: Vector2, margin: float) -> Vector2:
 	var half_size = get_viewport().get_visible_rect().size / camera.zoom / 2.0 * (1.0 - margin * 2.0)
 	var center = camera.get_screen_center_position()
@@ -272,6 +291,10 @@ func _start_evacuation():
 		if evacuation_wave.message != "":
 			Events.radio_message.emit(evacuation_wave.message)
 		_spawn_wave(evacuation_wave)
+	_evacuating_civilians = _civilians().size()
+	_horde.assign(evacuation_horde)
+	_horde.sort_custom(func(a, b): return a.at_progress < b.at_progress)
+	_trigger_horde()
 
 	var heading = (wormhole.global_position - mother_ship.global_position).normalized()
 	mother_ship.behavior.target_position = wormhole.global_position \
@@ -291,7 +314,16 @@ func _on_ship_entered_wormhole(ship: Node2D):
 	elif ship is AbstractCivilianShip and ship.is_in_group("flock"):
 		_swallow(ship, func():
 			ship.park_after_jump()
+			_trigger_horde()
 			_check_evacuation_done())
+
+## Sends the horde's waves whose share of the civilians is through
+func _trigger_horde():
+	if _mothership_jumping or _evacuating_civilians == 0:
+		return
+	var through = 1.0 - float(_civilians().size()) / _evacuating_civilians
+	while not _horde.is_empty() and through >= _horde[0].at_progress:
+		_trigger_event(_horde.pop_front())
 
 func _check_evacuation_done():
 	if not _evacuating or _mothership_jumping or not _civilians().is_empty():

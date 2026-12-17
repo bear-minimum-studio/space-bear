@@ -11,7 +11,7 @@ radius = 20.0
 
 [node name="BaseEnemy" instance=ExtResource("1_nc15t")]
 proximity_ratio = 0.7
-kill_bonus = 1
+kill_bonus = 10
 speed = 70.0
 default_behavior_scene = ExtResource("3_q1klg")
 

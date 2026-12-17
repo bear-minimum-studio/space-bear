@@ -19,6 +19,8 @@ signal sector_objectives_completed
 signal radio_message
 ## Every queued commander message has been shown and faded out
 signal radio_messages_done
+## An objective step of the sector shows up: (step: int), counted from 0
+signal objective_step_shown
 
 signal asteroid_mined
 

@@ -89,14 +89,15 @@ func _project_on_rect_edge(from: Vector2, direction: Vector2, rect: Rect2) -> Ve
 	var scale_y = half_size.y / abs(direction.y) if direction.y != 0 else INF
 	return from + direction * min(scale_x, scale_y)
 
-## Slide the point along the screen edge it sits on until it leaves every HUD panel
-func _move_out_of_hud_panels(point: Vector2, inner_screen: Rect2) -> Vector2:
+## Slide the point along the screen edge it sits on until it leaves every HUD panel,
+## with that much more room around them, for what is drawn behind the arrow
+func _move_out_of_hud_panels(point: Vector2, inner_screen: Rect2, extra_margin := 0.0) -> Vector2:
 	var is_on_horizontal_edge = is_equal_approx(point.y, inner_screen.position.y) \
 		or is_equal_approx(point.y, inner_screen.end.y)
 	for panel in hud_panels:
 		if not panel.is_visible_in_tree():
 			continue
-		var panel_rect = panel.get_global_rect().grow(HUD_PANEL_MARGIN)
+		var panel_rect = panel.get_global_rect().grow(HUD_PANEL_MARGIN + extra_margin)
 		if not panel_rect.has_point(point):
 			continue
 		if is_on_horizontal_edge:
