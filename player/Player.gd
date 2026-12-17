@@ -1,8 +1,6 @@
 extends RigidBody2D
 class_name Player
 
-signal shoot_grappling_hook
-
 @export_range(0.0,500.0,5.0,"or_greater") var max_speed = 300.0
 @export_range(0.0,3.0,0.05,"or_greater") var time_to_max_speed = 0.9
 @export_range(0.0,3.0,0.05,"or_greater") var time_to_stop = 0.5
@@ -154,18 +152,6 @@ func _on_health_system_hp_changed(health, max_health, difference):
 		hurt_animation.animate_hurt(player_sprite)
 	Events.emit_signal("player_hp_changed", health, max_health, difference)
 	damage_sprites.show_sprite_for_damage_level(float(health) / float(max_health))
-
-func _input(event):
-	if controls_enabled and event.is_action_pressed("follow_me"):
-		_follow_me()
-
-func _follow_me():
-	var selected_ship = selection_zone.current_selection
-	if selected_ship == null:
-		return
-
-	if selected_ship.has_method("switch_follow_target"):
-		selected_ship.switch_follow_target(self)
 
 func _on_health_system_dead():
 	sprites.visible = false

@@ -11,7 +11,6 @@ class_name AbstractWorld
 
 @onready var flock = $Flock
 @onready var wormhole = $Wormhole
-@onready var squadrons_handler = $SquadronsHandler
 @onready var initial_distance_to_wormhole = (wormhole.global_position - mother_ship.global_position).length()
 
 ## Objectives tracked during the sector. When empty, the mission text is shown instead, one objective per line
