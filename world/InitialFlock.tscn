@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://b6g43s4jgo74o"]
+[gd_scene load_steps=5 format=3 uid="uid://b6g43s4jgo74o"]
 
 [ext_resource type="Script" path="res://world/InitialFlock.gd" id="1_shv21"]
 [ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://npc/civilians/TransportShip.tscn" id="2_k4ne5"]
 [ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://npc/civilians/CivilianShip.tscn" id="3_bs2ml"]
+[ext_resource type="PackedScene" uid="uid://tems6a6m6bm3" path="res://npc/civilians/TurretShip.tscn" id="4_rearg"]
 
 [node name="InitialFlock" type="Node2D"]
 script = ExtResource("1_shv21")
@@ -301,3 +302,141 @@ rotation = -0.698132
 [node name="CivilianShip70" parent="." instance=ExtResource("3_bs2ml")]
 position = Vector2(-1030, 943)
 rotation = -0.698132
+
+[node name="TransportShip6" parent="." instance=ExtResource("2_k4ne5")]
+position = Vector2(-1183, 1020)
+
+[node name="TransportShip7" parent="." instance=ExtResource("2_k4ne5")]
+position = Vector2(-1466, 1128)
+
+[node name="TransportShip8" parent="." instance=ExtResource("2_k4ne5")]
+position = Vector2(-1579, 1332)
+
+[node name="CivilianShip71" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1146, 939)
+
+[node name="CivilianShip72" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1403, 1257)
+
+[node name="CivilianShip73" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1590, 1118)
+
+[node name="CivilianShip74" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1617, 1497)
+
+[node name="CivilianShip75" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1221, 808)
+
+[node name="CivilianShip76" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1471, 1029)
+
+[node name="CivilianShip77" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1201, 879)
+
+[node name="CivilianShip78" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1262, 1161)
+
+[node name="CivilianShip79" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1355, 1158)
+
+[node name="CivilianShip80" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1380, 1039)
+
+[node name="CivilianShip81" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1290, 947)
+
+[node name="CivilianShip82" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1573, 1243)
+
+[node name="CivilianShip83" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1723, 1364)
+
+[node name="CivilianShip84" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1643, 1439)
+
+[node name="CivilianShip85" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1636, 1209)
+
+[node name="CivilianShip86" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-997, 1002)
+
+[node name="CivilianShip87" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1287, 1031)
+
+[node name="CivilianShip88" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1452, 1354)
+
+[node name="CivilianShip89" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1071, 1047)
+
+[node name="CivilianShip90" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1388, 978)
+
+[node name="CivilianShip91" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1100, 982)
+
+[node name="CivilianShip92" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1343, 1231)
+
+[node name="CivilianShip93" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1715, 1283)
+
+[node name="CivilianShip94" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1198, 1128)
+
+[node name="CivilianShip95" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1486, 1243)
+
+[node name="CivilianShip96" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-954, 936)
+
+[node name="CivilianShip97" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1577, 1429)
+
+[node name="CivilianShip98" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1290, 863)
+
+[node name="CivilianShip99" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1503, 1385)
+
+[node name="CivilianShip100" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1715, 1220)
+
+[node name="CivilianShip101" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1531, 1065)
+
+[node name="CivilianShip102" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1794, 1277)
+
+[node name="CivilianShip103" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1383, 1316)
+
+[node name="CivilianShip104" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1668, 1336)
+
+[node name="CivilianShip105" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1134, 1106)
+
+[node name="CivilianShip106" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1360, 1096)
+
+[node name="CivilianShip107" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1655, 1272)
+
+[node name="CivilianShip108" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1564, 1173)
+
+[node name="CivilianShip109" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1261, 1092)
+
+[node name="CivilianShip110" parent="." instance=ExtResource("3_bs2ml")]
+position = Vector2(-1264, 1222)
+
+[node name="RearGuard1" parent="." instance=ExtResource("4_rearg")]
+position = Vector2(-1915, 1393)
+
+[node name="RearGuard2" parent="." instance=ExtResource("4_rearg")]
+position = Vector2(-1833, 1494)
+
+[node name="RearGuard3" parent="." instance=ExtResource("4_rearg")]
+position = Vector2(-1751, 1595)
