@@ -1,54 +1,73 @@
+name: Export
+
+# A v* tag exports every preset, publishes the Web build on GitHub Pages
+# and creates a GitHub release with the archives.
+# Running it by hand (Actions > Export > Run workflow), or a pull request
+# that changes this file, only exports and keeps the builds as workflow
+# artifacts: nothing is published.
 on:
   push:
     tags:
       - 'v*'
+  pull_request:
+    paths:
+      - .github/workflows/main.yml
+  workflow_dispatch:
+
+permissions:
+  # Pushing to gh-pages and creating the release
+  contents: write
+
+env:
+  GODOT_VERSION: "4.8"
 
 jobs:
-  # job id, can be anything
   export_game:
-    # Always use ubuntu-latest for this action
     runs-on: ubuntu-latest
-    # Job name, can be anything
     name: Export Game Job
     steps:
-      # Always include the checkout step so that
-      # your project is available for Godot to export
     - name: checkout
-      uses: actions/checkout@v2.3.1
-      # Ensure that you get the entire project history
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
 
     - name: export game
-      # Use latest version (see releases for all versions)
-      uses: firebelley/godot-export@v4.7.0
+      id: export
+      uses: firebelley/godot-export@v8.0.0
       with:
-        # Defining all the required inputs
-        # I used the mono version of Godot in this example
-        godot_executable_download_url: https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
-        godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+        godot_executable_download_url: https://github.com/godotengine/godot/releases/download/${{ env.GODOT_VERSION }}-stable/Godot_v${{ env.GODOT_VERSION }}-stable_linux.x86_64.zip
+        godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/${{ env.GODOT_VERSION }}-stable/Godot_v${{ env.GODOT_VERSION }}-stable_export_templates.tpz
         relative_project_path: ./
-        use_godot_4: true
         archive_output: true
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-    # For web builds
+    # The Web preset's head_include loads it
     - name: Add coi-service-worker
       run: |
-        git clone https://github.com/gzuidhof/coi-serviceworker.git
-        mv coi-serviceworker/coi-serviceworker.js /home/runner/.local/share/godot/builds/Web/coi-serviceworker.js
+        git clone --depth 1 https://github.com/gzuidhof/coi-serviceworker.git
+        cp coi-serviceworker/coi-serviceworker.js "${{ steps.export.outputs.build_directory }}/Web/"
+
+    - name: List builds
+      run: ls -la "${{ steps.export.outputs.build_directory }}"/* "${{ steps.export.outputs.archive_directory }}"
+
+    - name: Keep the builds
+      if: github.ref_type != 'tag'
+      uses: actions/upload-artifact@v7
+      with:
+        name: builds
+        path: ${{ steps.export.outputs.archive_directory }}/*.zip
 
     - name: Deploy
-      uses: peaceiris/actions-gh-pages@v3
+      if: github.ref_type == 'tag'
+      uses: peaceiris/actions-gh-pages@v4
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ../../../.local/share/godot/builds/Web
+        publish_dir: ${{ steps.export.outputs.build_directory }}/Web
 
     - name: create release
-      uses: ncipollo/release-action@v1.12.0
+      if: github.ref_type == 'tag'
+      uses: ncipollo/release-action@v1
       with:
         token: ${{ secrets.GITHUB_TOKEN }}
         generateReleaseNotes: true
         tag: ${{ github.ref_name }}
-        artifacts: /home/runner/.local/share/godot/archives/*.zip
+        artifacts: ${{ steps.export.outputs.archive_directory }}/*.zip
