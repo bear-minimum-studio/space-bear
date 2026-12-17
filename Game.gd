@@ -48,7 +48,6 @@ func _ready():
 	_update_text(_civilians_at_sector_start)
 	
 	Events.convoy_reached_wormhole.connect(_on_convoy_reached_wormhole)
-	Events.player_reached_wormhole.connect(_on_player_reached_wormhole)
 
 	sector_info.set_sector_number(current_world + 1)
 	if Prologue.consume_pending_warp():
@@ -153,10 +152,6 @@ func _establishing_shot_rect() -> Rect2:
 
 func _on_convoy_reached_wormhole():
 	call_deferred("_level_change")
-	print('level ended')
-
-func _on_player_reached_wormhole():
-	print('you reached the level end')
 
 func _level_change():
 	current_world += 1
