@@ -22,15 +22,21 @@ const ESTABLISHING_TITLE_SPACE = 0.3
 ## The wide shot shows what is around the fleet up to that distance from the mothership
 const ESTABLISHING_RANGE = 1800.0
 
-## The pilot comes out of a small wormhole at the start of every sector (see WarpArrival).
+## At the start of every sector, the pilot drops out of light speed behind the fleet
+## and streaks along it to its spot (see HyperspaceArrival).
 ## Speed left at the end, then the ship stabilizes before the player takes over
 const ARRIVAL_EXIT_SPEED = 40.0
 const ARRIVAL_STABILIZE_DURATION = 0.3
+## The camera is zoomed out by that much during the flight, to show more of the fleet
+const ARRIVAL_ZOOM_OUT = 0.7
 
 @export var worlds : Array[PackedScene] = []
 
 var current_world = 0
 var _civilians_at_sector_start = 0
+## Where the pilot ends its flight, and the camera's zoom then
+var _arrival_destination = Vector2.ZERO
+var _arrival_zoom = Vector2.ONE
 
 func _ready():
 	Engine.time_scale = 1.0
@@ -76,9 +82,7 @@ func _arrive_from_prologue():
 		ui.modulate.a = 0.0
 	_prepare_arrival()
 
-	await level_change.reveal()
-	get_tree().paused = false
-	await _play_arrival()
+	await _reveal_arrival()
 	player.controls_enabled = false
 
 	# Pull back until the fleet and what is around it are on screen, the title shows up
@@ -105,23 +109,47 @@ func _arrive_from_prologue():
 	await back.finished
 	player.controls_enabled = true
 
-## Hides the pilot where it will come out of the wormhole, before the sector shows up
+## Puts the pilot at the start of its flight, behind the fleet, before the sector shows up
 func _prepare_arrival():
 	var player: Player = world.player
 	player.controls_enabled = false
 	player.freeze = true
 	player.linear_velocity = Vector2.ZERO
+	# Flies through the fleet without bumping into it
+	player.get_node("CollisionShape2D").set_deferred("disabled", true)
 	var heading = (world.wormhole.global_position - player.global_position).normalized()
 	player.rotation = heading.angle()
-	player.sprites.scale = Vector2.ZERO
 	player.get_node("PlayerHUD").visible = false
 	player.get_node("Shield").modulate.a = 0.0
 
-## A small wormhole opens behind the pilot's starting spot, the pilot shoots out of it
-## and it closes. The player gets control back once out.
+	_arrival_destination = player.global_position
+	var origin = HyperspaceArrival.start_point(_arrival_destination, heading, get_tree().get_nodes_in_group("flock"))
+	HyperspaceArrival.prepare(player, player.sprites, origin)
+
+	# The camera sticks to the pilot during the flight, zoomed out
+	var camera: Camera2D = world.camera
+	_arrival_zoom = camera.zoom
+	camera.zoom = _arrival_zoom * ARRIVAL_ZOOM_OUT
+	camera.position_smoothing_enabled = false
+	camera.reset_smoothing()
+
+## The warp screen jumps into the sector while the pilot's flight starts
+func _reveal_arrival():
+	level_change.reveal()
+	await level_change.jumped
+	get_tree().paused = false
+	await _play_arrival()
+
+## The pilot streaks along the fleet and brakes at its spot.
+## The player gets control back once there.
 func _play_arrival():
 	var player: Player = world.player
-	await WarpArrival.play(player, player.sprites, player.global_position, world)
+	var camera: Camera2D = world.camera
+	create_tween().tween_property(camera, "zoom", _arrival_zoom, HyperspaceArrival.DURATION) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await HyperspaceArrival.play(player, player.sprites, _arrival_destination, world)
+	camera.position_smoothing_enabled = true
+	player.get_node("CollisionShape2D").set_deferred("disabled", false)
 
 	# The pilot keeps a bit of momentum
 	player.freeze = false
@@ -202,13 +230,10 @@ func _level_change():
 	self.add_child(new_world)
 	world = new_world
 	_prepare_arrival()
-
-	await level_change.reveal()
-
-	get_tree().paused = false
-	await _play_arrival()
-
 	sector_info.set_sector_number(current_world + 1)
+
+	await _reveal_arrival()
+
 	sector_info.show_sector_objectives(new_world)
 	new_world.start_sector()
 

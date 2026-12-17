@@ -3,6 +3,9 @@ extends Control
 ## Between-sectors "warp" screen.
 ## Usage: await cover(...), swap the worlds behind it, then await reveal().
 
+## During reveal, once the screen jumped into the new sector and starts fading out
+signal jumped
+
 const FADE_IN_DURATION = 0.35
 const WORMHOLE_GROW_DURATION = 0.9
 const CONTENT_FADE_DURATION = 0.3
@@ -97,6 +100,7 @@ func reveal():
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.parallel().tween_property(flash, "color:a", 0.9, JUMP_DURATION) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(jumped.emit)
 	tween.tween_property(self, "modulate:a", 0.0, FADE_OUT_DURATION)
 	await tween.finished
 	visible = false
