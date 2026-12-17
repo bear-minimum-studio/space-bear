@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://b5wrmenemy8sq"]
+[gd_scene format=3 uid="uid://b5wrmenemy8sq"]
 
 [ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://npc/enemies/BaseEnemy.tscn" id="1_base"]
 
