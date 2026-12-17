@@ -30,11 +30,7 @@ func _on_selected_ship_changed(ship):
 
 ## The fleet has enough ore for one of the selected ship's upgrades
 func _can_afford_an_upgrade() -> bool:
-	if not is_instance_valid(_selected_ship):
-		return false
-	var in_catalog = ShipCatalog.find_ship_in_tree(_selected_ship)
-	var upgrades = ShipCatalog.catalog.ships if in_catalog == null else in_catalog.upgrades
-	return upgrades.any(func(upgrade): return upgrade.price <= FlockResources.get_resources())
+	return is_instance_valid(_selected_ship) and ShipCatalog.can_afford_an_upgrade(_selected_ship)
 
 func _on_opening_ship_upgrades(_ship):
 	_player_knows_how_to_upgrade = true

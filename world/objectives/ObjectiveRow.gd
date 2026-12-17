@@ -33,19 +33,23 @@ func _ready():
 	_update_text()
 
 	match objective.type:
-		Objective.Type.UPGRADE_SHIPS:
-			Events.ship_upgraded.connect(_on_ship_upgraded)
+		# Upgrades are handed out by the objectives panel, so that each one counts once
 		Objective.Type.DESTROY_ENEMIES:
 			Events.dead_ship.connect(_on_dead_ship)
 		Objective.Type.MINE_ASTEROIDS:
 			Events.asteroid_mined.connect(_advance)
 
-func _on_ship_upgraded(_ship):
-	_advance()
-
 func _on_dead_ship(ship):
 	if ship.is_in_group("enemy"):
 		_advance()
+
+func advance():
+	_advance()
+
+## Done without the player doing it all, when there is nothing left to do
+func complete():
+	if not is_completed:
+		_complete()
 
 func _advance():
 	if is_completed or not is_tracking:

@@ -22,9 +22,18 @@ var _current_step = -1
 ## The next step is being announced
 var _revealing = false
 var _keep_visible = false
+## Upgrades of the sector that no shown objective took yet: the next upgrade objective gets them
+var _spare_upgrades = 0
+## Whether the fleet can still afford an upgrade. An upgrade objective that cannot be done anymore
+## (no ore left, or every ship upgraded) is done: the player must never get stuck on it.
+var can_afford_an_upgrade: Callable = ShipCatalog.fleet_can_afford_an_upgrade
 ## Bumped each time a sector's objectives are shown, so that a reveal from
 ## a previous sector that is still waiting does nothing
 var _generation = 0
+
+func _ready():
+	Events.ship_upgraded.connect(_on_ship_upgraded)
+	FlockResources.resources_change.connect(_check_upgrade_objectives.call_deferred)
 
 func set_sector_number(sector_number: int):
 	sector_number_label.text = "Sector %s" % sector_number
@@ -44,6 +53,7 @@ func show_sector_objectives(world: AbstractWorld):
 	_steps.clear()
 	_current_step = -1
 	_revealing = false
+	_spare_upgrades = 0
 	_keep_visible = world.keep_mission_visible
 
 	var objectives = world.objectives if world.objectives.size() > 0 else _objectives_from_text(world.mission)
@@ -77,6 +87,9 @@ func _reveal_next_step(generation: int):
 	for row in step:
 		row.visible = true
 		row.is_tracking = true
+		while _spare_upgrades > 0 and row.objective.type == Objective.Type.UPGRADE_SHIPS and not row.is_completed:
+			_spare_upgrades -= 1
+			row.advance()
 		if row.objective.message != "":
 			Events.radio_message.emit(row.objective.message)
 	Events.objective_step_shown.emit(_current_step)
@@ -90,8 +103,29 @@ func _reveal_next_step(generation: int):
 	if not _keep_visible:
 		_fade_out_after(MISSION_DISPLAY_DURATION)
 	_revealing = false
+	_check_upgrade_objectives()
 	# A step with nothing to track is done right away
 	_on_objective_completed()
+
+## The upgrade goes to the first upgrade objective shown, or is kept for the next one
+func _on_ship_upgraded(_ship):
+	var rows = _upgrade_rows()
+	if rows.is_empty():
+		_spare_upgrades += 1
+	else:
+		rows[0].advance()
+	_check_upgrade_objectives.call_deferred()
+
+## Shown upgrade objectives still to do
+func _upgrade_rows() -> Array:
+	return _rows.filter(func(row): return row.is_tracking and not row.is_completed \
+		and row.objective.type == Objective.Type.UPGRADE_SHIPS)
+
+func _check_upgrade_objectives():
+	var rows = _upgrade_rows()
+	if not rows.is_empty() and not can_afford_an_upgrade.call():
+		for row in rows:
+			row.complete()
 
 ## Nothing left to show: the panel goes away until the next step
 func _on_objective_faded():

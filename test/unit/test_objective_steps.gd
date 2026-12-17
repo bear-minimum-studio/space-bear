@@ -9,6 +9,8 @@ var completed = false
 func before_each():
 	sector_info = load("res://hud/SectorInfo/SectorInfo.tscn").instantiate()
 	add_child(sector_info)
+	# No fleet here: as if it could always afford an upgrade, unless a test says otherwise
+	sector_info.can_afford_an_upgrade = func(): return true
 	# Only read for its settings: kept out of the tree, so it needs no sector content
 	world = AbstractWorld.new()
 	completed = false
@@ -57,18 +59,33 @@ func test_each_step_shows_up_once_the_previous_one_is_done():
 	assert_eq(_rows().map(func(row): return row.visible), [true, true, true], "the second step shows up as a whole")
 	assert_false(completed)
 
-## What happens before an objective is shown does not count
-func test_an_objective_counts_once_it_is_shown():
+## An upgrade made before an upgrade objective shows up counts for it, once
+func test_an_upgrade_made_early_counts_once():
 	world.objectives_in_steps = true
-	world.objectives = [_objective(Objective.Type.UPGRADE_SHIPS), _objective(Objective.Type.UPGRADE_SHIPS, false, 2)]
+	world.objectives = [
+		_objective(Objective.Type.UPGRADE_SHIPS),
+		_objective(Objective.Type.MINE_ASTEROIDS),
+		_objective(Objective.Type.UPGRADE_SHIPS, false, 2),
+	]
 	sector_info.show_sector_objectives(world)
 	Events.ship_upgraded.emit(null)
 	await _wait_for_next_step()
-	assert_true(_rows()[1].visible)
-	assert_eq(_rows()[1].progress, 0, "the first upgrade was for the first step")
+	# One for the first objective, one kept for the last one
+	Events.ship_upgraded.emit(null)
+	Events.asteroid_mined.emit()
+	await _wait_for_next_step()
+	assert_eq(_rows()[2].progress, 1)
+	assert_false(completed)
 
 	Events.ship_upgraded.emit(null)
-	Events.ship_upgraded.emit(null)
+	assert_true(completed)
+
+## No ore left or nothing left to upgrade: the objective must not block the sector
+func test_an_upgrade_objective_that_cannot_be_done_is_done():
+	sector_info.can_afford_an_upgrade = func(): return false
+	world.objectives = [_objective(Objective.Type.UPGRADE_SHIPS, false, 3)]
+	sector_info.show_sector_objectives(world)
+	await next_frame()
 	assert_true(completed)
 
 func test_a_done_objective_fades_away():

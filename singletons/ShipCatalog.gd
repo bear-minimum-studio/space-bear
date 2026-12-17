@@ -30,3 +30,18 @@ func _find_ship_in_tree_recursive(ship: AbstractCivilianShip, upgrades_array: Ar
 
 func find_ship_in_tree(ship: AbstractCivilianShip):
 	return _find_ship_in_tree_recursive(ship, catalog.ships)
+
+## What the ship can become next: a plain civilian ship can become any of the first ships
+func upgrades_of(ship: AbstractCivilianShip) -> Array[ShipCatalogResourceElement]:
+	var in_catalog = find_ship_in_tree(ship)
+	return catalog.ships if in_catalog == null else in_catalog.upgrades
+
+## The fleet has enough ore for one of the ship's upgrades
+func can_afford_an_upgrade(ship: Node) -> bool:
+	if not ship is AbstractCivilianShip or ship.get("is_ship_upgradable") != true:
+		return false
+	return upgrades_of(ship).any(func(upgrade): return upgrade.price <= FlockResources.get_resources())
+
+## Some ship of the fleet can still be upgraded with the ore the fleet has
+func fleet_can_afford_an_upgrade() -> bool:
+	return get_tree().get_nodes_in_group("flock").any(can_afford_an_upgrade)
