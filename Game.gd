@@ -1,7 +1,7 @@
 extends Node2D
 
 @onready var world: Node2D
-@onready var civilians_left = $CanvasLayer/HUD/TopLeft/VBox/CiviliansLeft
+@onready var civilians_left = $CanvasLayer/HUD/BottomLeft/VBox/Counters/CiviliansLeft
 @onready var game_over = $CanvasLayer/GameOver
 @onready var level_end = $CanvasLayer/LevelEnd
 @onready var level_change = $CanvasLayer/LevelChange

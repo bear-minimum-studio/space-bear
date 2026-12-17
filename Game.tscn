@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3 uid="uid://by2at5u64ytxh"]
+[gd_scene load_steps=29 format=3 uid="uid://by2at5u64ytxh"]
 
 [ext_resource type="Script" path="res://Game.gd" id="1_6gu75"]
 [ext_resource type="PackedScene" uid="uid://b7tutsec1ra8" path="res://world/World1.tscn" id="1_tutorial"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://hud/AttackedShipsIndicator/AttackedShipsIndicator.gd" id="23_attacked"]
 [ext_resource type="Script" path="res://hud/AsteroidWarningIndicator/AsteroidWarningIndicator.gd" id="25_asteroidwarning"]
 [ext_resource type="Script" path="res://hud/EnemyWarningIndicator/EnemyWarningIndicator.gd" id="26_enemywarning"]
+[ext_resource type="Script" path="res://hud/Minimap/Minimap.gd" id="27_minimap"]
 [ext_resource type="PackedScene" uid="uid://cg2fbsneh5pmk" path="res://hud/ResourcesHUD.tscn" id="10_xm5jn"]
 [ext_resource type="Script" path="res://test/FPS.gd" id="11_ni3o8"]
 [ext_resource type="PackedScene" uid="uid://c3j1rnw6mno83" path="res://ui/level-change/LevelChange.tscn" id="11_x5wsm"]
@@ -27,6 +28,8 @@
 
 [ext_resource type="PackedScene" path="res://ui/title-card/TitleCard.tscn" id="23_titlecard"]
 [ext_resource type="PackedScene" path="res://hud/RadioMessage/RadioMessage.tscn" id="24_radio"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_minimap"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_6gu75")
@@ -50,19 +53,13 @@ theme_override_constants/margin_bottom = 8
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
-theme_override_styles/panel = ExtResource("21_hudpanel")
+theme_override_styles/panel = SubResource("StyleBoxEmpty_minimap")
 
-[node name="VBox" type="VBoxContainer" parent="CanvasLayer/HUD/TopLeft"]
+[node name="Minimap" type="Control" parent="CanvasLayer/HUD/TopLeft"]
+custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
-
-[node name="CiviliansLeft" parent="CanvasLayer/HUD/TopLeft/VBox" instance=ExtResource("5_5vxw4")]
-layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 0
-
-[node name="ResourcesHUD" parent="CanvasLayer/HUD/TopLeft/VBox" instance=ExtResource("10_xm5jn")]
-layout_mode = 2
-size_flags_horizontal = 0
+mouse_filter = 2
+script = ExtResource("27_minimap")
 
 [node name="BottomLeft" type="PanelContainer" parent="CanvasLayer/HUD"]
 layout_mode = 2
@@ -73,6 +70,20 @@ theme_override_styles/panel = ExtResource("21_hudpanel")
 [node name="VBox" type="VBoxContainer" parent="CanvasLayer/HUD/BottomLeft"]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
+
+[node name="Counters" type="HBoxContainer" parent="CanvasLayer/HUD/BottomLeft/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CiviliansLeft" parent="CanvasLayer/HUD/BottomLeft/VBox/Counters" instance=ExtResource("5_5vxw4")]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+
+[node name="ResourcesHUD" parent="CanvasLayer/HUD/BottomLeft/VBox/Counters" instance=ExtResource("10_xm5jn")]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
 
 [node name="MothershipHealth" parent="CanvasLayer/HUD/BottomLeft/VBox" instance=ExtResource("2_7pate")]
 custom_minimum_size = Vector2(0, 30)
