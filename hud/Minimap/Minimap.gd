@@ -1,6 +1,6 @@
 extends Control
 
-## A round map around the pilot: the fleet, enemies, asteroids and the rift, north up.
+## A round map around the pilot: the fleet, its stranded ships, enemies, asteroids and the rift, north up.
 ## What lies beyond its range stays pinned on its edge, toward where it is, a little faded.
 
 ## World distance from the pilot to the edge of the map
@@ -19,6 +19,10 @@ const HEAL_COLOR = Color(0.4, 1.0, 0.45)
 const ASTEROID_COLOR = Color(0.62, 0.6, 0.72)
 const DRIFTING_ASTEROID_COLOR = Color(0.95, 0.9, 0.85)
 const RIFT_COLOR = Color(0.8, 0.45, 1.0)
+## Ships of the fleet waiting for the pilot to bring them back: they blink
+const STRANDED_COLOR = Color(0.55, 1.0, 0.85)
+const STRANDED_BLINK_SPEED = 4.0
+const STRANDED_RADIUS = 1.2
 const ENEMY_BLINK_SPEED = 6.0
 ## Room left between the border and what is pinned on it
 const EDGE_INSET = 3.0
@@ -62,6 +66,10 @@ func _draw():
 	if world.wormhole.visible:
 		var rift = _place(center, (world.wormhole.global_position - origin) * map_scale, radius)
 		draw_arc(rift.point, 3.0, 0.0, TAU, 16, Color(RIFT_COLOR, PINNED_ALPHA if rift.pinned else 1.0), 1.5, true)
+
+	var stranded_color = Color(STRANDED_COLOR, 0.6 + 0.4 * sin(_time * STRANDED_BLINK_SPEED))
+	for ship in get_tree().get_nodes_in_group(FleetRegroup.STRANDED_GROUP):
+		_draw_dot(center, (ship.global_position - origin) * map_scale, radius, STRANDED_RADIUS, stranded_color)
 
 	var mothership: Node2D = null
 	# The bigger dots on top, so that the few upgraded ships stand out among the civilians

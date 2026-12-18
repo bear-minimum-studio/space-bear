@@ -11,6 +11,8 @@ class_name AbstractWorld
 
 @onready var flock = $Flock
 @onready var wormhole = $Wormhole
+## The fleet came out of the jump scattered: it waits until the pilot brings every ship back
+@onready var regroup: FleetRegroup = get_node_or_null("Regroup")
 @onready var initial_distance_to_wormhole = (wormhole.global_position - mother_ship.global_position).length()
 
 ## Objectives tracked during the sector. When empty, the mission text is shown instead, one objective per line
@@ -102,11 +104,17 @@ var _swallowing: Array[Dictionary] = []
 
 func _ready():
 	WorldReference.current_world = self
-	var initial_flock = get_node_or_null("Flock/InitialFlock")
-	if initial_flock != null:
-		initial_flock.initialize()
 	_route_heading = (wormhole.global_position - mother_ship.global_position).normalized()
-	if rift_appears_on_objectives:
+	if regroup != null:
+		# The fleet waits where it is until it is complete
+		for ship in get_tree().get_nodes_in_group("flock"):
+			ship.behavior.target_position = ship.global_position
+		regroup.begin(self, _route_heading)
+		regroup.fleet_regrouped.connect(_set_off)
+		for objective in objectives:
+			if objective.type == Objective.Type.RESCUE_SHIPS:
+				objective.target_count = regroup.stranded_count()
+	elif rift_appears_on_objectives:
 		wormhole.close()
 		wormhole.visible = false
 		get_tree().call_group("flock", "set_convoy_path",
@@ -126,6 +134,13 @@ func start_sector():
 	_record_formation()
 	if intro_message != "":
 		Events.radio_message.emit(intro_message)
+
+## The whole fleet is in line: it heads for the wormhole, each ship keeping its place
+func _set_off():
+	if mother_ship == null:
+		return
+	_record_formation()
+	get_tree().call_group("flock", "set_convoy_path", wormhole.global_position, mother_ship.global_position)
 
 ## The rift opens right ahead of the fleet, which heads for it
 func _on_objectives_completed():

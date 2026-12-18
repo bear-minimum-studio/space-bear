@@ -55,6 +55,7 @@ func _ready():
 	_update_text(_civilians_at_sector_start)
 	
 	Events.convoy_reached_wormhole.connect(_on_convoy_reached_wormhole)
+	Events.ship_rescued.connect(func(_ship): _update_text(_count_civilians()))
 
 	sector_info.set_sector_number(current_world + 1)
 	# Progress toward the wormhole only matters when there is one to reach
@@ -166,14 +167,15 @@ func _play_arrival():
 	await get_tree().create_timer(ARRIVAL_STABILIZE_DURATION, false).timeout
 	player.controls_enabled = true
 
-## The fleet, plus the asteroids, enemies and wormhole close enough to it
+## The fleet, plus the stranded ships, asteroids, enemies and wormhole close enough to it
 func _establishing_shot_rect() -> Rect2:
 	var center = world.mother_ship.global_position
 	var rect = Rect2(world.player.global_position, Vector2.ZERO)
 	for ship in get_tree().get_nodes_in_group("flock"):
 		rect = rect.expand(ship.global_position)
 
-	var surroundings = world.get_node("Asteroids").get_children() + world.get_node("Enemies").get_children()
+	var surroundings = world.get_node("Asteroids").get_children() + world.get_node("Enemies").get_children() \
+		+ get_tree().get_nodes_in_group(FleetRegroup.STRANDED_GROUP)
 	for node in surroundings:
 		if node.global_position.distance_to(center) < ESTABLISHING_RANGE:
 			rect = rect.expand(node.global_position)

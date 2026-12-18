@@ -7,6 +7,8 @@ enum Type {
 	UPGRADE_SHIPS,
 	DESTROY_ENEMIES,
 	MINE_ASTEROIDS,
+	## Its target count is the number of stranded ships of the sector's Regroup
+	RESCUE_SHIPS,
 }
 
 @export var text = ""

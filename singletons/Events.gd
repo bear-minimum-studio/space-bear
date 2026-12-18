@@ -27,6 +27,8 @@ signal radio_messages_done
 signal objective_step_shown
 
 signal asteroid_mined
+## A stranded ship of the fleet was found by the pilot and joins the line: (ship)
+signal ship_rescued
 
 signal selected_ship_changed
 signal ship_upgraded

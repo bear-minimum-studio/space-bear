@@ -1,0 +1,146 @@
+[gd_scene format=3 uid="uid://bregroupsect1"]
+
+[ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_world"]
+[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://npc/civilians/CivilianShip.tscn" id="2_civilian"]
+[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://npc/civilians/TransportShip.tscn" id="3_transport"]
+[ext_resource type="PackedScene" uid="uid://tems6a6m6bm3" path="res://npc/civilians/TurretShip.tscn" id="4_turret"]
+[ext_resource type="Script" uid="uid://cf8tccabdttce" path="res://world/objectives/Objective.gd" id="5_objective"]
+[ext_resource type="Script" path="res://world/regroup/FleetRegroup.gd" id="6_regroup"]
+
+[sub_resource type="Resource" id="Objective_rescue"]
+script = ExtResource("5_objective")
+text = "Gather the fleet"
+type = 4
+
+[node name="World" instance=ExtResource("1_world")]
+objectives = Array[ExtResource("5_objective")]([SubResource("Objective_rescue")])
+keep_mission_visible = true
+intro_message = "The jump scattered the fleet all over the sector!
+
+Pilot, fly out to our ships and bring them back. Nobody gets left behind."
+evacuation_message = "Into the rift, everyone. Pilot, you go last."
+
+[node name="Regroup" type="Node2D" parent="." index="4"]
+script = ExtResource("6_regroup")
+
+[node name="Civilian1" parent="Flock" instance=ExtResource("2_civilian")]
+position = Vector2(270, 74)
+rotation = -0.684
+
+[node name="Civilian2" parent="Flock" instance=ExtResource("2_civilian")]
+position = Vector2(318, 132)
+rotation = -0.684
+
+[node name="Civilian3" parent="Flock" instance=ExtResource("2_civilian")]
+position = Vector2(365, 190)
+rotation = -0.684
+
+[node name="Civilian4" parent="Flock" instance=ExtResource("2_civilian")]
+position = Vector2(413, 248)
+rotation = -0.684
+
+[node name="Civilian5" parent="Flock" instance=ExtResource("2_civilian")]
+position = Vector2(208, 124)
+rotation = -0.684
+
+[node name="Civilian6" parent="Flock" instance=ExtResource("2_civilian")]
+position = Vector2(256, 182)
+rotation = -0.684
+
+[node name="Transport1" parent="Flock" instance=ExtResource("3_transport")]
+position = Vector2(303, 240)
+rotation = -0.684
+
+[node name="Civilian7" parent="Flock" instance=ExtResource("2_civilian")]
+position = Vector2(351, 298)
+rotation = -0.684
+
+[node name="Civilian8" parent="Flock" instance=ExtResource("2_civilian")]
+position = Vector2(146, 175)
+rotation = -0.684
+
+[node name="Civilian9" parent="Flock" instance=ExtResource("2_civilian")]
+position = Vector2(194, 233)
+rotation = -0.684
+
+[node name="Civilian10" parent="Flock" instance=ExtResource("2_civilian")]
+position = Vector2(241, 291)
+rotation = -0.684
+
+[node name="Transport2" parent="Flock" instance=ExtResource("3_transport")]
+position = Vector2(289, 349)
+rotation = -0.684
+
+[node name="Civilian11" parent="Regroup" instance=ExtResource("2_civilian")]
+position = Vector2(-856, -254)
+rotation = 2.665
+
+[node name="Civilian12" parent="Regroup" instance=ExtResource("2_civilian")]
+position = Vector2(-903, -173)
+rotation = 0.549
+
+[node name="Civilian13" parent="Regroup" instance=ExtResource("2_civilian")]
+position = Vector2(-974, -163)
+rotation = 0.816
+
+[node name="Civilian14" parent="Regroup" instance=ExtResource("2_civilian")]
+position = Vector2(-1014, -265)
+rotation = -1.235
+
+[node name="Civilian15" parent="Regroup" instance=ExtResource("2_civilian")]
+position = Vector2(-1032, -322)
+rotation = 1.215
+
+[node name="Transport3" parent="Regroup" instance=ExtResource("3_transport")]
+position = Vector2(-927, -397)
+rotation = 2.920
+
+[node name="Civilian16" parent="Regroup" instance=ExtResource("2_civilian")]
+position = Vector2(1846, 862)
+rotation = -2.152
+
+[node name="Civilian17" parent="Regroup" instance=ExtResource("2_civilian")]
+position = Vector2(1830, 895)
+rotation = -2.767
+
+[node name="Civilian18" parent="Regroup" instance=ExtResource("2_civilian")]
+position = Vector2(1752, 924)
+rotation = -2.953
+
+[node name="Civilian19" parent="Regroup" instance=ExtResource("2_civilian")]
+position = Vector2(1673, 890)
+rotation = 2.152
+
+[node name="Turret1" parent="Regroup" instance=ExtResource("4_turret")]
+position = Vector2(1662, 806)
+rotation = -0.001
+
+[node name="Turret2" parent="Regroup" instance=ExtResource("4_turret")]
+position = Vector2(1742, 763)
+rotation = -1.394
+
+[node name="Turret3" parent="Regroup" instance=ExtResource("4_turret")]
+position = Vector2(1855, 793)
+rotation = 2.138
+
+[node name="Latecomers" type="Node2D" parent="Regroup"]
+
+[node name="Civilian20" parent="Regroup/Latecomers" instance=ExtResource("2_civilian")]
+position = Vector2(78, 13)
+rotation = -0.684
+
+[node name="Civilian21" parent="Regroup/Latecomers" instance=ExtResource("2_civilian")]
+position = Vector2(39, 67)
+rotation = -0.684
+
+[node name="Civilian22" parent="Regroup/Latecomers" instance=ExtResource("2_civilian")]
+position = Vector2(-60, 88)
+rotation = -0.684
+
+[node name="Civilian23" parent="Regroup/Latecomers" instance=ExtResource("2_civilian")]
+position = Vector2(-95, -58)
+rotation = -0.684
+
+[node name="Transport4" parent="Regroup/Latecomers" instance=ExtResource("3_transport")]
+position = Vector2(32, -143)
+rotation = -0.684

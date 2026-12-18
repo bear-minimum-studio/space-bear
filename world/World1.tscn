@@ -1,12 +1,8 @@
 [gd_scene format=3 uid="uid://b7tutsec1ra8"]
 
 [ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_world"]
-[ext_resource type="PackedScene" uid="uid://b6g43s4jgo74o" path="res://world/InitialFlock.tscn" id="2_flock"]
-[ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://npc/enemies/BaseEnemy.tscn" id="3_enemy"]
 [ext_resource type="Script" uid="uid://cf8tccabdttce" path="res://world/objectives/Objective.gd" id="4_objective"]
-[ext_resource type="Script" uid="uid://dvnb6b32id4xe" path="res://world/SectorEvent.gd" id="5_event"]
 [ext_resource type="PackedScene" uid="uid://dhhcyl4sosjuq" path="res://asteroids/Asteroid.tscn" id="6_asteroid"]
-[ext_resource type="PackedScene" uid="uid://b5wrmenemy8sq" path="res://npc/enemies/SwarmEnemy.tscn" id="7_swarm"]
 
 [sub_resource type="Resource" id="Objective_mine"]
 script = ExtResource("4_objective")
@@ -20,119 +16,17 @@ text = "Upgrade a ship"
 type = 1
 message = "Good haul! Use it to refit one of our civilian ships, so it can fight back."
 
-[sub_resource type="Resource" id="Objective_enemies"]
-script = ExtResource("4_objective")
-text = "Destroy the enemies"
-type = 2
-target_count = 2
-message = "Stay sharp, pilot. Something's showing up on our sensors."
-
-[sub_resource type="Resource" id="Objective_more_upgrades"]
-script = ExtResource("4_objective")
-text = "Upgrade ships"
-type = 1
-target_count = 2
-message = "Nice shooting! Their wrecks are full of ore.
-
-Refit two more ships before we find a way out. We'll need them."
-
-[sub_resource type="Resource" id="SectorEvent_scout"]
-script = ExtResource("5_event")
-after_step = 2
-delay = 2.0
-message = "A hostile ship, dead ahead! Take it down before it reaches the convoy!"
-enemies = Array[PackedScene]([ExtResource("3_enemy")])
-distance = 1000.0
-
-[sub_resource type="Resource" id="SectorEvent_second"]
-script = ExtResource("5_event")
-after_step = 2
-delay = 12.0
-message = "Another one, on our left!"
-enemies = Array[PackedScene]([ExtResource("3_enemy")])
-direction = 2
-distance = 900.0
-
-[sub_resource type="Resource" id="SectorEvent_evacuation"]
-script = ExtResource("5_event")
-message = "Hostiles incoming!
-
-Keep calm and keep moving! Pilot, hold them off until the last ship is through!"
-
-[sub_resource type="Resource" id="SectorEvent_horde1"]
-script = ExtResource("5_event")
-at_progress = 0.1
-message = "A few small ones on our left! Keep them busy, pilot!"
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
-direction = 2
-distance = 1100.0
-spacing = 80.0
-scatter = 80.0
-
-[sub_resource type="Resource" id="SectorEvent_horde2"]
-script = ExtResource("5_event")
-at_progress = 0.4
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
-direction = 3
-distance = 1100.0
-spacing = 80.0
-scatter = 80.0
-
-[sub_resource type="Resource" id="SectorEvent_horde3"]
-script = ExtResource("5_event")
-at_progress = 0.75
-message = "[Civilian] A whole swarm behind us! They're everywhere!"
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
-direction = 1
-distance = 1100.0
-spacing = 80.0
-scatter = 80.0
-
-[sub_resource type="Resource" id="SectorEvent_horde4"]
-script = ExtResource("5_event")
-at_progress = 0.82
-message = "[Civilian] Go, go, go! Get us out of here!"
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
-direction = 2
-distance = 1100.0
-spacing = 80.0
-scatter = 80.0
-
-[sub_resource type="Resource" id="SectorEvent_horde5"]
-script = ExtResource("5_event")
-at_progress = 0.88
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
-direction = 3
-distance = 1100.0
-spacing = 80.0
-scatter = 80.0
-
-[sub_resource type="Resource" id="SectorEvent_horde6"]
-script = ExtResource("5_event")
-at_progress = 0.94
-message = "Last ones through! Pilot, get to the rift!"
-enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
-distance = 700.0
-spacing = 180.0
-scatter = 100.0
-warp_in = true
-
 [node name="World" instance=ExtResource("1_world")]
-objectives = Array[ExtResource("4_objective")]([SubResource("Objective_mine"), SubResource("Objective_upgrade"), SubResource("Objective_enemies"), SubResource("Objective_more_upgrades")])
+objectives = Array[ExtResource("4_objective")]([SubResource("Objective_mine"), SubResource("Objective_upgrade")])
 keep_mission_visible = true
 objectives_in_steps = true
-intro_message = "All ships, we made it out of Ursa Prime. But our holds are empty."
+intro_message = "The whole fleet is together again. But our holds are empty."
 rift_appears_on_objectives = true
 rift_open_message = "Our scouts found a way out: a rift is opening right ahead! All ships, go!"
-events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_second")])
-evacuation_wave = SubResource("SectorEvent_evacuation")
-evacuation_horde = Array[ExtResource("5_event")]([SubResource("SectorEvent_horde1"), SubResource("SectorEvent_horde2"), SubResource("SectorEvent_horde3"), SubResource("SectorEvent_horde4"), SubResource("SectorEvent_horde5"), SubResource("SectorEvent_horde6")])
+evacuation_message = "All civilians, through the rift! Pilot, you go last."
 
 [node name="Wormhole" parent="." index="1"]
 position = Vector2(3110, -2110)
-
-[node name="InitialFlock" parent="Flock" index="0" instance=ExtResource("2_flock")]
-position = Vector2(376, 132)
 
 [node name="FirstAsteroid" parent="Asteroids" index="0" instance=ExtResource("6_asteroid")]
 position = Vector2(976, -614)

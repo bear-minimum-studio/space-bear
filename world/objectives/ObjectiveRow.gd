@@ -38,6 +38,8 @@ func _ready():
 			Events.dead_ship.connect(_on_dead_ship)
 		Objective.Type.MINE_ASTEROIDS:
 			Events.asteroid_mined.connect(_advance)
+		Objective.Type.RESCUE_SHIPS:
+			Events.ship_rescued.connect(_advance.unbind(1))
 
 func _on_dead_ship(ship):
 	if ship.is_in_group("enemy"):
