@@ -15,13 +15,13 @@ type = 4
 [node name="World" instance=ExtResource("1_world")]
 objectives = Array[ExtResource("5_objective")]([SubResource("Objective_rescue")])
 keep_mission_visible = true
-intro_message = "The jump scattered the fleet all over the sector!
-
-Pilot, fly out to our ships and bring them back. Nobody gets left behind."
-evacuation_message = "Into the rift, everyone. Pilot, you go last."
+intro_message = "The jump scattered our fleet. Pilot, bring every ship back!"
+intro_delay = 1.0
+evacuation_message = ""
 
 [node name="Regroup" type="Node2D" parent="." index="4"]
 script = ExtResource("6_regroup")
+set_off_message = "Everyone's here. All ships, into the rift! Pilot, you go last."
 
 [node name="Civilian1" parent="Flock" instance=ExtResource("2_civilian")]
 position = Vector2(270, 74)

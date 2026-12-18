@@ -35,10 +35,15 @@ func _on_radio_message(text: String):
 
 func _play_queue():
 	_playing = true
+	Events.radio_playing = true
 	while not _queue.is_empty():
 		await _show(_queue.pop_front())
 	_playing = false
+	Events.radio_playing = false
 	Events.radio_messages_done.emit()
+
+func _exit_tree():
+	Events.radio_playing = false
 
 ## The speaker and the text of a line: "[Name] text" is said by Name, anything else by the commander
 static func parse_line(line: String) -> Array[String]:

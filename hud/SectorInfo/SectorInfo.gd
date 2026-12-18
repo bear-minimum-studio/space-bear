@@ -73,10 +73,12 @@ func show_sector_objectives(world: AbstractWorld):
 	mission_panel.visible = false
 	if _rows.is_empty():
 		return
-	_reveal_next_step(generation)
+	_reveal_next_step(generation, world)
 
-## Shows the objectives of the next step, while the commander announces them
-func _reveal_next_step(generation: int):
+## Shows the objectives of the next step, while the commander announces them.
+## The first step waits for the end of the sector's intro, so that only one thing is said at a time,
+## but it counts from the start of the sector.
+func _reveal_next_step(generation: int, world: AbstractWorld = null):
 	_revealing = true
 	_current_step += 1
 	var step: Array = _steps[_current_step]
@@ -85,8 +87,14 @@ func _reveal_next_step(generation: int):
 		if generation != _generation:
 			return
 	for row in step:
-		row.visible = true
 		row.is_tracking = true
+	if world != null and world.intro_pending:
+		await world.intro_done
+		if generation != _generation:
+			return
+	for row in step:
+		# Done during the intro: it already went by
+		row.visible = not row.is_completed
 		while _spare_upgrades > 0 and row.objective.type == Objective.Type.UPGRADE_SHIPS and not row.is_completed:
 			_spare_upgrades -= 1
 			row.advance()
@@ -95,12 +103,14 @@ func _reveal_next_step(generation: int):
 	Events.objective_step_shown.emit(_current_step)
 
 	_cancel_fade()
-	if not mission_panel.visible or mission_panel.modulate.a < 1.0:
+	# Nothing left to show if the whole step was done during the intro
+	var has_rows_to_show = step.any(func(row): return row.visible)
+	if has_rows_to_show and (not mission_panel.visible or mission_panel.modulate.a < 1.0):
 		mission_panel.visible = true
 		mission_panel.modulate.a = 0.0
 		_mission_tween = create_tween()
 		_mission_tween.tween_property(mission_panel, "modulate:a", 1.0, MISSION_FADE_DURATION)
-	if not _keep_visible:
+	if has_rows_to_show and not _keep_visible:
 		_fade_out_after(MISSION_DISPLAY_DURATION)
 	_revealing = false
 	_check_upgrade_objectives()

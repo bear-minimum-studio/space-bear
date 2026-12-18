@@ -76,7 +76,7 @@ func _ready():
 func _arrive_from_prologue():
 	get_tree().paused = true
 	await level_change.cover_with("Escaped from Ursa Prime", "Warping to sector 1",
-		_civilians_at_sector_start, "Our homeworld is lost", level_change.LOSS_COLOR, true)
+		_civilians_at_sector_start, "", level_change.LOSS_COLOR, true)
 
 	# Behind the warp screen: close on the pilot, no HUD, no control
 	var camera: Camera2D = world.camera

@@ -4,6 +4,7 @@ const GAIN_COLOR = Color(1.0, 0.85, 0.3)
 const SPEND_COLOR = Color(1.0, 0.4, 0.5)
 const POP_SCALE = 1.4
 const POP_DURATION = 0.25
+const APPEAR_DURATION = 0.4
 
 @onready var resources_count = $ResourcesCount
 @onready var amount_label = $ResourcesCount/Label
@@ -15,6 +16,8 @@ func _ready():
 	FlockResources.resources_change.connect(_on_resources_change)
 	_displayed_amount = FlockResources.get_resources()
 	resources_count.amount = _displayed_amount
+	# Nothing to show until the fleet has ore: one less thing on screen at the start
+	visible = _displayed_amount > 0
 
 func _on_resources_change():
 	var new_amount = FlockResources.get_resources()
@@ -22,6 +25,10 @@ func _on_resources_change():
 	_displayed_amount = new_amount
 	resources_count.amount = new_amount
 
+	if not visible and new_amount > 0:
+		visible = true
+		modulate.a = 0.0
+		create_tween().tween_property(self, "modulate:a", 1.0, APPEAR_DURATION)
 	if difference > 0:
 		_pop(GAIN_COLOR, POP_SCALE)
 	elif difference < 0:

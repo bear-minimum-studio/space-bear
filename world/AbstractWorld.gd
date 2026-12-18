@@ -27,6 +27,9 @@ class_name AbstractWorld
 @export_group("Story")
 ## Said by the commander when the sector starts
 @export_multiline var intro_message = ""
+## A quiet moment once the player has control, before the commander speaks
+## and the objectives show up
+@export var intro_delay = 0.0
 ## No wormhole to wait for: the fleet cruises along its route, and once every tracked objective
 ## is done, a rift opens right ahead of it. The wormhole's place in the scene only gives the route's direction.
 @export var rift_appears_on_objectives = false
@@ -78,7 +81,12 @@ const WARP_IN_STAGGER = 0.5
 ## Their wormholes open on screen, at least this far from its edges, in screen proportion
 const WARP_IN_SCREEN_MARGIN = 0.12
 
+## The intro is done: the commander has spoken, the objectives can show up
+signal intro_done
+
 var _started = false
+## Between the start of the sector and the end of the commander's intro
+var intro_pending = false
 var _next_event = 0
 ## Events triggered by the fleet's progress, in order
 var _progress_events: Array[SectorEvent] = []
@@ -132,8 +140,19 @@ func _ready():
 func start_sector():
 	_started = true
 	_record_formation()
+	intro_pending = true
+	_play_intro()
+
+## The quiet moment, then the commander's intro, until it has been said
+func _play_intro():
+	if intro_delay > 0.0:
+		await get_tree().create_timer(intro_delay, false).timeout
 	if intro_message != "":
 		Events.radio_message.emit(intro_message)
+		if Events.radio_playing:
+			await Events.radio_messages_done
+	intro_pending = false
+	intro_done.emit()
 
 ## The whole fleet is in line: it heads for the wormhole, each ship keeping its place
 func _set_off():
@@ -318,7 +337,8 @@ func _record_formation():
 ## The mothership moves aside to guard the wormhole, the civilians head straight into it
 func _start_evacuation():
 	_evacuating = true
-	Events.radio_message.emit(evacuation_message)
+	if evacuation_message != "":
+		Events.radio_message.emit(evacuation_message)
 	if evacuation_wave != null:
 		if evacuation_wave.message != "":
 			Events.radio_message.emit(evacuation_wave.message)
@@ -391,7 +411,8 @@ func _check_evacuation_done():
 	if not _evacuating or _mothership_jumping or not _civilians().is_empty():
 		return
 	_mothership_jumping = true
-	Events.radio_message.emit(mothership_jump_message)
+	if mothership_jump_message != "":
+		Events.radio_message.emit(mothership_jump_message)
 	mother_ship.behavior.target_position = wormhole.global_position
 	mother_ship.boost_speed(EVACUATION_SPEED_BOOST)
 	# Already in the wormhole: it will not enter it again

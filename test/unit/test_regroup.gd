@@ -145,6 +145,7 @@ func test_the_latecomers_jump_in_once_the_stranded_ships_are_back():
 		assert_eq(ship.get_parent(), world.flock)
 		assert_true(ship.global_position.distance_to(world.player.global_position) < 1000.0,
 			"they come out near the pilot, on screen")
+		assert_null(ship.get_node_or_null("UI/SpeechBubble"), "the commander announced them: they say nothing")
 
 func test_the_fleet_sets_off_once_every_ship_is_in_place():
 	var mother_ship = world.mother_ship
@@ -176,3 +177,14 @@ func test_a_ship_can_say_something_above_its_head():
 	assert_false(is_instance_valid(bubble), "a new line replaces the previous one")
 	assert_eq(ship.get_node("UI").get_children().filter(func(n): return n is SpeechBubble).size(), 1)
 	other.free()
+
+## One voice at a time: no call for help while the commander speaks
+func test_stranded_ships_keep_quiet_while_the_commander_speaks():
+	var ship = _stranded()[0]
+	world.player.global_position = ship.global_position + Vector2(regroup.rescue_radius * 2.0, 0)
+	Events.radio_message.emit("A long enough line from the commander to keep the radio busy for a while.")
+	regroup._call_timer = regroup.CALL_INTERVAL
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_true(Events.radio_playing)
+	assert_eq(get_tree().get_nodes_in_group(SpeechBubble.GROUP).size(), 0)

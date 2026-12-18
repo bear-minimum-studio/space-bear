@@ -17,9 +17,9 @@ const STRANDED_GROUP = "stranded"
 
 ## How close the pilot must fly to a stranded ship to bring it back
 @export var rescue_radius = 320.0
-## Said by the commander once the whole fleet is in place
 ## Said by the commander when the latecomers jump in
 @export_multiline var latecomers_message = "Wait, more ships are jumping in! It's the rest of the fleet!"
+## Said by the commander once the whole fleet is in place
 @export_multiline var set_off_message = "Everyone's here. All ships, follow me to the rift!"
 
 ## Ships per row, when they are all small
@@ -38,9 +38,10 @@ const IN_PLACE_DISTANCE = 20.0
 ## Pause once everyone is in place, before setting off
 const SET_OFF_DELAY = 1.5
 ## A ship joining says something now and then. The first one always does, so that the player notices.
-const THANKS_CHANCE = 0.45
-## Now and then, a stranded ship not too far from the pilot calls for help
-const CALL_INTERVAL = 3.0
+const THANKS_CHANCE = 0.2
+## Now and then, a stranded ship not too far from the pilot calls for help,
+## once the commander has been quiet for that long
+const CALL_INTERVAL = 5.5
 const CALL_RANGE = 1600.0
 ## Pause between the last stranded ship found and the latecomers jumping in
 const LATECOMERS_DELAY = 2.0
@@ -55,7 +56,7 @@ const LATECOMERS_SPREAD = 1.8
 ## They come out one after the other
 const LATECOMERS_STAGGER = 0.5
 ## At most that many ships talk at once
-const MAX_BUBBLES = 3
+const MAX_BUBBLES = 1
 
 const CALLS_FOR_HELP = [
 	"Help! Over here!",
@@ -66,12 +67,6 @@ const CALLS_FOR_HELP = [
 	"Don't leave us behind!",
 	"We lost everyone in the jump!",
 	"Running on fumes here...",
-]
-const LATECOMERS_LINES = [
-	"Made it! Wait for us!",
-	"Sorry we're late!",
-	"Did we miss anything?",
-	"There you are!",
 ]
 const THANKS = [
 	"Thank the stars!",
@@ -92,6 +87,8 @@ var _grid = FleetGrid.new(COLUMNS)
 var _joining: Array[Dictionary] = []
 var _stranded_at_start = 0
 var _rescued = 0
+var _thanked = false
+## Time since the commander last spoke
 var _call_timer = 0.0
 var _regrouped = false
 ## Latecomers still to jump in and join, once the stranded ships are all back
@@ -150,13 +147,18 @@ func _physics_process(delta):
 		if ship.global_position.distance_to(pilot.global_position) < rescue_radius:
 			rescue(ship)
 	_update_joining()
+	# Nobody calls while the commander speaks
+	if _world.intro_pending or Events.radio_playing:
+		_call_timer = 0.0
+		return
 	_call_timer += delta
 	if _call_timer >= CALL_INTERVAL:
 		_call_timer = 0.0
 		_call_for_help(pilot)
 
-## The ship joins the fleet and flies to the next free place behind the mothership
-func rescue(ship: AbstractCivilianShip, lines := THANKS):
+## The ship joins the fleet and flies to the next free place behind the mothership.
+## It may say one of the lines, if any.
+func rescue(ship: AbstractCivilianShip, lines: Array = THANKS):
 	ship.remove_from_group(STRANDED_GROUP)
 	ship.add_to_group("ally")
 	ship.add_to_group("flock")
@@ -169,8 +171,8 @@ func rescue(ship: AbstractCivilianShip, lines := THANKS):
 
 	_rescued += 1
 	Events.ship_rescued.emit(ship)
-	if _rescued == 1 or randf() < THANKS_CHANCE:
-		_say(ship, lines.pick_random())
+	if not lines.is_empty() and (not _thanked or randf() < THANKS_CHANCE) and _say(ship, lines.pick_random()):
+		_thanked = true
 
 ## The next free place in the formation, for that ship
 func _take_place(ship: AbstractCivilianShip) -> Vector2:
@@ -263,7 +265,8 @@ func _jump_in(ship: AbstractCivilianShip, destination: Vector2, heading: Vector2
 	ui.visible = true
 	ship.process_mode = Node.PROCESS_MODE_INHERIT
 	_latecomers.erase(ship)
-	rescue(ship, LATECOMERS_LINES)
+	# The commander announced them: they say nothing on top of it
+	rescue(ship, [])
 
 func _set_off():
 	_regrouped = true
@@ -281,7 +284,12 @@ func _call_for_help(pilot: Node2D):
 	if not callers.is_empty():
 		_say(callers.pick_random(), CALLS_FOR_HELP.pick_random())
 
-func _say(ship: Node2D, line: String):
+## The ship says the line, unless the commander is speaking or too many ships already talk
+func _say(ship: Node2D, line: String) -> bool:
+	if Events.radio_playing:
+		return false
 	var talking = get_tree().get_nodes_in_group(SpeechBubble.GROUP).size()
 	if talking < MAX_BUBBLES or ship.get_node_or_null("UI/SpeechBubble") != null:
 		SpeechBubble.say(ship, line)
+		return true
+	return false

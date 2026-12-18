@@ -35,3 +35,7 @@ signal ship_upgraded
 
 signal opening_ship_upgrades
 signal closing_ship_upgrades
+
+## A commander message is on screen, or waiting for its turn. Ships keep quiet meanwhile:
+## one voice at a time.
+var radio_playing = false
