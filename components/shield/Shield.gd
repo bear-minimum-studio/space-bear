@@ -34,6 +34,11 @@ const COLLISION_MARGIN = 10
 
 ## Time for an empty shield to fill up again, once it starts recharging
 const RECHARGE_DURATION = 1.5
+## Each hit makes the shield pop: at least this glow, more when hits keep coming
+const HIT_FLASH_MIN_INTENSITY = 0.45
+const HIT_FLASH_STEP = 0.17
+const HIT_FLASH_RISE = 0.03
+const HIT_FLASH_FALL = 0.25
 ## Once full again, a short glow, while it swells
 const FULL_FLASH_INTENSITY = 0.6
 ## How much brighter the shield gets during a flash of full intensity
@@ -75,9 +80,9 @@ func _on_hit(health, max_health, difference):
 	_recharge_wait = recharge_delay_seconds
 	_recharge_progress = 0.0
 
-	var hit_increase = 0.17
-	var current_intensity = sprite_2d.material.get_shader_parameter('hit_intensity');
-	_flash(min(1.0, current_intensity + hit_increase), 0.1, 0.3)
+	var current_intensity = sprite_2d.material.get_shader_parameter('hit_intensity')
+	var intensity = clampf(current_intensity + HIT_FLASH_STEP, HIT_FLASH_MIN_INTENSITY, 1.0)
+	_flash(intensity, HIT_FLASH_RISE, HIT_FLASH_FALL)
 
 func _process(delta):
 	if Engine.is_editor_hint() or _broken:
