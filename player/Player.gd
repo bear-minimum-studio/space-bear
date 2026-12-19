@@ -25,7 +25,7 @@ var current_direction: Vector2 = Vector2.ZERO
 var controls_enabled = true
 
 @onready var sfx = $SFX
-@onready var turret = $Turrets/Turret
+@onready var turret = $Sprites/Turrets/Turret
 @onready var health_system = $HealthSystem
 @onready var hurt_animation = $HurtAnimation
 @onready var selection_zone = $SelectionZone
@@ -43,7 +43,7 @@ const flamme_overlap_angle = 5 * PI / 9
 var explosion_scene = preload("res://fx/explosion/Explosion.tscn")
 
 func _ready():
-	var turrets = $Turrets.get_children()
+	var turrets = $Sprites/Turrets.get_children()
 	for auto_turret in turrets:
 		auto_turret.init(self)
 	_deactivate_flammes()
