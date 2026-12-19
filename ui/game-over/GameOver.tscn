@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://ui/game-over/GameOver.gd" id="1_ndv6x"]
 
 [node name="GameOver" type="Control"]
-process_mode = 2
+process_mode = 3
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -52,5 +52,12 @@ vertical_alignment = 1
 [node name="Label2" type="Label" parent="Panel/CenterContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
-text = "Press space to restart..."
+text = "Press space or click to restart..."
 horizontal_alignment = 1
+
+[node name="RestartDelay" type="Timer" parent="."]
+wait_time = 0.6
+one_shot = true
+ignore_time_scale = true
+
+[connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]

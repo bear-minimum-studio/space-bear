@@ -4,6 +4,7 @@ extends Node2D
 @onready var civilians_left = $CanvasLayer/HUD/BottomLeft/VBox/Counters/CiviliansLeft
 @onready var game_over = $CanvasLayer/GameOver
 @onready var level_end = $CanvasLayer/LevelEnd
+@onready var pause_menu = $CanvasLayer/PauseMenu
 @onready var level_change = $CanvasLayer/LevelChange
 @onready var sector_info = $CanvasLayer/HUD/TopMiddle/SectorInfo
 @onready var title_card = $CanvasLayer/TitleCard
@@ -333,12 +334,18 @@ func _on_game_over(reason: GameOver.Reasons):
 
 	WorldReference.current_world.camera.do_focus_animation(dramatic_zoom_target)
 
-	get_tree().paused = true
+	_end_run()
 	game_over.visible = true
 
 func _show_end():
-	get_tree().paused = true
+	_end_run()
 	level_end.visible = true
+
+## No pause menu over the end screens: resuming would unpause a run that is over
+func _end_run():
+	pause_menu.process_mode = Node.PROCESS_MODE_DISABLED
+	pause_menu.visible = false
+	get_tree().paused = true
 
 func _on_restart():
 	Engine.time_scale = 1.0

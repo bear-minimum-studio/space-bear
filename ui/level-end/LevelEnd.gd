@@ -1,7 +1,8 @@
 extends Control
 
 func _input(event):
-	if not self.visible:
+	# A click to shoot as the game ends must not restart it right away
+	if not visible or not $RestartDelay.is_stopped():
 		return
 
 	if event.is_action_pressed('restart'):
@@ -11,3 +12,7 @@ func _input(event):
 func _process(_delta):
 	if visible and InputMode.is_touch():
 		$Panel/CenterContainer/VBoxContainer/Label2.text = "Tap the button to restart..."
+
+func _on_visibility_changed():
+	if visible:
+		$RestartDelay.start()
