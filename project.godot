@@ -49,13 +49,13 @@ config/icon="res://hud/bear.png"
 
 [autoload]
 
-Events="*res://singletons/Events.gd"
-FlockResources="*res://singletons/FlockResources.gd"
+Events="*res://autoload/Events.gd"
+FlockResources="*res://autoload/FlockResources.gd"
 ShipCatalog="*res://singletons/ShipCatalog.gd"
-WorldReference="*res://singletons/WorldReference.gd"
-Allegiance="*res://singletons/Allegiance.gd"
-InputMode="*res://singletons/InputMode.gd"
-TouchControls="*res://singletons/TouchControls.gd"
+WorldReference="*res://autoload/WorldReference.gd"
+Allegiance="*res://autoload/Allegiance.gd"
+InputMode="*res://autoload/InputMode.gd"
+TouchControls="*res://autoload/TouchControls.gd"
 
 [display]
 
