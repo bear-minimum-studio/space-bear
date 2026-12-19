@@ -6,8 +6,8 @@ extends Control
 
 ## How long a ship is considered under attack after being hurt
 const ATTACK_DISPLAY_DURATION = 2.0
-const ARROW_LENGTH = 9.0
-const ARROW_WIDTH = 8.0
+const ARROW_LENGTH = 6.0
+const ARROW_WIDTH = 5.5
 const MOTHERSHIP_SCALE = 1.5
 ## Ships in the same direction share one arrow, bigger when there are more of them
 const DIRECTION_BUCKETS = 24

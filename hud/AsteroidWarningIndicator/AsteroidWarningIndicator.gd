@@ -6,7 +6,7 @@ extends "res://hud/AttackedShipsIndicator/AttackedShipsIndicator.gd"
 
 const WARNING_COLOR = Color(1.0, 0.7, 0.2)
 const ROCK_COLOR = Color(0.55, 0.45, 0.5)
-const ROCK_RADIUS = 3.5
+const ROCK_RADIUS = 2.5
 ## Beyond that distance from the screen, in world units, asteroids are not worth a warning yet
 const WARNING_RANGE = 2500.0
 const MAX_PROXIMITY_SCALE = 1.7

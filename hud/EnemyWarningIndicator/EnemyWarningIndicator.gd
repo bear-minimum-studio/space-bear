@@ -8,7 +8,7 @@ const WARNING_COLOR = Color(1.0, 0.2, 0.25)
 ## Brightens the sprite, which is dark once tiny
 const SILHOUETTE_COLOR = Color(1.8, 1.0, 1.1)
 ## Size of the silhouette, its longest side, in screen pixels
-const SILHOUETTE_SIZE = 11.0
+const SILHOUETTE_SIZE = 8.0
 ## Room taken behind the arrow by the silhouette
 const MARK_RADIUS = SILHOUETTE_SIZE / 2.0
 ## Beyond that distance from the screen, in world units, enemies are not worth a warning yet

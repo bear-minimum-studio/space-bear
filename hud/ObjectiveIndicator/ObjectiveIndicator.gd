@@ -3,25 +3,24 @@ extends "res://hud/AttackedShipsIndicator/AttackedShipsIndicator.gd"
 ## Points at what the pilot is looking for outside of the screen: an arrow around the pilot
 ## toward the stranded ships waiting to be brought back, with a friendly ship behind it. Ships close
 ## to each other share one arrow, with their number next to it. And toward the rift once it is open, with a small ring behind it. Calmer than the warnings:
-## friendly colors, a slow pulse.
+## friendly colors, faint, a slow pulse.
 
 const STRANDED_COLOR = Color(0.55, 1.0, 0.85)
 const RIFT_COLOR = Color(0.8, 0.45, 1.0)
 ## The same icon for every stranded ship: it only tells that friends wait there, not which ship.
 ## A small ship facing up, in screen pixels around its center.
 const FRIEND_ICON = [
-	Vector2(0, -5), Vector2(1.5, -1.5), Vector2(4.5, 3), Vector2(1.5, 2),
-	Vector2(0, 4), Vector2(-1.5, 2), Vector2(-4.5, 3), Vector2(-1.5, -1.5),
+	Vector2(0, -3.5), Vector2(1, -1), Vector2(3, 2), Vector2(1, 1.5),
+	Vector2(0, 3), Vector2(-1, 1.5), Vector2(-3, 2), Vector2(-1, -1),
 ]
-const ICON_SIZE = 10.0
+const ICON_SIZE = 7.0
 ## Stranded ships closer than that to each other, in world units, are one group, with one arrow
 const CLUSTER_RADIUS = 500.0
 ## Groups whose arrows would be closer than that around the pilot, in radians, share one
 const MERGE_ANGLE = deg_to_rad(18.0)
-const COUNT_FONT_SIZE = 10
-const COUNT_BADGE_RADIUS = 5.0
-const RING_RADIUS = 4.0
-const RIFT_SCALE = 1.4
+const COUNT_FONT_SIZE = 8
+const RING_RADIUS = 3.0
+const RIFT_SCALE = 1.2
 const PULSE_SPEED = 3.0
 
 func _ready():
@@ -36,7 +35,7 @@ func _draw():
 	var screen = Rect2(Vector2.ZERO, size)
 	var center = _ring_center()
 	var canvas_transform = get_viewport().get_canvas_transform()
-	var alpha = 0.875 + 0.125 * sin(_time * PULSE_SPEED)
+	var alpha = 0.55 + 0.1 * sin(_time * PULSE_SPEED)
 
 	_draw_rift(screen, center, canvas_transform, alpha)
 
@@ -58,8 +57,8 @@ func _draw():
 		_draw_friend_icon(icon_center, arrow_scale, alpha)
 		if group.count > 1:
 			# Beside the icon, along the ring: inward, it would cover the pilot
-			var badge_center = icon_center + direction.orthogonal() * (mark_radius * arrow_scale + COUNT_BADGE_RADIUS + 1.0)
-			_draw_count(group.count, badge_center, alpha)
+			var count_center = icon_center + direction.orthogonal() * (mark_radius * arrow_scale + 4.0)
+			_draw_count(group.count, count_center, alpha)
 
 ## Groups of ships close to each other, chained: [{position (their center), count}]
 func _cluster(positions: Array[Vector2]) -> Array:
@@ -135,14 +134,13 @@ func _draw_friend_icon(icon_center: Vector2, icon_scale: float, alpha: float):
 	draw_colored_polygon(points, Color(STRANDED_COLOR, alpha))
 	draw_polyline(outline, Color(OUTLINE_COLOR, alpha), 1.0)
 
-## How many ships the arrow stands for, in a small badge
-func _draw_count(count: int, badge_center: Vector2, alpha: float):
+## How many ships the arrow stands for, centered on that point
+func _draw_count(count: int, text_center: Vector2, alpha: float):
 	var font = get_theme_default_font()
 	var text = "%d" % count
-	var text_size = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_FONT_SIZE)
-	var radius = maxf(COUNT_BADGE_RADIUS, text_size.x / 2.0 + 1.5)
-	draw_circle(badge_center, radius, Color(OUTLINE_COLOR, alpha * 0.9), true, -1.0, true)
-	draw_arc(badge_center, radius, 0.0, TAU, 16, Color(STRANDED_COLOR, alpha), 1.0, true)
-	var baseline = badge_center + Vector2(-text_size.x / 2.0,
-		(font.get_ascent(COUNT_FONT_SIZE) - font.get_descent(COUNT_FONT_SIZE)) / 2.0)
-	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_FONT_SIZE, Color(Color.WHITE, alpha))
+	var width = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_FONT_SIZE).x
+	# The digits sit on the baseline and reach up to the ascent: their middle is half of it above
+	var baseline = (text_center + Vector2(-width / 2.0, font.get_ascent(COUNT_FONT_SIZE) / 2.0)).round()
+	draw_string_outline(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_FONT_SIZE, 3,
+		Color(OUTLINE_COLOR, alpha))
+	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_FONT_SIZE, Color(STRANDED_COLOR, alpha))
