@@ -72,6 +72,8 @@ func _ready():
 	background.get_node("Planet").visible = false
 	background.get_node("Planet2").visible = false
 	animation_player.play(ANIMATION)
+	# Loaded in the background while the prologue plays: loading it on the warp would freeze the wormhole
+	ResourceLoader.load_threaded_request(GAME_SCENE)
 
 func _process(delta):
 	if InputMode.is_touch():
@@ -158,7 +160,7 @@ func go_to_game():
 	_warp_pending = true
 	# Game is added before the prologue leaves: its warp screen covers the screen right away.
 	# change_scene_to_file would leave a frame with no scene at all, an empty screen between the two.
-	var game = load(GAME_SCENE).instantiate()
+	var game = (ResourceLoader.load_threaded_get(GAME_SCENE) as PackedScene).instantiate()
 	var tree = get_tree()
 	tree.root.add_child(game)
 	tree.current_scene = game
