@@ -2,36 +2,34 @@ extends Control
 
 ## Between-sectors "warp" screen.
 ## Usage: await cover(...), swap the worlds behind it, then await reveal().
+## Its whole choreography is keyed in the AnimationPlayer: "cover", then "summary" and "jump",
+## or "jump_alone" without summary, a short look at the wormhole before the jump. The jumps emit jumped.
+## Here, only the texts and the wormhole's spin.
 
 ## During reveal, once the screen jumped into the new sector and starts fading out
 signal jumped
 
-const FADE_IN_DURATION = 0.35
-const WORMHOLE_GROW_DURATION = 0.9
-const CONTENT_FADE_DURATION = 0.3
-const COUNT_UP_DURATION = 0.8
-const HOLD_DURATION = 1.1
-## Without summary, the wormhole spins on its own a moment before the jump
-const NO_SUMMARY_HOLD_DURATION = 0.5
-const JUMP_DURATION = 0.35
-const FADE_OUT_DURATION = 0.45
 const WORMHOLE_SPIN_SPEED = 1.2
 
 const LOSS_COLOR = Color(1.0, 0.45, 0.5)
 const NO_LOSS_COLOR = Color(0.55, 1.0, 0.7)
 
-@onready var wormhole: Control = $Wormhole
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var worm: Sprite2D = $Wormhole/Worm
 @onready var hole: Sprite2D = $Wormhole/Hole
-@onready var band: Control = $Band
-@onready var content: Control = $CenterContainer/Content
 @onready var cleared_label: Label = %Cleared
 @onready var title_label: Label = %Title
 @onready var count_label: Label = %Count
 @onready var losses_label: Label = %Losses
-@onready var flash: ColorRect = $Flash
 
 var _civilians_left = 0
+
+## How far the civilians count is, from 0 to 1, keyed by the summary
+@export var count_progress = 0.0:
+	set(value):
+		count_progress = value
+		if is_node_ready():
+			_set_count(roundi(_civilians_left * count_progress))
 
 func _process(_delta):
 	if not visible:
@@ -70,49 +68,22 @@ func cover_with(header: String, title: String, civilians_left: int, losses_text:
 	losses_label.text = losses_text
 	losses_label.add_theme_color_override("font_color", losses_color)
 
-	content.modulate.a = 0.0
-	band.modulate.a = 0.0
-	flash.color.a = 0.0
-	visible = true
-
+	animation_player.play(&"cover")
 	if instant:
-		modulate.a = 1.0
-		wormhole.scale = Vector2.ONE
+		animation_player.seek(animation_player.current_animation_length, true)
 		return
-
-	modulate.a = 0.0
-	wormhole.scale = Vector2.ONE * 0.2
-
-	var tween = create_tween()
-	tween.tween_property(self, "modulate:a", 1.0, FADE_IN_DURATION)
-	tween.parallel().tween_property(wormhole, "scale", Vector2.ONE, WORMHOLE_GROW_DURATION) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await tween.finished
+	await animation_player.animation_finished
 
 ## Shows the sector summary, then jumps through the wormhole and fades out.
 ## Without summary, there is no sector behind to sum up: it only jumps, after a short look at the wormhole.
 func reveal(with_summary := true):
-	var tween = create_tween()
 	if with_summary:
-		tween.tween_property(content, "modulate:a", 1.0, CONTENT_FADE_DURATION)
-		tween.parallel().tween_property(band, "modulate:a", 1.0, CONTENT_FADE_DURATION)
-		tween.tween_method(_set_count, 0, _civilians_left, COUNT_UP_DURATION) \
-			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tween.tween_interval(HOLD_DURATION)
+		animation_player.play(&"summary")
+		await animation_player.animation_finished
+		animation_player.play(&"jump")
 	else:
-		tween.tween_interval(NO_SUMMARY_HOLD_DURATION)
-
-	# Jump: the wormhole swallows the screen, then a flash into the new sector
-	tween.tween_property(content, "modulate:a", 0.0, JUMP_DURATION)
-	tween.parallel().tween_property(band, "modulate:a", 0.0, JUMP_DURATION)
-	tween.parallel().tween_property(wormhole, "scale", Vector2.ONE * 4.0, JUMP_DURATION) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.parallel().tween_property(flash, "color:a", 0.9, JUMP_DURATION) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_callback(jumped.emit)
-	tween.tween_property(self, "modulate:a", 0.0, FADE_OUT_DURATION)
-	await tween.finished
-	visible = false
+		animation_player.play(&"jump_alone")
+	await animation_player.animation_finished
 
 func _set_count(value: int):
 	count_label.text = "%d" % value
