@@ -1,7 +1,7 @@
 extends Label
 
-## Shows how to open the upgrade wheel while a ship that the fleet can afford to upgrade
-## is selected, with its outline on, until the player has opened it once.
+## Shows how to open the upgrade wheel while a ship is selected, with its outline on,
+## until the player has opened it once. Even without the ore: the wheel shows the prices.
 ## It stays at a fixed spot on screen: following the selected ship jitters,
 ## since the selection keeps jumping between nearby ships.
 
@@ -26,10 +26,9 @@ func _ready():
 func _on_selected_ship_changed(ship):
 	_selected_ship = ship if ship != null and ship.get("is_ship_upgradable") == true else null
 
-## The selected ship shows its outline, and the fleet has enough ore for one of its upgrades
-func _can_upgrade_outlined_ship() -> bool:
-	return is_instance_valid(_selected_ship) and _selected_ship.get("selected") == true \
-		and ShipCatalog.can_afford_an_upgrade(_selected_ship)
+## The selected ship shows its outline: only upgradable ships get selected
+func _ship_outlined() -> bool:
+	return is_instance_valid(_selected_ship) and _selected_ship.get("selected") == true
 
 func _on_opening_ship_upgrades(_ship):
 	_player_knows_how_to_upgrade = true
@@ -39,7 +38,7 @@ func _process(_delta):
 	if _player_knows_how_to_upgrade:
 		return
 
-	if _can_upgrade_outlined_ship():
+	if _ship_outlined():
 		text = _hint_text()
 		_fade(true)
 	else:
