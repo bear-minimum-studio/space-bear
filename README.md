@@ -16,6 +16,25 @@ godot --headless --path . res://test/TestRunner.tscn -- health catalog
 On a fresh clone, run `godot --headless --path . --import` once first.
 They also run on GitHub Actions on every push to `main` and every pull request.
 
+## Balance runs
+
+A bot plays the whole campaign, headless and about 60 times faster than real time: it flies the
+pilot (brings the stranded ships back, shoots the enemies, then the rocks drifting toward the fleet,
+then mines) and spends the ore with an upgrade strategy. `test/balance/balance.py` plays several
+games per strategy in parallel, prints per-sector stats (ships lost, ore earned and left, upgrades,
+lowest mothership health...) and checks them against balance targets:
+
+```sh
+python3 test/balance/balance.py                          # every strategy, 4 games each (~3 min)
+python3 test/balance/balance.py --strategies balanced --seeds 8
+# try other values without editing the game: price, ore, enemy_hp, enemy_dps, aim (pilot's skill)
+python3 test/balance/balance.py --set ore=0.8 --sweep enemy_hp=1,1.2,1.5
+```
+
+Set `GODOT` to the Godot binary if it is not `godot`. The strategies and the bot are in
+`test/balance/BalanceRun.gd`, the targets in `balance.py`. To watch the bot play one game:
+`godot --path . res://test/TestBalance.tscn -- strategy=balanced`.
+
 ## Test scenes
 
 Scenes to look at one part of the game on its own, run them from the editor or with
