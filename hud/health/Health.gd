@@ -10,7 +10,9 @@ enum PlayerOrMothership {
 @onready var ship_icon = $ShipIcon
 @onready var shield_health_bar = $Bars/ShieldHealth
 @onready var hurt_animation = $ShipIcon/HurtAnimation
-@onready var normal_health_tint = health_bar.tint_progress
+## Its color pulses when health is low: the style is local to the scene, so this changes this bar only
+@onready var health_fill: StyleBoxFlat = health_bar.get_theme_stylebox("fill")
+@onready var normal_health_tint = health_fill.bg_color
 
 ## Below this health ratio, the health bar pulses to warn the player
 const LOW_HEALTH_RATIO = 0.3
@@ -65,8 +67,8 @@ func _update_low_health_warning(ratio: float):
 	if _low_health_tween:
 		_low_health_tween.kill()
 		_low_health_tween = null
-	health_bar.tint_progress = normal_health_tint
+	health_fill.bg_color = normal_health_tint
 	if is_low:
 		_low_health_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-		_low_health_tween.tween_property(health_bar, "tint_progress", LOW_HEALTH_TINT, LOW_HEALTH_PULSE_DURATION)
-		_low_health_tween.tween_property(health_bar, "tint_progress", normal_health_tint, LOW_HEALTH_PULSE_DURATION)
+		_low_health_tween.tween_property(health_fill, "bg_color", LOW_HEALTH_TINT, LOW_HEALTH_PULSE_DURATION)
+		_low_health_tween.tween_property(health_fill, "bg_color", normal_health_tint, LOW_HEALTH_PULSE_DURATION)

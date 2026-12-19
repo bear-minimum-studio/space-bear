@@ -1,0 +1,46 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://components/health/ShipHealthRing.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://components/health/health_ring.png" id="2_health"]
+[ext_resource type="Texture2D" path="res://components/health/shield_ring.png" id="3_shield"]
+
+[node name="ShipHealthRing" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Shield" type="TextureProgressBar" parent="."]
+texture_filter = 4
+offset_left = -88.0
+offset_top = -88.0
+offset_right = 88.0
+offset_bottom = 88.0
+mouse_filter = 2
+max_value = 1.0
+step = 0.0
+value = 1.0
+fill_mode = 4
+texture_under = ExtResource("3_shield")
+texture_progress = ExtResource("3_shield")
+tint_under = Color(0.156863, 0.0509804, 0.215686, 0.6)
+tint_progress = Color(0.639216, 0.486275, 1, 1)
+
+[node name="Health" type="TextureProgressBar" parent="."]
+texture_filter = 4
+offset_left = -88.0
+offset_top = -88.0
+offset_right = 88.0
+offset_bottom = 88.0
+mouse_filter = 2
+max_value = 1.0
+step = 0.0
+value = 1.0
+fill_mode = 4
+texture_under = ExtResource("2_health")
+texture_progress = ExtResource("2_health")
+tint_under = Color(0.156863, 0.0509804, 0.215686, 0.6)
+tint_progress = Color(1, 0.341176, 0.776471, 1)
+
+[node name="HideTimer" type="Timer" parent="."]
+wait_time = 2.0
+one_shot = true
+
+[connection signal="timeout" from="HideTimer" to="." method="_on_hide_timer_timeout"]

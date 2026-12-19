@@ -34,7 +34,7 @@
 [ext_resource type="Texture2D" uid="uid://cqwcpkfb7l2ei" path="res://player/damage/vaisseau_joueur_degats2-2.png" id="19_d5nhr"]
 [ext_resource type="Texture2D" uid="uid://bvyupe6vlwjo1" path="res://player/damage/vaisseau_joueur_degats2-3.png" id="20_bj8o4"]
 [ext_resource type="PackedScene" uid="uid://djo7oaxj6obr3" path="res://components/shield/Shield.tscn" id="26_ou017"]
-[ext_resource type="PackedScene" path="res://components/health/ShipHealthBar.tscn" id="28_3yh50"]
+[ext_resource type="PackedScene" path="res://components/health/ShipHealthRing.tscn" id="28_3yh50"]
 [ext_resource type="PackedScene" path="res://components/visual/Halo.tscn" id="40_halo"]
 [ext_resource type="Script" path="res://components/visual/FlipbookSprite.gd" id="flipbook_script"]
 
@@ -174,17 +174,9 @@ update_rotation = false
 [node name="PlayerHUD" type="Node2D" parent="." unique_id=1151507997]
 top_level = true
 
-[node name="HealthBar" parent="PlayerHUD" unique_id=2134565816 node_paths=PackedStringArray("health_system") instance=ExtResource("28_3yh50")]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -51.0
-offset_top = 60.0
-offset_right = 51.0
-offset_bottom = 76.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="HealthRing" parent="PlayerHUD" node_paths=PackedStringArray("health_system", "shield") instance=ExtResource("28_3yh50")]
 health_system = NodePath("../../HealthSystem")
+shield = NodePath("../../Shield")
 
 [node name="Shield" parent="." unique_id=402556927 instance=ExtResource("26_ou017")]
 max_health = 40

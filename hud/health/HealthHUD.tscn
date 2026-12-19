@@ -1,64 +1,68 @@
 [gd_scene load_steps=8 format=3 uid="uid://bu7nycnekir1f"]
 
-[ext_resource type="Texture2D" uid="uid://b1kusnad64tx" path="res://hud/health/health.png" id="1_tcr4q"]
 [ext_resource type="Texture2D" uid="uid://c6rge1fruy4k8" path="res://hud/health/vaisseau_joueur_ui.png" id="2_hgpfo"]
-[ext_resource type="PackedScene" uid="uid://cy5srf1xm0us3" path="res://components/health/ProgressBar.tscn" id="2_mxb6i"]
 [ext_resource type="Script" path="res://hud/health/Health.gd" id="3_pqavy"]
 [ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://components/health/HurtAnimation.tscn" id="3_rp61y"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shield_bg"]
-bg_color = Color(0.156863, 0.0509804, 0.215686, 0.8)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.635294, 0.196078, 0.486275, 0.45)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.156863, 0.0509804, 0.215686, 1)
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shield_fill"]
 bg_color = Color(0.639216, 0.486275, 1, 1)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
+resource_local_to_scene = true
+bg_color = Color(1, 0.341176, 0.776471, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
 
 [node name="HealthHUD" type="HBoxContainer"]
-offset_right = 123.0
-offset_bottom = 19.0
-theme_override_constants/separation = 0
+offset_right = 110.0
+offset_bottom = 12.0
+theme_override_constants/separation = 3
 script = ExtResource("3_pqavy")
 
 [node name="ShipIcon" type="TextureRect" parent="."]
-custom_minimum_size = Vector2(30, 0)
+custom_minimum_size = Vector2(12, 12)
 layout_mode = 2
 texture = ExtResource("2_hgpfo")
-expand_mode = 2
+expand_mode = 1
 stretch_mode = 5
 
 [node name="HurtAnimation" parent="ShipIcon" instance=ExtResource("3_rp61y")]
 
 [node name="Bars" type="VBoxContainer" parent="."]
-layout_mode = 2
-size_flags_horizontal = 3
-alignment = 1
-theme_override_constants/separation = 1
-
-[node name="ShieldHealth" type="ProgressBar" parent="Bars"]
-custom_minimum_size = Vector2(0, 4)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_shield_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_shield_fill")
-max_value = 1.0
-value = 1.0
-show_percentage = false
-
-[node name="Health" parent="Bars" instance=ExtResource("2_mxb6i")]
-custom_minimum_size = Vector2(100, 2.08165e-12)
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
+theme_override_constants/separation = 1
 
-[node name="HealthIcon" type="TextureRect" parent="."]
-visible = false
+[node name="ShieldHealth" type="ProgressBar" parent="Bars"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-texture = ExtResource("1_tcr4q")
-expand_mode = 2
-stretch_mode = 4
+theme_override_styles/background = SubResource("StyleBoxEmpty_none")
+theme_override_styles/fill = SubResource("StyleBoxFlat_shield_fill")
+max_value = 1.0
+step = 0.0
+value = 1.0
+show_percentage = false
+
+[node name="Health" type="ProgressBar" parent="Bars"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
+max_value = 1.0
+step = 0.0
+value = 1.0
+show_percentage = false
