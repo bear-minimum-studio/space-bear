@@ -34,8 +34,7 @@
 [ext_resource type="Texture2D" uid="uid://cqwcpkfb7l2ei" path="res://player/damage/vaisseau_joueur_degats2-2.png" id="19_d5nhr"]
 [ext_resource type="Texture2D" uid="uid://bvyupe6vlwjo1" path="res://player/damage/vaisseau_joueur_degats2-3.png" id="20_bj8o4"]
 [ext_resource type="PackedScene" uid="uid://djo7oaxj6obr3" path="res://components/shield/Shield.tscn" id="26_ou017"]
-[ext_resource type="PackedScene" uid="uid://cy5srf1xm0us3" path="res://components/health/ProgressBar.tscn" id="28_3yh50"]
-[ext_resource type="Script" uid="uid://ntttq2ti5oed" path="res://components/health/ShipHealth.gd" id="29_6cpgu"]
+[ext_resource type="PackedScene" path="res://components/health/ShipHealthBar.tscn" id="28_3yh50"]
 [ext_resource type="PackedScene" path="res://components/visual/Halo.tscn" id="40_halo"]
 [ext_resource type="Script" path="res://components/visual/FlipbookSprite.gd" id="flipbook_script"]
 
@@ -185,7 +184,6 @@ offset_right = 51.0
 offset_bottom = 76.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("29_6cpgu")
 health_system = NodePath("../../HealthSystem")
 
 [node name="Shield" parent="." unique_id=402556927 instance=ExtResource("26_ou017")]

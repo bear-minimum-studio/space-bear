@@ -1,22 +1,18 @@
 extends TextureProgressBar
 
+## A ship's health bar: it shows up when the ship is hit, and fades away once HideTimer runs out.
+## The fades start from wherever the bar is when it is hit again, so they are tweens.
+
 @export var health_system: HealthSystem
 
-var timer: SceneTreeTimer = null
-const DISPLAY_DURATION = 2
 const ANIMATION_IN_DURATION = 0.2
 const ANIMATION_OUT_DURATION = 1
 
+@onready var hide_timer: Timer = $HideTimer
+
 func show_temporarily():
 	_toggle_visibility(true)
-	if timer == null:
-		timer = get_tree().create_timer(DISPLAY_DURATION)
-	else:
-		timer.time_left = DISPLAY_DURATION
-	
-	await timer.timeout
-	timer = null
-	_toggle_visibility(false)
+	hide_timer.start()
 
 func force_visibility(new_visibility: bool):
 	_toggle_visibility(new_visibility, true)
@@ -29,6 +25,9 @@ func _on_hp_changed(health, max_health, _difference):
 	self.max_value = max_health
 	self.value = health
 	show_temporarily()
+
+func _on_hide_timer_timeout():
+	_toggle_visibility(false)
 
 func _toggle_visibility(new_visibility: bool, disable_animation = false):
 	if disable_animation:

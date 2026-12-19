@@ -3,8 +3,7 @@
 [ext_resource type="Script" path="res://npc/AbstractShip.gd" id="1_efvdm"]
 [ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://components/health/HealthSystem.tscn" id="2_butel"]
 [ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://components/health/HurtAnimation.tscn" id="3_e5uby"]
-[ext_resource type="PackedScene" uid="uid://cy5srf1xm0us3" path="res://components/health/ProgressBar.tscn" id="4_t6fe4"]
-[ext_resource type="Script" path="res://components/health/ShipHealth.gd" id="6_pc2kh"]
+[ext_resource type="PackedScene" path="res://components/health/ShipHealthBar.tscn" id="4_t6fe4"]
 [ext_resource type="PackedScene" path="res://components/visual/Halo.tscn" id="7_halo"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_q60kr"]
@@ -41,7 +40,6 @@ offset_right = 23.0
 offset_bottom = 34.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("6_pc2kh")
 health_system = NodePath("../../HealthSystem")
 
 [node name="Halo" parent="." node_paths=PackedStringArray("fit_to") instance=ExtResource("7_halo")]
