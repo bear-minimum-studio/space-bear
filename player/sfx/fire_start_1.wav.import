@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://c1lf7ynss2d7k"
-path="res://.godot/imported/fire_start_1.wav-1dd415432b91c9018eeebde09667d75a.sample"
+path="res://.godot/imported/fire_start_1.wav-d69f2117de0e8faf235f2830115498ea.sample"
 
 [deps]
 
-source_file="res://player/SFX/fire_start_1.wav"
-dest_files=["res://.godot/imported/fire_start_1.wav-1dd415432b91c9018eeebde09667d75a.sample"]
+source_file="res://player/sfx/fire_start_1.wav"
+dest_files=["res://.godot/imported/fire_start_1.wav-d69f2117de0e8faf235f2830115498ea.sample"]
 
 [params]
 

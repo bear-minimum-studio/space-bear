@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://ceejpknwjtsq0"
-path="res://.godot/imported/fire_sustain.wav-4e4fcf083b6a0f299c2d589f31e04086.sample"
+path="res://.godot/imported/fire_sustain.wav-80196fa423a9d97ac368e6c43b8f63f3.sample"
 
 [deps]
 
-source_file="res://player/SFX/fire_sustain.wav"
-dest_files=["res://.godot/imported/fire_sustain.wav-4e4fcf083b6a0f299c2d589f31e04086.sample"]
+source_file="res://player/sfx/fire_sustain.wav"
+dest_files=["res://.godot/imported/fire_sustain.wav-80196fa423a9d97ac368e6c43b8f63f3.sample"]
 
 [params]
 

@@ -14,7 +14,7 @@ extends CanvasLayer
 ## on its own half of the screen.
 
 const GAME_SCENE = "res://game/Game.tscn"
-const PROLOGUE_SCENE = "res://ui/prologue/Prologue.tscn"
+const PROLOGUE_SCENE = "res://cinematics/prologue/Prologue.tscn"
 
 enum Layout { NONE, CINEMATIC, GAME }
 

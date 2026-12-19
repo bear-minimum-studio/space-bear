@@ -1,6 +1,6 @@
 extends Control
 
-const PROLOGUE_SCENE = "res://ui/prologue/Prologue.tscn"
+const PROLOGUE_SCENE = "res://cinematics/prologue/Prologue.tscn"
 const BACKGROUND_DRIFT_SPEED = Vector2(-12.0, -4.0)
 const FADE_DURATION = 0.4
 

@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://upooccvpprh4" path="res://hud/sector-info/SectorInfo.tscn" id="6_ixfnp"]
 [ext_resource type="PackedScene" uid="uid://dsmalws6v4e8y" path="res://ui/game-over/GameOver.tscn" id="8_rpob0"]
 [ext_resource type="PackedScene" uid="uid://d0rrwdxtxpel4" path="res://ui/level-end/LevelEnd.tscn" id="9_chrlk"]
-[ext_resource type="PackedScene" uid="uid://dsln0u30vj1sa" path="res://ui/pause_menu.tscn" id="9_dsyis"]
+[ext_resource type="PackedScene" uid="uid://dsln0u30vj1sa" path="res://ui/pause-menu/PauseMenu.tscn" id="9_dsyis"]
 [ext_resource type="Script" path="res://hud/indicators/AttackedShipsIndicator.gd" id="23_attacked"]
 [ext_resource type="Script" path="res://hud/indicators/AsteroidWarningIndicator.gd" id="25_asteroidwarning"]
 [ext_resource type="Script" path="res://hud/indicators/EnemyWarningIndicator.gd" id="26_enemywarning"]
@@ -28,7 +28,7 @@
 [ext_resource type="StyleBox" path="res://hud/theme/HudCornerPanelStyle.tres" id="21_hudpanel"]
 [ext_resource type="PackedScene" path="res://upgrades/ui/upgrade-hint/UpgradeHint.tscn" id="22_upgradehint"]
 
-[ext_resource type="PackedScene" path="res://ui/title-card/TitleCard.tscn" id="23_titlecard"]
+[ext_resource type="PackedScene" path="res://cinematics/title-card/TitleCard.tscn" id="23_titlecard"]
 [ext_resource type="PackedScene" path="res://hud/radio-message/RadioMessage.tscn" id="24_radio"]
 [ext_resource type="PackedScene" path="res://hud/wormhole-prompt/WormholePrompt.tscn" id="25_wormholeprompt"]
 

@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://ui/prologue/CinematicShip.gd" id="1_script"]
+[ext_resource type="Script" path="res://cinematics/prologue/CinematicShip.gd" id="1_script"]
 [ext_resource type="Script" path="res://components/visual/FlipbookSprite.gd" id="2_flipbook"]
 
 [node name="CinematicShip" type="Node2D"]

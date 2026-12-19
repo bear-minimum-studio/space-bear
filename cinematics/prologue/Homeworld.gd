@@ -3,7 +3,7 @@ extends Node2D
 ## The burning homeworld of the prologue. While the battle is on, fighters cross it
 ## shooting at each other and explosions light it up, at random.
 
-const SHIP_SCENE = preload("res://ui/prologue/CinematicShip.tscn")
+const SHIP_SCENE = preload("res://cinematics/prologue/CinematicShip.tscn")
 const DEFENDER = [preload("res://npc/civilians/vaisseau_defense.png"), preload("res://npc/civilians/vaisseau_defense_flammes.png")]
 const ENEMIES = [
 	[preload("res://npc/enemies/bad_guy.png"), preload("res://npc/enemies/bad_guy_flammes.png")],
