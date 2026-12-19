@@ -118,9 +118,9 @@ scatter = 80.0
 objectives = Array[ExtResource("4_objective")]([SubResource("Objective_enemy"), SubResource("Objective_mine")])
 keep_mission_visible = true
 objectives_in_steps = true
-intro_message = "Phew... We're out of that mess. All ships, report in.
+intro_message = "The whole fleet is together again. Let's hope we lost them back at Ursa Prime. All ships, report in.
 
-[Civilian] We're still in one piece, Commander. Barely."
+[Civilian] All ships accounted for, Commander. Engines steady."
 rift_appears_on_objectives = true
 events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_flank"), SubResource("SectorEvent_ambush")])
 evacuation_wave = SubResource("SectorEvent_evacuation")
