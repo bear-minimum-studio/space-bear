@@ -69,7 +69,7 @@ window/dpi/allow_hidpi=false
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/QuickSceneRunner/plugin.cfg")
+enabled=PackedStringArray("res://addons/QuickSceneRunner/plugin.cfg", "res://addons/QuickStart/plugin.cfg")
 
 [filesystem]
 

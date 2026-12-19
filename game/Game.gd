@@ -41,6 +41,16 @@ const ARRIVAL_ZOOM_OUT = 0.7
 
 @export var worlds : Array[PackedScene] = []
 
+## To start straight into a later sector with a ready-made fleet (see the presets in test/sectors/)
+@export_group("Testing")
+## Index in worlds of the sector to start from
+@export var first_world = 0
+## Ore the fleet has at the start
+@export var starting_ore = 0
+## Ships that join the mothership in the first sector. Their positions are offsets from
+## the mothership, with the fleet heading right: they are turned toward the sector's route.
+@export var start_fleet: Node2D
+
 var current_world = 0
 var _civilians_at_sector_start = 0
 ## Where the pilot ends its flight, and the camera's zoom then
@@ -49,10 +59,14 @@ var _arrival_zoom = Vector2.ONE
 
 func _ready():
 	Engine.time_scale = 1.0
+	current_world = first_world
+	if starting_ore > 0:
+		FlockResources.earn_resources(starting_ore)
 
 	# Create a new world
 	var new_world_scene = worlds[current_world]
 	var new_world = new_world_scene.instantiate()
+	_add_start_fleet(new_world)
 	self.add_child(new_world)
 	world = new_world
 	
@@ -77,6 +91,21 @@ func _ready():
 	world.start_sector()
 	sector_info.show_sector_objectives(world)
 	Events.game_ready.emit()
+
+## Moves the ships of start_fleet into the world's fleet, around the mothership, before it starts
+func _add_start_fleet(new_world: Node2D):
+	if start_fleet == null:
+		return
+	var flock = new_world.get_node("Flock")
+	var mothership_position = flock.position + flock.get_node("MotherShip").position
+	var heading = (new_world.get_node("Wormhole").position - mothership_position).angle()
+	for ship in start_fleet.get_children():
+		var offset = ship.position.rotated(heading)
+		start_fleet.remove_child(ship)
+		flock.add_child(ship)
+		ship.position = mothership_position - flock.position + offset
+		ship.rotation = heading + ship.rotation
+	start_fleet.queue_free()
 
 ## The prologue ends on the warp screen: finish that warp into sector 1,
 ## the pilot comes out of a wormhole, then the camera pulls back to show
