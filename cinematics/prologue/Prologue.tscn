@@ -40,6 +40,8 @@
 [ext_resource type="Texture2D" path="res://player/flames/vaisseau_joueur_flammes_bas2.png" id="t29"]
 [ext_resource type="Texture2D" path="res://player/flames/vaisseau_joueur_flammes_bas3.png" id="t30"]
 
+[ext_resource type="Texture2D" uid="uid://876ifecl54ww" path="res://npc/civilians/vaisseau_defense.png" id="defender_0"]
+[ext_resource type="Texture2D" uid="uid://dg1k0isxxsv4q" path="res://npc/civilians/vaisseau_defense_flammes.png" id="defender_flames_0"]
 [sub_resource type="Gradient" id="GlowGradient"]
 offsets = PackedFloat32Array(0, 0.68, 1)
 colors = PackedColorArray(1, 0.45, 0.3, 0.8, 1, 0.4, 0.3, 0.5, 1, 0.3, 0.45, 0)
@@ -898,12 +900,22 @@ script = ExtResource("1_script")
 
 [node name="ParallaxBackground" parent="." instance=ExtResource("2_bg")]
 
+[node name="Planet" parent="ParallaxBackground"]
+visible = false
+
+[node name="Planet2" parent="ParallaxBackground"]
+visible = false
+
 [node name="World" type="Node2D" parent="."]
 
 [node name="Homeworld" type="Node2D" parent="World"]
 z_index = -10
 position = Vector2(-630, 80)
 script = ExtResource("homeworld")
+defender_texture = ExtResource("defender_0")
+defender_flames = ExtResource("defender_flames_0")
+enemy_textures = Array[Texture2D]([ExtResource("t21"), ExtResource("t23"), ExtResource("t25")])
+enemy_flame_textures = Array[Texture2D]([ExtResource("t22"), ExtResource("t24"), ExtResource("t26")])
 
 [node name="Planet" type="Sprite2D" parent="World/Homeworld"]
 modulate = Color(1, 0.62, 0.58, 1)
@@ -1203,3 +1215,5 @@ horizontal_alignment = 1
 
 [node name="LevelChange" parent="CanvasLayer" instance=ExtResource("5_warp")]
 visible = false
+
+[editable path="ParallaxBackground"]

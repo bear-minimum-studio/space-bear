@@ -2,6 +2,9 @@ extends RigidBody2D
 
 @export var has_resources = true
 @export_range(1, 100, 1) var kill_bonus = 6
+## The looks of a rock, one is picked at random. Each one has its ore, at the same index.
+@export var rock_textures: Array[Texture2D] = []
+@export var ore_textures: Array[Texture2D] = []
 
 @export_group("Drift")
 ## Damage dealt to a ship of the fleet (or the pilot) it crashes into, when drifting
@@ -40,21 +43,6 @@ var _drifting = false
 var _size_scale = 1.0
 var _drift_origin = Vector2.ZERO
 
-var sprites = [
-	{
-		"base": preload("res://asteroids/asteroide1.png"),
-		"minerals": preload("res://asteroids/asteroide_minerais1.png")
-	},
-	{
-		"base": preload("res://asteroids/asteroide2.png"),
-		"minerals": preload("res://asteroids/asteroide_minerais2.png")
-	},
-	{
-		"base": preload("res://asteroids/asteroide3.png"),
-		"minerals": preload("res://asteroids/asteroide_minerais3.png")
-	},
-]
-
 @onready var sprite = $SpriteContainer/Sprite
 @onready var sprite_container = $SpriteContainer
 @onready var animation_player = $AnimationPlayer
@@ -68,9 +56,9 @@ var sprites = [
 var bonus_resources_scene = preload("res://fx/popups/BonusResources.tscn")
 
 func _ready():
-	var random_asteroid_sprite = sprites.pick_random()
-	sprite.texture = random_asteroid_sprite.base
-	minerals.texture = random_asteroid_sprite.minerals
+	var look = randi() % rock_textures.size()
+	sprite.texture = rock_textures[look]
+	minerals.texture = ore_textures[look]
 	
 	sprite_container.rotation = randf_range(0, 2*PI)
 	animation_player.speed_scale = randf_range(0.2, 2)

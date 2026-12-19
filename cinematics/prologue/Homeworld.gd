@@ -4,18 +4,18 @@ extends Node2D
 ## shooting at each other and explosions light it up, at random.
 
 const SHIP_SCENE = preload("res://cinematics/prologue/CinematicShip.tscn")
-const DEFENDER = [preload("res://npc/civilians/vaisseau_defense.png"), preload("res://npc/civilians/vaisseau_defense_flammes.png")]
-const ENEMIES = [
-	[preload("res://npc/enemies/bad_guy.png"), preload("res://npc/enemies/bad_guy_flammes.png")],
-	[preload("res://npc/enemies/bad_guy_2.png"), preload("res://npc/enemies/bad_guy_2_flammes.png")],
-	[preload("res://npc/enemies/bad_guy_3.png"), preload("res://npc/enemies/bad_guy_3_flammes.png")],
-]
 
 ## Radius of the planet disc in its texture, in pixels
 const PLANET_RADIUS = 225.0
 const FIGHTER_TINT = Color(0.85, 0.75, 0.85)
 
 @export var battle_active = true
+@export_group("Fighters")
+@export var defender_texture: Texture2D
+@export var defender_flames: Texture2D
+## Each enemy look has its flames, at the same index
+@export var enemy_textures: Array[Texture2D] = []
+@export var enemy_flame_textures: Array[Texture2D] = []
 
 @onready var planet: Sprite2D = $Planet
 @onready var battle: Node2D = $Battle
@@ -46,10 +46,14 @@ func _random_point() -> Vector2:
 ## A fighter crossing the planet, shooting, sometimes shot down
 func _spawn_dogfighter():
 	var is_enemy = randf() < 0.6
-	var textures = ENEMIES.pick_random() if is_enemy else DEFENDER
 	var ship: CinematicShip = SHIP_SCENE.instantiate()
-	ship.texture = textures[0]
-	ship.flames.assign([textures[1]])
+	if is_enemy:
+		var look = randi() % enemy_textures.size()
+		ship.texture = enemy_textures[look]
+		ship.flames.assign([enemy_flame_textures[look]])
+	else:
+		ship.texture = defender_texture
+		ship.flames.assign([defender_flames])
 	ship.ship_scale = 1.2
 	ship.is_enemy = is_enemy
 	ship.modulate = FIGHTER_TINT

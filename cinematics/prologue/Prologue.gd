@@ -68,9 +68,6 @@ static func consume_pending_warp() -> bool:
 	return pending
 
 func _ready():
-	# The default background has its own planets, they would compete with the homeworld
-	background.get_node("Planet").visible = false
-	background.get_node("Planet2").visible = false
 	animation_player.play(ANIMATION)
 	# Loaded in the background while the prologue plays: loading it on the warp would freeze the wormhole
 	ResourceLoader.load_threaded_request(GAME_SCENE)

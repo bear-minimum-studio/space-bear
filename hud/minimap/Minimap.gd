@@ -6,21 +6,23 @@ extends Control
 ## World distance from the pilot to the edge of the map
 @export var world_range = 1600.0
 
-const BACKGROUND_COLOR = Color(0.156863, 0.0509804, 0.215686, 0.75)
-const BORDER_COLOR = Color(0.95, 0.55, 0.85, 0.6)
-const VIEW_COLOR = Color(1.0, 1.0, 1.0, 0.2)
-const CIVILIAN_COLOR = Color(1.0, 0.75, 0.92)
-const MOTHERSHIP_COLOR = Color(1.0, 0.9, 0.5)
-const PLAYER_COLOR = Color.WHITE
-const ENEMY_COLOR = Color(1.0, 0.2, 0.25)
-const TURRET_COLOR = Color(1.0, 0.55, 0.15)
-const SHIELD_COLOR = Color(0.35, 0.9, 1.0)
-const HEAL_COLOR = Color(0.4, 1.0, 0.45)
-const ASTEROID_COLOR = Color(0.62, 0.6, 0.72)
-const DRIFTING_ASTEROID_COLOR = Color(0.95, 0.9, 0.85)
-const RIFT_COLOR = Color(0.8, 0.45, 1.0)
+@export_group("Colors")
+@export var background_color = Color(0.156863, 0.0509804, 0.215686, 0.75)
+@export var border_color = Color(0.95, 0.55, 0.85, 0.6)
+@export var view_color = Color(1.0, 1.0, 1.0, 0.2)
+@export var civilian_color = Color(1.0, 0.75, 0.92)
+@export var mothership_color = Color(1.0, 0.9, 0.5)
+@export var player_color = Color.WHITE
+@export var enemy_color = Color(1.0, 0.2, 0.25)
+@export var turret_color = Color(1.0, 0.55, 0.15)
+@export var shield_color = Color(0.35, 0.9, 1.0)
+@export var heal_color = Color(0.4, 1.0, 0.45)
+@export var asteroid_color = Color(0.62, 0.6, 0.72)
+@export var drifting_asteroid_color = Color(0.95, 0.9, 0.85)
+@export var rift_color = Color(0.8, 0.45, 1.0)
 ## Ships of the fleet waiting for the pilot to bring them back: they blink
-const STRANDED_COLOR = Color(0.55, 1.0, 0.85)
+@export var stranded_color = Color(0.55, 1.0, 0.85)
+
 const STRANDED_BLINK_SPEED = 4.0
 const STRANDED_RADIUS = 1.2
 const ENEMY_BLINK_SPEED = 6.0
@@ -48,8 +50,8 @@ func _process(delta):
 func _draw():
 	var radius = minf(size.x, size.y) / 2.0
 	var center = size / 2.0
-	draw_circle(center, radius, BACKGROUND_COLOR, true, -1.0, true)
-	draw_arc(center, radius - 0.5, 0.0, TAU, 64, BORDER_COLOR, 1.0, true)
+	draw_circle(center, radius, background_color, true, -1.0, true)
+	draw_arc(center, radius - 0.5, 0.0, TAU, 64, border_color, 1.0, true)
 
 	var world = WorldReference.current_world
 	if world == null or not is_instance_valid(world) or not world.is_inside_tree():
@@ -60,14 +62,14 @@ func _draw():
 	_draw_view(world, center, origin, map_scale)
 
 	for asteroid in get_tree().get_nodes_in_group("resources-deposit"):
-		var color = DRIFTING_ASTEROID_COLOR if asteroid.is_in_group("drifting-asteroids") else ASTEROID_COLOR
+		var color = drifting_asteroid_color if asteroid.is_in_group("drifting-asteroids") else asteroid_color
 		_draw_dot(center, (asteroid.global_position - origin) * map_scale, radius, ASTEROID_RADIUS, color)
 
 	if world.wormhole.visible:
 		var rift = _place(center, (world.wormhole.global_position - origin) * map_scale, radius)
-		draw_arc(rift.point, 3.0, 0.0, TAU, 16, Color(RIFT_COLOR, PINNED_ALPHA if rift.pinned else 1.0), 1.5, true)
+		draw_arc(rift.point, 3.0, 0.0, TAU, 16, Color(rift_color, PINNED_ALPHA if rift.pinned else 1.0), 1.5, true)
 
-	var stranded_color = Color(STRANDED_COLOR, 0.6 + 0.4 * sin(_time * STRANDED_BLINK_SPEED))
+	var stranded_color = Color(stranded_color, 0.6 + 0.4 * sin(_time * STRANDED_BLINK_SPEED))
 	for ship in get_tree().get_nodes_in_group(FleetRegroup.STRANDED_GROUP):
 		_draw_dot(center, (ship.global_position - origin) * map_scale, radius, STRANDED_RADIUS, stranded_color)
 
@@ -83,9 +85,9 @@ func _draw():
 	for entry in ships:
 		_draw_dot(center, (entry[0].global_position - origin) * map_scale, radius, entry[1][1], entry[1][0])
 	if mothership != null:
-		_draw_dot(center, (mothership.global_position - origin) * map_scale, radius, MOTHERSHIP_RADIUS, MOTHERSHIP_COLOR)
+		_draw_dot(center, (mothership.global_position - origin) * map_scale, radius, MOTHERSHIP_RADIUS, mothership_color)
 
-	var enemy_color = Color(ENEMY_COLOR, 0.75 + 0.25 * sin(_time * ENEMY_BLINK_SPEED))
+	var enemy_color = Color(enemy_color, 0.75 + 0.25 * sin(_time * ENEMY_BLINK_SPEED))
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		if enemy is Node2D and not enemy.is_queued_for_deletion():
 			_draw_dot(center, (enemy.global_position - origin) * map_scale, radius, ENEMY_RADIUS, enemy_color)
@@ -97,28 +99,28 @@ func _draw_view(world: AbstractWorld, center: Vector2, origin: Vector2, map_scal
 	var camera: Camera2D = world.camera
 	var half_size = get_viewport().get_visible_rect().size / camera.zoom / 2.0 * map_scale
 	var view_center = center + (camera.get_screen_center_position() - origin) * map_scale
-	draw_rect(Rect2(view_center - half_size, half_size * 2.0), VIEW_COLOR, false, 1.0)
+	draw_rect(Rect2(view_center - half_size, half_size * 2.0), view_color, false, 1.0)
 
 ## [color, radius] of a ship of the fleet: its color tells what it does, its size how far it was upgraded
 func _ship_look(ship: Node) -> Array:
 	if not ship is AbstractCivilianShip:
-		return [CIVILIAN_COLOR, CIVILIAN_RADIUS]
+		return [civilian_color, CIVILIAN_RADIUS]
 	if not ship.is_ship_upgradable:
-		return [CIVILIAN_COLOR, TRANSPORT_RADIUS]
+		return [civilian_color, TRANSPORT_RADIUS]
 	match ship.ship_model:
 		ShipCatalog.ShipModels.SMALL_TURRET:
-			return [TURRET_COLOR, SMALL_SPECIALIST_RADIUS]
+			return [turret_color, SMALL_SPECIALIST_RADIUS]
 		ShipCatalog.ShipModels.DOUBLE_TURRET, ShipCatalog.ShipModels.LASER_TURRET, ShipCatalog.ShipModels.SUPER_BULLET_TURRET:
-			return [TURRET_COLOR, SPECIALIST_RADIUS]
+			return [turret_color, SPECIALIST_RADIUS]
 		ShipCatalog.ShipModels.SMALL_SHIELD:
-			return [SHIELD_COLOR, SMALL_SPECIALIST_RADIUS]
+			return [shield_color, SMALL_SPECIALIST_RADIUS]
 		ShipCatalog.ShipModels.SHIELD:
-			return [SHIELD_COLOR, SPECIALIST_RADIUS]
+			return [shield_color, SPECIALIST_RADIUS]
 		ShipCatalog.ShipModels.SMALL_HEAL:
-			return [HEAL_COLOR, SMALL_SPECIALIST_RADIUS]
+			return [heal_color, SMALL_SPECIALIST_RADIUS]
 		ShipCatalog.ShipModels.HEAL:
-			return [HEAL_COLOR, SPECIALIST_RADIUS]
-	return [CIVILIAN_COLOR, CIVILIAN_RADIUS]
+			return [heal_color, SPECIALIST_RADIUS]
+	return [civilian_color, CIVILIAN_RADIUS]
 
 ## A point of the map, pinned on its edge when beyond it: {point, pinned}
 func _place(center: Vector2, offset: Vector2, radius: float) -> Dictionary:
@@ -141,4 +143,4 @@ func _draw_player(center: Vector2, rotation_angle: float):
 		center - forward * 2.5 + side * 2.5,
 		center - forward * 1.0,
 		center - forward * 2.5 - side * 2.5,
-	]), PLAYER_COLOR)
+	]), player_color)
