@@ -1,14 +1,6 @@
-[gd_scene load_steps=4 format=3 uid="uid://c7hullhitfdbk"]
+[gd_scene format=3 uid="uid://c7hullhitfdbk"]
 
 [ext_resource type="Script" path="res://components/health/HullHitFeedback.gd" id="1_feedback"]
-[ext_resource type="AudioStream" uid="uid://b5q2cepynbgrd" path="res://components/health/hull_hit.wav" id="2_thud"]
-
-[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_thud"]
-streams_count = 1
-random_pitch = 1.15
-random_volume_offset_db = 1.5
-stream_0/stream = ExtResource("2_thud")
-stream_0/weight = 1.0
 
 [node name="HullHitFeedback" type="Node2D"]
 script = ExtResource("1_feedback")
@@ -16,9 +8,3 @@ script = ExtResource("1_feedback")
 [node name="Cooldown" type="Timer" parent="."]
 wait_time = 0.3
 one_shot = true
-
-[node name="Sound" type="AudioStreamPlayer2D" parent="."]
-stream = SubResource("AudioStreamRandomizer_thud")
-volume_db = -6.0
-max_distance = 2500.0
-bus = &"FX"

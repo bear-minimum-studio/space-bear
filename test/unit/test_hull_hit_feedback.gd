@@ -26,10 +26,9 @@ func after_each():
 	ship.free()
 	camera.free()
 
-func test_a_hull_hit_shakes_the_screen_and_thuds():
+func test_a_hull_hit_shakes_the_screen():
 	health.on_hit(1)
 	assert_true(camera._shake > 0.0, "the screen shakes")
-	assert_true(feedback.sound.playing, "the hit is heard")
 
 func test_a_burst_of_hits_shakes_only_once():
 	for i in 10:

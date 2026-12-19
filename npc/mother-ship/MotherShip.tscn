@@ -92,7 +92,4 @@ shake = 3.0
 [node name="Cooldown" parent="HullHitFeedback" index="0"]
 wait_time = 0.6
 
-[node name="Sound" parent="HullHitFeedback" index="1"]
-pitch_scale = 0.75
-
 [connection signal="shield_hp_changed" from="Shield" to="." method="_on_shield_shield_hp_changed"]

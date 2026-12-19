@@ -1,7 +1,7 @@
 extends Node2D
 
-## The heavier blow of a hit on a ship that matters: a dull thud and a short screen shake.
-## Bullets come in bursts, so after one, the next hits stay quiet until Cooldown runs out.
+## The heavier blow of a hit on a ship that matters: a short screen shake.
+## Bullets come in bursts, so after one, the next hits do not shake until Cooldown runs out.
 
 @export var health_system: HealthSystem
 ## Screen shake in screen pixels, when the ship is at the center of the screen.
@@ -11,7 +11,6 @@ extends Node2D
 @export var shake_distance = 2500.0
 
 @onready var cooldown: Timer = $Cooldown
-@onready var sound: AudioStreamPlayer2D = $Sound
 
 func _ready():
 	if health_system != null:
@@ -25,7 +24,6 @@ func play():
 	if not cooldown.is_stopped():
 		return
 	cooldown.start()
-	sound.play()
 	_shake_camera()
 
 func _shake_camera():
