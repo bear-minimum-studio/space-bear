@@ -1,4 +1,4 @@
-@icon("res://health-system/health_icon.svg")
+@icon("res://components/health/health_icon.svg")
 class_name HealthSystem
 extends Node2D
 

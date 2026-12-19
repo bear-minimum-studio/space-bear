@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://cxp6qscivdlgl" path="res://npc/mother-ship/MotherShip.tscn" id="4_tjj8d"]
 [ext_resource type="PackedScene" uid="uid://di6a53gnk5t2n" path="res://player/Player.tscn" id="5_etj6f"]
 [ext_resource type="Script" path="res://game/Camera.gd" id="6_hbfo0"]
-[ext_resource type="Script" path="res://helpers/Guide.gd" id="7_htrv5"]
+[ext_resource type="Script" path="res://world/editor/Guide.gd" id="7_htrv5"]
 
 [sub_resource type="Environment" id="Environment_uyldo"]
 background_mode = 3

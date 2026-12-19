@@ -1,12 +1,12 @@
 [gd_scene load_steps=9 format=3 uid="uid://dujcwt8umqhfd"]
 
 [ext_resource type="Script" path="res://npc/AbstractShip.gd" id="1_efvdm"]
-[ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://health-system/HealthSystem.tscn" id="2_butel"]
-[ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://helpers/hurt-animation/HurtAnimation.tscn" id="3_e5uby"]
+[ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://components/health/HealthSystem.tscn" id="2_butel"]
+[ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://components/health/HurtAnimation.tscn" id="3_e5uby"]
 [ext_resource type="Script" path="res://npc/UI.gd" id="4_7qtu0"]
-[ext_resource type="PackedScene" uid="uid://cy5srf1xm0us3" path="res://ui/ProgressBar.tscn" id="4_t6fe4"]
-[ext_resource type="Script" path="res://npc/ShipHealth.gd" id="6_pc2kh"]
-[ext_resource type="PackedScene" path="res://helpers/halo/Halo.tscn" id="7_halo"]
+[ext_resource type="PackedScene" uid="uid://cy5srf1xm0us3" path="res://components/health/ProgressBar.tscn" id="4_t6fe4"]
+[ext_resource type="Script" path="res://components/health/ShipHealth.gd" id="6_pc2kh"]
+[ext_resource type="PackedScene" path="res://components/visual/Halo.tscn" id="7_halo"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_q60kr"]
 

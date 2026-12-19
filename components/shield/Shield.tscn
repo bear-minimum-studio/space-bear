@@ -1,9 +1,9 @@
 [gd_scene load_steps=7 format=3 uid="uid://djo7oaxj6obr3"]
 
-[ext_resource type="Shader" path="res://shield/Shield.gdshader" id="1_jp8d1"]
-[ext_resource type="Script" path="res://shield/Shield.gd" id="1_s6dcc"]
-[ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://health-system/HealthSystem.tscn" id="2_w6wil"]
-[ext_resource type="Texture2D" uid="uid://cdeebs73g8m1y" path="res://shield/polygon.png" id="5_8sh2p"]
+[ext_resource type="Shader" path="res://components/shield/Shield.gdshader" id="1_jp8d1"]
+[ext_resource type="Script" path="res://components/shield/Shield.gd" id="1_s6dcc"]
+[ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://components/health/HealthSystem.tscn" id="2_w6wil"]
+[ext_resource type="Texture2D" uid="uid://cdeebs73g8m1y" path="res://components/shield/polygon.png" id="5_8sh2p"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_hsxn2"]
 resource_local_to_scene = true

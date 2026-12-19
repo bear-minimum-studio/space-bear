@@ -2,9 +2,9 @@
 
 [ext_resource type="Texture2D" uid="uid://b1kusnad64tx" path="res://ui/health.png" id="1_tcr4q"]
 [ext_resource type="Texture2D" uid="uid://c6rge1fruy4k8" path="res://hud/vaisseau_joueur_ui.png" id="2_hgpfo"]
-[ext_resource type="PackedScene" uid="uid://cy5srf1xm0us3" path="res://ui/ProgressBar.tscn" id="2_mxb6i"]
+[ext_resource type="PackedScene" uid="uid://cy5srf1xm0us3" path="res://components/health/ProgressBar.tscn" id="2_mxb6i"]
 [ext_resource type="Script" path="res://hud/Health.gd" id="3_pqavy"]
-[ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://helpers/hurt-animation/HurtAnimation.tscn" id="3_rp61y"]
+[ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://components/health/HurtAnimation.tscn" id="3_rp61y"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shield_bg"]
 bg_color = Color(0.156863, 0.0509804, 0.215686, 0.8)

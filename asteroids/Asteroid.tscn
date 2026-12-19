@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://asteroids/Asteroid.gd" id="1_81esk"]
 [ext_resource type="Texture2D" uid="uid://ckx1poxyuopep" path="res://asteroids/asteroide1.png" id="2_yim38"]
-[ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://health-system/HealthSystem.tscn" id="3_6qulr"]
+[ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://components/health/HealthSystem.tscn" id="3_6qulr"]
 [ext_resource type="Texture2D" uid="uid://71jscnqj7b5c" path="res://asteroids/asteroide_minerais1.png" id="3_il1vb"]
-[ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://helpers/hurt-animation/HurtAnimation.tscn" id="4_v1u7x"]
+[ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://components/health/HurtAnimation.tscn" id="4_v1u7x"]
 [ext_resource type="Texture2D" uid="uid://dfkaolsvensv5" path="res://asteroids/particle_minerai.png" id="6_3i4h0"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ncwxg"]
