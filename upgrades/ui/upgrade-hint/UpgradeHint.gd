@@ -18,7 +18,8 @@ var _fade_tween: Tween
 var _shown = false
 
 func _ready():
-	modulate.a = 0.0
+	# Its own fade is on self_modulate: the game fades modulate in and out with the HUD
+	self_modulate.a = 0.0
 	Events.selected_ship_changed.connect(_on_selected_ship_changed)
 	Events.opening_ship_upgrades.connect(_on_opening_ship_upgrades)
 
@@ -51,7 +52,7 @@ func _fade(show_hint: bool):
 	if _fade_tween:
 		_fade_tween.kill()
 	_fade_tween = create_tween()
-	_fade_tween.tween_property(self, "modulate:a", 1.0 if show_hint else 0.0, FADE_DURATION)
+	_fade_tween.tween_property(self, "self_modulate:a", 1.0 if show_hint else 0.0, FADE_DURATION)
 
 func _hint_text() -> String:
 	if InputMode.is_touch():
