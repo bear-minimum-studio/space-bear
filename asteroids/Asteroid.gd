@@ -15,7 +15,7 @@ const IMPACT_MASK = 8
 const DRIFTING_GROUP = "drifting-asteroids"
 
 const METEOR_EFFECT_SCRIPT = preload("res://asteroids/MeteorEffect.gd")
-const BURST_SCRIPT = preload("res://fx/explosion/ExplosionBurst.gd")
+const BURST_SCENE = preload("res://fx/explosion/ExplosionBurst.tscn")
 
 ## Each hit shakes the rock a little
 const HIT_SHAKE = 6.0
@@ -181,8 +181,7 @@ func _on_health_system_dead():
 		.tween_property(sprite_container, "scale", Vector2.ONE, 0.3)
 
 func _burst(flash_color: Color, ring_color: Color):
-	var burst = Node2D.new()
-	burst.set_script(BURST_SCRIPT)
+	var burst = BURST_SCENE.instantiate()
 	burst.flash_color = flash_color
 	burst.ring_color = ring_color
 	burst.size = MINED_BURST_SIZE * _size_scale

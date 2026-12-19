@@ -1,7 +1,7 @@
 extends Sprite2D
-@onready var gpu_particles_2d = $GPUParticles2D
 
-const BURST_SCRIPT = preload("res://fx/explosion/ExplosionBurst.gd")
+## The sprite sheet, the particles and the burst play on their own, set up in the scene.
+## The explosion frees itself once its particles are done.
 
 ## Big ships blow up in a few smaller explosions around the main one, one after the other
 const CHAIN_MIN_SCALE = 2.0
@@ -21,20 +21,10 @@ const SHAKE_PER_SCALE = 4.0
 const SHAKE_RANGE = 2500.0
 
 func _ready():
-	gpu_particles_2d.emitting = true
 	rotation = randf() * TAU
-	var burst = Node2D.new()
-	burst.set_script(BURST_SCRIPT)
-	add_child(burst)
 	_shake_camera()
 	if not is_chained and global_scale.x >= CHAIN_MIN_SCALE:
 		_chain_explosions()
-	
-	# Free the explosion a few seconds after it's mounted
-	# hardcoded and arbitrary value because there is no signal
-	# coming from particles emitter to indicate the end
-	await get_tree().create_timer(5).timeout
-	self.queue_free()
 
 ## The closer and the bigger, the stronger
 func _shake_camera():
