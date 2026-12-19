@@ -1,9 +1,9 @@
 [gd_scene load_steps=5 format=3 uid="uid://xho5akt8v5eo"]
 
-[ext_resource type="Script" path="res://singletons/ShipUpgradeHandler.gd" id="1_8spgx"]
-[ext_resource type="Script" path="res://ship-upgrades/WheelDisplayer.gd" id="2_1wquj"]
-[ext_resource type="PackedScene" uid="uid://b0qu062bkvryf" path="res://ui/selection-wheel/SelectionWheel.tscn" id="2_t8nse"]
-[ext_resource type="PackedScene" uid="uid://0mc4xyqgy3yf" path="res://hud/UpgradeSelection.tscn" id="4_tq83o"]
+[ext_resource type="Script" path="res://upgrades/ShipUpgradeHandler.gd" id="1_8spgx"]
+[ext_resource type="Script" path="res://upgrades/WheelDisplayer.gd" id="2_1wquj"]
+[ext_resource type="PackedScene" uid="uid://b0qu062bkvryf" path="res://upgrades/ui/selection-wheel/SelectionWheel.tscn" id="2_t8nse"]
+[ext_resource type="PackedScene" uid="uid://0mc4xyqgy3yf" path="res://upgrades/ui/upgrade-selection/UpgradeSelection.tscn" id="4_tq83o"]
 
 [node name="ShipUpgradeHandler" type="Control"]
 layout_mode = 3

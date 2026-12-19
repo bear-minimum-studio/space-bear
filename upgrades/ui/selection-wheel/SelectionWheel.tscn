@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://b0qu062bkvryf"]
 
-[ext_resource type="Script" path="res://ui/selection-wheel/SelectionWheel.gd" id="1_xk8nu"]
+[ext_resource type="Script" path="res://upgrades/ui/selection-wheel/SelectionWheel.gd" id="1_xk8nu"]
 
 [sub_resource type="Gradient" id="Gradient_8tuoj"]
 colors = PackedColorArray(0, 0, 0, 0, 1, 1, 1, 1)

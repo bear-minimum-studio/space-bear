@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="ShipCatalogResource" load_steps=19 format=3 uid="uid://c2a7b2cfp6f8e"]
 
-[ext_resource type="Script" path="res://ship-upgrades/ShipCatalogResource.gd" id="1_slayw"]
+[ext_resource type="Script" path="res://upgrades/ShipCatalogResource.gd" id="1_slayw"]
 [ext_resource type="PackedScene" uid="uid://1g287f44t86u" path="res://npc/civilians/ShieldShip.tscn" id="2_f3vtt"]
-[ext_resource type="Script" path="res://ship-upgrades/ShipCatalogResourceElement.gd" id="3_tdsxw"]
+[ext_resource type="Script" path="res://upgrades/ShipCatalogResourceElement.gd" id="3_tdsxw"]
 [ext_resource type="PackedScene" uid="uid://cp07k4q2h1yly" path="res://npc/civilians/DoubleTurretShip.tscn" id="4_dfv8g"]
 [ext_resource type="PackedScene" uid="uid://tems6a6m6bm3" path="res://npc/civilians/TurretShip.tscn" id="4_ivmn8"]
 [ext_resource type="PackedScene" uid="uid://ddh6d2f1tg850" path="res://npc/civilians/LaserShip.tscn" id="5_m5eyr"]

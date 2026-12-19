@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://0mc4xyqgy3yf"]
 
-[ext_resource type="Script" path="res://hud/UpgradeSelection.gd" id="1_dsqd4"]
+[ext_resource type="Script" path="res://upgrades/ui/upgrade-selection/UpgradeSelection.gd" id="1_dsqd4"]
 [ext_resource type="PackedScene" uid="uid://ced170t4hoxad" path="res://hud/ResourcesCount.tscn" id="2_5t2s4"]
 
 [node name="UpgradeSelection" type="Control"]

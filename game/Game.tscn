@@ -22,11 +22,11 @@
 [ext_resource type="Script" path="res://test/FPS.gd" id="11_ni3o8"]
 [ext_resource type="PackedScene" uid="uid://c3j1rnw6mno83" path="res://ui/level-change/LevelChange.tscn" id="11_x5wsm"]
 [ext_resource type="PackedScene" uid="uid://c0stsb46ep6ul" path="res://hud/FleetProgression/FleetProgression.tscn" id="12_v6rqd"]
-[ext_resource type="PackedScene" uid="uid://xho5akt8v5eo" path="res://ship-upgrades/ShipUpgradeHandler.tscn" id="15_h3hr7"]
+[ext_resource type="PackedScene" uid="uid://xho5akt8v5eo" path="res://upgrades/ShipUpgradeHandler.tscn" id="15_h3hr7"]
 [ext_resource type="PackedScene" uid="uid://bkvoa2jj6g6ks" path="res://hud/HurtIndicator.tscn" id="16_6torn"]
 [ext_resource type="Theme" path="res://hud/HudTheme.tres" id="20_hudtheme"]
 [ext_resource type="StyleBox" path="res://hud/HudCornerPanelStyle.tres" id="21_hudpanel"]
-[ext_resource type="PackedScene" path="res://hud/UpgradeHint/UpgradeHint.tscn" id="22_upgradehint"]
+[ext_resource type="PackedScene" path="res://upgrades/ui/upgrade-hint/UpgradeHint.tscn" id="22_upgradehint"]
 
 [ext_resource type="PackedScene" path="res://ui/title-card/TitleCard.tscn" id="23_titlecard"]
 [ext_resource type="PackedScene" path="res://hud/RadioMessage/RadioMessage.tscn" id="24_radio"]

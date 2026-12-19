@@ -51,7 +51,7 @@ config/icon="res://hud/bear.png"
 
 Events="*res://autoload/Events.gd"
 FlockResources="*res://autoload/FlockResources.gd"
-ShipCatalog="*res://singletons/ShipCatalog.gd"
+ShipCatalog="*res://upgrades/ShipCatalog.gd"
 WorldReference="*res://autoload/WorldReference.gd"
 Allegiance="*res://autoload/Allegiance.gd"
 InputMode="*res://autoload/InputMode.gd"
