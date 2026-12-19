@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" uid="uid://cgdmolk0kdsay" path="res://weapons/projectiles/bullet/projectile.png" id="1_projectile"]
+
+[node name="CinematicBullet" type="Sprite2D"]
+texture_filter = 2
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("1_projectile")

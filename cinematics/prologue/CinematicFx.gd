@@ -3,10 +3,9 @@ class_name CinematicFx
 ## Shots and explosions for cinematics: plain sprites moved by tweens, no collisions
 
 const EXPLOSION_SCENE = preload("res://fx/explosion/Explosion.tscn")
-const PROJECTILE_TEXTURE = preload("res://weapons/projectiles/bullet/projectile.png")
+const BULLET_SCENE = preload("res://cinematics/prologue/CinematicBullet.tscn")
 const PLAYER_BULLET_COLOR = Color(1, 0.49, 0.9)
 const ENEMY_BULLET_COLOR = Color(1, 0.42, 0.48)
-const BULLET_SCALE = 0.52
 
 ## A shot flying straight for a while
 static func fire(parent: Node2D, from: Vector2, angle: float, color: Color, speed: float, lifetime: float):
@@ -31,10 +30,7 @@ static func explode(parent: Node2D, at: Vector2, explosion_scale: float):
 
 ## The projectile sprite points up, it is turned to point where it flies
 static func _make_bullet(parent: Node2D, from: Vector2, angle: float, color: Color) -> Sprite2D:
-	var bullet = Sprite2D.new()
-	bullet.texture = PROJECTILE_TEXTURE
-	bullet.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	bullet.scale = Vector2.ONE * BULLET_SCALE
+	var bullet: Sprite2D = BULLET_SCENE.instantiate()
 	bullet.modulate = color
 	bullet.position = from
 	bullet.rotation = angle + PI / 2
