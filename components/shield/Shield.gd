@@ -35,7 +35,7 @@ const COLLISION_MARGIN = 10
 ## Time for an empty shield to fill up again, once it starts recharging
 const RECHARGE_DURATION = 1.5
 ## Each hit makes the shield pop: at least this glow, more when hits keep coming
-const HIT_FLASH_MIN_INTENSITY = 0.45
+const HIT_FLASH_MIN_INTENSITY = 0.6
 const HIT_FLASH_STEP = 0.17
 const HIT_FLASH_RISE = 0.03
 const HIT_FLASH_FALL = 0.25

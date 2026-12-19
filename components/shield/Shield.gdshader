@@ -10,6 +10,11 @@ uniform float osc_speed: hint_range(0.0,15.0) = 1.0;
 
 uniform vec4 color: source_color = vec4(0.45, 0.53, 1.0, 1.0);
 
+// How much a hit lights up the bubble, whatever its health: brighter toward its rim
+uniform float flash_strength: hint_range(0.0, 1.0) = 0.7;
+// How far a hit turns the bubble's color toward white
+uniform float flash_whiten: hint_range(0.0, 1.0) = 0.6;
+
 uniform float outer_size = 0.269;
 uniform float feather_size = 0.262;
 
@@ -39,6 +44,12 @@ void fragment(){
 		COLOR = color;
 		COLOR.a -= outer + inner; 
 		COLOR.a += actual_intensity * honeycomb * mix(1.0 - hexagon_transparency + honeycomb_oscillation, 0.0, 1.0 - health_amount) * actual_opacity * mix(1.0, 0.0, distance(vec2(0.5),UV) / 0.35);
+
+		// The alpha above goes below zero inside the bubble: the flash starts from what is seen
+		COLOR.a = clamp(COLOR.a, 0.0, 1.0);
+		float rim = smoothstep(0.1, 0.35, distance(vec2(0.5), UV));
+		COLOR.rgb = mix(COLOR.rgb, vec3(1.0), hit_intensity * flash_whiten);
+		COLOR.a += hit_intensity * flash_strength * (0.35 + 0.65 * rim);
 	}
 	else
 	{
