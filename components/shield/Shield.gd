@@ -5,7 +5,7 @@ class_name Shield
 const COLLISION_MARGIN = 10
 
 @onready var collision_shape_2d = $CollisionShape2D
-@onready var health_system = $HealthSystem
+@onready var health_system: HealthSystem = $HealthSystem
 @onready var old_collision_layer = collision_layer
 @export_range(1.0, 30.0) var recharge_delay_seconds = 5.0
 @onready var sprite_2d = $Sprite2D
@@ -142,13 +142,11 @@ func _on_dead():
 	_toggle_shield(true)
 	animation_player.play(&"reboot")
 	_flash(0.8, 0.05, REBOOT_DURATION)
-	# Back online with a sliver of energy, then fills up.
-	# A big hit may have taken its health below zero.
+	# Back online with a sliver of energy, then fills up
 	_broken = false
 	_recharge_wait = 0.0
 	_recharge_progress = 0.0
-	health_system.health = 0
-	health_system.heal(1)
+	health_system.revive(1)
 
 func _toggle_shield(is_enabled: bool):
 	if is_enabled:

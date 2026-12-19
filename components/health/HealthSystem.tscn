@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://components/health/HealthSystem.gd" id="1_7iupp"]
 
-[node name="HealthSystem" type="Node2D"]
+[node name="HealthSystem" type="Node"]
 script = ExtResource("1_7iupp")

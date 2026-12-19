@@ -75,8 +75,8 @@ func _apply_size():
 	$CollisionShape2D.shape = shape
 	$ImpactArea/CollisionShape2D.shape = shape
 	var health_system = $HealthSystem
+	# Still full, so its health follows
 	health_system.max_health = maxi(1, roundi(health_system.max_health * _size_scale * _size_scale))
-	health_system.health = health_system.max_health
 	kill_bonus = maxi(1, roundi(kill_bonus * _size_scale))
 	impact_damage = maxi(1, roundi(impact_damage * _size_scale))
 	mineral_particles.amount = maxi(4, roundi(mineral_particles.amount * _size_scale))

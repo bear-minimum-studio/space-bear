@@ -13,8 +13,6 @@ func before_each():
 	health.name = "HealthSystem"
 	health.max_health = 10
 	ship.add_child(health)
-	# As in a saved scene, where find_child() looks for it
-	health.owner = ship
 	add_child(ship)
 	health.dead.connect(func(): deaths += 1)
 	health.hp_changed.connect(func(hp, max_hp, difference): last_change = [hp, max_hp, difference])
@@ -78,3 +76,73 @@ func test_static_helpers_find_the_health_system_of_a_ship():
 	HealthSystem.heal_health_system(ship, 1)
 	assert_eq(health.health, 9)
 	assert_eq(HealthSystem.get_health_system(ship), health)
+
+func test_static_helpers_ignore_the_health_system_of_a_child():
+	# A shield is a child of its ship, with a health system of its own
+	var shield = Node2D.new()
+	var shield_health = HealthSystem.new()
+	shield_health.max_health = 10
+	shield.add_child(shield_health)
+	ship.add_child(shield)
+	ship.move_child(shield, 0)
+	HealthSystem.hit_health_system(ship, 2)
+	assert_eq(health.health, 8)
+	assert_eq(shield_health.health, 10)
+	assert_eq(HealthSystem.get_health_system(shield), shield_health)
+
+func test_static_helpers_do_not_need_its_name():
+	health.name = "Health"
+	HealthSystem.hit_health_system(ship, 2)
+	assert_eq(health.health, 8)
+
+func test_a_node_without_health_system_is_ignored():
+	var rock = Node2D.new()
+	add_child(rock)
+	HealthSystem.hit_health_system(rock, 2)
+	assert_null(HealthSystem.get_health_system(rock))
+	rock.free()
+
+func test_lowering_max_health_takes_the_health_down():
+	health.on_hit(2)
+	health.max_health = 5
+	assert_eq(health.health, 5)
+
+func test_the_dead_are_not_healed():
+	health.should_free_on_death = false
+	health.on_hit(15)
+	health.heal(5)
+	health.heal_to_max()
+	assert_eq(health.health, -5)
+	assert_false(health.is_hurt(), "a dead ship is not worth healing")
+
+func test_revive_brings_back_the_dead():
+	health.should_free_on_death = false
+	health.on_hit(15)
+	health.revive(1)
+	assert_eq(health.health, 1)
+	assert_eq(last_change, [1, 10, 6])
+	health.on_hit(1)
+	assert_eq(deaths, 2, "a revived ship can die again")
+
+func test_healing_without_change_says_nothing():
+	health.heal(3)
+	assert_eq(last_change, [])
+
+func test_a_healable_hurt_body_is_on_the_hurt_layer_while_alive():
+	var body = StaticBody2D.new()
+	var body_health = HealthSystem.new()
+	body_health.max_health = 10
+	body_health.healable = true
+	body_health.should_free_on_death = false
+	body_health.hurtable_body = body
+	body.add_child(body_health)
+	add_child(body)
+	var layer = body_health.hurt_collision_layer
+	assert_false(body.get_collision_layer_value(layer))
+	body_health.on_hit(3)
+	assert_true(body.get_collision_layer_value(layer))
+	body_health.heal_to_max()
+	assert_false(body.get_collision_layer_value(layer))
+	body_health.on_hit(30)
+	assert_false(body.get_collision_layer_value(layer), "the dead are not healed")
+	body.free()
