@@ -11,6 +11,8 @@ const WORMHOLE_GROW_DURATION = 0.9
 const CONTENT_FADE_DURATION = 0.3
 const COUNT_UP_DURATION = 0.8
 const HOLD_DURATION = 1.1
+## Without summary, the wormhole spins on its own a moment before the jump
+const NO_SUMMARY_HOLD_DURATION = 0.5
 const JUMP_DURATION = 0.35
 const FADE_OUT_DURATION = 0.45
 const WORMHOLE_SPIN_SPEED = 1.2
@@ -85,13 +87,17 @@ func cover_with(header: String, title: String, civilians_left: int, losses_text:
 	await tween.finished
 
 ## Shows the sector summary, then jumps through the wormhole and fades out.
-func reveal():
+## Without summary, there is no sector behind to sum up: it only jumps, after a short look at the wormhole.
+func reveal(with_summary := true):
 	var tween = create_tween()
-	tween.tween_property(content, "modulate:a", 1.0, CONTENT_FADE_DURATION)
-	tween.parallel().tween_property(band, "modulate:a", 1.0, CONTENT_FADE_DURATION)
-	tween.tween_method(_set_count, 0, _civilians_left, COUNT_UP_DURATION) \
-		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(HOLD_DURATION)
+	if with_summary:
+		tween.tween_property(content, "modulate:a", 1.0, CONTENT_FADE_DURATION)
+		tween.parallel().tween_property(band, "modulate:a", 1.0, CONTENT_FADE_DURATION)
+		tween.tween_method(_set_count, 0, _civilians_left, COUNT_UP_DURATION) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_interval(HOLD_DURATION)
+	else:
+		tween.tween_interval(NO_SUMMARY_HOLD_DURATION)
 
 	# Jump: the wormhole swallows the screen, then a flash into the new sector
 	tween.tween_property(content, "modulate:a", 0.0, JUMP_DURATION)

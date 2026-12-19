@@ -75,8 +75,8 @@ func _ready():
 ## the whole fleet and what lies ahead of it
 func _arrive_from_prologue():
 	get_tree().paused = true
-	await level_change.cover_with("Escaped from Ursa Prime", "Warping to sector 1",
-		_civilians_at_sector_start, "", level_change.LOSS_COLOR, true)
+	# Nothing played yet: no summary, only the warp
+	await level_change.cover_with("", "", 0, "", Color.WHITE, true)
 
 	# Behind the warp screen: close on the pilot, no HUD, no control
 	var camera: Camera2D = world.camera
@@ -87,7 +87,7 @@ func _arrive_from_prologue():
 		ui.modulate.a = 0.0
 	_prepare_arrival()
 
-	await _reveal_arrival()
+	await _reveal_arrival(false)
 	player.controls_enabled = false
 
 	# Pull back until the fleet and what is around it are on screen, the title shows up
@@ -141,8 +141,8 @@ func _prepare_arrival():
 	camera.reset_smoothing()
 
 ## The warp screen jumps into the sector while the pilot's flight starts
-func _reveal_arrival():
-	level_change.reveal()
+func _reveal_arrival(with_summary := true):
+	level_change.reveal(with_summary)
 	await level_change.jumped
 	get_tree().paused = false
 	await _play_arrival()
