@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://p7jl7a2um85x" path="res://npc/civilians/SuperBulletShip.tscn" id="7_superbulletship"]
 [ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://npc/civilians/TransportShip.tscn" id="8_transportship"]
 
-[node name="Sector6" instance=ExtResource("1_game")]
+[node name="Sector6" node_paths=PackedStringArray("start_fleet") instance=ExtResource("1_game")]
 first_world = 5
 starting_ore = 40
 start_fleet = NodePath("StartFleet")
@@ -17,55 +17,37 @@ start_fleet = NodePath("StartFleet")
 [node name="StartFleet" type="Node2D" parent="."]
 
 [node name="DoubleTurretShip1" parent="StartFleet" instance=ExtResource("3_doubleturretship")]
-position = Vector2(-170, -120)
 
 [node name="LaserShip1" parent="StartFleet" instance=ExtResource("5_lasership")]
-position = Vector2(-170, 120)
 
 [node name="SuperBulletShip1" parent="StartFleet" instance=ExtResource("7_superbulletship")]
-position = Vector2(-235, -120)
 
 [node name="ShieldShip1" parent="StartFleet" instance=ExtResource("6_shieldship")]
-position = Vector2(-235, 120)
 
 [node name="HealingShip1" parent="StartFleet" instance=ExtResource("4_healingship")]
-position = Vector2(-300, -120)
 
 [node name="TransportShip1" parent="StartFleet" instance=ExtResource("8_transportship")]
-position = Vector2(-170, 0)
 
 [node name="TransportShip2" parent="StartFleet" instance=ExtResource("8_transportship")]
-position = Vector2(-170, -60)
 
 [node name="TransportShip3" parent="StartFleet" instance=ExtResource("8_transportship")]
-position = Vector2(-170, 60)
 
 [node name="CivilianShip1" parent="StartFleet" instance=ExtResource("2_civilianship")]
-position = Vector2(-235, 0)
 
 [node name="CivilianShip2" parent="StartFleet" instance=ExtResource("2_civilianship")]
-position = Vector2(-235, -60)
 
 [node name="CivilianShip3" parent="StartFleet" instance=ExtResource("2_civilianship")]
-position = Vector2(-235, 60)
 
 [node name="CivilianShip4" parent="StartFleet" instance=ExtResource("2_civilianship")]
-position = Vector2(-300, 0)
 
 [node name="CivilianShip5" parent="StartFleet" instance=ExtResource("2_civilianship")]
-position = Vector2(-300, -60)
 
 [node name="CivilianShip6" parent="StartFleet" instance=ExtResource("2_civilianship")]
-position = Vector2(-300, 60)
 
 [node name="CivilianShip7" parent="StartFleet" instance=ExtResource("2_civilianship")]
-position = Vector2(-300, 120)
 
 [node name="CivilianShip8" parent="StartFleet" instance=ExtResource("2_civilianship")]
-position = Vector2(-365, 0)
 
 [node name="CivilianShip9" parent="StartFleet" instance=ExtResource("2_civilianship")]
-position = Vector2(-365, -60)
 
 [node name="CivilianShip10" parent="StartFleet" instance=ExtResource("2_civilianship")]
-position = Vector2(-365, 60)

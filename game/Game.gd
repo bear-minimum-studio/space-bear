@@ -47,8 +47,8 @@ const ARRIVAL_ZOOM_OUT = 0.7
 @export var first_world = 0
 ## Ore the fleet has at the start
 @export var starting_ore = 0
-## Ships that join the mothership in the first sector. Their positions are offsets from
-## the mothership, with the fleet heading right: they are turned toward the sector's route.
+## Ships that join the mothership in the first sector. They line up behind it in the same
+## formation as after the regroup, in their order here: their positions in the scene don't matter.
 @export var start_fleet: Node2D
 
 var current_world = 0
@@ -92,19 +92,21 @@ func _ready():
 	sector_info.show_sector_objectives(world)
 	Events.game_ready.emit()
 
-## Moves the ships of start_fleet into the world's fleet, around the mothership, before it starts
+## Moves the ships of start_fleet into the world's fleet, lined up behind the mothership, before it starts
 func _add_start_fleet(new_world: Node2D):
 	if start_fleet == null:
 		return
 	var flock = new_world.get_node("Flock")
 	var mothership_position = flock.position + flock.get_node("MotherShip").position
-	var heading = (new_world.get_node("Wormhole").position - mothership_position).angle()
+	var heading = (new_world.get_node("Wormhole").position - mothership_position).normalized()
+	var grid = FleetGrid.new(FleetRegroup.COLUMNS)
 	for ship in start_fleet.get_children():
-		var offset = ship.position.rotated(heading)
+		var offset = FleetRegroup.formation_offset(grid.take(FleetRegroup.cells_for(ship)), heading)
 		start_fleet.remove_child(ship)
 		flock.add_child(ship)
 		ship.position = mothership_position - flock.position + offset
-		ship.rotation = heading + ship.rotation
+		ship.rotation = heading.angle()
+		ship.rotation_target = ship.rotation
 	start_fleet.queue_free()
 
 ## The prologue ends on the warp screen: finish that warp into sector 1,

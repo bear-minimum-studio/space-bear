@@ -189,10 +189,15 @@ static func cells_for(ship: AbstractCivilianShip) -> Vector2i:
 
 ## From the mothership to the middle of those cells, slightly off
 func _place_offset(cells: Rect2i) -> Vector2:
+	return formation_offset(cells, _heading)
+
+## From the mothership to the middle of those cells of the formation, slightly off,
+## the fleet heading that way. Also used to line up a ready-made fleet (see Game.start_fleet).
+static func formation_offset(cells: Rect2i, heading: Vector2) -> Vector2:
 	var center = Vector2(cells.position) + Vector2(cells.size) / 2.0
 	var across = (center.x - COLUMNS / 2.0 + randf_range(-JITTER.x, JITTER.x)) * CELL_SIZE
 	var behind = FORMATION_START + (center.y + randf_range(-JITTER.y, JITTER.y)) * CELL_SIZE
-	return -_heading * behind + _heading.orthogonal() * across
+	return -heading * behind + heading.orthogonal() * across
 
 func _update_joining():
 	for entry in _joining.duplicate():
