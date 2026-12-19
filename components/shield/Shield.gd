@@ -9,6 +9,10 @@ const COLLISION_MARGIN = 10
 @onready var old_collision_layer = collision_layer
 @export_range(1.0, 30.0) var recharge_delay_seconds = 5.0
 @onready var sprite_2d = $Sprite2D
+## Breaking, coming back online and filling up are keyed in it
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
+## How long a broken shield stays down
+@onready var reboot_timer: Timer = $RebootTimer
 
 @export var max_health = 20 :
 	set(new_max_health):
@@ -30,14 +34,12 @@ const COLLISION_MARGIN = 10
 
 ## Time for an empty shield to fill up again, once it starts recharging
 const RECHARGE_DURATION = 1.5
-## Once full again, a short glow and swell
+## Once full again, a short glow, while it swells
 const FULL_FLASH_INTENSITY = 0.6
-const FULL_POP_SCALE = 1.08
 ## How much brighter the shield gets during a flash of full intensity
 const FLASH_BRIGHTNESS = 2.5
-## A broken shield bursts, then grows back when it comes back online
+## The glow of a broken shield, and of one back online, lasts as long as their animations
 const BREAK_DURATION = 0.3
-const BREAK_SCALE = 1.3
 const REBOOT_DURATION = 0.45
 
 signal shield_hp_changed
@@ -106,9 +108,7 @@ func _flash(intensity: float, rise: float, fall: float):
 
 func _on_fully_recharged():
 	_flash(FULL_FLASH_INTENSITY, 0.08, 0.4)
-	scale = Vector2.ONE * FULL_POP_SCALE
-	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT) \
-		.tween_property(self, "scale", Vector2.ONE, 0.35)
+	animation_player.play(&"full")
 
 
 # update default_size value here if you change it in @export shield_size
@@ -128,19 +128,14 @@ func _on_dead():
 	_broken = true
 	self.collision_layer = 0
 	_flash(1.0, 0.03, BREAK_DURATION)
-	var burst = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	burst.tween_property(self, "scale", Vector2.ONE * BREAK_SCALE, BREAK_DURATION)
-	burst.tween_property(self, "modulate:a", 0.0, BREAK_DURATION)
-	await burst.finished
+	animation_player.play(&"break")
+	await animation_player.animation_finished
 	_toggle_shield(false)
 
-	await get_tree().create_timer(recharge_delay_seconds, false).timeout
+	reboot_timer.start(recharge_delay_seconds)
+	await reboot_timer.timeout
 	_toggle_shield(true)
-	scale = Vector2.ONE * 0.2
-	modulate.a = 0.0
-	var reboot = create_tween().set_parallel()
-	reboot.tween_property(self, "scale", Vector2.ONE, REBOOT_DURATION).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	reboot.tween_property(self, "modulate:a", 1.0, REBOOT_DURATION * 0.5)
+	animation_player.play(&"reboot")
 	_flash(0.8, 0.05, REBOOT_DURATION)
 	# Back online with a sliver of energy, then fills up.
 	# A big hit may have taken its health below zero.
