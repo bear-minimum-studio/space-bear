@@ -17,11 +17,9 @@ const STREAK_STRETCH = Vector2(3.0, 0.3)
 const GLOW = 3.0
 ## The ship takes its shape back over the end of the flight, from this fraction of it
 const SHAPE_BACK_FROM = 0.5
-## The light trail left behind the ship
+## The light trail left behind the ship: its look and its fading out live in its scene
+const TRAIL_SCENE = preload("res://environment/hyperspace/HyperspaceTrail.tscn")
 const TRAIL_LENGTH = 900.0
-const TRAIL_WIDTH = 14.0
-const TRAIL_COLOR = Color(0.6, 0.85, 1.0, 0.8)
-const TRAIL_FADE_DURATION = 0.6
 
 ## Where the flight starts so that it goes over every one of `ships` on its way
 ## to `destination`, heading along `heading`
@@ -43,18 +41,8 @@ static func play(ship: Node2D, visual: CanvasItem, destination: Vector2, parent:
 	var origin = ship.global_position
 	var heading = (destination - origin).normalized()
 
-	var trail = Line2D.new()
-	trail.width = TRAIL_WIDTH
-	trail.gradient = Gradient.new()
-	trail.gradient.set_color(0, Color(TRAIL_COLOR, 0.0))
-	trail.gradient.set_color(1, TRAIL_COLOR)
-	trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
-	trail.end_cap_mode = Line2D.LINE_CAP_ROUND
-	var additive = CanvasItemMaterial.new()
-	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	trail.material = additive
 	# Under the fleet's ships
-	trail.z_index = -1
+	var trail: Line2D = TRAIL_SCENE.instantiate()
 	trail.points = [origin, origin]
 	parent.add_child(trail)
 
@@ -76,6 +64,4 @@ static func play(ship: Node2D, visual: CanvasItem, destination: Vector2, parent:
 		.set_delay(DURATION * SHAPE_BACK_FROM).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await flight.finished
 
-	var fading = trail.create_tween()
-	fading.tween_property(trail, "modulate:a", 0.0, TRAIL_FADE_DURATION)
-	fading.tween_callback(trail.queue_free)
+	trail.get_node("AnimationPlayer").play(&"fade")
