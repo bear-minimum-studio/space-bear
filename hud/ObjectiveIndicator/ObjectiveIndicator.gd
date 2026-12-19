@@ -1,16 +1,26 @@
 extends "res://hud/AttackedShipsIndicator/AttackedShipsIndicator.gd"
 
 ## Points at what the pilot is looking for outside of the screen: an arrow on the screen edge
-## toward the stranded ships waiting to be brought back, with the silhouette of the closest one behind it,
+## toward the stranded ships waiting to be brought back, with a friendly ship behind it. Ships close
+## to each other share one arrow, with their number next to it.
 ## and toward the rift once it is open, with a small ring behind it. Calmer than the warnings:
 ## friendly colors, a slow pulse.
 
 const STRANDED_COLOR = Color(0.55, 1.0, 0.85)
 const RIFT_COLOR = Color(0.8, 0.45, 1.0)
-## Brightens the sprite, which is dark once tiny
-const SILHOUETTE_TINT = Color(1.4, 1.8, 1.6)
-## Size of the silhouette, its longest side, in screen pixels
-const SILHOUETTE_SIZE = 11.0
+## The same icon for every stranded ship: it only tells that friends wait there, not which ship.
+## A small ship facing up, in screen pixels around its center.
+const FRIEND_ICON = [
+	Vector2(0, -5), Vector2(1.5, -1.5), Vector2(4.5, 3), Vector2(1.5, 2),
+	Vector2(0, 4), Vector2(-1.5, 2), Vector2(-4.5, 3), Vector2(-1.5, -1.5),
+]
+const ICON_SIZE = 10.0
+## Stranded ships closer than that to each other, in world units, are one group, with one arrow
+const CLUSTER_RADIUS = 500.0
+## Groups whose arrows would be closer than that on the screen edge, in radians, share one
+const MERGE_ANGLE = deg_to_rad(18.0)
+const COUNT_FONT_SIZE = 10
+const COUNT_BADGE_RADIUS = 5.0
 const RING_RADIUS = 4.0
 const RIFT_SCALE = 1.4
 const PULSE_SPEED = 3.0
@@ -28,37 +38,75 @@ func _draw():
 	var inner_screen = screen.grow(-EDGE_MARGIN)
 	var center = screen.get_center()
 	var canvas_transform = get_viewport().get_canvas_transform()
-	var alpha = 0.75 + 0.25 * sin(_time * PULSE_SPEED)
+	var alpha = 0.875 + 0.125 * sin(_time * PULSE_SPEED)
 
 	_draw_rift(screen, inner_screen, center, canvas_transform, alpha)
 
-	# bucket index -> {closest ship in that direction, its distance, count}
-	var groups = {}
+	var off_screen: Array[Vector2] = []
 	for ship in get_tree().get_nodes_in_group(FleetRegroup.STRANDED_GROUP):
 		if not ship is Node2D or ship.is_queued_for_deletion():
 			continue
-		var on_screen = canvas_transform * ship.global_position
-		if screen.has_point(on_screen):
-			continue
-		var bucket = _direction_bucket((on_screen - center).normalized())
-		var distance = on_screen.distance_to(center)
-		var group = groups.get(bucket, {"ship": null, "distance": INF, "count": 0})
-		if distance < group.distance:
-			group.distance = distance
-			group.ship = ship
-		group.count += 1
-		groups[bucket] = group
+		if not screen.has_point(canvas_transform * ship.global_position):
+			off_screen.append(ship.global_position)
 
 	arrow_color = STRANDED_COLOR
-	for bucket in groups:
-		var group = groups[bucket]
-		var direction = Vector2.RIGHT.rotated(bucket * TAU / DIRECTION_BUCKETS)
+	for group in _merge_by_direction(_cluster(off_screen), canvas_transform, center):
+		var direction: Vector2 = group.direction
 		var arrow_scale = minf(1.0 + SCALE_PER_EXTRA_SHIP * (group.count - 1), MAX_GROUP_SCALE)
-		var mark_radius = SILHOUETTE_SIZE / 2.0
+		var mark_radius = ICON_SIZE / 2.0
 		var tip = _move_out_of_hud_panels(_project_on_rect_edge(center, direction, inner_screen), inner_screen,
-			(ARROW_LENGTH + mark_radius * 2.0 + 2.0) * arrow_scale)
+			(ARROW_LENGTH + mark_radius * 2.0 + 2.0) * arrow_scale + (COUNT_BADGE_RADIUS * 2.0 + 1.0 if group.count > 1 else 0.0))
 		_draw_arrow(tip, direction, arrow_scale, alpha)
-		_draw_silhouette(group.ship, tip - direction * (ARROW_LENGTH + mark_radius + 2.0) * arrow_scale, arrow_scale, alpha)
+		var icon_center = tip - direction * (ARROW_LENGTH + mark_radius + 2.0) * arrow_scale
+		_draw_friend_icon(icon_center, arrow_scale, alpha)
+		if group.count > 1:
+			var badge_center = icon_center - direction * (mark_radius * arrow_scale + COUNT_BADGE_RADIUS + 1.0)
+			_draw_count(group.count, badge_center, alpha)
+
+## Groups of ships close to each other, chained: [{position (their center), count}]
+func _cluster(positions: Array[Vector2]) -> Array:
+	var groups = []
+	var assigned = {}
+	for i in positions.size():
+		if assigned.has(i):
+			continue
+		assigned[i] = true
+		var members = [positions[i]]
+		var next = 0
+		while next < members.size():
+			for j in positions.size():
+				if not assigned.has(j) and members[next].distance_to(positions[j]) <= CLUSTER_RADIUS:
+					assigned[j] = true
+					members.append(positions[j])
+			next += 1
+		var sum = Vector2.ZERO
+		for member in members:
+			sum += member
+		groups.append({"position": sum / members.size(), "count": members.size()})
+	return groups
+
+## Groups whose arrows would overlap become one, pointing between them: [{direction, count}]
+func _merge_by_direction(groups: Array, canvas_transform: Transform2D, center: Vector2) -> Array:
+	var arrows = []
+	for group in groups:
+		arrows.append({"direction": (canvas_transform * group.position - center).normalized(), "count": group.count})
+	var merged = true
+	while merged:
+		merged = false
+		for i in arrows.size():
+			for j in range(i + 1, arrows.size()):
+				if absf(arrows[i].direction.angle_to(arrows[j].direction)) > MERGE_ANGLE:
+					continue
+				var total = arrows[i].count + arrows[j].count
+				arrows[i].direction = (arrows[i].direction * arrows[i].count \
+					+ arrows[j].direction * arrows[j].count).normalized()
+				arrows[i].count = total
+				arrows.remove_at(j)
+				merged = true
+				break
+			if merged:
+				break
+	return arrows
 
 func _draw_rift(screen: Rect2, inner_screen: Rect2, center: Vector2, canvas_transform: Transform2D, alpha: float):
 	var world = WorldReference.current_world
@@ -80,14 +128,24 @@ func _draw_rift(screen: Rect2, inner_screen: Rect2, center: Vector2, canvas_tran
 	draw_arc(ring_center, ring_radius, 0.0, TAU, 20, Color(OUTLINE_COLOR, alpha), 3.0, true)
 	draw_arc(ring_center, ring_radius, 0.0, TAU, 20, Color(RIFT_COLOR, alpha), 1.5, true)
 
-## The ship's own sprite, small and tinted, facing up like in the fleet
-func _draw_silhouette(ship: Node2D, silhouette_center: Vector2, silhouette_scale: float, alpha: float):
-	var sprite = ship.get_node_or_null("Ship") as Sprite2D
-	if sprite == null or sprite.texture == null:
-		return
-	var texture = sprite.texture
-	var texture_size = texture.get_size()
-	var fit = SILHOUETTE_SIZE * silhouette_scale / maxf(texture_size.x, texture_size.y)
-	draw_set_transform(silhouette_center, 0.0, Vector2.ONE * fit)
-	draw_texture(texture, -texture_size / 2, Color(SILHOUETTE_TINT, alpha))
-	draw_set_transform(Vector2.ZERO)
+## A friendly ship, facing up like in the fleet
+func _draw_friend_icon(icon_center: Vector2, icon_scale: float, alpha: float):
+	var points = PackedVector2Array()
+	for point in FRIEND_ICON:
+		points.append(icon_center + point * icon_scale)
+	var outline = PackedVector2Array(points)
+	outline.append(points[0])
+	draw_colored_polygon(points, Color(STRANDED_COLOR, alpha))
+	draw_polyline(outline, Color(OUTLINE_COLOR, alpha), 1.0)
+
+## How many ships the arrow stands for, in a small badge
+func _draw_count(count: int, badge_center: Vector2, alpha: float):
+	var font = get_theme_default_font()
+	var text = "%d" % count
+	var text_size = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_FONT_SIZE)
+	var radius = maxf(COUNT_BADGE_RADIUS, text_size.x / 2.0 + 1.5)
+	draw_circle(badge_center, radius, Color(OUTLINE_COLOR, alpha * 0.9), true, -1.0, true)
+	draw_arc(badge_center, radius, 0.0, TAU, 16, Color(STRANDED_COLOR, alpha), 1.0, true)
+	var baseline = badge_center + Vector2(-text_size.x / 2.0,
+		(font.get_ascent(COUNT_FONT_SIZE) - font.get_descent(COUNT_FONT_SIZE)) / 2.0)
+	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_FONT_SIZE, Color(Color.WHITE, alpha))
