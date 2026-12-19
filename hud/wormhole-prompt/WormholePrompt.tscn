@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://hud/WormholePrompt/WormholePrompt.gd" id="1_script"]
+[ext_resource type="Script" path="res://hud/wormhole-prompt/WormholePrompt.gd" id="1_script"]
 
 [sub_resource type="Animation" id="Animation_pulse"]
 resource_name = "pulse"

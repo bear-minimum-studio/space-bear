@@ -45,7 +45,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="space-bear"
 run/main_scene="res://ui/main-menu/MainMenu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
-config/icon="res://hud/bear.png"
+config/icon="res://ui/portraits/bear.png"
 
 [autoload]
 

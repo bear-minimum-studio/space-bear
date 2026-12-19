@@ -1,4 +1,4 @@
-extends "res://hud/AttackedShipsIndicator/AttackedShipsIndicator.gd"
+extends "res://hud/indicators/AttackedShipsIndicator.gd"
 
 ## Warns about drifting asteroids coming from outside of the screen:
 ## an arrow around the pilot, toward each of them, with a small asteroid behind it.

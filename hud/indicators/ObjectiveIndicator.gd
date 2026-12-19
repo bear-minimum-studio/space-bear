@@ -1,4 +1,4 @@
-extends "res://hud/AttackedShipsIndicator/AttackedShipsIndicator.gd"
+extends "res://hud/indicators/AttackedShipsIndicator.gd"
 
 ## Points at what the pilot is looking for outside of the screen: an arrow around the pilot
 ## toward the stranded ships waiting to be brought back, with the fleet's icon behind it, the one of the HUD.
@@ -9,7 +9,7 @@ extends "res://hud/AttackedShipsIndicator/AttackedShipsIndicator.gd"
 const STRANDED_COLOR = Color(0.55, 1.0, 0.85)
 const RIFT_COLOR = Color(0.8, 0.45, 1.0)
 ## The same icon for every stranded ship, the fleet's in the HUD: it only tells that friends wait there, not which ship
-const FRIEND_ICON = preload("res://hud/FleetProgression/vaisseau_ui.png")
+const FRIEND_ICON = preload("res://hud/fleet-progression/vaisseau_ui.png")
 const RIFT_ICON = preload("res://environment/wormhole/worm.png")
 ## Sizes of the icons, in screen pixels
 const ICON_SIZE = 10.0

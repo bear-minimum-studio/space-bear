@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cb01gsygpivdm"
-path="res://.godot/imported/mothership_ui.png-3bce253190018d2504b50d587f9aa5f8.ctex"
+uid="uid://do8jwjuc4t3a0"
+path="res://.godot/imported/bear.png-a2590c6a729b9ed6b211d502ae4b2e9c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://hud/mothership_ui.png"
-dest_files=["res://.godot/imported/mothership_ui.png-3bce253190018d2504b50d587f9aa5f8.ctex"]
+source_file="res://ui/portraits/bear.png"
+dest_files=["res://.godot/imported/bear.png-a2590c6a729b9ed6b211d502ae4b2e9c.ctex"]
 
 [params]
 

@@ -20,8 +20,8 @@ const LOW_HEALTH_PULSE_DURATION = 0.35
 var _low_health_tween: Tween
 
 const icon_mapping = {
-	PlayerOrMothership.PLAYER: preload("res://hud/vaisseau_joueur_ui.png"),
-	PlayerOrMothership.MOTHERSHIP: preload("res://hud/mothership_ui.png"),
+	PlayerOrMothership.PLAYER: preload("res://hud/health/vaisseau_joueur_ui.png"),
+	PlayerOrMothership.MOTHERSHIP: preload("res://hud/health/mothership_ui.png"),
 }
 
 const event_hp_mapping = {

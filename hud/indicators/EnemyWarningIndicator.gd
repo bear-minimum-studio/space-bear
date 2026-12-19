@@ -1,4 +1,4 @@
-extends "res://hud/AttackedShipsIndicator/AttackedShipsIndicator.gd"
+extends "res://hud/indicators/AttackedShipsIndicator.gd"
 
 ## Warns about enemies outside of the screen: an arrow around the pilot toward them,
 ## with the silhouette of the closest one behind it, coming at the pilot. Enemies in the same direction share one warning,

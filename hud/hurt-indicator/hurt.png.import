@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://eqxrnq08km3h"
-path="res://.godot/imported/dotted_line.png-8023f29e6750268b71c638de11fd85dc.ctex"
+uid="uid://v7gjabn553xf"
+path="res://.godot/imported/hurt.png-0b93c1ee6cdaee9fd72caa91de11b2cf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/dotted_line.png"
-dest_files=["res://.godot/imported/dotted_line.png-8023f29e6750268b71c638de11fd85dc.ctex"]
+source_file="res://hud/hurt-indicator/hurt.png"
+dest_files=["res://.godot/imported/hurt.png-0b93c1ee6cdaee9fd72caa91de11b2cf.ctex"]
 
 [params]
 

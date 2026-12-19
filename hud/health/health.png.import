@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nyrkc3kjrnwy"
-path="res://.godot/imported/vaisseau_ui.png-3987fbf3e06de471449e1da41046c1a4.ctex"
+uid="uid://b1kusnad64tx"
+path="res://.godot/imported/health.png-84dd32739be499682af3752da1a54166.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://hud/FleetProgression/vaisseau_ui.png"
-dest_files=["res://.godot/imported/vaisseau_ui.png-3987fbf3e06de471449e1da41046c1a4.ctex"]
+source_file="res://hud/health/health.png"
+dest_files=["res://.godot/imported/health.png-84dd32739be499682af3752da1a54166.ctex"]
 
 [params]
 

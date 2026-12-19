@@ -1,10 +1,10 @@
 [gd_scene load_steps=7 format=3 uid="uid://c0stsb46ep6ul"]
 
-[ext_resource type="Script" path="res://hud/FleetProgression/FleetProgression.gd" id="1_nfbqa"]
-[ext_resource type="StyleBox" uid="uid://dym5jc262rfx1" path="res://hud/HudPanelStyle.tres" id="2_ujr55"]
-[ext_resource type="Texture2D" uid="uid://eqxrnq08km3h" path="res://ui/dotted_line.png" id="2_w8l42"]
+[ext_resource type="Script" path="res://hud/fleet-progression/FleetProgression.gd" id="1_nfbqa"]
+[ext_resource type="StyleBox" uid="uid://dym5jc262rfx1" path="res://hud/theme/HudPanelStyle.tres" id="2_ujr55"]
+[ext_resource type="Texture2D" uid="uid://eqxrnq08km3h" path="res://hud/fleet-progression/dotted_line.png" id="2_w8l42"]
 [ext_resource type="Texture2D" uid="uid://cl8ky8qqpiv8y" path="res://environment/wormhole/worm.png" id="3_ux7kh"]
-[ext_resource type="Texture2D" uid="uid://nyrkc3kjrnwy" path="res://hud/FleetProgression/vaisseau_ui.png" id="4_eoeae"]
+[ext_resource type="Texture2D" uid="uid://nyrkc3kjrnwy" path="res://hud/fleet-progression/vaisseau_ui.png" id="4_eoeae"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hqmx5"]
 bg_color = Color(0.815686, 0.215686, 0.568627, 1)
