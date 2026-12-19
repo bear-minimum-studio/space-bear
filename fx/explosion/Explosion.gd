@@ -1,7 +1,7 @@
 extends Sprite2D
 @onready var gpu_particles_2d = $GPUParticles2D
 
-const BURST_SCRIPT = preload("res://explosion/ExplosionBurst.gd")
+const BURST_SCRIPT = preload("res://fx/explosion/ExplosionBurst.gd")
 
 ## Big ships blow up in a few smaller explosions around the main one, one after the other
 const CHAIN_MIN_SCALE = 2.0

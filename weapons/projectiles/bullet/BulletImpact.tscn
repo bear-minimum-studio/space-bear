@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3 uid="uid://68nodlnorjer"]
 
-[ext_resource type="Texture2D" uid="uid://csvg5ac07btss" path="res://explosion/bullet_shield_impact.png" id="1_rqx8q"]
-[ext_resource type="Script" path="res://explosion/BulletImpact.gd" id="2_mbuh6"]
+[ext_resource type="Texture2D" uid="uid://csvg5ac07btss" path="res://weapons/projectiles/bullet/bullet_shield_impact.png" id="1_rqx8q"]
+[ext_resource type="Script" path="res://weapons/projectiles/bullet/BulletImpact.gd" id="2_mbuh6"]
 
 [sub_resource type="Animation" id="Animation_ktg2j"]
 resource_name = "Explode"

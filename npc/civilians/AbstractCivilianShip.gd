@@ -11,7 +11,7 @@ const CRUISE_SPEED_META = "cruise_speed"
 const FORMATION_OFFSET_META = "formation_offset"
 
 var contour_material = preload("res://materials/ContourMaterial.tres")
-var civilian_malus_scene = preload("res://hud/CivilianMalus.tscn")
+var civilian_malus_scene = preload("res://fx/popups/CivilianMalus.tscn")
 
 var selected = false :
 	set(new_value):

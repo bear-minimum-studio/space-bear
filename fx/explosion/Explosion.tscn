@@ -1,8 +1,8 @@
 [gd_scene load_steps=8 format=3 uid="uid://d2chiv71mayve"]
 
-[ext_resource type="Texture2D" uid="uid://d08dihk78x5q6" path="res://explosion/explosion-Sheet.png" id="1_su76n"]
-[ext_resource type="Script" path="res://explosion/Explosion.gd" id="2_120nk"]
-[ext_resource type="Texture2D" uid="uid://1j2d1hrm7fal" path="res://explosion/explosion_particle.png" id="3_dqbeo"]
+[ext_resource type="Texture2D" uid="uid://d08dihk78x5q6" path="res://fx/explosion/explosion-Sheet.png" id="1_su76n"]
+[ext_resource type="Script" path="res://fx/explosion/Explosion.gd" id="2_120nk"]
+[ext_resource type="Texture2D" uid="uid://1j2d1hrm7fal" path="res://fx/explosion/explosion_particle.png" id="3_dqbeo"]
 
 [sub_resource type="Animation" id="Animation_tvn1m"]
 length = 0.001

@@ -1,9 +1,9 @@
 [gd_scene load_steps=7 format=3 uid="uid://oic28pv86o7"]
 
 [ext_resource type="Script" path="res://weapons/projectiles/bullet/Bullet.gd" id="1_himu5"]
-[ext_resource type="Texture2D" uid="uid://cgdmolk0kdsay" path="res://player/projectile.png" id="2_l10y0"]
+[ext_resource type="Texture2D" uid="uid://cgdmolk0kdsay" path="res://weapons/projectiles/bullet/projectile.png" id="2_l10y0"]
 [ext_resource type="AudioStream" uid="uid://b2geekj3ugfba" path="res://weapons/projectiles/bullet/Bullets.wav" id="3_xuj41"]
-[ext_resource type="PackedScene" uid="uid://68nodlnorjer" path="res://explosion/BulletImpact.tscn" id="4_ncnoo"]
+[ext_resource type="PackedScene" uid="uid://68nodlnorjer" path="res://weapons/projectiles/bullet/BulletImpact.tscn" id="4_ncnoo"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fyl3h"]
 size = Vector2(8, 6)

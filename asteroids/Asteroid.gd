@@ -15,7 +15,7 @@ const IMPACT_MASK = 8
 const DRIFTING_GROUP = "drifting-asteroids"
 
 const METEOR_EFFECT_SCRIPT = preload("res://asteroids/MeteorEffect.gd")
-const BURST_SCRIPT = preload("res://explosion/ExplosionBurst.gd")
+const BURST_SCRIPT = preload("res://fx/explosion/ExplosionBurst.gd")
 
 ## Each hit shakes the rock a little
 const HIT_SHAKE = 6.0
@@ -66,7 +66,7 @@ var sprites = [
 @onready var minerals = $SpriteContainer/Minerals
 @onready var mineral_particles = $MineralParticles
 
-var bonus_resources_scene = preload("res://hud/BonusResources.tscn")
+var bonus_resources_scene = preload("res://fx/popups/BonusResources.tscn")
 
 func _ready():
 	var random_asteroid_sprite = sprites.pick_random()

@@ -7,7 +7,7 @@ extends "res://npc/AbstractShip.gd"
 
 @onready var health_system = $HealthSystem
 
-var bonus_resources_scene = preload("res://hud/BonusResources.tscn")
+var bonus_resources_scene = preload("res://fx/popups/BonusResources.tscn")
 
 func _ready():
 	super._ready()

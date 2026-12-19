@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://duruv4afwwyfl"]
 
-[ext_resource type="Script" path="res://ui/BonusMalus.gd" id="1_44ll7"]
+[ext_resource type="Script" path="res://fx/popups/BonusMalus.gd" id="1_44ll7"]
 
 [sub_resource type="Animation" id="Animation_adfl5"]
 resource_name = "Floating"

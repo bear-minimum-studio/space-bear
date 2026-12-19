@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://csvg5ac07btss"
-path="res://.godot/imported/bullet_shield_impact.png-2bac1d725e2733ade046c22120352c91.ctex"
+uid="uid://d08dihk78x5q6"
+path="res://.godot/imported/explosion-Sheet.png-ae7c5846206abed223dc8df2b46a058e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://explosion/bullet_shield_impact.png"
-dest_files=["res://.godot/imported/bullet_shield_impact.png-2bac1d725e2733ade046c22120352c91.ctex"]
+source_file="res://fx/explosion/explosion-Sheet.png"
+dest_files=["res://.godot/imported/explosion-Sheet.png-ae7c5846206abed223dc8df2b46a058e.ctex"]
 
 [params]
 

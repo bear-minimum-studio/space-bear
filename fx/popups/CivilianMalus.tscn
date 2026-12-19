@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://cnk4rskkuu6ym"]
 
-[ext_resource type="PackedScene" uid="uid://duruv4afwwyfl" path="res://ui/BonusMalus.tscn" id="1_8lhn6"]
+[ext_resource type="PackedScene" uid="uid://duruv4afwwyfl" path="res://fx/popups/BonusMalus.tscn" id="1_8lhn6"]
 
 [node name="CivilianMalus" instance=ExtResource("1_8lhn6")]
 earning_type = 1
