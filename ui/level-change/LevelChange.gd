@@ -31,11 +31,19 @@ var _civilians_left = 0
 		if is_node_ready():
 			_set_count(roundi(_civilians_left * count_progress))
 
+func _ready():
+	# A warp picked up from another scene is drawn before this screen's first _process:
+	# without this, that frame would show the wormhole back at its start
+	_spin_wormhole()
+
 func _process(_delta):
 	if not visible:
 		return
-	# From the clock, not from the screen's own time: a warp started in another scene
-	# goes on in this one without the wormhole jumping back to its start
+	_spin_wormhole()
+
+## From the clock, not from the screen's own time: a warp started in another scene
+## goes on in this one without the wormhole jumping back to its start
+func _spin_wormhole():
 	var seconds = Time.get_ticks_msec() / 1000.0
 	worm.rotation = WORMHOLE_SPIN_SPEED * seconds
 	hole.rotation = -WORMHOLE_SPIN_SPEED * 0.6 * seconds
