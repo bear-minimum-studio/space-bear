@@ -38,12 +38,12 @@ func upgrades_of(ship: AbstractCivilianShip) -> Array[ShipCatalogResourceElement
 
 ## The ship can still become something else: not the mothership, a transport or a fully upgraded ship
 func is_upgradable(ship: Node) -> bool:
-	return ship is AbstractCivilianShip and ship.get("is_ship_upgradable") == true \
+	return ship is AbstractCivilianShip and ship.can_be_upgraded() \
 		and not upgrades_of(ship).is_empty()
 
 ## The fleet has enough ore for one of the ship's upgrades
 func can_afford_an_upgrade(ship: Node) -> bool:
-	if not ship is AbstractCivilianShip or ship.get("is_ship_upgradable") != true:
+	if not ship is AbstractCivilianShip or not ship.can_be_upgraded():
 		return false
 	return upgrades_of(ship).any(func(upgrade): return upgrade.price <= FlockResources.get_resources())
 

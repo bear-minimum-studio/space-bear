@@ -36,6 +36,10 @@ func enter_wormhole():
 	$HealthSystem.invulnerable = true
 	$UI.visible = false
 
+## Not while it goes through a wormhole: it would vanish in the middle of it
+func can_be_upgraded() -> bool:
+	return is_ship_upgradable and process_mode != Node.PROCESS_MODE_DISABLED
+
 ## Once through a wormhole, the ship waits out of play until the fleet reaches the next sector
 func park_after_jump():
 	remove_from_group("ally")

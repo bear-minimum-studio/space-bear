@@ -67,3 +67,14 @@ func test_an_upgraded_ship_is_offered_its_own_upgrades():
 	ship.upgrade(turret)
 	await next_frame()
 	assert_eq(ShipCatalog.find_ship_in_tree(upgraded[0]).upgrades, turret.upgrades)
+
+## Upgrading a ship replaces it: one being sucked into the wormhole would vanish
+## in the middle of it, and the evacuation would wait for it forever
+func test_a_ship_going_through_the_wormhole_cannot_be_upgraded():
+	var ship = _spawn("res://npc/civilians/CivilianShip.tscn")
+	FlockResources.earn_resources(1000)
+	assert_true(ShipCatalog.is_upgradable(ship))
+	ship.enter_wormhole()
+	assert_false(ship.can_be_upgraded())
+	assert_false(ShipCatalog.is_upgradable(ship))
+	assert_false(ShipCatalog.can_afford_an_upgrade(ship))

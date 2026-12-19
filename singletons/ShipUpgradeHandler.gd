@@ -11,7 +11,7 @@ func _ready():
 func _upgrade_selected_ship(selected_upgrade):
 	if selected_upgrade == null:
 		return
-	if selected_ship == null:
+	if not is_instance_valid(selected_ship) or not selected_ship.can_be_upgraded():
 		return
 	
 	var price = selected_upgrade.price

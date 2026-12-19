@@ -433,6 +433,12 @@ func _swallow(ship: Node2D, on_swallowed: Callable):
 func _update_swallowing(delta: float):
 	var center = wormhole.global_position
 	for entry in _swallowing.duplicate():
+		# Gone while being swallowed: nothing left to move
+		if not is_instance_valid(entry.ship):
+			_swallowing.erase(entry)
+			_trigger_horde()
+			_check_evacuation_done()
+			continue
 		var ship: Node2D = entry.ship
 		var to_center = center - ship.global_position
 		var distance = to_center.length()
