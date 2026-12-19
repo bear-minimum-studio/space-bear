@@ -10,7 +10,7 @@ func before_each():
 	sector_info = load("res://hud/SectorInfo/SectorInfo.tscn").instantiate()
 	add_child(sector_info)
 	# No fleet here: as if it could always afford an upgrade, unless a test says otherwise
-	sector_info.can_afford_an_upgrade = func(): return true
+	sector_info.upgrade_still_possible = func(): return true
 	# Only read for its settings: kept out of the tree, so it needs no sector content
 	world = AbstractWorld.new()
 	completed = false
@@ -82,7 +82,7 @@ func test_an_upgrade_made_early_counts_once():
 
 ## No ore left or nothing left to upgrade: the objective must not block the sector
 func test_an_upgrade_objective_that_cannot_be_done_is_done():
-	sector_info.can_afford_an_upgrade = func(): return false
+	sector_info.upgrade_still_possible = func(): return false
 	world.objectives = [_objective(Objective.Type.UPGRADE_SHIPS, false, 3)]
 	sector_info.show_sector_objectives(world)
 	await next_frame()
@@ -114,3 +114,12 @@ func test_a_radio_line_can_name_its_speaker():
 	var radio = load("res://hud/RadioMessage/RadioMessage.gd")
 	assert_eq(radio.parse_line("[Civilian] Help!"), ["Civilian", "Help!"])
 	assert_eq(radio.parse_line("All ships, report in."), ["Commander", "All ships, report in."])
+
+## Short of ore with ore left to get, the upgrade objective waits for the player
+func test_an_upgrade_objective_waits_while_an_upgrade_is_possible():
+	world.objectives = [_objective(Objective.Type.UPGRADE_SHIPS)]
+	sector_info.show_sector_objectives(world)
+	FlockResources.earn_resources(1)
+	await next_frame()
+	await next_frame()
+	assert_false(completed)

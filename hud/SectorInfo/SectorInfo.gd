@@ -24,9 +24,10 @@ var _revealing = false
 var _keep_visible = false
 ## Upgrades of the sector that no shown objective took yet: the next upgrade objective gets them
 var _spare_upgrades = 0
-## Whether the fleet can still afford an upgrade. An upgrade objective that cannot be done anymore
-## (no ore left, or every ship upgraded) is done: the player must never get stuck on it.
-var can_afford_an_upgrade: Callable = ShipCatalog.fleet_can_afford_an_upgrade
+## Whether an upgrade can still be made. An upgrade objective that cannot be done anymore
+## (every ship upgraded, or no ore and none left to get) is done: the player must never get stuck on it.
+## Short of ore with asteroids left to mine, it waits: the upgrade is the objective.
+var upgrade_still_possible: Callable = ShipCatalog.upgrade_still_possible
 ## Bumped each time a sector's objectives are shown, so that a reveal from
 ## a previous sector that is still waiting does nothing
 var _generation = 0
@@ -34,6 +35,9 @@ var _generation = 0
 func _ready():
 	Events.ship_upgraded.connect(_on_ship_upgraded)
 	FlockResources.resources_change.connect(_check_upgrade_objectives.call_deferred)
+	# The last asteroid or enemy gone: no more ore to get
+	Events.asteroid_mined.connect(_check_upgrade_objectives.call_deferred)
+	Events.dead_ship.connect(func(_ship): _check_upgrade_objectives.call_deferred())
 
 func set_sector_number(sector_number: int):
 	sector_number_label.text = "Sector %s" % sector_number
@@ -133,7 +137,7 @@ func _upgrade_rows() -> Array:
 
 func _check_upgrade_objectives():
 	var rows = _upgrade_rows()
-	if not rows.is_empty() and not can_afford_an_upgrade.call():
+	if not rows.is_empty() and not upgrade_still_possible.call():
 		for row in rows:
 			row.complete()
 

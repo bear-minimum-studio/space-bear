@@ -30,6 +30,7 @@ position = Vector2(3110, -2110)
 
 [node name="FirstAsteroid" parent="Asteroids" index="0" instance=ExtResource("6_asteroid")]
 position = Vector2(976, -614)
+kill_bonus = 10
 
 [node name="Asteroid" parent="Asteroids" index="1" instance=ExtResource("6_asteroid")]
 position = Vector2(2016, -759)

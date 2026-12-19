@@ -47,6 +47,20 @@ func can_afford_an_upgrade(ship: Node) -> bool:
 		return false
 	return upgrades_of(ship).any(func(upgrade): return upgrade.price <= FlockResources.get_resources())
 
+## Some ship of the fleet can still be upgraded, whatever it costs
+func fleet_has_an_upgradable_ship() -> bool:
+	return get_tree().get_nodes_in_group("flock").any(is_upgradable)
+
+## An upgrade can still be made in this sector: a ship can be upgraded, and the fleet has
+## the ore for it or can still get some (asteroids to mine, enemies to kill)
+func upgrade_still_possible() -> bool:
+	if not fleet_has_an_upgradable_ship():
+		return false
+	if fleet_can_afford_an_upgrade():
+		return true
+	return not get_tree().get_nodes_in_group("resources-deposit").is_empty() \
+		or not get_tree().get_nodes_in_group("enemy").is_empty()
+
 ## Some ship of the fleet can still be upgraded with the ore the fleet has
 func fleet_can_afford_an_upgrade() -> bool:
 	return get_tree().get_nodes_in_group("flock").any(can_afford_an_upgrade)
