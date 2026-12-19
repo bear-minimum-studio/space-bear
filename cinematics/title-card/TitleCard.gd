@@ -1,12 +1,12 @@
 extends Control
 
-## The game's title, shown over the establishing shot of the first sector.
-## Its appearance and its fade out are keyed in the AnimationPlayer; only the hold depends on the shot.
+## The game's title, stamped on screen over the establishing shot of the first sector.
+## The stamp and the fade out are keyed in the AnimationPlayer; only the hold depends on the shot.
 
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var hold_timer: Timer = $HoldTimer
 
-## Shows the title, holds it, then fades it out. Resolves once it is gone.
+## Stamps the title in, holds it, then fades it out. Resolves once it is gone.
 func play(hold_duration: float):
 	visible = true
 	animation_player.play(&"stamp")
