@@ -371,6 +371,8 @@ func _on_ship_entered_wormhole(ship: Node2D):
 
 ## The last of the fleet is through: the pilot goes last
 func _on_mothership_through():
+	# Gone through: not left tiny in the middle of the wormhole. It comes back with unpark().
+	mother_ship.visible = false
 	_waiting_for_pilot = true
 	kills_pay = false
 	Events.pilot_must_jump.emit()
@@ -397,6 +399,9 @@ func _swallow_pilot():
 	tween.tween_property(player, "global_position", center, PILOT_SWALLOW_DURATION)
 	tween.tween_property(player, "rotation", player.rotation + TAU, PILOT_SWALLOW_DURATION)
 	tween.tween_property(player.sprites, "scale", Vector2.ONE * SWALLOW_MIN_SCALE, PILOT_SWALLOW_DURATION)
+	# Fades out at the very end, instead of staying tiny in the middle of the wormhole
+	tween.tween_property(player.sprites, "modulate:a", 0.0, PILOT_SWALLOW_DURATION * 0.3) \
+		.set_delay(PILOT_SWALLOW_DURATION * 0.7)
 	tween.chain().tween_callback(Events.convoy_reached_wormhole.emit)
 
 ## Sends the horde's waves whose share of the civilians is through
