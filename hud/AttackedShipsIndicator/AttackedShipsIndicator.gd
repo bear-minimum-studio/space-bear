@@ -87,9 +87,9 @@ func _ring_center() -> Vector2:
 	return world.player.get_global_transform_with_canvas().origin
 
 ## Where the tip of an arrow pointing in that direction goes, on the ring around the pilot.
-## On a whole pixel: what is drawn behind the arrow is placed from it, so they all move together, pixel by pixel.
+## Not on whole pixels: drawn at the window's resolution, the arrows glide smoothly around the pilot.
 func _ring_tip(center: Vector2, direction: Vector2) -> Vector2:
-	return (center + direction * ring_radius).round()
+	return center + direction * ring_radius
 
 ## The texture, fit in a square of that size, centered there. For more than one, a small pile of it.
 func _draw_icon(texture: Texture2D, icon_center: Vector2, icon_size: float, alpha: float, count := 1,
