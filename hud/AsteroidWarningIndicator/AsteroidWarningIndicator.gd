@@ -1,12 +1,13 @@
 extends "res://hud/AttackedShipsIndicator/AttackedShipsIndicator.gd"
 
 ## Warns about drifting asteroids coming from outside of the screen:
-## an arrow around the pilot, toward each of them, with a small rock behind it.
+## an arrow around the pilot, toward each of them, with a small asteroid behind it.
 ## The closer they get, the bigger and the faster it blinks.
 
 const WARNING_COLOR = Color(1.0, 0.7, 0.2)
-const ROCK_COLOR = Color(0.55, 0.45, 0.5)
-const ROCK_RADIUS = 2.5
+const ROCK_TEXTURE = preload("res://asteroids/asteroide1.png")
+## Size of the rock, in screen pixels
+const ROCK_SIZE = 9.0
 ## Beyond that distance from the screen, in world units, asteroids are not worth a warning yet
 const WARNING_RANGE = 2500.0
 const MAX_PROXIMITY_SCALE = 1.7
@@ -52,18 +53,7 @@ func _draw():
 		var alpha = 0.7 + 0.3 * sin(_time * blink_speed)
 		var tip = _ring_tip(center, direction)
 		_draw_arrow(tip, direction, arrow_scale, alpha)
-		_draw_rock(tip - direction * (ARROW_LENGTH + ROCK_RADIUS + 2.0) * arrow_scale, arrow_scale, alpha)
-
-func _draw_rock(rock_center: Vector2, rock_scale: float, alpha: float):
-	var points = PackedVector2Array()
-	# A lumpy little rock, always the same shape
-	var lumps = [1.0, 0.8, 1.05, 0.85, 1.0, 0.75, 0.95]
-	for i in lumps.size():
-		points.append(rock_center + Vector2.from_angle(i * TAU / lumps.size()) * ROCK_RADIUS * rock_scale * lumps[i])
-	var outline = PackedVector2Array(points)
-	outline.append(points[0])
-	draw_colored_polygon(points, Color(ROCK_COLOR, alpha))
-	draw_polyline(outline, Color(OUTLINE_COLOR, alpha), 1.0)
+		_draw_icon(ROCK_TEXTURE, tip - direction * (ARROW_LENGTH * arrow_scale + ROCK_SIZE / 2.0 + 1.0), ROCK_SIZE, alpha)
 
 func _distance_to_rect(point: Vector2, rect: Rect2) -> float:
 	return (point.clamp(rect.position, rect.end) - point).length()

@@ -16,6 +16,12 @@ const MAX_GROUP_SCALE = 1.6
 const COLOR = Color(1.0, 0.25, 0.35)
 const OUTLINE_COLOR = Color(0.156863, 0.0509804, 0.215686)
 const BLINK_SPEED = 8.0
+## Several things in one direction: their icon is drawn that many times at most,
+## each one a bit off the one before, like a small pile
+const MAX_STACK = 3
+const STACK_OFFSET = Vector2(2, -2)
+## The icons at the back of a pile are darker
+const STACK_BACK_SHADE = 0.6
 
 ## From the pilot to the tips of the arrows, in screen pixels. What is drawn behind an arrow
 ## sits between it and the pilot.
@@ -80,9 +86,23 @@ func _ring_center() -> Vector2:
 		return size / 2.0
 	return world.player.get_global_transform_with_canvas().origin
 
-## Where the tip of an arrow pointing in that direction goes, on the ring around the pilot
+## Where the tip of an arrow pointing in that direction goes, on the ring around the pilot.
+## On a whole pixel: what is drawn behind the arrow is placed from it, so they all move together, pixel by pixel.
 func _ring_tip(center: Vector2, direction: Vector2) -> Vector2:
-	return center + direction * ring_radius
+	return (center + direction * ring_radius).round()
+
+## The texture, fit in a square of that size, centered there. For more than one, a small pile of it.
+func _draw_icon(texture: Texture2D, icon_center: Vector2, icon_size: float, alpha: float, count := 1,
+		angle := 0.0, tint := Color.WHITE):
+	var layers = clampi(count, 1, MAX_STACK)
+	var texture_size = texture.get_size()
+	var fit = icon_size / maxf(texture_size.x, texture_size.y)
+	var start = icon_center - STACK_OFFSET * (layers - 1) / 2.0
+	for i in layers:
+		var shade = 1.0 if i == layers - 1 else STACK_BACK_SHADE
+		draw_set_transform(start + STACK_OFFSET * i, angle, Vector2.ONE * fit)
+		draw_texture(texture, -texture_size / 2, Color(tint * shade, alpha))
+	draw_set_transform(Vector2.ZERO)
 
 func _draw_arrow(tip: Vector2, direction: Vector2, arrow_scale: float, alpha: float):
 	var side = direction.orthogonal()

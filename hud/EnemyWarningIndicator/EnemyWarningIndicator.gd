@@ -2,7 +2,7 @@ extends "res://hud/AttackedShipsIndicator/AttackedShipsIndicator.gd"
 
 ## Warns about enemies outside of the screen: an arrow around the pilot toward them,
 ## with the silhouette of the closest one behind it, coming at the pilot. Enemies in the same direction share one warning,
-## bigger when there are more of them. The closer they get, the bigger and the faster it blinks.
+## a small pile of silhouettes when there are more of them. The closer they get, the bigger and the faster it blinks.
 
 const WARNING_COLOR = Color(1.0, 0.2, 0.25)
 ## Brightens the sprite, which is dark once tiny
@@ -56,27 +56,22 @@ func _draw():
 	for bucket in groups:
 		var group = groups[bucket]
 		var direction = Vector2.RIGHT.rotated(bucket * TAU / DIRECTION_BUCKETS)
-		var count_scale = minf(1.0 + SCALE_PER_EXTRA_SHIP * (group.count - 1), MAX_GROUP_SCALE)
-		var arrow_scale = lerpf(1.0, MAX_PROXIMITY_SCALE, group.closeness) * count_scale
+		var arrow_scale = lerpf(1.0, MAX_PROXIMITY_SCALE, group.closeness)
 		var blink_speed = WARNING_BLINK_SPEED * (1.0 + group.closeness)
 		var alpha = 0.7 + 0.3 * sin(_time * blink_speed)
 		var tip = _ring_tip(center, direction)
 		_draw_arrow(tip, direction, arrow_scale, alpha)
-		_draw_silhouette(group.enemy, tip - direction * (ARROW_LENGTH + MARK_RADIUS + 2.0) * arrow_scale,
-			-direction, arrow_scale, alpha)
+		_draw_silhouette(group.enemy, tip - direction * (ARROW_LENGTH * arrow_scale + MARK_RADIUS + 2.0),
+			-direction, group.count, alpha)
 
 ## The enemy's own sprite, small and tinted, heading for the center of the screen
-func _draw_silhouette(enemy: Node2D, silhouette_center: Vector2, heading: Vector2, silhouette_scale: float, alpha: float):
+func _draw_silhouette(enemy: Node2D, silhouette_center: Vector2, heading: Vector2, count: int, alpha: float):
 	var sprite = enemy.get_node_or_null("Ship") as Sprite2D
 	if sprite == null or sprite.texture == null:
 		return
-	var texture = sprite.texture
-	var texture_size = texture.get_size()
-	var fit = SILHOUETTE_SIZE * silhouette_scale / maxf(texture_size.x, texture_size.y)
 	# The sprites face up: rotated a quarter turn, they face the heading
-	draw_set_transform(silhouette_center, heading.angle() + PI / 2, Vector2.ONE * fit)
-	draw_texture(texture, -texture_size / 2, Color(SILHOUETTE_COLOR, alpha))
-	draw_set_transform(Vector2.ZERO)
+	_draw_icon(sprite.texture, silhouette_center, SILHOUETTE_SIZE, alpha, count, heading.angle() + PI / 2,
+		SILHOUETTE_COLOR)
 
 func _distance_to_rect(point: Vector2, rect: Rect2) -> float:
 	return (point.clamp(rect.position, rect.end) - point).length()
