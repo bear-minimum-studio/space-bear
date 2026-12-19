@@ -9,12 +9,9 @@ extends RigidBody2D
 ## Once it drifted that far without being mined, it is gone
 @export var drift_range = 3500.0
 
-## Layer of the fleet and the pilot, that a drifting asteroid crashes into
-const IMPACT_MASK = 8
 ## Drifting asteroids that still threaten the fleet
 const DRIFTING_GROUP = "drifting-asteroids"
 
-const METEOR_EFFECT_SCRIPT = preload("res://asteroids/MeteorEffect.gd")
 const BURST_SCENE = preload("res://fx/explosion/ExplosionBurst.tscn")
 
 ## Each hit shakes the rock a little
@@ -42,7 +39,6 @@ const DRIFTING_TINT = Color(1.0, 0.78, 0.72)
 var _drifting = false
 var _size_scale = 1.0
 var _drift_origin = Vector2.ZERO
-var _meteor_effect: Node2D
 
 var sprites = [
 	{
@@ -65,6 +61,9 @@ var sprites = [
 @onready var hurt_animation = $HurtAnimation
 @onready var minerals = $SpriteContainer/Minerals
 @onready var mineral_particles = $MineralParticles
+## Crashes into the fleet and the pilot, once drifting
+@onready var impact_area: Area2D = $ImpactArea
+@onready var meteor_effect = $MeteorEffect
 
 var bonus_resources_scene = preload("res://fx/popups/BonusResources.tscn")
 
@@ -86,6 +85,7 @@ func _apply_size():
 	var shape: CircleShape2D = $CollisionShape2D.shape.duplicate()
 	shape.radius *= _size_scale
 	$CollisionShape2D.shape = shape
+	$ImpactArea/CollisionShape2D.shape = shape
 	var health_system = $HealthSystem
 	health_system.max_health = maxi(1, roundi(health_system.max_health * _size_scale * _size_scale))
 	health_system.health = health_system.max_health
@@ -104,21 +104,13 @@ func drift(velocity: Vector2):
 	_drifting = true
 	_drift_origin = global_position
 	add_to_group(DRIFTING_GROUP)
-	_meteor_effect = Node2D.new()
-	_meteor_effect.set_script(METEOR_EFFECT_SCRIPT)
-	add_child(_meteor_effect)
+	meteor_effect.ignite()
 	sprite.modulate = DRIFTING_TINT
 	linear_damp_mode = RigidBody2D.DAMP_MODE_REPLACE
 	linear_damp = 0.0
 	linear_velocity = velocity
 	angular_velocity = randf_range(-1.0, 1.0)
-
-	var impact_area = Area2D.new()
-	impact_area.collision_layer = 0
-	impact_area.collision_mask = IMPACT_MASK
-	impact_area.add_child($CollisionShape2D.duplicate())
-	impact_area.body_entered.connect(_on_impact)
-	add_child(impact_area)
+	impact_area.set_deferred("monitoring", true)
 
 func _physics_process(_delta):
 	if _drifting and global_position.distance_to(_drift_origin) > drift_range:
@@ -235,7 +227,6 @@ func _remove_resources():
 	has_resources = false
 	self.remove_from_group("resources-deposit")
 	remove_from_group(DRIFTING_GROUP)
-	if is_instance_valid(_meteor_effect):
-		_meteor_effect.extinguish()
-		_meteor_effect = null
+	if is_instance_valid(meteor_effect) and meteor_effect.is_burning():
+		meteor_effect.extinguish()
 		create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.4)

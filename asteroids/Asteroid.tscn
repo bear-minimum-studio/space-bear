@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://dhhcyl4sosjuq"]
+[gd_scene load_steps=15 format=3 uid="uid://dhhcyl4sosjuq"]
 
 [ext_resource type="Script" path="res://asteroids/Asteroid.gd" id="1_81esk"]
 [ext_resource type="Texture2D" uid="uid://ckx1poxyuopep" path="res://asteroids/asteroide1.png" id="2_yim38"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://71jscnqj7b5c" path="res://asteroids/asteroide_minerais1.png" id="3_il1vb"]
 [ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://components/health/HurtAnimation.tscn" id="4_v1u7x"]
 [ext_resource type="Texture2D" uid="uid://dfkaolsvensv5" path="res://asteroids/particle_minerai.png" id="6_3i4h0"]
+[ext_resource type="PackedScene" path="res://asteroids/MeteorEffect.tscn" id="7_meteor"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ncwxg"]
 radius = 33.0151
@@ -135,5 +136,17 @@ texture = ExtResource("6_3i4h0")
 one_shot = true
 explosiveness = 0.75
 
+[node name="ImpactArea" type="Area2D" parent="."]
+monitoring = false
+monitorable = false
+collision_layer = 0
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ImpactArea"]
+shape = SubResource("CircleShape2D_ncwxg")
+
+[node name="MeteorEffect" parent="." instance=ExtResource("7_meteor")]
+
 [connection signal="dead" from="HealthSystem" to="." method="_on_health_system_dead"]
 [connection signal="hp_changed" from="HealthSystem" to="." method="_on_health_system_hp_changed"]
+[connection signal="body_entered" from="ImpactArea" to="." method="_on_impact"]
