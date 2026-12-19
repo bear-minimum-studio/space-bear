@@ -37,7 +37,6 @@
 [ext_resource type="PackedScene" path="res://components/health/ShipHealthBar.tscn" id="28_3yh50"]
 [ext_resource type="PackedScene" path="res://components/visual/Halo.tscn" id="40_halo"]
 [ext_resource type="Script" path="res://components/visual/FlipbookSprite.gd" id="flipbook_script"]
-[ext_resource type="PackedScene" uid="uid://c7hullhitfdbk" path="res://components/health/HullHitFeedback.tscn" id="41_hullhit"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nobpd"]
 radius = 97.6997
@@ -157,9 +156,6 @@ max_health = 100
 should_free_on_death = false
 
 [node name="HurtAnimation" parent="." unique_id=449991712 instance=ExtResource("12_uwy2g")]
-
-[node name="HullHitFeedback" parent="." node_paths=PackedStringArray("health_system") instance=ExtResource("41_hullhit")]
-health_system = NodePath("../HealthSystem")
 
 [node name="SelectionZone" parent="." unique_id=2002817335 instance=ExtResource("13_n8rio")]
 
