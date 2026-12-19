@@ -9,7 +9,15 @@ extends Node2D
 @onready var title_card = $CanvasLayer/TitleCard
 @onready var fleet_progression = $CanvasLayer/HUD/TopRight/FleetProgression
 ## Hidden during the establishing shot, so that it looks like a movie
-@onready var gameplay_ui: Array[CanvasItem] = [$CanvasLayer/HUD, $CanvasLayer/UpgradeHint]
+@onready var gameplay_ui: Array[CanvasItem] = [
+	$CanvasLayer/HUD,
+	$CanvasLayer/UpgradeHint,
+	# The radar's arrows around the pilot
+	$CanvasLayer/ObjectiveIndicator,
+	$CanvasLayer/AttackedShipsIndicator,
+	$CanvasLayer/AsteroidWarningIndicator,
+	$CanvasLayer/EnemyWarningIndicator,
+]
 
 ## Establishing shot of the first sector, after the prologue
 const ESTABLISHING_CLOSE_ZOOM = 1.6
