@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://d1xfryswpwhff" path="res://npc/enemies/bad_guy_2_flammes.png" id="4_vbl3j"]
 
 [node name="VultureEnemy" instance=ExtResource("1_i1wmw")]
-kill_bonus = 30
+kill_bonus = 18
 proximity_ratio = 1.35
 speed = 350.0
 acceleration = 100.0
@@ -25,6 +25,7 @@ position = Vector2(17, -20)
 rotation = -1.5708
 turret_range = 350.0
 bullet_size = 1.0
+shots_per_second = 15.6
 
 [node name="AutoBulltetTurret2" parent="Turrets" index="1" instance=ExtResource("2_4vvl4")]
 position = Vector2(1, -21)
@@ -32,3 +33,4 @@ rotation = -1.5708
 turret_range = 350.0
 bullet_size = 1.0
 rotation_range = 0.392699
+shots_per_second = 15.6

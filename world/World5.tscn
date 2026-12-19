@@ -39,11 +39,14 @@ position = Vector2(-718, 1176)
 [node name="VultureEnemy" parent="Enemies" index="5" instance=ExtResource("3_06oy0")]
 position = Vector2(3142, -588)
 
-[node name="Enemy" parent="Enemies" index="6" instance=ExtResource("4_xgq5p")]
+[node name="VultureEnemy2" parent="Enemies" index="6" instance=ExtResource("3_06oy0")]
+position = Vector2(-1500, -900)
+
+[node name="Enemy" parent="Enemies" index="7" instance=ExtResource("4_xgq5p")]
 position = Vector2(3616, -705)
 
-[node name="Enemy2" parent="Enemies" index="7" instance=ExtResource("4_xgq5p")]
+[node name="Enemy2" parent="Enemies" index="8" instance=ExtResource("4_xgq5p")]
 position = Vector2(3611, -547)
 
-[node name="Enemy3" parent="Enemies" index="8" instance=ExtResource("4_xgq5p")]
+[node name="Enemy3" parent="Enemies" index="9" instance=ExtResource("4_xgq5p")]
 position = Vector2(3611, -359)

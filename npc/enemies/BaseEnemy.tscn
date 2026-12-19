@@ -11,7 +11,7 @@ radius = 20.0
 
 [node name="BaseEnemy" instance=ExtResource("1_nc15t")]
 proximity_ratio = 0.7
-kill_bonus = 10
+kill_bonus = 6
 speed = 70.0
 default_behavior_scene = ExtResource("3_q1klg")
 
@@ -27,10 +27,10 @@ texture = ExtResource("3_n8ieu")
 shape = SubResource("CircleShape2D_yoa61")
 
 [node name="HealthSystem" parent="." index="3"]
-max_health = 100
+max_health = 150
 
 [node name="AutoBulltetTurret" parent="Turrets" index="0" instance=ExtResource("4_fulqs")]
 position = Vector2(7, 0)
 turret_range = 300.0
 bullet_size = 1.0
-shots_per_second = 8.0
+shots_per_second = 10.4

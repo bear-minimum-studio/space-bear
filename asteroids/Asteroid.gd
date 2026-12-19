@@ -1,7 +1,7 @@
 extends RigidBody2D
 
 @export var has_resources = true
-@export_range(1, 100, 1) var kill_bonus = 10
+@export_range(1, 100, 1) var kill_bonus = 6
 
 @export_group("Drift")
 ## Damage dealt to a ship of the fleet (or the pilot) it crashes into, when drifting

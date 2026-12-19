@@ -8,7 +8,7 @@
 radius = 35.0
 
 [node name="Enemy" instance=ExtResource("1_vfgof")]
-kill_bonus = 25
+kill_bonus = 15
 proximity_ratio = 0.7
 explosion_scale = 2.0
 default_behavior_scene = ExtResource("3_2pc3l")
@@ -19,7 +19,9 @@ shape = SubResource("CircleShape2D_cyhtc")
 [node name="AutoBulltetTurret" parent="Turrets" index="0" instance=ExtResource("3_1eig1")]
 position = Vector2(2.08165e-12, 25)
 bullet_size = 1.0
+shots_per_second = 15.6
 
 [node name="AutoBulltetTurret2" parent="Turrets" index="1" instance=ExtResource("3_1eig1")]
 position = Vector2(2.08165e-12, -25)
 bullet_size = 1.0
+shots_per_second = 15.6
