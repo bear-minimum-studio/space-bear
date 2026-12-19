@@ -156,7 +156,13 @@ func go_to_game():
 	# Texts are shown by Game once the sector is loaded, the screen only covers here
 	await level_change.cover_with("", "", 0, "", Color.WHITE)
 	_warp_pending = true
-	get_tree().change_scene_to_file(GAME_SCENE)
+	# Game is added before the prologue leaves: its warp screen covers the screen right away.
+	# change_scene_to_file would leave a frame with no scene at all, an empty screen between the two.
+	var game = load(GAME_SCENE).instantiate()
+	var tree = get_tree()
+	tree.root.add_child(game)
+	tree.current_scene = game
+	queue_free()
 
 # --- Helpers ---
 

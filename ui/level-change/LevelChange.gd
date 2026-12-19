@@ -33,11 +33,14 @@ const NO_LOSS_COLOR = Color(0.55, 1.0, 0.7)
 
 var _civilians_left = 0
 
-func _process(delta):
+func _process(_delta):
 	if not visible:
 		return
-	worm.rotation += WORMHOLE_SPIN_SPEED * delta
-	hole.rotation -= WORMHOLE_SPIN_SPEED * 0.6 * delta
+	# From the clock, not from the screen's own time: a warp started in another scene
+	# goes on in this one without the wormhole jumping back to its start
+	var seconds = Time.get_ticks_msec() / 1000.0
+	worm.rotation = WORMHOLE_SPIN_SPEED * seconds
+	hole.rotation = -WORMHOLE_SPIN_SPEED * 0.6 * seconds
 
 ## Fades the warp screen in. Resolves once the screen is fully covered.
 func cover(cleared_sector: int, civilians_left: int, civilians_lost: int):
