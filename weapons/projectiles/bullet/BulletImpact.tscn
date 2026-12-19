@@ -1,14 +1,7 @@
-[gd_scene load_steps=8 format=3 uid="uid://68nodlnorjer"]
+[gd_scene load_steps=6 format=3 uid="uid://68nodlnorjer"]
 
 [ext_resource type="Texture2D" uid="uid://csvg5ac07btss" path="res://weapons/projectiles/bullet/bullet_shield_impact.png" id="1_rqx8q"]
 [ext_resource type="Script" path="res://weapons/projectiles/bullet/BulletImpact.gd" id="2_mbuh6"]
-
-[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_sparks"]
-blend_mode = 1
-
-[sub_resource type="Gradient" id="Gradient_sparks"]
-offsets = PackedFloat32Array(0, 0.4, 1)
-colors = PackedColorArray(1, 1, 1, 1, 1, 0.85, 0.45, 0.9, 1, 0.45, 0.2, 0)
 
 [sub_resource type="Animation" id="Animation_ktg2j"]
 resource_name = "Explode"
@@ -84,25 +77,5 @@ speed_scale = 3.0
 libraries = {
 "": SubResource("AnimationLibrary_g0ssn")
 }
-
-[node name="Sparks" type="CPUParticles2D" parent="."]
-material = SubResource("CanvasItemMaterial_sparks")
-emitting = false
-amount = 5
-lifetime = 0.2
-one_shot = true
-explosiveness = 1.0
-randomness = 0.5
-local_coords = true
-direction = Vector2(-1, 0)
-spread = 70.0
-gravity = Vector2(0, 0)
-initial_velocity_min = 220.0
-initial_velocity_max = 480.0
-damping_min = 400.0
-damping_max = 700.0
-scale_amount_min = 1.5
-scale_amount_max = 2.5
-color_ramp = SubResource("Gradient_sparks")
 
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]
