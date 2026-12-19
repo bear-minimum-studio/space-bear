@@ -31,28 +31,6 @@ message = "Hostile scout ahead! Take it down before it reaches the convoy."
 enemies = Array[PackedScene]([ExtResource("3_pwdcx")])
 distance = 1400.0
 
-[sub_resource type="Resource" id="SectorEvent_drift"]
-script = ExtResource("5_event")
-after_step = 0
-delay = 5.0
-message = "Meteor shower coming in from starboard! Break up those rocks before they hit the convoy, they're full of ore."
-direction = 3
-drifting_asteroids = 10
-asteroid_speed = 90.0
-asteroid_spread = 900.0
-asteroid_scale = 0.55
-
-[sub_resource type="Resource" id="SectorEvent_drift2"]
-script = ExtResource("5_event")
-after_step = 0
-delay = 24.0
-message = "Another shower, port side this time!"
-direction = 2
-drifting_asteroids = 12
-asteroid_speed = 90.0
-asteroid_spread = 1100.0
-asteroid_scale = 0.5
-
 [sub_resource type="Resource" id="SectorEvent_flank"]
 script = ExtResource("5_event")
 after_step = 0
@@ -144,7 +122,7 @@ intro_message = "Phew... We're out of that mess. All ships, report in.
 
 [Civilian] We're still in one piece, Commander. Barely."
 rift_appears_on_objectives = true
-events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_drift"), SubResource("SectorEvent_flank"), SubResource("SectorEvent_drift2"), SubResource("SectorEvent_ambush")])
+events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_flank"), SubResource("SectorEvent_ambush")])
 evacuation_wave = SubResource("SectorEvent_evacuation")
 evacuation_horde = Array[ExtResource("5_event")]([SubResource("SectorEvent_horde1"), SubResource("SectorEvent_horde2"), SubResource("SectorEvent_horde3"), SubResource("SectorEvent_horde4"), SubResource("SectorEvent_horde5"), SubResource("SectorEvent_horde6")])
 

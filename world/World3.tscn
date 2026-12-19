@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://cgkkbhp6eam8m"]
+[gd_scene load_steps=8 format=3 uid="uid://cgkkbhp6eam8m"]
 
 [ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_tdmob"]
 [ext_resource type="PackedScene" uid="uid://cgjq1jul4iip3" path="res://npc/enemies/Enemy.tscn" id="6_m2i0p"]
@@ -13,7 +13,28 @@ enemies = Array[PackedScene]([ExtResource("6_q52vq"), ExtResource("6_m2i0p"), Ex
 direction = 1
 distance = 1300.0
 
+[sub_resource type="Resource" id="SectorEvent_shower"]
+script = ExtResource("90_event")
+at_progress = 0.2
+message = "Meteor shower coming in from starboard! Break up those rocks before they hit the convoy, they're full of ore."
+direction = 3
+drifting_asteroids = 10
+asteroid_speed = 90.0
+asteroid_spread = 900.0
+asteroid_scale = 0.55
+
+[sub_resource type="Resource" id="SectorEvent_shower2"]
+script = ExtResource("90_event")
+at_progress = 0.55
+message = "Another shower, port side this time!"
+direction = 2
+drifting_asteroids = 12
+asteroid_speed = 90.0
+asteroid_spread = 1100.0
+asteroid_scale = 0.5
+
 [node name="World" instance=ExtResource("1_tdmob")]
+events = Array[ExtResource("90_event")]([SubResource("SectorEvent_shower"), SubResource("SectorEvent_shower2")])
 evacuation_wave = SubResource("SectorEvent_evacuation")
 mission = "Survive the enemies"
 
