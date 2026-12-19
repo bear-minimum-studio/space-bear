@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://npc/AbstractShip.gd" id="1_efvdm"]
 [ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://components/health/HealthSystem.tscn" id="2_butel"]
 [ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://components/health/HurtAnimation.tscn" id="3_e5uby"]
-[ext_resource type="Script" path="res://npc/UI.gd" id="4_7qtu0"]
 [ext_resource type="PackedScene" uid="uid://cy5srf1xm0us3" path="res://components/health/ProgressBar.tscn" id="4_t6fe4"]
 [ext_resource type="Script" path="res://components/health/ShipHealth.gd" id="6_pc2kh"]
 [ext_resource type="PackedScene" path="res://components/visual/Halo.tscn" id="7_halo"]
@@ -30,7 +29,7 @@ hurtable_body = NodePath("..")
 [node name="HurtAnimation" parent="." instance=ExtResource("3_e5uby")]
 
 [node name="UI" type="Node2D" parent="."]
-script = ExtResource("4_7qtu0")
+top_level = true
 
 [node name="HealthBar" parent="UI" node_paths=PackedStringArray("health_system") instance=ExtResource("4_t6fe4")]
 anchors_preset = 15
@@ -48,6 +47,10 @@ health_system = NodePath("../../HealthSystem")
 [node name="Halo" parent="." node_paths=PackedStringArray("fit_to") instance=ExtResource("7_halo")]
 modulate = Color(0.06, 0, 0.1, 0.6)
 fit_to = NodePath("../Ship")
+
+[node name="UIAnchor" type="RemoteTransform2D" parent="."]
+remote_path = NodePath("../UI")
+update_rotation = false
 
 [connection signal="dead" from="HealthSystem" to="." method="_on_health_system_dead"]
 [connection signal="hp_changed" from="HealthSystem" to="." method="_on_health_system_hp_changed"]

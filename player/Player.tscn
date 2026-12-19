@@ -50,13 +50,6 @@ stream_0/stream = ExtResource("7_7a63n")
 stream_1/stream = ExtResource("5_i5xdt")
 stream_2/stream = ExtResource("6_qqyb8")
 
-[sub_resource type="GDScript" id="GDScript_gcn6k"]
-script/source = "extends Node2D
-
-func _physics_process(_delta):
-	self.global_rotation = 0
-"
-
 [node name="Player" type="RigidBody2D" unique_id=1585870724 groups=["ally"]]
 z_index = 10
 collision_layer = 9
@@ -175,8 +168,12 @@ bullet_spread = 2.5
 bullet_damage = 3
 turret_allegiance = 1
 
+[node name="UIAnchor" type="RemoteTransform2D" parent="."]
+remote_path = NodePath("../PlayerHUD")
+update_rotation = false
+
 [node name="PlayerHUD" type="Node2D" parent="." unique_id=1151507997]
-script = SubResource("GDScript_gcn6k")
+top_level = true
 
 [node name="HealthBar" parent="PlayerHUD" unique_id=2134565816 node_paths=PackedStringArray("health_system") instance=ExtResource("28_3yh50")]
 anchors_preset = 15
