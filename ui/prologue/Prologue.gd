@@ -12,7 +12,7 @@ class_name Prologue
 ## typing the lines and waiting for the player to read them, skipping, random
 ## gunfire, and the fleet's travel through the scenery.
 
-const GAME_SCENE = "res://Game.tscn"
+const GAME_SCENE = "res://game/Game.tscn"
 const ANIMATION = &"prologue"
 
 ## Where the homeworld would be with the camera at the fleet's center

@@ -123,7 +123,7 @@ func _ready():
 	Events.pilot_must_jump.connect(func(): _pilot_must_jump = true)
 	Events.ship_upgraded.connect(func(_ship): _stats.upgrades += 1)
 
-	game = load("res://Game.tscn").instantiate()
+	game = load("res://game/Game.tscn").instantiate()
 	add_child(game)
 
 func _parse_args() -> Dictionary:

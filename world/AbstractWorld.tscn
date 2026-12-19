@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bvnsas5vp1sl7" path="res://environment/wormhole/Wormhole.tscn" id="3_13r8k"]
 [ext_resource type="PackedScene" uid="uid://cxp6qscivdlgl" path="res://npc/mother-ship/MotherShip.tscn" id="4_tjj8d"]
 [ext_resource type="PackedScene" uid="uid://di6a53gnk5t2n" path="res://player/Player.tscn" id="5_etj6f"]
-[ext_resource type="Script" path="res://Camera.gd" id="6_hbfo0"]
+[ext_resource type="Script" path="res://game/Camera.gd" id="6_hbfo0"]
 [ext_resource type="Script" path="res://helpers/Guide.gd" id="7_htrv5"]
 
 [sub_resource type="Environment" id="Environment_uyldo"]

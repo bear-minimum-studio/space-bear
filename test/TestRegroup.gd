@@ -20,7 +20,7 @@ func _ready():
 
 func _start():
 	FlockResources.reset()
-	game = load("res://Game.tscn").instantiate()
+	game = load("res://game/Game.tscn").instantiate()
 	add_child(game)
 	await Events.game_ready
 	var regroup: FleetRegroup = game.world.regroup

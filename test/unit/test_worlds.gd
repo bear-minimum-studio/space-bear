@@ -2,7 +2,7 @@ extends TestCase
 
 ## Every sector of the game, in order
 func _worlds() -> Array:
-	var game = load("res://Game.tscn").instantiate()
+	var game = load("res://game/Game.tscn").instantiate()
 	var worlds = game.worlds.duplicate()
 	game.free()
 	return worlds

@@ -10,7 +10,7 @@ const CRUISE_SPEED_META = "cruise_speed"
 ## Place in the fleet relative to the mothership, kept from one sector to the next
 const FORMATION_OFFSET_META = "formation_offset"
 
-var contour_material = preload("res://ContourMaterial.tres")
+var contour_material = preload("res://materials/ContourMaterial.tres")
 var civilian_malus_scene = preload("res://hud/CivilianMalus.tscn")
 
 var selected = false :

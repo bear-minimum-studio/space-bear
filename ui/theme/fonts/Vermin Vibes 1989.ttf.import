@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://4i1e5ed01pyy"
-path="res://.godot/imported/Vermin Vibes 1989.ttf-630b231e20989825c0257def4f9aaa3c.fontdata"
+path="res://.godot/imported/Vermin Vibes 1989.ttf-206a131d82e4f77b5fa4629bff445a3b.fontdata"
 
 [deps]
 
-source_file="res://ui/fonts/Vermin Vibes 1989.ttf"
-dest_files=["res://.godot/imported/Vermin Vibes 1989.ttf-630b231e20989825c0257def4f9aaa3c.fontdata"]
+source_file="res://ui/theme/fonts/Vermin Vibes 1989.ttf"
+dest_files=["res://.godot/imported/Vermin Vibes 1989.ttf-206a131d82e4f77b5fa4629bff445a3b.fontdata"]
 
 [params]
 

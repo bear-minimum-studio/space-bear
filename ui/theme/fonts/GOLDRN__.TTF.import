@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://dtah1tlpr2idq"
-path="res://.godot/imported/GOLDRN__.TTF-98bd54d3188a35e54458c39469d78a06.fontdata"
+path="res://.godot/imported/GOLDRN__.TTF-5fb8ea3b1c73024f85ea1a05f1a86b0f.fontdata"
 
 [deps]
 
-source_file="res://ui/fonts/GOLDRN__.TTF"
-dest_files=["res://.godot/imported/GOLDRN__.TTF-98bd54d3188a35e54458c39469d78a06.fontdata"]
+source_file="res://ui/theme/fonts/GOLDRN__.TTF"
+dest_files=["res://.godot/imported/GOLDRN__.TTF-5fb8ea3b1c73024f85ea1a05f1a86b0f.fontdata"]
 
 [params]
 

@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://bewsyshgup2l6"]
 
-[ext_resource type="FontFile" uid="uid://dtah1tlpr2idq" path="res://ui/fonts/GOLDRN__.TTF" id="1_kkjrk"]
+[ext_resource type="FontFile" uid="uid://dtah1tlpr2idq" path="res://ui/theme/fonts/GOLDRN__.TTF" id="1_kkjrk"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_km44v"]
 content_margin_left = 0.0

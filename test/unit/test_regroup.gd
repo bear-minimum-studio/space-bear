@@ -8,7 +8,7 @@ var regroup: FleetRegroup
 
 func before_each():
 	FlockResources.reset()
-	game = load("res://Game.tscn").instantiate()
+	game = load("res://game/Game.tscn").instantiate()
 	game.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(game)
 	await Events.game_ready

@@ -13,7 +13,7 @@ extends CanvasLayer
 ## Both sticks are floating: each one appears where its finger lands,
 ## on its own half of the screen.
 
-const GAME_SCENE = "res://Game.tscn"
+const GAME_SCENE = "res://game/Game.tscn"
 const PROLOGUE_SCENE = "res://ui/prologue/Prologue.tscn"
 
 enum Layout { NONE, CINEMATIC, GAME }

@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://bqwiaryw2lwtr"]
 
-[ext_resource type="Shader" path="res://Contour.gdshader" id="1_qgfb7"]
+[ext_resource type="Shader" path="res://materials/Contour.gdshader" id="1_qgfb7"]
 
 [resource]
 shader = ExtResource("1_qgfb7")

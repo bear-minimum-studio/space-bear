@@ -6,7 +6,7 @@ var game: Node2D
 
 func before_each():
 	FlockResources.reset()
-	game = load("res://Game.tscn").instantiate()
+	game = load("res://game/Game.tscn").instantiate()
 	# As the main scene: paused with the tree (the test runner itself never pauses)
 	game.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(game)

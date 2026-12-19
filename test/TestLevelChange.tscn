@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://test/TestLevelChange.gd" id="1_test"]
 [ext_resource type="PackedScene" uid="uid://cm0sum8oi2m1s" path="res://background/ParallaxBackground.tscn" id="2_bg"]
 [ext_resource type="PackedScene" uid="uid://c3j1rnw6mno83" path="res://ui/level-change/LevelChange.tscn" id="3_lc"]
-[ext_resource type="Theme" uid="uid://bewsyshgup2l6" path="res://default_theme.tres" id="4_theme"]
+[ext_resource type="Theme" uid="uid://bewsyshgup2l6" path="res://ui/theme/DefaultTheme.tres" id="4_theme"]
 
 [node name="TestLevelChange" type="Node"]
 script = ExtResource("1_test")
