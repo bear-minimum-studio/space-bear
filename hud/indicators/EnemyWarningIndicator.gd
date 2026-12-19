@@ -1,31 +1,19 @@
-extends "res://hud/indicators/AttackedShipsIndicator.gd"
+extends EdgeIndicator
 
 ## Warns about enemies outside of the screen: an arrow around the pilot toward them,
 ## with the silhouette of the closest one behind it, coming at the pilot. Enemies in the same direction share one warning,
 ## a small pile of silhouettes when there are more of them. The closer they get, the bigger and the faster it blinks.
 
-const WARNING_COLOR = Color(1.0, 0.2, 0.25)
 ## Brightens the sprite, which is dark once tiny
 const SILHOUETTE_COLOR = Color(1.8, 1.0, 1.1)
 ## Size of the silhouette, its longest side, in screen pixels
 const SILHOUETTE_SIZE = 8.0
-## Room taken behind the arrow by the silhouette
-const MARK_RADIUS = SILHOUETTE_SIZE / 2.0
 ## Beyond that distance from the screen, in world units, enemies are not worth a warning yet
 const WARNING_RANGE = 1800.0
 const MAX_PROXIMITY_SCALE = 1.6
 const WARNING_BLINK_SPEED = 6.0
 
 const ENEMY_GROUP = "enemy"
-
-func _ready():
-	mouse_filter = MOUSE_FILTER_IGNORE
-	set_anchors_preset(PRESET_FULL_RECT)
-	arrow_color = WARNING_COLOR
-
-func _process(delta):
-	_time += delta
-	queue_redraw()
 
 func _draw():
 	var screen = Rect2(Vector2.ZERO, size)
@@ -55,13 +43,13 @@ func _draw():
 
 	for bucket in groups:
 		var group = groups[bucket]
-		var direction = Vector2.RIGHT.rotated(bucket * TAU / DIRECTION_BUCKETS)
+		var direction = _bucket_direction(bucket)
 		var arrow_scale = lerpf(1.0, MAX_PROXIMITY_SCALE, group.closeness)
 		var blink_speed = WARNING_BLINK_SPEED * (1.0 + group.closeness)
 		var alpha = 0.7 + 0.3 * sin(_time * blink_speed)
 		var tip = _ring_tip(center, direction)
 		_draw_arrow(tip, direction, arrow_scale, alpha)
-		_draw_silhouette(group.enemy, tip - direction * (ARROW_LENGTH * arrow_scale + MARK_RADIUS + 2.0),
+		_draw_silhouette(group.enemy, _behind_arrow(tip, direction, arrow_scale, SILHOUETTE_SIZE, 2.0),
 			-direction, group.count, alpha)
 
 ## The enemy's own sprite, small and tinted, heading for the center of the screen
@@ -72,6 +60,3 @@ func _draw_silhouette(enemy: Node2D, silhouette_center: Vector2, heading: Vector
 	# The sprites face up: rotated a quarter turn, they face the heading
 	_draw_icon(sprite.texture, silhouette_center, SILHOUETTE_SIZE, alpha, count, heading.angle() + PI / 2,
 		SILHOUETTE_COLOR)
-
-func _distance_to_rect(point: Vector2, rect: Rect2) -> float:
-	return (point.clamp(rect.position, rect.end) - point).length()

@@ -1,11 +1,10 @@
-extends "res://hud/indicators/AttackedShipsIndicator.gd"
+extends EdgeIndicator
 
 ## Warns about drifting asteroids coming from outside of the screen:
 ## an arrow around the pilot, toward each of them, with a small asteroid behind it.
 ## The closer they get, the bigger and the faster it blinks.
 
-const WARNING_COLOR = Color(1.0, 0.7, 0.2)
-const ROCK_TEXTURE = preload("res://asteroids/asteroide1.png")
+@export var rock_texture: Texture2D = preload("res://asteroids/asteroide1.png")
 ## Size of the rock, in screen pixels
 const ROCK_SIZE = 9.0
 ## Beyond that distance from the screen, in world units, asteroids are not worth a warning yet
@@ -14,15 +13,6 @@ const MAX_PROXIMITY_SCALE = 1.7
 const WARNING_BLINK_SPEED = 6.0
 
 const ASTEROID_GROUP = "drifting-asteroids"
-
-func _ready():
-	mouse_filter = MOUSE_FILTER_IGNORE
-	set_anchors_preset(PRESET_FULL_RECT)
-	arrow_color = WARNING_COLOR
-
-func _process(delta):
-	_time += delta
-	queue_redraw()
 
 func _draw():
 	var screen = Rect2(Vector2.ZERO, size)
@@ -47,13 +37,10 @@ func _draw():
 
 	for bucket in groups:
 		var closeness = groups[bucket]
-		var direction = Vector2.RIGHT.rotated(bucket * TAU / DIRECTION_BUCKETS)
+		var direction = _bucket_direction(bucket)
 		var arrow_scale = lerpf(1.0, MAX_PROXIMITY_SCALE, closeness)
 		var blink_speed = WARNING_BLINK_SPEED * (1.0 + closeness)
 		var alpha = 0.7 + 0.3 * sin(_time * blink_speed)
 		var tip = _ring_tip(center, direction)
 		_draw_arrow(tip, direction, arrow_scale, alpha)
-		_draw_icon(ROCK_TEXTURE, tip - direction * (ARROW_LENGTH * arrow_scale + ROCK_SIZE / 2.0 + 1.0), ROCK_SIZE, alpha)
-
-func _distance_to_rect(point: Vector2, rect: Rect2) -> float:
-	return (point.clamp(rect.position, rect.end) - point).length()
+		_draw_icon(rock_texture, _behind_arrow(tip, direction, arrow_scale, ROCK_SIZE), ROCK_SIZE, alpha)

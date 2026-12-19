@@ -127,6 +127,7 @@ texture_filter = 2
 mouse_filter = 2
 script = ExtResource("28_objectiveindicator")
 ring_radius = 52.0
+arrow_color = Color(0.55, 1, 0.85, 1)
 
 [node name="AttackedShipsIndicator" type="Control" parent="CanvasLayer"]
 layout_mode = 3
@@ -151,6 +152,7 @@ texture_filter = 2
 mouse_filter = 2
 script = ExtResource("25_asteroidwarning")
 ring_radius = 76.0
+arrow_color = Color(1, 0.7, 0.2, 1)
 
 [node name="EnemyWarningIndicator" type="Control" parent="CanvasLayer"]
 layout_mode = 3
@@ -163,6 +165,7 @@ texture_filter = 2
 mouse_filter = 2
 script = ExtResource("26_enemywarning")
 ring_radius = 76.0
+arrow_color = Color(1, 0.2, 0.25, 1)
 
 [node name="UpgradeHint" parent="CanvasLayer" instance=ExtResource("22_upgradehint")]
 
