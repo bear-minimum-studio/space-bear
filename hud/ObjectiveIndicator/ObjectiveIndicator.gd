@@ -1,9 +1,8 @@
 extends "res://hud/AttackedShipsIndicator/AttackedShipsIndicator.gd"
 
-## Points at what the pilot is looking for outside of the screen: an arrow on the screen edge
+## Points at what the pilot is looking for outside of the screen: an arrow around the pilot
 ## toward the stranded ships waiting to be brought back, with a friendly ship behind it. Ships close
-## to each other share one arrow, with their number next to it.
-## and toward the rift once it is open, with a small ring behind it. Calmer than the warnings:
+## to each other share one arrow, with their number next to it. And toward the rift once it is open, with a small ring behind it. Calmer than the warnings:
 ## friendly colors, a slow pulse.
 
 const STRANDED_COLOR = Color(0.55, 1.0, 0.85)
@@ -17,7 +16,7 @@ const FRIEND_ICON = [
 const ICON_SIZE = 10.0
 ## Stranded ships closer than that to each other, in world units, are one group, with one arrow
 const CLUSTER_RADIUS = 500.0
-## Groups whose arrows would be closer than that on the screen edge, in radians, share one
+## Groups whose arrows would be closer than that around the pilot, in radians, share one
 const MERGE_ANGLE = deg_to_rad(18.0)
 const COUNT_FONT_SIZE = 10
 const COUNT_BADGE_RADIUS = 5.0
@@ -35,12 +34,11 @@ func _process(delta):
 
 func _draw():
 	var screen = Rect2(Vector2.ZERO, size)
-	var inner_screen = screen.grow(-EDGE_MARGIN)
-	var center = screen.get_center()
+	var center = _ring_center()
 	var canvas_transform = get_viewport().get_canvas_transform()
 	var alpha = 0.875 + 0.125 * sin(_time * PULSE_SPEED)
 
-	_draw_rift(screen, inner_screen, center, canvas_transform, alpha)
+	_draw_rift(screen, center, canvas_transform, alpha)
 
 	var off_screen: Array[Vector2] = []
 	for ship in get_tree().get_nodes_in_group(FleetRegroup.STRANDED_GROUP):
@@ -54,13 +52,13 @@ func _draw():
 		var direction: Vector2 = group.direction
 		var arrow_scale = minf(1.0 + SCALE_PER_EXTRA_SHIP * (group.count - 1), MAX_GROUP_SCALE)
 		var mark_radius = ICON_SIZE / 2.0
-		var tip = _move_out_of_hud_panels(_project_on_rect_edge(center, direction, inner_screen), inner_screen,
-			(ARROW_LENGTH + mark_radius * 2.0 + 2.0) * arrow_scale + (COUNT_BADGE_RADIUS * 2.0 + 1.0 if group.count > 1 else 0.0))
+		var tip = _ring_tip(center, direction)
 		_draw_arrow(tip, direction, arrow_scale, alpha)
 		var icon_center = tip - direction * (ARROW_LENGTH + mark_radius + 2.0) * arrow_scale
 		_draw_friend_icon(icon_center, arrow_scale, alpha)
 		if group.count > 1:
-			var badge_center = icon_center - direction * (mark_radius * arrow_scale + COUNT_BADGE_RADIUS + 1.0)
+			# Beside the icon, along the ring: inward, it would cover the pilot
+			var badge_center = icon_center + direction.orthogonal() * (mark_radius * arrow_scale + COUNT_BADGE_RADIUS + 1.0)
 			_draw_count(group.count, badge_center, alpha)
 
 ## Groups of ships close to each other, chained: [{position (their center), count}]
@@ -108,7 +106,7 @@ func _merge_by_direction(groups: Array, canvas_transform: Transform2D, center: V
 				break
 	return arrows
 
-func _draw_rift(screen: Rect2, inner_screen: Rect2, center: Vector2, canvas_transform: Transform2D, alpha: float):
+func _draw_rift(screen: Rect2, center: Vector2, canvas_transform: Transform2D, alpha: float):
 	var world = WorldReference.current_world
 	if world == null or not is_instance_valid(world) or not world.is_inside_tree():
 		return
@@ -120,8 +118,7 @@ func _draw_rift(screen: Rect2, inner_screen: Rect2, center: Vector2, canvas_tran
 		return
 	arrow_color = RIFT_COLOR
 	var direction = (on_screen - center).normalized()
-	var tip = _move_out_of_hud_panels(_project_on_rect_edge(center, direction, inner_screen), inner_screen,
-		(ARROW_LENGTH + RING_RADIUS * 2.0 + 3.0) * RIFT_SCALE)
+	var tip = _ring_tip(center, direction)
 	_draw_arrow(tip, direction, RIFT_SCALE, alpha)
 	var ring_center = tip - direction * (ARROW_LENGTH + RING_RADIUS + 2.0) * RIFT_SCALE
 	var ring_radius = RING_RADIUS * RIFT_SCALE

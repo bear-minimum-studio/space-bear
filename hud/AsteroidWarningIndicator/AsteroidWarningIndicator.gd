@@ -1,7 +1,7 @@
 extends "res://hud/AttackedShipsIndicator/AttackedShipsIndicator.gd"
 
 ## Warns about drifting asteroids coming from outside of the screen:
-## an arrow on the screen edge, toward each of them, with a small rock behind it.
+## an arrow around the pilot, toward each of them, with a small rock behind it.
 ## The closer they get, the bigger and the faster it blinks.
 
 const WARNING_COLOR = Color(1.0, 0.7, 0.2)
@@ -25,8 +25,7 @@ func _process(delta):
 
 func _draw():
 	var screen = Rect2(Vector2.ZERO, size)
-	var inner_screen = screen.grow(-EDGE_MARGIN)
-	var center = screen.get_center()
+	var center = _ring_center()
 	var canvas_transform = get_viewport().get_canvas_transform()
 	var screen_in_world = canvas_transform.affine_inverse() * screen
 
@@ -51,8 +50,7 @@ func _draw():
 		var arrow_scale = lerpf(1.0, MAX_PROXIMITY_SCALE, closeness)
 		var blink_speed = WARNING_BLINK_SPEED * (1.0 + closeness)
 		var alpha = 0.7 + 0.3 * sin(_time * blink_speed)
-		var tip = _move_out_of_hud_panels(_project_on_rect_edge(center, direction, inner_screen), inner_screen,
-			(ARROW_LENGTH + ROCK_RADIUS * 2.0 + 2.0) * arrow_scale)
+		var tip = _ring_tip(center, direction)
 		_draw_arrow(tip, direction, arrow_scale, alpha)
 		_draw_rock(tip - direction * (ARROW_LENGTH + ROCK_RADIUS + 2.0) * arrow_scale, arrow_scale, alpha)
 

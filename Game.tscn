@@ -116,7 +116,7 @@ size_flags_vertical = 0
 [node name="FleetProgression" parent="CanvasLayer/HUD/TopRight" instance=ExtResource("12_v6rqd")]
 layout_mode = 2
 
-[node name="ObjectiveIndicator" type="Control" parent="CanvasLayer" node_paths=PackedStringArray("hud_panels")]
+[node name="ObjectiveIndicator" type="Control" parent="CanvasLayer"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -125,9 +125,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("28_objectiveindicator")
-hud_panels = [NodePath("../HUD/TopLeft"), NodePath("../HUD/BottomLeft"), NodePath("../HUD/TopRight"), NodePath("../HUD/TopMiddle/SectorInfo/Mission")]
+ring_radius = 52.0
 
-[node name="AttackedShipsIndicator" type="Control" parent="CanvasLayer" node_paths=PackedStringArray("hud_panels")]
+[node name="AttackedShipsIndicator" type="Control" parent="CanvasLayer"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -136,9 +136,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("23_attacked")
-hud_panels = [NodePath("../HUD/TopLeft"), NodePath("../HUD/BottomLeft"), NodePath("../HUD/TopRight"), NodePath("../HUD/TopMiddle/SectorInfo/Mission")]
+ring_radius = 52.0
 
-[node name="AsteroidWarningIndicator" type="Control" parent="CanvasLayer" node_paths=PackedStringArray("hud_panels")]
+[node name="AsteroidWarningIndicator" type="Control" parent="CanvasLayer"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -147,9 +147,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("25_asteroidwarning")
-hud_panels = [NodePath("../HUD/TopLeft"), NodePath("../HUD/BottomLeft"), NodePath("../HUD/TopRight"), NodePath("../HUD/TopMiddle/SectorInfo/Mission")]
+ring_radius = 76.0
 
-[node name="EnemyWarningIndicator" type="Control" parent="CanvasLayer" node_paths=PackedStringArray("hud_panels")]
+[node name="EnemyWarningIndicator" type="Control" parent="CanvasLayer"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -158,7 +158,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("26_enemywarning")
-hud_panels = [NodePath("../HUD/TopLeft"), NodePath("../HUD/BottomLeft"), NodePath("../HUD/TopRight"), NodePath("../HUD/TopMiddle/SectorInfo/Mission")]
+ring_radius = 76.0
 
 [node name="UpgradeHint" parent="CanvasLayer" instance=ExtResource("22_upgradehint")]
 
