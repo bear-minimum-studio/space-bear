@@ -11,6 +11,8 @@ class_name AbstractShip
 @export_range(0.0,200.0,1.0,"or_greater") var position_tolerance: float = 5.0
 @export var default_behavior_scene: PackedScene
 @export var debug_enabled : bool = false
+## How much the ship swells for an instant when hit
+@export_range(0.0, 0.3, 0.01) var hit_punch = 0.06
 
 @onready var ship = $Ship
 @onready var flammes = $Flammes
@@ -90,6 +92,7 @@ func _on_health_system_hp_changed(_health, _max_health, difference):
 		hurt_animation.animate_heal($Ship)
 	else:
 		hurt_animation.animate_hurt($Ship)
+		hurt_animation.punch($Ship, hit_punch)
 		Events.ship_hurt.emit(self)
 
 func _draw():
