@@ -26,8 +26,8 @@ bg_color = Color(1, 0.341176, 0.776471, 1)
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
 
 [node name="HealthHUD" type="HBoxContainer"]
-custom_minimum_size = Vector2(115, 12)
-offset_right = 115.0
+custom_minimum_size = Vector2(100, 12)
+offset_right = 100.0
 offset_bottom = 12.0
 theme_override_constants/separation = 3
 script = ExtResource("3_pqavy")

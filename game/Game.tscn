@@ -100,24 +100,21 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
 
+[node name="Health" type="VBoxContainer" parent="CanvasLayer/HUD/BottomLeft/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="MothershipHealth" parent="CanvasLayer/HUD/BottomLeft/VBox/Health" instance=ExtResource("2_7pate")]
+layout_mode = 2
+player_or_mothership = 1
+
+[node name="PlayerHealth" parent="CanvasLayer/HUD/BottomLeft/VBox/Health" instance=ExtResource("2_7pate")]
+layout_mode = 2
+
 [node name="TopMiddle" type="VBoxContainer" parent="CanvasLayer/HUD"]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
-
-[node name="Health" type="VBoxContainer" parent="CanvasLayer/HUD/TopMiddle"]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 2
-
-[node name="MothershipHealth" parent="CanvasLayer/HUD/TopMiddle/Health" instance=ExtResource("2_7pate")]
-layout_mode = 2
-player_or_mothership = 1
-
-[node name="PlayerHealth" parent="CanvasLayer/HUD/TopMiddle/Health" instance=ExtResource("2_7pate")]
-custom_minimum_size = Vector2(70, 12)
-layout_mode = 2
-size_flags_horizontal = 0
 
 [node name="SectorInfo" parent="CanvasLayer/HUD/TopMiddle" instance=ExtResource("6_ixfnp")]
 layout_mode = 2
