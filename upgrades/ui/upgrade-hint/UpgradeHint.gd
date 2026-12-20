@@ -1,34 +1,32 @@
 extends Label
 
-## Shows how to open the upgrade wheel while a ship is selected, with its outline on,
+## Under its ship, shows how to open the upgrade wheel while the ship is selected, with its outline on,
 ## until the player has opened it once. Even without the ore: the wheel shows the prices.
-## It stays at a fixed spot on screen: following the selected ship jitters,
-## since the selection keeps jumping between nearby ships.
+## Every upgradable ship has its own: when the selection jumps between nearby ships,
+## one hint fades out while the other fades in, instead of a single one sliding around.
 
 const MOUSE_TEXT = "Hold right-click to upgrade"
 const CONTROLLER_TEXT = "Hold RB to upgrade"
 const TOUCH_TEXT = "Tap the upgrade button"
 const FADE_DURATION = 0.2
+## Gap between the ship's health bar and the hint, in world units
+const GAP_BELOW = 4.0
+
+@export var ship: AbstractCivilianShip
+## The hint sits right under it
+@export var below: Control
 
 ## Static so the hint doesn't come back after a restart in the same session
 static var _player_knows_how_to_upgrade = false
 
-var _selected_ship: Node2D
 var _fade_tween: Tween
 var _shown = false
 
 func _ready():
-	# Its own fade is on self_modulate: the game fades modulate in and out with the HUD
 	self_modulate.a = 0.0
-	Events.selected_ship_changed.connect(_on_selected_ship_changed)
+	if below:
+		position.y = below.position.y + below.size.y + GAP_BELOW
 	Events.opening_ship_upgrades.connect(_on_opening_ship_upgrades)
-
-func _on_selected_ship_changed(ship):
-	_selected_ship = ship if ship != null and ship.get("is_ship_upgradable") == true else null
-
-## The selected ship shows its outline: only upgradable ships get selected
-func _ship_outlined() -> bool:
-	return is_instance_valid(_selected_ship) and _selected_ship.get("selected") == true
 
 func _on_opening_ship_upgrades(_ship):
 	_player_knows_how_to_upgrade = true
@@ -36,9 +34,11 @@ func _on_opening_ship_upgrades(_ship):
 
 func _process(_delta):
 	if _player_knows_how_to_upgrade:
+		if not _shown:
+			set_process(false)
 		return
 
-	if _ship_outlined():
+	if ship.selected and ship.can_be_upgraded():
 		text = _hint_text()
 		_fade(true)
 	else:

@@ -14,7 +14,6 @@ extends Node2D
 ## Hidden during the establishing shot, so that it looks like a movie
 @onready var gameplay_ui: Array[CanvasItem] = [
 	$CanvasLayer/HUD,
-	$CanvasLayer/UpgradeHint,
 	# The radar's arrows around the pilot
 	$CanvasLayer/ObjectiveIndicator,
 	$CanvasLayer/AttackedShipsIndicator,
