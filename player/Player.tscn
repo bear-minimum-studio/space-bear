@@ -34,7 +34,6 @@
 [ext_resource type="Texture2D" uid="uid://cqwcpkfb7l2ei" path="res://player/damage/vaisseau_joueur_degats2-2.png" id="19_d5nhr"]
 [ext_resource type="Texture2D" uid="uid://bvyupe6vlwjo1" path="res://player/damage/vaisseau_joueur_degats2-3.png" id="20_bj8o4"]
 [ext_resource type="PackedScene" uid="uid://djo7oaxj6obr3" path="res://components/shield/Shield.tscn" id="26_ou017"]
-[ext_resource type="PackedScene" path="res://components/health/ShipHealthRing.tscn" id="28_3yh50"]
 [ext_resource type="PackedScene" path="res://components/visual/Halo.tscn" id="40_halo"]
 [ext_resource type="Script" path="res://components/visual/FlipbookSprite.gd" id="flipbook_script"]
 
@@ -166,17 +165,6 @@ position = Vector2(33, 0)
 bullet_spread = 2.5
 bullet_damage = 3
 turret_allegiance = 1
-
-[node name="UIAnchor" type="RemoteTransform2D" parent="."]
-remote_path = NodePath("../PlayerHUD")
-update_rotation = false
-
-[node name="PlayerHUD" type="Node2D" parent="." unique_id=1151507997]
-top_level = true
-
-[node name="HealthRing" parent="PlayerHUD" node_paths=PackedStringArray("health_system", "shield") instance=ExtResource("28_3yh50")]
-health_system = NodePath("../../HealthSystem")
-shield = NodePath("../../Shield")
 
 [node name="Shield" parent="." unique_id=402556927 instance=ExtResource("26_ou017")]
 max_health = 40

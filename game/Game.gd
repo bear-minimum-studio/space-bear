@@ -166,7 +166,6 @@ func _prepare_arrival():
 	player.get_node("CollisionShape2D").set_deferred("disabled", true)
 	var heading = (world.wormhole.global_position - player.global_position).normalized()
 	player.rotation = heading.angle()
-	player.get_node("PlayerHUD").visible = false
 	player.get_node("Shield").modulate.a = 0.0
 
 	_arrival_destination = player.global_position
@@ -201,7 +200,6 @@ func _play_arrival():
 	# The pilot keeps a bit of momentum
 	player.freeze = false
 	player.linear_velocity = Vector2.from_angle(player.rotation) * ARRIVAL_EXIT_SPEED
-	player.get_node("PlayerHUD").visible = true
 	create_tween().tween_property(player.get_node("Shield"), "modulate:a", 1.0, 0.4)
 	# Brakes while the controls are off
 	await get_tree().create_timer(ARRIVAL_STABILIZE_DURATION, false).timeout

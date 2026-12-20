@@ -26,7 +26,8 @@ bg_color = Color(1, 0.341176, 0.776471, 1)
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
 
 [node name="HealthHUD" type="HBoxContainer"]
-offset_right = 110.0
+custom_minimum_size = Vector2(115, 12)
+offset_right = 115.0
 offset_bottom = 12.0
 theme_override_constants/separation = 3
 script = ExtResource("3_pqavy")
@@ -41,7 +42,6 @@ stretch_mode = 5
 [node name="HurtAnimation" parent="ShipIcon" instance=ExtResource("3_rp61y")]
 
 [node name="Bars" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
