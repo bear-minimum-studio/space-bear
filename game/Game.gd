@@ -169,8 +169,9 @@ func _prepare_arrival():
 	player.rotation = heading.angle()
 	player.get_node("Shield").modulate.a = 0.0
 
-	_arrival_destination = player.global_position
-	var origin = HyperspaceArrival.start_point(_arrival_destination, heading, get_tree().get_nodes_in_group("flock"))
+	var fleet = get_tree().get_nodes_in_group("flock")
+	_arrival_destination = HyperspaceArrival.beside(player.global_position, heading, fleet)
+	var origin = HyperspaceArrival.start_point(_arrival_destination, heading, fleet)
 	HyperspaceArrival.prepare(player, player.sprites, origin)
 
 	# The camera sticks to the pilot during the flight, zoomed out

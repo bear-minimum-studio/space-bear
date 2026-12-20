@@ -1,6 +1,6 @@
 class_name HyperspaceArrival
 
-## The pilot drops out of light speed behind the fleet and streaks along it,
+## The pilot drops out of light speed behind the fleet and streaks along its side,
 ## slowing down until it reaches its spot: on the way, the camera sweeps over
 ## the whole fleet. The ship is a stretched, glowing streak at full speed,
 ## and takes its shape back as it brakes.
@@ -20,6 +20,26 @@ const SHAPE_BACK_FROM = 0.5
 ## The light trail left behind the ship: its look and its fading out live in its scene
 const TRAIL_SCENE = preload("res://environment/hyperspace/HyperspaceTrail.tscn")
 const TRAIL_LENGTH = 900.0
+
+## The ship's spot is moved aside, to this distance from the fleet's ships, across its heading:
+## it flies along the fleet instead of through it, and doesn't land in the middle of the ships
+const SIDE_MARGIN = 150.0
+
+## `destination` moved across `heading`, on the side of `ships` where the move is shortest,
+## until it is SIDE_MARGIN away from all of them
+static func beside(destination: Vector2, heading: Vector2, ships: Array) -> Vector2:
+	var across = heading.orthogonal()
+	var best = destination
+	var best_shift = INF
+	for side in [1.0, -1.0]:
+		var reach = 0.0
+		for ship in ships:
+			reach = maxf(reach, (ship.global_position - destination).dot(across) * side)
+		var shift = reach + SIDE_MARGIN
+		if shift < best_shift:
+			best_shift = shift
+			best = destination + across * side * shift
+	return best
 
 ## Where the flight starts so that it goes over every one of `ships` on its way
 ## to `destination`, heading along `heading`
