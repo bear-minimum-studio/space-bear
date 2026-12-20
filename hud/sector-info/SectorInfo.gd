@@ -10,7 +10,6 @@ const STEP_DELAY = 1.5
 
 const OBJECTIVE_ROW_SCENE = preload("res://hud/sector-info/ObjectiveRow.tscn")
 
-@onready var sector_number_label = $SectorNumber
 @onready var mission_panel = $Mission
 @onready var objectives_list = $Mission/Objectives
 
@@ -38,9 +37,6 @@ func _ready():
 	# The last asteroid or enemy gone: no more ore to get
 	Events.asteroid_mined.connect(_check_upgrade_objectives.call_deferred)
 	Events.dead_ship.connect(func(_ship): _check_upgrade_objectives.call_deferred())
-
-func set_sector_number(sector_number: int):
-	sector_number_label.text = "Sector %s" % sector_number
 
 ## Show the world's objectives at the start of the sector, then fade them out
 ## so they don't cover the play area, unless the world keeps them visible.

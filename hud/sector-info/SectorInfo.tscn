@@ -6,14 +6,6 @@
 [node name="SectorInfo" type="VBoxContainer"]
 script = ExtResource("1_can0q")
 
-[node name="SectorNumber" type="Label" parent="."]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 0
-text = "Sector 1"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="Mission" type="PanelContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 4

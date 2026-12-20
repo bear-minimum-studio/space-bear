@@ -8,6 +8,8 @@ extends Node2D
 @onready var level_change = $CanvasLayer/LevelChange
 @onready var sector_info = $CanvasLayer/HUD/TopMiddle/SectorInfo
 @onready var title_card = $CanvasLayer/TitleCard
+@onready var sector_title = $CanvasLayer/SectorTitle
+@onready var sector_label = $CanvasLayer/HUD/TopLeft/VBox/SectorLabel
 @onready var fleet_progression = $CanvasLayer/HUD/TopRight/FleetProgression
 ## Hidden during the establishing shot, so that it looks like a movie
 @onready var gameplay_ui: Array[CanvasItem] = [
@@ -80,7 +82,7 @@ func _ready():
 	Events.convoy_reached_wormhole.connect(_on_convoy_reached_wormhole)
 	Events.ship_rescued.connect(func(_ship): _update_text(_count_civilians()))
 
-	sector_info.set_sector_number(current_world + 1)
+	sector_label.text = "Sector %d" % (current_world + 1)
 	# Progress toward the wormhole only matters when there is one to reach
 	fleet_progression.visible = not world.rift_appears_on_objectives
 	if Prologue.consume_pending_warp():
@@ -184,11 +186,15 @@ func _reveal_arrival(with_summary := true):
 	level_change.reveal(with_summary)
 	await level_change.jumped
 	get_tree().paused = false
-	await _play_arrival()
+	# Without a summary, it is the arrival from the prologue: the game's title has the screen
+	await _play_arrival(with_summary)
 
 ## The pilot streaks along the fleet and brakes at its spot.
 ## The player gets control back once there.
-func _play_arrival():
+## The sector's number is announced big meanwhile, unless announce_sector is false.
+func _play_arrival(announce_sector := true):
+	if announce_sector:
+		sector_title.announce(current_world + 1)
 	var player: Player = world.player
 	var camera: Camera2D = world.camera
 	create_tween().tween_property(camera, "zoom", _arrival_zoom, HyperspaceArrival.DURATION) \
@@ -276,7 +282,7 @@ func _level_change():
 	self.add_child(new_world)
 	world = new_world
 	_prepare_arrival()
-	sector_info.set_sector_number(current_world + 1)
+	sector_label.text = "Sector %d" % (current_world + 1)
 	# Progress toward the wormhole only matters when there is one to reach
 	fleet_progression.visible = not world.rift_appears_on_objectives
 
