@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3 uid="uid://483wj65cn18a"]
 
 [ext_resource type="PackedScene" uid="uid://cxxrm5lvp7lfs" path="res://npc/enemies/AbstractEnemy.tscn" id="1_i1wmw"]
-[ext_resource type="PackedScene" uid="uid://cd5agnegfannm" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.tscn" id="2_4vvl4"]
+[ext_resource type="PackedScene" path="res://npc/enemies/EnemyBulletTurret.tscn" id="2_4vvl4"]
 [ext_resource type="Texture2D" uid="uid://dcah24tcljjxh" path="res://npc/enemies/bad_guy_2.png" id="3_6l832"]
 [ext_resource type="PackedScene" path="res://npc/ship-behaviors/VultureShipBehavior.tscn" id="3_behgr"]
 [ext_resource type="Texture2D" uid="uid://d1xfryswpwhff" path="res://npc/enemies/bad_guy_2_flammes.png" id="4_vbl3j"]

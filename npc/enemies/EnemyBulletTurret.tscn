@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" uid="uid://cd5agnegfannm" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.tscn" id="1_turret"]
+[ext_resource type="Material" path="res://materials/EnemyRimMaterial.tres" id="2_rim"]
+
+[node name="EnemyBulletTurret" instance=ExtResource("1_turret")]
+
+[node name="Icon" parent="." index="1"]
+material = ExtResource("2_rim")
