@@ -42,6 +42,7 @@
 
 [ext_resource type="Texture2D" uid="uid://876ifecl54ww" path="res://npc/civilians/vaisseau_defense.png" id="defender_0"]
 [ext_resource type="Texture2D" uid="uid://dg1k0isxxsv4q" path="res://npc/civilians/vaisseau_defense_flammes.png" id="defender_flames_0"]
+[ext_resource type="Material" path="res://materials/PlayerMaterial.tres" id="player_livery"]
 [sub_resource type="Gradient" id="GlowGradient"]
 offsets = PackedFloat32Array(0, 0.68, 1)
 colors = PackedColorArray(1, 0.45, 0.3, 0.8, 1, 0.4, 0.3, 0.5, 1, 0.3, 0.45, 0)
@@ -1050,6 +1051,7 @@ visible = false
 z_index = -1
 scale = Vector2(0.4, 0.4)
 texture = ExtResource("t27")
+livery = ExtResource("player_livery")
 flames = Array[Texture2D]([ExtResource("t28"), ExtResource("t29"), ExtResource("t30")])
 ship_scale = 1.5
 

@@ -32,6 +32,12 @@ const HIT_FLASH_DURATION = 0.2
 		is_enemy = value
 		_apply()
 
+## The colors of its hull, when it has its own. The enemies have theirs already.
+@export var livery: Material:
+	set(value):
+		livery = value
+		_apply()
+
 @onready var hull: Node2D = $Hull
 @onready var body: Sprite2D = $Hull/Body
 @onready var halo = $Hull/Halo
@@ -65,7 +71,7 @@ func _apply():
 		return
 	body.texture = texture
 	body.scale = Vector2.ONE * ship_scale
-	body.material = ENEMY_RIM_MATERIAL if is_enemy else null
+	body.material = ENEMY_RIM_MATERIAL if is_enemy else livery
 	halo.visible = is_enemy
 	# Set again so that its size follows the new texture and scale
 	halo.fit_to = body
