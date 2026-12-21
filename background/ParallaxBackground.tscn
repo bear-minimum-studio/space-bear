@@ -29,6 +29,7 @@ motion_scale = Vector2(0.1, 0.1)
 motion_mirroring = Vector2(4096, 4096)
 
 [node name="NebulaBigger" type="Sprite2D" parent="FurthestNebula"]
+modulate = Color(0.62, 0.55, 0.85, 0.5)
 position = Vector2(249, 226)
 texture = ExtResource("2_66le6")
 
@@ -38,6 +39,7 @@ motion_scale = Vector2(0.1, 0.1)
 motion_mirroring = Vector2(2048, 2048)
 
 [node name="Nebula2" type="Sprite2D" parent="Nebula2"]
+modulate = Color(0.62, 0.55, 0.85, 0.5)
 position = Vector2(406, 1136)
 texture = ExtResource("3_u43jn")
 
@@ -47,6 +49,7 @@ motion_scale = Vector2(0.1, 0.1)
 motion_mirroring = Vector2(2048, 2048)
 
 [node name="Nebula1" type="Sprite2D" parent="Nebula1"]
+modulate = Color(0.62, 0.55, 0.85, 0.5)
 position = Vector2(1090, 13)
 texture = ExtResource("4_3vp0m")
 
@@ -77,6 +80,7 @@ position = Vector2(1070, 566)
 motion_scale = Vector2(0.1, 0.1)
 
 [node name="Sprite2D" type="Sprite2D" parent="Planet"]
+modulate = Color(0.42, 0.42, 0.6, 1)
 texture_repeat = 2
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("7_vm44g")
@@ -88,6 +92,7 @@ position = Vector2(1070, 566)
 motion_scale = Vector2(0.15, 0.15)
 
 [node name="Sprite2D" type="Sprite2D" parent="Planet2"]
+modulate = Color(0.42, 0.42, 0.6, 1)
 texture_repeat = 2
 position = Vector2(257, -547)
 scale = Vector2(0.5, 0.5)
