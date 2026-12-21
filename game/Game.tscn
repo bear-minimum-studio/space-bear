@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3 uid="uid://by2at5u64ytxh"]
+[gd_scene load_steps=33 format=3 uid="uid://by2at5u64ytxh"]
 
 [ext_resource type="Script" path="res://game/Game.gd" id="1_6gu75"]
 [ext_resource type="PackedScene" uid="uid://bregroupsect1" path="res://world/WorldRegroup.tscn" id="0_regroup"]
@@ -31,6 +31,7 @@
 [ext_resource type="PackedScene" path="res://hud/sector-info/SectorTitle.tscn" id="26_sectortitle"]
 [ext_resource type="PackedScene" path="res://hud/radio-message/RadioMessage.tscn" id="24_radio"]
 [ext_resource type="PackedScene" path="res://hud/wormhole-prompt/WormholePrompt.tscn" id="25_wormholeprompt"]
+[ext_resource type="Material" path="res://materials/PlayerMaterial.tres" id="player_material"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_minimap"]
 
@@ -106,9 +107,12 @@ theme_override_constants/separation = 2
 [node name="MothershipHealth" parent="CanvasLayer/HUD/BottomLeft/VBox/Health" instance=ExtResource("2_7pate")]
 layout_mode = 2
 player_or_mothership = 1
+health_bar_height = 6.0
 
 [node name="PlayerHealth" parent="CanvasLayer/HUD/BottomLeft/VBox/Health" instance=ExtResource("2_7pate")]
 layout_mode = 2
+health_color = Color(1, 0.88, 0.96, 1)
+icon_material = ExtResource("player_material")
 
 [node name="TopMiddle" type="VBoxContainer" parent="CanvasLayer/HUD"]
 layout_mode = 2
