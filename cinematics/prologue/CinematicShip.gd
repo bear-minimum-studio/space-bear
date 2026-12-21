@@ -25,7 +25,7 @@ const HIT_FLASH_DURATION = 0.2
 	set(value):
 		ship_scale = value
 		_apply()
-## Enemies get the red rim of the gameplay enemies
+## Enemies get the red of the gameplay enemies, and a dark halo to stand out on the burning planet
 @export var is_enemy := false:
 	set(value):
 		is_enemy = value
@@ -33,6 +33,7 @@ const HIT_FLASH_DURATION = 0.2
 
 @onready var hull: Node2D = $Hull
 @onready var body: Sprite2D = $Hull/Body
+@onready var halo = $Hull/Halo
 @onready var flames_sprite: FlipbookSprite = $Hull/Flames
 
 var _phase = 0.0
@@ -64,6 +65,9 @@ func _apply():
 	body.texture = texture
 	body.scale = Vector2.ONE * ship_scale
 	body.material = ENEMY_RIM_MATERIAL if is_enemy else null
+	halo.visible = is_enemy
+	# Set again so that its size follows the new texture and scale
+	halo.fit_to = body
 	flames_sprite.frames = flames
 	flames_sprite.visible = not flames.is_empty()
 	flames_sprite.scale = Vector2.ONE * ship_scale
