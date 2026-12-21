@@ -12,6 +12,9 @@ const HIT_FLASH = Color(2.4, 2.4, 2.4)
 const FLASH_DURATION = 0.04
 const RECOVER_DURATION = 0.14
 
+## The tint of a heal. It multiplies the pink of the ships: their little green is pushed up to read as green
+@export var heal_tint = Color(0.8, 3.2, 0.9)
+
 ## One color tween at a time: a ship hit by a burst of bullets flashes again from the start
 ## instead of piling up tweens that fight over its modulate
 var _color_tween: Tween
@@ -46,7 +49,7 @@ func animate_hurt_opacity(sprite: Node):
 
 func animate_heal(sprite: Node):
 	_restart_color_tween()
-	_color_tween.tween_property(sprite, "modulate", Color.GREEN, 0.1)
+	_color_tween.tween_property(sprite, "modulate", heal_tint, 0.1)
 	_color_tween.tween_property(sprite, "modulate", Color.WHITE, 0.1)
 
 func _restart_color_tween():
