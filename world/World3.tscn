@@ -39,8 +39,8 @@ evacuation_wave = SubResource("SectorEvent_evacuation")
 mission = "Survive the enemies"
 
 [node name="ParallaxBackground" parent="." index="0"]
-scroll_base_offset = Vector2(-9000, -2000)
 tint = Color(0.65, 0.8, 1.3, 1)
+place = Vector2(-30000, -6500)
 
 [node name="Wormhole" parent="." index="1"]
 position = Vector2(2402, -1547)
