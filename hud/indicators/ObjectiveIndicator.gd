@@ -100,4 +100,4 @@ func _draw_rift(screen: Rect2, center: Vector2, canvas_transform: Transform2D, a
 	var tip = _ring_tip(center, direction)
 	_draw_arrow(tip, direction, 1.0, alpha, rift_color)
 	_draw_icon(rift_icon, _behind_arrow(tip, direction, 1.0, RIFT_ICON_SIZE), RIFT_ICON_SIZE, alpha, 1,
-		_time * RIFT_SPIN_SPEED)
+		_time * RIFT_SPIN_SPEED, Color.WHITE, rift_color)

@@ -16,6 +16,10 @@ const MAX_STACK = 3
 const STACK_OFFSET = Vector2(2, -2)
 ## The icons at the back of a pile are darker
 const STACK_BACK_SHADE = 0.6
+## The icons sit on a dark badge, wider than them by that much:
+## without it they look like small ships flying there
+const BADGE_MARGIN = 2.5
+const BADGE_OPACITY = 0.85
 
 ## From the pilot to the tips of the arrows, in screen pixels
 @export var ring_radius = 52.0
@@ -49,14 +53,17 @@ func _ring_tip(center: Vector2, direction: Vector2) -> Vector2:
 
 ## Where the icon behind an arrow goes, for an icon of that size
 func _behind_arrow(tip: Vector2, direction: Vector2, arrow_scale: float, icon_size: float, gap := 1.0) -> Vector2:
-	return tip - direction * (ARROW_LENGTH * arrow_scale + icon_size / 2.0 + gap)
+	return tip - direction * (ARROW_LENGTH * arrow_scale + icon_size / 2.0 + BADGE_MARGIN + gap)
 
 ## The texture, fit in a square of that size, centered there. For more than one, a small pile of it.
 func _draw_icon(texture: Texture2D, icon_center: Vector2, icon_size: float, alpha: float, count := 1,
-		angle := 0.0, tint := Color.WHITE):
+		angle := 0.0, tint := Color.WHITE, badge_color: Color = arrow_color):
 	var layers = clampi(count, 1, MAX_STACK)
 	var texture_size = texture.get_size()
 	var fit = icon_size / maxf(texture_size.x, texture_size.y)
+	var badge_radius = icon_size / 2.0 + BADGE_MARGIN + STACK_OFFSET.x * (layers - 1) / 2.0
+	draw_circle(icon_center, badge_radius, Color(outline_color, alpha * BADGE_OPACITY), true, -1.0, true)
+	draw_arc(icon_center, badge_radius, 0.0, TAU, 32, Color(badge_color, alpha), 1.0, true)
 	var start = icon_center - STACK_OFFSET * (layers - 1) / 2.0
 	for i in layers:
 		var shade = 1.0 if i == layers - 1 else STACK_BACK_SHADE
