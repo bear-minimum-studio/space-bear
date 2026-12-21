@@ -22,6 +22,9 @@ var selected = false :
 		else:
 			self.material = null
 			self.health_bar.force_visibility(false)
+		# The contour is on the ship itself. The specialists have their own material, with the color
+		# of what they do: it makes way for the contour while they are selected
+		$Ship.use_parent_material = selected or $Ship.material == null
 
 func select():
 	selected = true

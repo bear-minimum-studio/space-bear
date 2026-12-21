@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3 uid="uid://1g287f44t86u"]
+[gd_scene load_steps=7 format=3 uid="uid://1g287f44t86u"]
 
 [ext_resource type="PackedScene" uid="uid://etyatu5407jp" path="res://npc/civilians/AbstractCivilianShip.tscn" id="1_7pvws"]
 [ext_resource type="Texture2D" uid="uid://ri234l42g6j3" path="res://npc/civilians/vaisseau_shield.png" id="2_o8o3i"]
 [ext_resource type="Texture2D" uid="uid://c2mpuant3wqty" path="res://npc/civilians/vaisseau_shield_flammes.png" id="3_rbiek"]
 [ext_resource type="PackedScene" uid="uid://djo7oaxj6obr3" path="res://components/shield/Shield.tscn" id="4_mj3k5"]
+[ext_resource type="Material" path="res://materials/ShieldRoleBigMaterial.tres" id="role_material"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4sqib"]
 radius = 47.0
@@ -13,6 +14,8 @@ height = 108.0
 ship_model = 4
 
 [node name="Ship" parent="." index="0"]
+use_parent_material = false
+material = ExtResource("role_material")
 scale = Vector2(2, 2)
 texture = ExtResource("2_o8o3i")
 
