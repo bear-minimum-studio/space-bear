@@ -37,6 +37,6 @@ max_health = 300
 [node name="HealthBar" parent="UI" index="0"]
 offset_top = 30.0
 offset_bottom = 46.0
-tint_progress = Color(0.529412, 0.156863, 0.415686, 1)
+tint_progress = Color(1, 0.2, 0.25, 1)
 
 [node name="Turrets" type="Node2D" parent="." index="6"]
