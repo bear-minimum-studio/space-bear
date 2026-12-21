@@ -36,6 +36,7 @@
 [ext_resource type="PackedScene" uid="uid://djo7oaxj6obr3" path="res://components/shield/Shield.tscn" id="26_ou017"]
 [ext_resource type="PackedScene" path="res://components/visual/Halo.tscn" id="40_halo"]
 [ext_resource type="Script" path="res://components/visual/FlipbookSprite.gd" id="flipbook_script"]
+[ext_resource type="Material" path="res://materials/PlayerMaterial.tres" id="player_material"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nobpd"]
 radius = 97.6997
@@ -100,6 +101,7 @@ frames = Array[Texture2D]([ExtResource("6_ydsah"), ExtResource("7_mh4ko"), ExtRe
 fps = 6.0
 
 [node name="Player" type="Sprite2D" parent="Sprites" unique_id=319939813]
+material = ExtResource("player_material")
 texture_filter = 3
 rotation = 1.5708
 scale = Vector2(1.5, 1.5)
@@ -155,6 +157,7 @@ max_health = 100
 should_free_on_death = false
 
 [node name="HurtAnimation" parent="." unique_id=449991712 instance=ExtResource("12_uwy2g")]
+hurt_tint = Color(1, 0.35, 0.75, 1)
 
 [node name="SelectionZone" parent="." unique_id=2002817335 instance=ExtResource("13_n8rio")]
 
