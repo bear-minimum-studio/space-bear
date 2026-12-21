@@ -18,6 +18,10 @@ evacuation_wave = SubResource("SectorEvent_evacuation")
 mission = "Mine the asteroids for resources
 Upgrade your ships"
 
+[node name="ParallaxBackground" parent="." index="0"]
+scroll_base_offset = Vector2(8000, 4000)
+tint = Color(1.05, 0.75, 0.9, 1)
+
 [node name="Wormhole" parent="." index="1"]
 position = Vector2(2092, -1299)
 

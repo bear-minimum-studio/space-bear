@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://cm0sum8oi2m1s"]
+[gd_scene load_steps=11 format=3 uid="uid://cm0sum8oi2m1s"]
 
 [ext_resource type="Texture2D" uid="uid://bmb3kxcws53c8" path="res://background/etoiles_loin.png" id="1_sp3f8"]
 [ext_resource type="Texture2D" uid="uid://cpsip7famptfr" path="res://background/nebula_bigger.png" id="2_66le6"]
@@ -9,8 +9,20 @@
 [ext_resource type="Texture2D" uid="uid://cxaewrws3acee" path="res://background/dust.png" id="7_j6kuq"]
 [ext_resource type="Texture2D" uid="uid://cfg6s66o2uyi6" path="res://background/planete.png" id="7_vm44g"]
 [ext_resource type="Texture2D" uid="uid://bhtkiisrmgbe7" path="res://background/planete2.png" id="7_wa17k"]
+[ext_resource type="Script" path="res://background/SectorBackground.gd" id="sector_background"]
 
 [node name="ParallaxBackground" type="ParallaxBackground"]
+script = ExtResource("sector_background")
+
+[node name="Tint" type="CanvasModulate" parent="."]
+
+[node name="Space" type="ColorRect" parent="."]
+offset_left = -10000.0
+offset_top = -10000.0
+offset_right = 10000.0
+offset_bottom = 10000.0
+mouse_filter = 2
+color = Color(0.129412, 0.0431373, 0.176471, 1)
 
 [node name="FarthestStars" type="ParallaxLayer" parent="."]
 motion_scale = Vector2(0.05, 0.05)
