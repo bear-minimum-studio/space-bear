@@ -41,9 +41,18 @@ bullet_spread = 4.0
 turret_allegiance = 1
 shots_per_second = 8.0
 
+[node name="Icon" parent="Turrets/AutoBulltetTurret" index="1"]
+material = ExtResource("role_material")
+
 [node name="AutoBulltetTurret2" parent="Turrets" index="1" instance=ExtResource("4_gi8e1")]
 position = Vector2(19, -21)
 turret_range = 500.0
 bullet_spread = 4.0
 turret_allegiance = 1
 shots_per_second = 8.0
+
+[node name="Icon" parent="Turrets/AutoBulltetTurret2" index="1"]
+material = ExtResource("role_material")
+
+[editable path="Turrets/AutoBulltetTurret"]
+[editable path="Turrets/AutoBulltetTurret2"]

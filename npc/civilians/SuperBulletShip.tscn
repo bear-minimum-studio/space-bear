@@ -36,3 +36,8 @@ bullet_damage = 5
 bullet_size = 2.0
 turret_allegiance = 1
 shots_per_second = 5.0
+
+[node name="Icon" parent="Turrets/AutoBulltetTurret" index="1"]
+material = ExtResource("role_material")
+
+[editable path="Turrets/AutoBulltetTurret"]

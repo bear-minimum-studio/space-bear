@@ -38,3 +38,8 @@ laser_range = 500.0
 damage = 25
 turret_allegiance = 1
 shots_per_second = 1.0
+
+[node name="Icon" parent="Turrets/AutoLaserTurret" index="1"]
+material = ExtResource("role_material")
+
+[editable path="Turrets/AutoLaserTurret"]

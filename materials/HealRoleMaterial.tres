@@ -3,8 +3,8 @@
 [ext_resource type="Shader" path="res://materials/Contour.gdshader" id="1_contour"]
 
 [sub_resource type="Gradient" id="Gradient_ramp"]
-offsets = PackedFloat32Array(0.204, 0.225, 0.238, 0.304, 0.414, 0.513, 0.627, 0.768)
-colors = PackedColorArray(0.25, 0.95, 0.4, 1, 0.27, 0.141, 0.349, 1, 0.27, 0.141, 0.349, 1, 0.4, 0.09, 0.306, 1, 0.529, 0.157, 0.416, 1, 0.659, 0.196, 0.475, 1, 0.816, 0.216, 0.569, 1, 0.85, 1, 0.85, 1)
+offsets = PackedFloat32Array(0.204, 0.238, 0.304, 0.414, 0.513, 0.627, 0.768)
+colors = PackedColorArray(0.2275, 0.0627, 0.3137, 1, 0.2275, 0.1647, 0.4, 1, 0.1843, 0.2902, 0.4392, 1, 0.1843, 0.4549, 0.502, 1, 0.2196, 0.5882, 0.5961, 1, 0.3451, 0.749, 0.6745, 1, 0.8157, 1.0, 0.9098, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_ramp"]
 gradient = SubResource("Gradient_ramp")

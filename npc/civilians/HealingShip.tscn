@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://bb5fo6dqch5ph" path="res://npc/civilians/vaisseau_soin.png" id="2_em28c"]
 [ext_resource type="Texture2D" uid="uid://qahtr4bpt6e4" path="res://npc/civilians/vaisseau_soin_flammes.png" id="3_472tr"]
 [ext_resource type="PackedScene" uid="uid://pdwe57bo3bq7" path="res://weapons/turrets/healing-turrets/AutoHealingTurret.tscn" id="4_rqyc8"]
-[ext_resource type="Material" path="res://materials/HealRoleBigMaterial.tres" id="role_material"]
+[ext_resource type="Material" path="res://materials/HealRoleMaterial.tres" id="role_material"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_d3aet"]
 radius = 36.0
@@ -43,6 +43,15 @@ offset_bottom = 66.0
 position = Vector2(32, -20)
 heal = 3
 
+[node name="Icon" parent="Turrets/AutoHealingTurret" index="1"]
+material = ExtResource("role_material")
+
 [node name="AutoHealingTurret2" parent="Turrets" index="1" instance=ExtResource("4_rqyc8")]
 position = Vector2(32, 18)
 heal = 3
+
+[node name="Icon" parent="Turrets/AutoHealingTurret2" index="1"]
+material = ExtResource("role_material")
+
+[editable path="Turrets/AutoHealingTurret"]
+[editable path="Turrets/AutoHealingTurret2"]

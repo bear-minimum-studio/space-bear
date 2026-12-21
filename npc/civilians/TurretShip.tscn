@@ -40,3 +40,8 @@ turret_range = 500.0
 bullet_spread = 4.0
 turret_allegiance = 1
 shots_per_second = 5.0
+
+[node name="Icon" parent="Turrets/Turret" index="1"]
+material = ExtResource("role_material")
+
+[editable path="Turrets/Turret"]
