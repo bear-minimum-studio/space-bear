@@ -5,8 +5,10 @@ extends Node
 
 ## How bright the sprite gets the instant it is hit: above 1, the modulate washes it out toward white
 const HIT_FLASH = Color(2.4, 2.4, 2.4)
-## The tint it goes through on its way back
-const HURT_TINT = Color(1.0, 0.45, 0.45)
+## The tint it goes through on its way back. Not red: red is for the enemies, a ship of the fleet
+## under fire would look like one of them.
+@export var hurt_tint = Color(1.6, 1.9, 1.6)
+
 const FLASH_DURATION = 0.04
 const RECOVER_DURATION = 0.14
 
@@ -17,11 +19,11 @@ var _punch_tween: Tween
 var _punched_sprite: Node2D
 var _punched_sprite_scale: Vector2
 
-## A white flash fading through red
+## A white flash fading through hurt_tint
 func animate_hurt(sprite: CanvasItem):
 	_restart_color_tween()
 	sprite.modulate = HIT_FLASH
-	_color_tween.tween_property(sprite, "modulate", HURT_TINT, FLASH_DURATION)
+	_color_tween.tween_property(sprite, "modulate", hurt_tint, FLASH_DURATION)
 	_color_tween.tween_property(sprite, "modulate", Color.WHITE, RECOVER_DURATION)
 
 ## The node swells by that ratio and shrinks back: a jolt that reads even when the flash
