@@ -1071,6 +1071,7 @@ target = NodePath("../World/Fleet/CameraTarget")
 libraries = {
 &"": SubResource("AnimationLibrary_prologue")
 }
+autoplay = "prologue"
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 

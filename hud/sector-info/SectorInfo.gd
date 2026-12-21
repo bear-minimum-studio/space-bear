@@ -106,8 +106,10 @@ func _reveal_next_step(generation: int, world: AbstractWorld = null):
 	# Nothing left to show if the whole step was done during the intro
 	var has_rows_to_show = step.any(func(row): return row.visible)
 	if has_rows_to_show and (not mission_panel.visible or mission_panel.modulate.a < 1.0):
-		mission_panel.visible = true
-		mission_panel.modulate.a = 0.0
+		# Still fading out: it comes back from there, dropping to 0 would make it flicker
+		if not mission_panel.visible:
+			mission_panel.modulate.a = 0.0
+			mission_panel.visible = true
 		_mission_tween = create_tween()
 		_mission_tween.tween_property(mission_panel, "modulate:a", 1.0, MISSION_FADE_DURATION)
 	if has_rows_to_show and not _keep_visible:

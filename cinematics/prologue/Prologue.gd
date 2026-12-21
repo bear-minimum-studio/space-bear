@@ -13,7 +13,6 @@ class_name Prologue
 ## gunfire, and the fleet's travel through the scenery.
 
 const GAME_SCENE = "res://game/Game.tscn"
-const ANIMATION = &"prologue"
 
 ## Where the homeworld would be with the camera at the fleet's center
 const HOMEWORLD_BASE_POSITION = Vector2(-502, 72)
@@ -68,7 +67,6 @@ static func consume_pending_warp() -> bool:
 	return pending
 
 func _ready():
-	animation_player.play(ANIMATION)
 	# Loaded in the background while the prologue plays: loading it on the warp would freeze the wormhole
 	ResourceLoader.load_threaded_request(GAME_SCENE)
 

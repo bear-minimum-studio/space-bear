@@ -8,7 +8,8 @@ extends Control
 
 ## Stamps the title in, holds it, then fades it out. Resolves once it is gone.
 func play(hold_duration: float):
-	visible = true
+	# "stamp" shows the title itself: with visible = true here, the title would be drawn
+	# for one frame at its full size and opacity, before the animation's first frame
 	animation_player.play(&"stamp")
 	await animation_player.animation_finished
 	hold_timer.start(hold_duration)
