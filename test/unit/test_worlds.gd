@@ -31,3 +31,11 @@ func test_sector_events_are_valid():
 		for objective in world.objectives:
 			assert_ne(objective.text, "", "%s: objective without text" % sector)
 		world.free()
+
+## scroll_base_offset is divided by the camera's zoom: the background would slide when the camera zooms
+func test_the_backgrounds_are_moved_with_place():
+	for world_scene in _worlds():
+		var world = world_scene.instantiate()
+		var background = world.get_node("ParallaxBackground")
+		assert_eq(background.scroll_base_offset, Vector2.ZERO, world_scene.resource_path.get_file())
+		world.free()
