@@ -42,7 +42,7 @@ const HIT_FLASH_FALL = 0.25
 ## Once full again, a short glow, while it swells
 const FULL_FLASH_INTENSITY = 0.6
 ## How much brighter the shield gets during a flash of full intensity
-const FLASH_BRIGHTNESS = 2.5
+const FLASH_BRIGHTNESS = 1.2
 ## The glow of a broken shield, and of one back online, lasts as long as their animations
 const BREAK_DURATION = 0.3
 const REBOOT_DURATION = 0.45

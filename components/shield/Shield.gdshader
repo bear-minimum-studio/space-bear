@@ -14,6 +14,8 @@ uniform vec4 color: source_color = vec4(0.45, 0.53, 1.0, 1.0);
 uniform float flash_strength: hint_range(0.0, 1.0) = 0.7;
 // How far a hit turns the bubble's color toward white
 uniform float flash_whiten: hint_range(0.0, 1.0) = 0.6;
+// How much of the flash fills the inside of the bubble: low, the ships in it stay readable
+uniform float flash_inside: hint_range(0.0, 1.0) = 0.1;
 
 uniform float outer_size = 0.269;
 uniform float feather_size = 0.262;
@@ -47,9 +49,9 @@ void fragment(){
 
 		// The alpha above goes below zero inside the bubble: the flash starts from what is seen
 		COLOR.a = clamp(COLOR.a, 0.0, 1.0);
-		float rim = smoothstep(0.1, 0.35, distance(vec2(0.5), UV));
+		float rim = smoothstep(0.24, 0.35, distance(vec2(0.5), UV));
 		COLOR.rgb = mix(COLOR.rgb, vec3(1.0), hit_intensity * flash_whiten);
-		COLOR.a += hit_intensity * flash_strength * (0.35 + 0.65 * rim);
+		COLOR.a += hit_intensity * flash_strength * mix(flash_inside, 1.0, rim);
 	}
 	else
 	{

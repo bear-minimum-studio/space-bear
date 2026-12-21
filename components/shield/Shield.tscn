@@ -15,11 +15,11 @@ shader = ExtResource("1_jp8d1")
 shader_parameter/opacity = 1.0
 shader_parameter/health_amount = 1.0
 shader_parameter/hit_intensity = 0.0
-shader_parameter/honeycomb = 6.836
+shader_parameter/honeycomb = 2.5
 shader_parameter/osc_amount = 0.0
 shader_parameter/osc_speed = 6.646
 shader_parameter/color = Color(0.858824, 0.309804, 0.827451, 1)
-shader_parameter/outer_size = 0.269
+shader_parameter/outer_size = 0.3
 shader_parameter/feather_size = 0.262
 
 [sub_resource type="Animation" id="Animation_reset"]
