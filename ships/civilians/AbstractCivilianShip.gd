@@ -6,6 +6,11 @@ class_name AbstractCivilianShip
 @export var ship_model = ShipCatalog.ShipModels.CIVILIAN
 @export var is_ship_upgradable = true
 
+## Where the ship goes in its row of the formation: the military ones on the edges, the support ones
+## (shields, healers) in the middle, the others in between (see FleetGrid.arrange)
+enum FormationRole { CIVILIAN, MILITARY, SUPPORT }
+@export var formation_role = FormationRole.CIVILIAN
+
 const CRUISE_SPEED_META = "cruise_speed"
 ## Its turn to take a place in the formation, kept from one sector to the next (see FleetFormation).
 ## -1 until it has one.

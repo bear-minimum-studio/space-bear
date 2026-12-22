@@ -12,6 +12,7 @@ height = 88.0
 
 [node name="HealingShip" instance=ExtResource("1_8wy0g")]
 ship_model = 5
+formation_role = 2
 
 [node name="Ship" parent="." index="0"]
 use_parent_material = false

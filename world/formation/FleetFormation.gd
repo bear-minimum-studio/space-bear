@@ -6,6 +6,8 @@ class_name FleetFormation
 ## The only place that decides where the ships go: the regroup, the ready-made fleets
 ## (see Game.start_fleet) and the arrival in every sector use it. To change the formation, edit
 ## FleetFormation.tres in the inspector, or give a sector its own (see AbstractWorld.fleet_formation).
+## Within its row, the role of a ship decides its place (see FleetGrid.arrange), never how far behind it is:
+## that is up to the player, who picks which ship to upgrade.
 ## For a whole other shape, override offset_of in a script that extends this one.
 
 ## Ships per row, when they are all small
@@ -32,12 +34,18 @@ func line_up(flock: Node2D, heading: Vector2) -> FleetGrid:
 	var mother_ship: MotherShip = flock.get_node("MotherShip")
 	_face(mother_ship, heading)
 	var grid = new_grid()
-	for ship in _in_order(flock):
-		ship.position = mother_ship.position + take_place(ship, grid, heading)
-		_face(ship, heading)
+	var ships = _in_order(flock)
+	var places: Array[Rect2i] = []
+	for ship in ships:
+		ship.formation_rank = grid.ship_count
+		places.append(grid.take(cells_for(ship)))
+	grid.arrange(places, ships.map(func(ship): return ship.formation_role))
+	for i in ships.size():
+		ships[i].position = mother_ship.position + offset_of(places[i], heading)
+		_face(ships[i], heading)
 	return grid
 
-## Gives the ship the next free place, and returns it, from the mothership
+## Gives the ship that joins later the next free place, whatever its role, and returns it, from the mothership
 func take_place(ship: AbstractCivilianShip, grid: FleetGrid, heading: Vector2) -> Vector2:
 	ship.formation_rank = grid.ship_count
 	return offset_of(grid.take(cells_for(ship)), heading)

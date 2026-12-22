@@ -21,7 +21,8 @@ var world: AbstractWorld
 ## Ore the fleet has at the start
 @export var starting_ore = 0
 ## Ships that join the mothership in the first sector. They line up behind it in the same
-## formation as after the regroup, in their order here: their positions in the scene don't matter.
+## formation as in every sector, from front to back in their order here, their roles deciding the places
+## in a row: their positions in the scene don't matter.
 @export var start_fleet: Node2D
 
 var current_world = 0

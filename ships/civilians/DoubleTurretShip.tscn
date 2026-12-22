@@ -11,6 +11,7 @@ radius = 29.1548
 
 [node name="DoubleTurretShip" instance=ExtResource("1_7n75x")]
 ship_model = 6
+formation_role = 1
 
 [node name="Ship" parent="." index="0"]
 use_parent_material = false

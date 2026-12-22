@@ -8,6 +8,7 @@
 
 [node name="LaserShip" instance=ExtResource("1_5ynrm")]
 ship_model = 7
+formation_role = 1
 
 [node name="Ship" parent="." index="0"]
 use_parent_material = false

@@ -11,6 +11,7 @@ radius = 20.0998
 
 [node name="SmallShieldShip" instance=ExtResource("1_lvvp6")]
 ship_model = 2
+formation_role = 2
 
 [node name="Ship" parent="." index="0"]
 use_parent_material = false

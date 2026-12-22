@@ -8,6 +8,7 @@
 
 [node name="SuperBulletShip" instance=ExtResource("1_xgdrx")]
 ship_model = 8
+formation_role = 1
 
 [node name="Ship" parent="." index="0"]
 use_parent_material = false
