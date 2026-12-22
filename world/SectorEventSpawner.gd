@@ -1,0 +1,129 @@
+extends Node
+class_name SectorEventSpawner
+
+## Makes the events of its sector happen: the commander's message, the enemies, the drifting asteroids.
+## The world and the evacuation decide when (see SectorEvent).
+
+## Enemy waves never show up closer to the wormhole than this, along the route
+const MIN_SPAWN_DISTANCE_BEFORE_WORMHOLE = 400.0
+const ASTEROID_SCENE = preload("res://world/asteroids/Asteroid.tscn")
+## Enemies jumping in come out one after the other
+const WARP_IN_STAGGER = 0.5
+## Their wormholes open on screen, at least this far from its edges, in screen proportion
+const WARP_IN_SCREEN_MARGIN = 0.12
+
+@onready var world: AbstractWorld = get_parent()
+
+## Everything the event holds, at once
+func trigger(event: SectorEvent):
+	if event.message != "":
+		Events.radio_message.emit(event.message)
+	spawn_wave(event)
+	_spawn_drifting_asteroids(event)
+
+func _event_direction(event: SectorEvent) -> Vector2:
+	var heading = world.route_heading
+	return {
+		SectorEvent.Direction.AHEAD: heading,
+		SectorEvent.Direction.BEHIND: -heading,
+		SectorEvent.Direction.LEFT: heading.orthogonal(),
+		SectorEvent.Direction.RIGHT: -heading.orthogonal(),
+	}[event.direction]
+
+## Nothing comes out from beyond the wormhole
+func _before_wormhole(point: Vector2) -> Vector2:
+	# No wormhole ahead yet
+	if not world.has_wormhole_ahead():
+		return point
+	var beyond_wormhole = (point - world.wormhole.global_position).dot(world.route_heading) + MIN_SPAWN_DISTANCE_BEFORE_WORMHOLE
+	if beyond_wormhole > 0.0:
+		point -= world.route_heading * beyond_wormhole
+	return point
+
+func spawn_wave(event: SectorEvent):
+	if event.enemies.is_empty() or world.mother_ship == null:
+		return
+
+	var direction = _event_direction(event)
+	var center = _before_wormhole(world.mother_ship.global_position + direction * event.distance)
+	var side = direction.orthogonal()
+	for i in event.enemies.size():
+		var enemy = event.enemies[i].instantiate()
+		var offset = (i - (event.enemies.size() - 1) / 2.0) * event.spacing
+		var spawn_position = center + side * offset + Vector2.from_angle(randf() * TAU) * randf() * event.scatter
+		if event.warp_in:
+			_warp_in_enemy(enemy, _warp_in_point(direction, i, event.enemies.size()), i * WARP_IN_STAGGER)
+			continue
+		world.enemies.add_child(enemy)
+		enemy.global_position = spawn_position
+		enemy.rotation = (-direction).angle()
+
+## Enemies jumping in come out spread around the screen, so that their wormholes don't pile up:
+## the first ones on the event's side, the others all around
+func _warp_in_point(direction: Vector2, index: int, count: int) -> Vector2:
+	var half_size = _half_screen(WARP_IN_SCREEN_MARGIN)
+	var angle = direction.angle() + (index - (count - 1) / 2.0) * TAU / maxi(count, 1)
+	return world.camera.get_screen_center_position() + Vector2(cos(angle) * half_size.x, sin(angle) * half_size.y)
+
+## The enemy comes out of a small wormhole, headed for the fleet. It can't act
+## nor be hurt until it is out.
+func _warp_in_enemy(enemy: Node2D, destination: Vector2, delay: float):
+	if delay > 0.0:
+		await get_tree().create_timer(delay, false).timeout
+	if world.mother_ship == null:
+		enemy.queue_free()
+		return
+	# The wormhole opens on screen, so that the player sees the enemy come out
+	var origin = _clamp_on_screen(destination, WARP_IN_SCREEN_MARGIN)
+	var heading = (world.mother_ship.global_position - origin).normalized()
+	destination = origin + heading * WarpArrival.DISTANCE
+	enemy.process_mode = Node.PROCESS_MODE_DISABLED
+	world.enemies.add_child(enemy)
+	enemy.global_position = destination
+	enemy.rotation = heading.angle()
+	var ui = enemy.get_node("UI")
+	ui.visible = false
+	enemy.health_system.invulnerable = true
+
+	await WarpArrival.play(enemy, enemy, destination, world)
+	if not is_instance_valid(enemy):
+		return
+	enemy.process_mode = Node.PROCESS_MODE_INHERIT
+	enemy.health_system.invulnerable = false
+	ui.visible = true
+
+## A cloud of asteroids drifting toward the route, timed to cross it right where the fleet will be
+func _spawn_drifting_asteroids(event: SectorEvent):
+	if event.drifting_asteroids <= 0 or world.mother_ship == null:
+		return
+
+	var direction = _event_direction(event)
+	var travel_time = event.asteroid_distance / event.asteroid_speed
+	var meeting_point = _before_wormhole(world.mother_ship.global_position + world.route_heading * world.mother_ship.speed * travel_time) \
+		- world.route_heading * _convoy_length() * event.asteroid_aim_along_fleet
+	var center = meeting_point + direction * event.asteroid_distance
+	for i in event.drifting_asteroids:
+		var asteroid = ASTEROID_SCENE.instantiate()
+		asteroid.resize(event.asteroid_scale)
+		var along_route = (i - (event.drifting_asteroids - 1) / 2.0) / maxf(event.drifting_asteroids - 1, 1) * event.asteroid_spread
+		# Staggered, so that they don't arrive as a wall
+		var behind = randf_range(0.0, event.asteroid_distance * 0.35)
+		world.asteroids.add_child(asteroid)
+		asteroid.global_position = center + world.route_heading * along_route + direction * behind
+		asteroid.drift(-direction * event.asteroid_speed * randf_range(0.85, 1.15))
+
+## How far the last civilian trails behind the mothership, along the route
+func _convoy_length() -> float:
+	var length = 0.0
+	for ship in world.civilians():
+		length = maxf(length, (world.mother_ship.global_position - ship.global_position).dot(world.route_heading))
+	return length
+
+## Half of what the camera shows, without the margins, in world units
+func _half_screen(margin: float) -> Vector2:
+	return get_viewport().get_visible_rect().size / world.camera.zoom / 2.0 * (1.0 - margin * 2.0)
+
+func _clamp_on_screen(point: Vector2, margin: float) -> Vector2:
+	var half_size = _half_screen(margin)
+	var center = world.camera.get_screen_center_position()
+	return point.clamp(center - half_size, center + half_size)

@@ -206,7 +206,7 @@ func _establishing_shot_rect() -> Rect2:
 	for ship in get_tree().get_nodes_in_group(Groups.FLOCK):
 		rect = rect.expand(ship.global_position)
 
-	var surroundings = world.get_node("Asteroids").get_children() + world.get_node("Enemies").get_children() \
+	var surroundings = world.asteroids.get_children() + world.enemies.get_children() \
 		+ get_tree().get_nodes_in_group(Groups.STRANDED)
 	for node in surroundings:
 		if node.global_position.distance_to(center) < ESTABLISHING_RANGE:

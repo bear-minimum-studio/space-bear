@@ -11,6 +11,10 @@ class_name AbstractWorld
 
 @onready var flock = $Flock
 @onready var wormhole = $Wormhole
+@onready var asteroids = $Asteroids
+@onready var enemies = $Enemies
+## Sends the enemies, asteroids and messages of the sector's events
+@onready var event_spawner: SectorEventSpawner = $EventSpawner
 ## The fleet came out of the jump scattered: it waits until the pilot brings every ship back
 @onready var regroup: FleetRegroup = get_node_or_null("Regroup")
 @onready var initial_distance_to_wormhole = (wormhole.global_position - mother_ship.global_position).length()
@@ -69,18 +73,10 @@ const SWALLOW_MIN_SCALE = 0.05
 ## How long the pilot takes to be sucked into the wormhole
 const PILOT_SWALLOW_DURATION = 0.9
 const SWALLOW_MAX_DURATION = 2.5
-## Enemy waves never show up closer to the wormhole than this, along the route
-const MIN_SPAWN_DISTANCE_BEFORE_WORMHOLE = 400.0
 ## The fleet rushes during the evacuation, so that it doesn't drag on
 const EVACUATION_SPEED_BOOST = 2.5
-const ASTEROID_SCENE = preload("res://world/asteroids/Asteroid.tscn")
 ## Until the rift opens, the fleet heads for a point that far along its route, that it never reaches
 const CRUISE_DISTANCE = 100000.0
-## Enemies jumping in come out one after the other
-const WARP_IN_STAGGER = 0.5
-## Their wormholes open on screen, at least this far from its edges, in screen proportion
-const WARP_IN_SCREEN_MARGIN = 0.12
-
 ## The intro is done: the commander has spoken, the objectives can show up
 signal intro_done
 
@@ -106,18 +102,18 @@ var _rift_appeared = false
 ## Direction of the sector's route, from the mothership's start to the wormhole.
 ## Waves come from directions relative to it, so they make sense even when
 ## the mothership sits right next to the wormhole.
-var _route_heading = Vector2.RIGHT
+var route_heading = Vector2.RIGHT
 ## Ships being sucked into the wormhole: {ship, velocity, start_distance, on_swallowed}
 var _swallowing: Array[Dictionary] = []
 
 func _ready():
 	WorldReference.current_world = self
-	_route_heading = _heading_to_wormhole()
+	route_heading = _heading_to_wormhole()
 	if regroup != null:
 		# The fleet waits where it is until it is complete
 		for ship in get_tree().get_nodes_in_group(Groups.FLOCK):
 			ship.behavior.target_position = ship.global_position
-		regroup.begin(self, _route_heading)
+		regroup.begin(self, route_heading)
 		regroup.fleet_regrouped.connect(_set_off)
 		for objective in objectives:
 			if objective.type == Objective.Type.RESCUE_SHIPS:
@@ -125,7 +121,7 @@ func _ready():
 	elif rift_appears_on_objectives:
 		wormhole.close()
 		wormhole.visible = false
-		_set_course(mother_ship.global_position + _route_heading * CRUISE_DISTANCE)
+		_set_course(mother_ship.global_position + route_heading * CRUISE_DISTANCE)
 		Events.sector_objectives_completed.connect(_on_objectives_completed)
 	else:
 		_set_course(wormhole.global_position)
@@ -172,7 +168,7 @@ func _on_objectives_completed():
 	_rift_appeared = true
 	if rift_open_message != "":
 		Events.radio_message.emit(rift_open_message)
-	wormhole.global_position = mother_ship.global_position + _route_heading * rift_distance
+	wormhole.global_position = mother_ship.global_position + route_heading * rift_distance
 	initial_distance_to_wormhole = rift_distance
 	_set_course(wormhole.global_position)
 	wormhole.scale = Vector2.ONE * 0.01
@@ -187,9 +183,9 @@ func _on_objective_step_shown(step: int):
 		if event.delay > 0.0:
 			get_tree().create_timer(event.delay, false).timeout.connect(func():
 				if is_inside_tree() and not _evacuating:
-					_trigger_event(event))
+					event_spawner.trigger(event))
 		elif not _evacuating:
-			_trigger_event(event)
+			event_spawner.trigger(event)
 
 func _get_wormhole_percentage():
 	if mother_ship == null:
@@ -216,123 +212,19 @@ func _physics_process(delta):
 
 func _trigger_events(progress: float):
 	while _next_event < _progress_events.size() and progress >= _progress_events[_next_event].at_progress:
-		_trigger_event(_progress_events[_next_event])
+		event_spawner.trigger(_progress_events[_next_event])
 		_next_event += 1
 
-func _trigger_event(event: SectorEvent):
-	if event.message != "":
-		Events.radio_message.emit(event.message)
-	_spawn_wave(event)
-	_spawn_drifting_asteroids(event)
-
-func _event_direction(event: SectorEvent) -> Vector2:
-	var heading = _route_heading
-	return {
-		SectorEvent.Direction.AHEAD: heading,
-		SectorEvent.Direction.BEHIND: -heading,
-		SectorEvent.Direction.LEFT: heading.orthogonal(),
-		SectorEvent.Direction.RIGHT: -heading.orthogonal(),
-	}[event.direction]
-
-## Nothing comes out from beyond the wormhole
-func _before_wormhole(point: Vector2) -> Vector2:
-	# No wormhole ahead yet
-	if rift_appears_on_objectives and not _rift_appeared:
-		return point
-	var beyond_wormhole = (point - wormhole.global_position).dot(_route_heading) + MIN_SPAWN_DISTANCE_BEFORE_WORMHOLE
-	if beyond_wormhole > 0.0:
-		point -= _route_heading * beyond_wormhole
-	return point
-
-func _spawn_wave(event: SectorEvent):
-	if event.enemies.is_empty() or mother_ship == null:
-		return
-
-	var direction = _event_direction(event)
-	var center = _before_wormhole(mother_ship.global_position + direction * event.distance)
-	var side = direction.orthogonal()
-	for i in event.enemies.size():
-		var enemy = event.enemies[i].instantiate()
-		var offset = (i - (event.enemies.size() - 1) / 2.0) * event.spacing
-		var spawn_position = center + side * offset + Vector2.from_angle(randf() * TAU) * randf() * event.scatter
-		if event.warp_in:
-			_warp_in_enemy(enemy, _warp_in_point(direction, i, event.enemies.size()), i * WARP_IN_STAGGER)
-			continue
-		$Enemies.add_child(enemy)
-		enemy.global_position = spawn_position
-		enemy.rotation = (-direction).angle()
-
-## Enemies jumping in come out spread around the screen, so that their wormholes don't pile up:
-## the first ones on the event's side, the others all around
-func _warp_in_point(direction: Vector2, index: int, count: int) -> Vector2:
-	var half_size = get_viewport().get_visible_rect().size / camera.zoom / 2.0 * (1.0 - WARP_IN_SCREEN_MARGIN * 2.0)
-	var angle = direction.angle() + (index - (count - 1) / 2.0) * TAU / maxi(count, 1)
-	return camera.get_screen_center_position() + Vector2(cos(angle) * half_size.x, sin(angle) * half_size.y)
-
-## The enemy comes out of a small wormhole, headed for the fleet. It can't act
-## nor be hurt until it is out.
-func _warp_in_enemy(enemy: Node2D, destination: Vector2, delay: float):
-	if delay > 0.0:
-		await get_tree().create_timer(delay, false).timeout
-	if mother_ship == null:
-		enemy.queue_free()
-		return
-	# The wormhole opens on screen, so that the player sees the enemy come out
-	var origin = _clamp_on_screen(destination, WARP_IN_SCREEN_MARGIN)
-	var heading = (mother_ship.global_position - origin).normalized()
-	destination = origin + heading * WarpArrival.DISTANCE
-	enemy.process_mode = Node.PROCESS_MODE_DISABLED
-	$Enemies.add_child(enemy)
-	enemy.global_position = destination
-	enemy.rotation = heading.angle()
-	var ui = enemy.get_node("UI")
-	ui.visible = false
-	enemy.health_system.invulnerable = true
-
-	await WarpArrival.play(enemy, enemy, destination, self)
-	if not is_instance_valid(enemy):
-		return
-	enemy.process_mode = Node.PROCESS_MODE_INHERIT
-	enemy.health_system.invulnerable = false
-	ui.visible = true
-
-## A cloud of asteroids drifting toward the route, timed to cross it right where the fleet will be
-func _spawn_drifting_asteroids(event: SectorEvent):
-	if event.drifting_asteroids <= 0 or mother_ship == null:
-		return
-
-	var direction = _event_direction(event)
-	var travel_time = event.asteroid_distance / event.asteroid_speed
-	var meeting_point = _before_wormhole(mother_ship.global_position + _route_heading * mother_ship.speed * travel_time) \
-		- _route_heading * _convoy_length() * event.asteroid_aim_along_fleet
-	var center = meeting_point + direction * event.asteroid_distance
-	for i in event.drifting_asteroids:
-		var asteroid = ASTEROID_SCENE.instantiate()
-		asteroid.resize(event.asteroid_scale)
-		var along_route = (i - (event.drifting_asteroids - 1) / 2.0) / maxf(event.drifting_asteroids - 1, 1) * event.asteroid_spread
-		# Staggered, so that they don't arrive as a wall
-		var behind = randf_range(0.0, event.asteroid_distance * 0.35)
-		$Asteroids.add_child(asteroid)
-		asteroid.global_position = center + _route_heading * along_route + direction * behind
-		asteroid.drift(-direction * event.asteroid_speed * randf_range(0.85, 1.15))
-
-## How far the last civilian trails behind the mothership, along the route
-func _convoy_length() -> float:
-	var length = 0.0
-	for ship in _civilians():
-		length = maxf(length, (mother_ship.global_position - ship.global_position).dot(_route_heading))
-	return length
-
-func _clamp_on_screen(point: Vector2, margin: float) -> Vector2:
-	var half_size = get_viewport().get_visible_rect().size / camera.zoom / 2.0 * (1.0 - margin * 2.0)
-	var center = camera.get_screen_center_position()
-	return point.clamp(center - half_size, center + half_size)
-
-# --- Evacuation through the wormhole ---
-
-func _civilians() -> Array:
+## The ships of the fleet, without the mothership
+func civilians() -> Array:
 	return get_tree().get_nodes_in_group(Groups.FLOCK).filter(
 		func(ship): return ship is AbstractCivilianShip and not ship is MotherShip)
+
+## The wormhole is somewhere on the route: not while the rift that the objectives open is still to come
+func has_wormhole_ahead() -> bool:
+	return not rift_appears_on_objectives or _rift_appeared
+
+# --- Evacuation through the wormhole ---
 
 ## The mothership moves aside to guard the wormhole, the civilians head straight into it
 func _start_evacuation():
@@ -342,8 +234,8 @@ func _start_evacuation():
 	if evacuation_wave != null:
 		if evacuation_wave.message != "":
 			Events.radio_message.emit(evacuation_wave.message)
-		_spawn_wave(evacuation_wave)
-	_evacuating_civilians = _civilians().size()
+		event_spawner.spawn_wave(evacuation_wave)
+	_evacuating_civilians = civilians().size()
 	_horde.assign(evacuation_horde)
 	_horde.sort_custom(func(a, b): return a.at_progress < b.at_progress)
 	_trigger_horde()
@@ -351,7 +243,7 @@ func _start_evacuation():
 	var heading = (wormhole.global_position - mother_ship.global_position).normalized()
 	mother_ship.behavior.target_position = wormhole.global_position \
 		- heading * GUARD_BACK_DISTANCE + heading.orthogonal() * GUARD_SIDE_DISTANCE
-	for ship in _civilians():
+	for ship in civilians():
 		ship.behavior.target_position = wormhole.global_position
 		ship.boost_speed(EVACUATION_SPEED_BOOST)
 	_check_evacuation_done()
@@ -406,12 +298,12 @@ func _swallow_pilot():
 func _trigger_horde():
 	if _mothership_jumping or _evacuating_civilians == 0:
 		return
-	var through = 1.0 - float(_civilians().size()) / _evacuating_civilians
+	var through = 1.0 - float(civilians().size()) / _evacuating_civilians
 	while not _horde.is_empty() and through >= _horde[0].at_progress:
-		_trigger_event(_horde.pop_front())
+		event_spawner.trigger(_horde.pop_front())
 
 func _check_evacuation_done():
-	if not _evacuating or _mothership_jumping or not _civilians().is_empty():
+	if not _evacuating or _mothership_jumping or not civilians().is_empty():
 		return
 	_mothership_jumping = true
 	if mothership_jump_message != "":

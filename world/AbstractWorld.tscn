@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://ujm2pogbpnnp"]
+[gd_scene load_steps=11 format=3 uid="uid://ujm2pogbpnnp"]
 
 [ext_resource type="Script" path="res://world/AbstractWorld.gd" id="1_oipqh"]
 [ext_resource type="PackedScene" uid="uid://cm0sum8oi2m1s" path="res://world/background/ParallaxBackground.tscn" id="2_v0g8j"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://di6a53gnk5t2n" path="res://ships/player/Player.tscn" id="5_etj6f"]
 [ext_resource type="Script" path="res://world/Camera.gd" id="6_hbfo0"]
 [ext_resource type="Script" path="res://world/editor/Guide.gd" id="7_htrv5"]
+[ext_resource type="Script" path="res://world/SectorEventSpawner.gd" id="8_spawner"]
 
 [sub_resource type="Environment" id="Environment_uyldo"]
 background_mode = 3
@@ -63,3 +64,5 @@ position = Vector2(0, -1.52588e-05)
 script = ExtResource("7_htrv5")
 width = 26.0
 
+[node name="EventSpawner" type="Node" parent="."]
+script = ExtResource("8_spawner")

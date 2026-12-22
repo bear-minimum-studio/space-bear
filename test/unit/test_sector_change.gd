@@ -57,7 +57,7 @@ func test_the_fleet_and_the_player_move_to_the_next_sector():
 ## Where the ships are from the mothership: x along the sector's route, y across
 func _places(ships: Array, world: AbstractWorld) -> Array:
 	return ships.map(func(ship):
-		return (ship.global_position - world.mother_ship.global_position).rotated(-world._route_heading.angle()))
+		return (ship.global_position - world.mother_ship.global_position).rotated(-world.route_heading.angle()))
 
 func _assert_same_places(places: Array, expected: Array):
 	assert_eq(places.size(), expected.size())
@@ -84,10 +84,10 @@ func test_a_messed_up_fleet_is_back_in_formation_in_the_next_sector():
 	# It sails on, in formation
 	var start = game.world.mother_ship.global_position
 	await get_tree().create_timer(1.0).timeout
-	assert_true((game.world.mother_ship.global_position - start).dot(game.world._route_heading) > 15.0, "the fleet moves on")
+	assert_true((game.world.mother_ship.global_position - start).dot(game.world.route_heading) > 15.0, "the fleet moves on")
 	_assert_same_places(_places(ships, game.world), formation)
 	for ship in ships + [game.world.mother_ship]:
-		assert_true(absf(angle_difference(ship.rotation, game.world._route_heading.angle())) < 0.05,
+		assert_true(absf(angle_difference(ship.rotation, game.world.route_heading.angle())) < 0.05,
 			"%s faces the route" % ship.name)
 
 ## The ships behind a lost one move up, in the same order
