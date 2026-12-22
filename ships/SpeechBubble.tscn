@@ -133,7 +133,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_bubble")
 [node name="Label" type="Label" parent="Panel"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.95, 0.98, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 27
 
 [node name="HoldTimer" type="Timer" parent="."]
 one_shot = true
