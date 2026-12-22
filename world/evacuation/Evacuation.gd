@@ -61,6 +61,17 @@ func _is_in_reach() -> bool:
 	return world.wormhole.is_open and world.mother_ship != null \
 		and world.mother_ship.global_position.distance_to(world.wormhole.global_position) < start_distance
 
+## Before the evacuation starts under attack: the ships leave the formation right then,
+## so the time its enemies take to come doesn't count. INF if it is not coming.
+func seconds_to_attack() -> float:
+	if is_active or not world.wormhole.is_open or world.mother_ship == null or (wave == null and horde.is_empty()):
+		return INF
+	# Still waiting for the rest of the fleet
+	if world.regroup != null and not world.regroup.is_regrouped():
+		return INF
+	var distance = world.mother_ship.global_position.distance_to(world.wormhole.global_position) - start_distance
+	return maxf(distance, 0.0) / world.mother_ship.speed
+
 ## The mothership moves aside to guard the wormhole, the civilians head straight into it
 func _start():
 	is_active = true

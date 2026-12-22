@@ -17,7 +17,7 @@ class_name AbstractWorld
 @onready var event_spawner: SectorEventSpawner = $EventSpawner
 ## The fleet going through the wormhole, once it is close
 @onready var evacuation: Evacuation = $Evacuation
-## Tells when enemies are near: the fleet closes ranks
+## Tells when enemies are coming: the fleet closes ranks
 @onready var fleet_alert: FleetAlert = $FleetAlert
 ## The fleet came out of the jump scattered: it waits until the pilot brings every ship back
 @onready var regroup: FleetRegroup = get_node_or_null("Regroup")
@@ -62,6 +62,8 @@ var started = false
 ## Between the start of the sector and the end of the commander's intro
 var intro_pending = false
 var _next_event = 0
+## Waves waiting for their delay, after an objective step: {event, timer}
+var _delayed_waves: Array[Dictionary] = []
 ## Events triggered by the fleet's progress, in order
 var _progress_events: Array[SectorEvent] = []
 ## Enemies killed give ore. Not while the pilot is called into the wormhole: it would be
@@ -115,7 +117,7 @@ func send_to_place(ship: AbstractCivilianShip):
 		else ship.global_position - mother_ship.global_position
 	ship.behavior.follow(mother_ship, place, route_heading)
 
-## Enemies are near: the ships close ranks. They are gone: the ships spread out.
+## Enemies are coming: the ships close ranks. No more of them: the ships spread out.
 ## Not once the fleet is going through the wormhole: nobody is in formation anymore.
 func _on_fleet_alert_changed(_on_alert: bool):
 	if mother_ship != null and not evacuation.is_active:
@@ -139,7 +141,7 @@ func _on_ship_upgraded(ship: AbstractCivilianShip):
 ## Called by Game once the sector is on screen and the player has control
 func start_sector():
 	started = true
-	# Enemies were already near during the arrival
+	# Enemies were already coming during the arrival
 	_announce_alert()
 	intro_pending = true
 	_play_intro()
@@ -181,11 +183,29 @@ func _on_objective_step_shown(step: int):
 		if event.after_step != step:
 			continue
 		if event.delay > 0.0:
-			get_tree().create_timer(event.delay, false).timeout.connect(func():
+			var timer = get_tree().create_timer(event.delay, false)
+			if not event.enemies.is_empty():
+				_delayed_waves.append({"event": event, "timer": timer})
+			timer.timeout.connect(func():
 				if is_inside_tree() and not evacuation.is_active:
 					event_spawner.trigger(event))
 		elif not evacuation.is_active:
 			event_spawner.trigger(event)
+
+## Before the enemies of the next wave reach the fleet, for the waves already on their schedule,
+## the evacuation's included. INF if there is none.
+func seconds_to_next_wave() -> float:
+	var seconds = evacuation.seconds_to_attack()
+	_delayed_waves = _delayed_waves.filter(func(wave): return wave.timer.time_left > 0.0)
+	for wave in _delayed_waves:
+		seconds = minf(seconds, wave.timer.time_left + event_spawner.flight_time(wave.event))
+	if not started or rift_appears_on_objectives or mother_ship == null:
+		return seconds
+	for event in _progress_events.slice(_next_event):
+		if not event.enemies.is_empty():
+			var distance = maxf(event.at_progress - _get_wormhole_percentage(), 0.0) * (initial_distance_to_wormhole - wormhole.get_collision_size())
+			seconds = minf(seconds, distance / mother_ship.speed + event_spawner.flight_time(event))
+	return seconds
 
 func _get_wormhole_percentage():
 	if mother_ship == null:

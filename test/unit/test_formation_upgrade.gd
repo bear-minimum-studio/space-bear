@@ -129,45 +129,93 @@ func test_the_announcement_stays_on_screen_when_the_mothership_is_not():
 	assert_true(world.get_viewport_rect().has_point(on_screen), "the bubble is at %s on screen" % on_screen)
 	assert_false(bubble.tail.visible, "nothing to point at")
 
+## An enemy that far ahead of the mothership. It neither moves nor shoots.
+func _add_enemy(scene_name: String, distance: float) -> Node2D:
+	var enemy = load("res://ships/enemies/%s.tscn" % scene_name).instantiate()
+	enemy.process_mode = Node.PROCESS_MODE_DISABLED
+	world.enemies.add_child(enemy)
+	enemy.global_position = world.mother_ship.global_position + world.route_heading * distance
+	return enemy
+
+func _let_the_alert_see():
+	for i in 3:
+		await get_tree().physics_frame
+
 func test_the_fleet_closes_ranks_when_an_enemy_comes_then_spreads_out():
 	world.started = true
 	var cells = _cells()
 	var loose = _length()
-	# Something in the group of the enemies is enough: this one neither moves nor shoots
-	var enemy = Node2D.new()
-	enemy.add_to_group(Groups.ENEMY)
-	world.enemies.add_child(enemy)
-	enemy.global_position = world.mother_ship.global_position + world.route_heading * (world.fleet_alert.alert_distance + 300.0)
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	assert_false(world.fleet_alert.on_alert, "too far")
+	var alert = world.fleet_alert
+	var enemy = _add_enemy("BaseEnemy", 3000.0)
+	await _let_the_alert_see()
+	assert_false(alert.on_alert, "too far")
 	assert_null(_announcement())
 
 	enemy.global_position = world.mother_ship.global_position + world.route_heading * 600.0
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	assert_true(world.fleet_alert.on_alert)
+	await _let_the_alert_see()
+	assert_true(alert.on_alert)
 	assert_not_null(_announcement(), "the mothership announces it")
 	assert_true(await _wait_until_in_place(8.0), "the ships get to their closer places")
 	assert_true(_length() < loose - 50.0, "the fleet is shorter: %s instead of %s" % [_length(), loose])
 
-	world.fleet_alert.calm_delay = 0.0
-	enemy.global_position = world.mother_ship.global_position + world.route_heading * (world.fleet_alert.calm_distance - 100.0)
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	assert_true(world.fleet_alert.on_alert, "the next enemies are on their way")
-	world.fleet_alert.calm_delay = 10.0
+	alert.calm_delay = 0.0
+	enemy.global_position = world.mother_ship.global_position \
+		+ world.route_heading * (alert.attack_distance + enemy.speed * (alert.calm_time - 3.0))
+	await _let_the_alert_see()
+	assert_true(alert.on_alert, "the next enemies are on their way")
 	enemy.free()
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	assert_true(world.fleet_alert.on_alert, "not right away")
-	world.fleet_alert.calm_delay = 0.0
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	assert_false(world.fleet_alert.on_alert)
+	await _let_the_alert_see()
+	assert_false(alert.on_alert)
 	assert_true(await _wait_until_in_place(20.0), "the ships spread out")
 	assert_true(absf(_length() - loose) < 25.0)
 	assert_eq(_cells(), cells, "nobody changed place")
+
+func test_a_fast_enemy_is_seen_from_further_away():
+	var alert = world.fleet_alert
+	var slow = _add_enemy("BaseEnemy", 2000.0)
+	await _let_the_alert_see()
+	assert_false(alert.on_alert)
+	slow.free()
+	_add_enemy("VultureEnemy", 2000.0)
+	await _let_the_alert_see()
+	assert_true(alert.on_alert)
+
+func _ambush(delay: float) -> SectorEvent:
+	var event = SectorEvent.new()
+	event.after_step = 0
+	event.delay = delay
+	event.warp_in = true
+	event.enemies = [load("res://ships/enemies/BaseEnemy.tscn")] as Array[PackedScene]
+	return event
+
+func test_the_fleet_is_ready_before_a_wave_shows_up():
+	world.events = [_ambush(world.fleet_alert.warning_time + 30.0)] as Array[SectorEvent]
+	world._on_objective_step_shown(0)
+	await _let_the_alert_see()
+	assert_false(world.fleet_alert.on_alert, "not that early")
+	world.events = [_ambush(world.fleet_alert.warning_time - 1.0)] as Array[SectorEvent]
+	world._on_objective_step_shown(0)
+	await _let_the_alert_see()
+	assert_true(world.fleet_alert.on_alert)
+	assert_eq(world.enemies.get_child_count(), 0, "nobody is there yet")
+	assert_true(await _wait_until_in_place(world.fleet_alert.warning_time - 1.5), "the fleet is ready")
+	assert_eq(world.enemies.get_child_count(), 0, "before they show up")
+
+func test_the_fleet_closes_ranks_before_an_evacuation_under_attack():
+	var alert = world.fleet_alert
+	# Without its opening animation
+	world.wormhole.is_open = true
+	world.evacuation.wave = _ambush(0.0)
+	var start = world.evacuation.start_distance
+	world.wormhole.global_position = world.mother_ship.global_position \
+		+ world.route_heading * (start + world.mother_ship.speed * (alert.warning_time + 10.0))
+	await _let_the_alert_see()
+	assert_false(alert.on_alert, "not that early")
+	world.wormhole.global_position = world.mother_ship.global_position \
+		+ world.route_heading * (start + world.mother_ship.speed * (alert.warning_time - 1.0))
+	await _let_the_alert_see()
+	assert_true(alert.on_alert)
+	assert_false(world.evacuation.is_active, "before it starts")
 
 func test_nobody_goes_back_in_formation_during_the_evacuation():
 	world.evacuation._start()

@@ -13,6 +13,8 @@ const WARP_IN_STAGGER = 0.5
 const WARP_IN_SCREEN_MARGIN = 0.12
 
 @onready var world: AbstractWorld = get_parent()
+## By event: the enemies must be made to know their speed
+var _flight_times = {}
 
 ## Everything the event holds, at once
 func trigger(event: SectorEvent):
@@ -20,6 +22,19 @@ func trigger(event: SectorEvent):
 		Events.radio_message.emit(event.message)
 	_spawn_wave(event)
 	_spawn_drifting_asteroids(event)
+
+## How long the first enemies of the wave take to reach the fleet, once it is sent
+func flight_time(event: SectorEvent) -> float:
+	if event.warp_in:
+		return 0.0
+	if not _flight_times.has(event):
+		var times = event.enemies.map(func(scene):
+			var enemy = scene.instantiate()
+			var time = world.fleet_alert.flight_time(enemy, event.distance)
+			enemy.free()
+			return time)
+		_flight_times[event] = times.min()
+	return _flight_times[event]
 
 func _event_direction(event: SectorEvent) -> Vector2:
 	var heading = world.route_heading
