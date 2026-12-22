@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3 uid="uid://bkvoa2jj6g6ks"]
 
-[ext_resource type="Script" path="res://hud/hurt-indicator/HurtIndicator.gd" id="1_nfe7i"]
-[ext_resource type="Texture2D" uid="uid://v7gjabn553xf" path="res://hud/hurt-indicator/hurt.png" id="1_uewdf"]
+[ext_resource type="Script" path="res://ui/hud/hurt-indicator/HurtIndicator.gd" id="1_nfe7i"]
+[ext_resource type="Texture2D" uid="uid://v7gjabn553xf" path="res://ui/hud/hurt-indicator/hurt.png" id="1_uewdf"]
 
 [sub_resource type="Animation" id="Animation_sk6xi"]
 resource_name = "Hurt"

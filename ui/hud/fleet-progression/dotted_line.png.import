@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6rge1fruy4k8"
-path="res://.godot/imported/vaisseau_joueur_ui.png-6e73d61f7c6d8a1738b7d65be0935bd9.ctex"
+uid="uid://eqxrnq08km3h"
+path="res://.godot/imported/dotted_line.png-8945ad979642eceba2b0d72b6f637406.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://hud/health/vaisseau_joueur_ui.png"
-dest_files=["res://.godot/imported/vaisseau_joueur_ui.png-6e73d61f7c6d8a1738b7d65be0935bd9.ctex"]
+source_file="res://ui/hud/fleet-progression/dotted_line.png"
+dest_files=["res://.godot/imported/dotted_line.png-8945ad979642eceba2b0d72b6f637406.ctex"]
 
 [params]
 

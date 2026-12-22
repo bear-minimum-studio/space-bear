@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://hud/sector-info/SectorTitle.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/hud/sector-info/SectorTitle.gd" id="1_script"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 length = 0.001

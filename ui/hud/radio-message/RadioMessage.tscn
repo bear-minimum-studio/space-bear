@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://hud/radio-message/RadioMessage.gd" id="1_script"]
-[ext_resource type="Theme" path="res://hud/theme/HudTheme.tres" id="2_theme"]
-[ext_resource type="StyleBox" path="res://hud/theme/HudCornerPanelStyle.tres" id="3_panel"]
+[ext_resource type="Script" path="res://ui/hud/radio-message/RadioMessage.gd" id="1_script"]
+[ext_resource type="Theme" path="res://ui/hud/theme/HudTheme.tres" id="2_theme"]
+[ext_resource type="StyleBox" path="res://ui/hud/theme/HudCornerPanelStyle.tres" id="3_panel"]
 [ext_resource type="Texture2D" path="res://ui/portraits/bear.png" id="4_bear"]
 
 [node name="RadioMessage" type="PanelContainer"]

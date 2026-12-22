@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://y06kauv13cvq"]
 
-[ext_resource type="Script" path="res://hud/civilians-left/CiviliansLeft.gd" id="1_cqoux"]
+[ext_resource type="Script" path="res://ui/hud/civilians-left/CiviliansLeft.gd" id="1_cqoux"]
 [ext_resource type="Texture2D" uid="uid://do8jwjuc4t3a0" path="res://ui/portraits/bear.png" id="2_xxi2i"]
 
 [node name="CiviliansLeft" type="MarginContainer"]

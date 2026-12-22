@@ -7,7 +7,7 @@ var world: AbstractWorld
 var completed = false
 
 func before_each():
-	sector_info = load("res://hud/sector-info/SectorInfo.tscn").instantiate()
+	sector_info = load("res://ui/hud/sector-info/SectorInfo.tscn").instantiate()
 	add_child(sector_info)
 	# No fleet here: as if it could always afford an upgrade, unless a test says otherwise
 	sector_info.upgrade_still_possible = func(): return true
@@ -111,7 +111,7 @@ func test_the_first_step_waits_for_the_intro_but_counts_from_the_start():
 	assert_eq(_rows()[0].progress, 1)
 
 func test_a_radio_line_can_name_its_speaker():
-	var radio = load("res://hud/radio-message/RadioMessage.gd")
+	var radio = load("res://ui/hud/radio-message/RadioMessage.gd")
 	assert_eq(radio.parse_line("[Civilian] Help!"), ["Civilian", "Help!"])
 	assert_eq(radio.parse_line("All ships, report in."), ["Commander", "All ships, report in."])
 

@@ -8,7 +8,7 @@ const COMPLETED_DISPLAY_DURATION = 3.0
 ## Pause between a step being done and the next one being announced
 const STEP_DELAY = 1.5
 
-const OBJECTIVE_ROW_SCENE = preload("res://hud/sector-info/ObjectiveRow.tscn")
+const OBJECTIVE_ROW_SCENE = preload("res://ui/hud/sector-info/ObjectiveRow.tscn")
 
 @onready var mission_panel = $Mission
 @onready var objectives_list = $Mission/Objectives

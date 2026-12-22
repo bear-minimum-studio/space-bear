@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://cg2fbsneh5pmk"]
 
-[ext_resource type="Script" path="res://hud/resources/ResourcesHUD.gd" id="1_oevh7"]
-[ext_resource type="PackedScene" uid="uid://ced170t4hoxad" path="res://hud/resources/ResourcesCount.tscn" id="2_7gd6t"]
+[ext_resource type="Script" path="res://ui/hud/resources/ResourcesHUD.gd" id="1_oevh7"]
+[ext_resource type="PackedScene" uid="uid://ced170t4hoxad" path="res://ui/hud/resources/ResourcesCount.tscn" id="2_7gd6t"]
 
 [node name="ResourcesHUD" type="MarginContainer"]
 offset_right = 43.0

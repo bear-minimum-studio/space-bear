@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://ced170t4hoxad"]
 
-[ext_resource type="Script" path="res://hud/resources/ResourcesCount.gd" id="1_mhr1k"]
+[ext_resource type="Script" path="res://ui/hud/resources/ResourcesCount.gd" id="1_mhr1k"]
 [ext_resource type="Texture2D" uid="uid://dfkaolsvensv5" path="res://world/asteroids/particle_minerai.png" id="1_upuim"]
 
 [node name="ResourcesCount" type="HBoxContainer"]

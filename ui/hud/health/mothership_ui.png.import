@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://eqxrnq08km3h"
-path="res://.godot/imported/dotted_line.png-f8c928eba28fc4f0fc6e74a48a53894e.ctex"
+uid="uid://cb01gsygpivdm"
+path="res://.godot/imported/mothership_ui.png-5f83b3e4289536f624625de5bd5c28cc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://hud/fleet-progression/dotted_line.png"
-dest_files=["res://.godot/imported/dotted_line.png-f8c928eba28fc4f0fc6e74a48a53894e.ctex"]
+source_file="res://ui/hud/health/mothership_ui.png"
+dest_files=["res://.godot/imported/mothership_ui.png-5f83b3e4289536f624625de5bd5c28cc.ctex"]
 
 [params]
 

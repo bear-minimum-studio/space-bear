@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cb01gsygpivdm"
-path="res://.godot/imported/mothership_ui.png-5ff9de6c93714a4525623295b5f17136.ctex"
+uid="uid://v7gjabn553xf"
+path="res://.godot/imported/hurt.png-39ab161ec88fb5d69f68303cb6d31eb3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://hud/health/mothership_ui.png"
-dest_files=["res://.godot/imported/mothership_ui.png-5ff9de6c93714a4525623295b5f17136.ctex"]
+source_file="res://ui/hud/hurt-indicator/hurt.png"
+dest_files=["res://.godot/imported/hurt.png-39ab161ec88fb5d69f68303cb6d31eb3.ctex"]
 
 [params]
 

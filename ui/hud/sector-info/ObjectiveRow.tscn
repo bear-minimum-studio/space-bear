@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://hud/sector-info/ObjectiveRow.gd" id="1_row"]
+[ext_resource type="Script" path="res://ui/hud/sector-info/ObjectiveRow.gd" id="1_row"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_checkbox"]
 bg_color = Color(0, 0, 0, 0)

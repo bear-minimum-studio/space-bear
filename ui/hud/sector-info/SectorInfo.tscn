@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://upooccvpprh4"]
 
-[ext_resource type="Script" path="res://hud/sector-info/SectorInfo.gd" id="1_can0q"]
-[ext_resource type="StyleBox" path="res://hud/theme/HudCornerPanelStyle.tres" id="2_panel"]
+[ext_resource type="Script" path="res://ui/hud/sector-info/SectorInfo.gd" id="1_can0q"]
+[ext_resource type="StyleBox" path="res://ui/hud/theme/HudCornerPanelStyle.tres" id="2_panel"]
 
 [node name="SectorInfo" type="VBoxContainer"]
 script = ExtResource("1_can0q")
