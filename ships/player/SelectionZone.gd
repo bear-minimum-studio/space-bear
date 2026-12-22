@@ -27,17 +27,15 @@ func _physics_process(_delta):
 		_clear_selection()
 		return
 	
-	for body in bodies.filter(func(body): return body.has_method("unselect")):
-		body.unselect()
-
+	if nearest == current_selection:
+		return
+	_clear_selection()
 	nearest.select()
 	current_selection = nearest
 
 func _on_body_exited(body):
-	if body.has_method("unselect"):
-		body.unselect()
-		if body == current_selection:
-			current_selection = null
+	if body == current_selection:
+		_clear_selection()
 
 func _clear_selection():
 	if is_instance_valid(current_selection) and current_selection.has_method("unselect"):
