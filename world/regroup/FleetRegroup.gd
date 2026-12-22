@@ -4,8 +4,7 @@ class_name FleetRegroup
 ## The fleet came out of the jump scattered. The ships already in the Flock are with the mothership:
 ## they start at their place in the formation. The stranded ones, children of this node, drift
 ## where they are, out of the fleet, until the pilot flies close to them. Each one then takes
-## the next free place behind the mothership, which waits: rows of a few ships, big ones taking
-## more room, slightly staggered so that it doesn't look like a parade.
+## the next free place behind the mothership, which waits (see FleetFormation).
 ## Once they are all back, the latecomers, children of the Latecomers node, jump in near the pilot
 ## and join on their own. Then, once the whole fleet is in place, it sets off.
 ## Some of them talk, in a bubble above them: calls for help, then thanks.
@@ -22,16 +21,6 @@ const STRANDED_GROUP = "stranded"
 ## Said by the commander once the whole fleet is in place
 @export_multiline var set_off_message = "Everyone's here. All ships, follow me to the rift!"
 
-## Ships per row, when they are all small
-const COLUMNS = 4
-## Size of a place in a row, across and along the route. A ship takes as many as its size needs.
-const CELL_SIZE = 74.0
-## Part of a sprite that is the ship itself, not empty margin
-const SPRITE_FILL = 0.8
-## From the mothership's center to the front of the first row
-const FORMATION_START = 150.0
-## Each ship is moved off its place by up to that much, in cells: a bit across, more along the route
-const JITTER = Vector2(0.12, 0.3)
 ## Ships rush to their place
 const JOIN_SPEED_BOOST = 8.0
 const IN_PLACE_DISTANCE = 20.0
@@ -82,7 +71,8 @@ const THANKS = [
 var _world: AbstractWorld
 ## The route: the places are behind the mothership
 var _heading = Vector2.RIGHT
-var _grid = FleetGrid.new(COLUMNS)
+## The places taken in the formation
+var _grid: FleetGrid
 ## Ships flying to their place: {ship, place}
 var _joining: Array[Dictionary] = []
 var _stranded_at_start = 0
@@ -126,11 +116,9 @@ func stranded_count() -> int:
 func begin(world: AbstractWorld, heading: Vector2):
 	_world = world
 	_heading = heading
+	_grid = world.fleet_formation.line_up(world.flock, heading)
 	for ship in world.flock.get_children():
-		if ship is AbstractCivilianShip and ship != world.mother_ship:
-			ship.global_position = _take_place(ship)
-			ship.rotation = heading.angle()
-			ship.rotation_target = ship.rotation
+		if ship is AbstractCivilianShip:
 			ship.behavior.target_position = ship.global_position
 	for ship in stranded():
 		ship.behavior.target_position = ship.global_position
@@ -176,28 +164,7 @@ func rescue(ship: AbstractCivilianShip, lines: Array = THANKS):
 
 ## The next free place in the formation, for that ship
 func _take_place(ship: AbstractCivilianShip) -> Vector2:
-	return _world.mother_ship.global_position + _place_offset(_grid.take(cells_for(ship)))
-
-## How many places the ship takes: across, then along the route
-static func cells_for(ship: AbstractCivilianShip) -> Vector2i:
-	var sprite: Sprite2D = ship.ship
-	if sprite.texture == null:
-		return Vector2i.ONE
-	var size = sprite.texture.get_size() * sprite.scale.abs() * SPRITE_FILL
-	# Ships face right: their length is along x
-	return Vector2i(maxi(ceili(size.y / CELL_SIZE), 1), maxi(ceili(size.x / CELL_SIZE), 1))
-
-## From the mothership to the middle of those cells, slightly off
-func _place_offset(cells: Rect2i) -> Vector2:
-	return formation_offset(cells, _heading)
-
-## From the mothership to the middle of those cells of the formation, slightly off,
-## the fleet heading that way. Also used to line up a ready-made fleet (see Game.start_fleet).
-static func formation_offset(cells: Rect2i, heading: Vector2) -> Vector2:
-	var center = Vector2(cells.position) + Vector2(cells.size) / 2.0
-	var across = (center.x - COLUMNS / 2.0 + randf_range(-JITTER.x, JITTER.x)) * CELL_SIZE
-	var behind = FORMATION_START + (center.y + randf_range(-JITTER.y, JITTER.y)) * CELL_SIZE
-	return -heading * behind + heading.orthogonal() * across
+	return _world.mother_ship.global_position + _world.fleet_formation.take_place(ship, _grid, _heading)
 
 func _update_joining():
 	for entry in _joining.duplicate():

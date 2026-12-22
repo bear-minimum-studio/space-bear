@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FleetFormation" format=3]
+
+[ext_resource type="Script" path="res://world/formation/FleetFormation.gd" id="1_formation"]
+
+[resource]
+script = ExtResource("1_formation")
+columns = 4
+cell_size = 74.0
+start_distance = 150.0
+jitter = Vector2(0.12, 0.3)

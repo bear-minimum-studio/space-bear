@@ -99,16 +99,10 @@ func _add_start_fleet(new_world: Node2D):
 	if start_fleet == null:
 		return
 	var flock = new_world.get_node("Flock")
-	var mothership_position = flock.position + flock.get_node("MotherShip").position
-	var heading = (new_world.get_node("Wormhole").position - mothership_position).normalized()
-	var grid = FleetGrid.new(FleetRegroup.COLUMNS)
 	for ship in start_fleet.get_children():
-		var offset = FleetRegroup.formation_offset(grid.take(FleetRegroup.cells_for(ship)), heading)
 		start_fleet.remove_child(ship)
 		flock.add_child(ship)
-		ship.position = mothership_position - flock.position + offset
-		ship.rotation = heading.angle()
-		ship.rotation_target = ship.rotation
+	new_world.line_up_fleet()
 	start_fleet.queue_free()
 
 ## The prologue ends on the warp screen: finish that warp into sector 1,
@@ -249,35 +243,20 @@ func _level_change():
 	var new_world_scene = worlds[current_world]
 	var new_world = new_world_scene.instantiate()
 	
-	# Get the new mothership position to compute the offset with ours
-	# then move every ship in the fleet back by the offset, so that
-	# we start over at the proper position
+	# The fleet and the pilot go to the new sector, where they replace the ones of its scene
 	world.restore_jumped_ships()
 	var current_flock = world.get_node("Flock")
-	var current_mothership = current_flock.get_node("MotherShip")
-	var new_empty_flock = new_world.get_node("Flock")
-	var new_mothership = new_empty_flock.get_node("MotherShip")
-	var offset = current_mothership.global_position - new_mothership.global_position
-	for child in current_flock.get_children():
-		child.translate(-offset)
-	
 	var current_player = world.get_node("Player")
 	var new_player = new_world.get_node("Player")
-	var new_player_position = new_player.global_position
-	current_player.global_position = new_player_position
-
-	# Remove the new empty flock and pilot
-	# then move the current flock to the new world to replace them
-	new_world.remove_child(new_empty_flock)
+	current_player.position = new_player.position
 	new_world.remove_child(new_player)
-	new_empty_flock.queue_free()
 	new_player.queue_free()
-	
+
 	# Delete the old world, add the new one after seeing the between-sectors screen
 	world.remove_child(current_flock)
 	world.remove_child(current_player)
 	world.free()
-	new_world.add_child(current_flock)
+	new_world.welcome_fleet(current_flock)
 	new_world.add_child(current_player)
 	self.add_child(new_world)
 	world = new_world

@@ -6,6 +6,8 @@ class_name FleetGrid
 ## goes to the next small ship. Rows fill up from the front, each from its middle outward.
 
 var columns: int
+## Ships that took a place so far
+var ship_count = 0
 var _taken = {}
 
 func _init(column_count: int):
@@ -24,6 +26,7 @@ func take(block: Vector2i) -> Rect2i:
 			var rect = Rect2i(column, row, block.x, block.y)
 			if _is_free(rect):
 				_take(rect)
+				ship_count += 1
 				return rect
 		row += 1
 	return Rect2i()

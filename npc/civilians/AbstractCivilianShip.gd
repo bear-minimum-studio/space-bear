@@ -7,8 +7,9 @@ class_name AbstractCivilianShip
 @export var is_ship_upgradable = true
 
 const CRUISE_SPEED_META = "cruise_speed"
-## Place in the fleet relative to the mothership, kept from one sector to the next
-const FORMATION_OFFSET_META = "formation_offset"
+## Its turn to take a place in the formation, kept from one sector to the next (see FleetFormation).
+## -1 until it has one.
+var formation_rank = -1
 
 var contour_material = preload("res://materials/ContourMaterial.tres")
 var civilian_malus_scene = preload("res://fx/popups/CivilianMalus.tscn")
@@ -108,8 +109,7 @@ func upgrade(ship_upgrade: ShipCatalogResourceElement):
 
 	parent.add_child(new_ship)
 	# The new ship takes the old one's place in the fleet, at the same pace
-	if has_meta(FORMATION_OFFSET_META):
-		new_ship.set_meta(FORMATION_OFFSET_META, get_meta(FORMATION_OFFSET_META))
+	new_ship.formation_rank = formation_rank
 	if has_meta(CRUISE_SPEED_META):
 		new_ship.boost_speed(speed / get_meta(CRUISE_SPEED_META))
 	

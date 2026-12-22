@@ -73,19 +73,19 @@ func test_the_rescued_ships_take_places_behind_the_mothership():
 		regroup.rescue(ship)
 		var place: Vector2 = ship.behavior.target_position - mother_ship.global_position
 		assert_true(place.dot(-heading) > 100.0, "behind the mothership")
-		assert_true(absf(place.dot(heading.orthogonal())) < FleetRegroup.COLUMNS * FleetRegroup.CELL_SIZE / 2.0,
+		assert_true(absf(place.dot(heading.orthogonal())) < world.fleet_formation.columns * world.fleet_formation.cell_size / 2.0,
 			"no wider than a row")
 		places.append(place)
 	var behind = places.map(func(p): return p.dot(-heading))
-	assert_true(behind.max() - behind.min() > FleetRegroup.CELL_SIZE * 3, "in several rows")
+	assert_true(behind.max() - behind.min() > world.fleet_formation.cell_size * 3, "in several rows")
 	for i in places.size():
 		for j in range(i + 1, places.size()):
-			assert_true(places[i].distance_to(places[j]) > FleetRegroup.CELL_SIZE * 0.4, "places %d and %d overlap" % [i, j])
+			assert_true(places[i].distance_to(places[j]) > world.fleet_formation.cell_size * 0.4, "places %d and %d overlap" % [i, j])
 
 func test_a_transport_takes_more_room_than_a_small_ship():
 	var sizes = {}
 	for ship in _stranded():
-		sizes[ship.scene_file_path.get_file()] = FleetRegroup.cells_for(ship)
+		sizes[ship.scene_file_path.get_file()] = world.fleet_formation.cells_for(ship)
 	assert_eq(sizes["CivilianShip.tscn"], Vector2i.ONE)
 	var transport: Vector2i = sizes["TransportShip.tscn"]
 	assert_true(transport.x > 1 and transport.y > 1)

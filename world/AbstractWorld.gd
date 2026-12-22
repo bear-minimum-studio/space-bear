@@ -24,6 +24,9 @@ class_name AbstractWorld
 ## instead of all at once. They all count from the start of the sector anyway.
 @export var objectives_in_steps = false
 
+## How the fleet lines up behind the mothership when it arrives in the sector
+@export var fleet_formation: FleetFormation = preload("res://world/formation/FleetFormation.tres")
+
 @export_group("Story")
 ## Said by the commander when the sector starts
 @export_multiline var intro_message = ""
@@ -70,9 +73,6 @@ const SWALLOW_MAX_DURATION = 2.5
 const MIN_SPAWN_DISTANCE_BEFORE_WORMHOLE = 400.0
 ## The fleet rushes during the evacuation, so that it doesn't drag on
 const EVACUATION_SPEED_BOOST = 2.5
-## Ships keep their place in the formation from one sector to the next.
-## Ships with no recorded place go somewhere behind the mothership.
-const FORMATION_OFFSET_META = AbstractCivilianShip.FORMATION_OFFSET_META
 const ASTEROID_SCENE = preload("res://asteroids/Asteroid.tscn")
 ## Until the rift opens, the fleet heads for a point that far along its route, that it never reaches
 const CRUISE_DISTANCE = 100000.0
@@ -112,7 +112,7 @@ var _swallowing: Array[Dictionary] = []
 
 func _ready():
 	WorldReference.current_world = self
-	_route_heading = (wormhole.global_position - mother_ship.global_position).normalized()
+	_route_heading = _heading_to_wormhole()
 	if regroup != null:
 		# The fleet waits where it is until it is complete
 		for ship in get_tree().get_nodes_in_group("flock"):
@@ -125,21 +125,26 @@ func _ready():
 	elif rift_appears_on_objectives:
 		wormhole.close()
 		wormhole.visible = false
-		get_tree().call_group("flock", "set_convoy_path",
-			mother_ship.global_position + _route_heading * CRUISE_DISTANCE, mother_ship.global_position)
+		_set_course(mother_ship.global_position + _route_heading * CRUISE_DISTANCE)
 		Events.sector_objectives_completed.connect(_on_objectives_completed)
 	else:
-		get_tree().call_group("flock", "set_convoy_path", wormhole.global_position, mother_ship.global_position)
+		_set_course(wormhole.global_position)
 	_progress_events.assign(events.filter(func(event): return event.after_step < 0))
 	_progress_events.sort_custom(func(a, b): return a.at_progress < b.at_progress)
 	Events.objective_step_shown.connect(_on_objective_step_shown)
 	wormhole.ship_entered.connect(_on_ship_entered_wormhole)
 	Events.player_reached_wormhole.connect(_on_player_reached_wormhole)
 
+## The whole fleet heads for that point, each ship keeping its place in the formation.
+## Not with call_group: it skips the ships that just came from the previous sector (Godot leaves out
+## the nodes removed from the tree during the same frame), they would keep heading for the old wormhole.
+func _set_course(destination: Vector2):
+	for ship in get_tree().get_nodes_in_group("flock"):
+		ship.set_convoy_path(destination, mother_ship.global_position)
+
 ## Called by Game once the sector is on screen and the player has control
 func start_sector():
 	_started = true
-	_record_formation()
 	intro_pending = true
 	_play_intro()
 
@@ -158,8 +163,7 @@ func _play_intro():
 func _set_off():
 	if mother_ship == null:
 		return
-	_record_formation()
-	get_tree().call_group("flock", "set_convoy_path", wormhole.global_position, mother_ship.global_position)
+	_set_course(wormhole.global_position)
 
 ## The rift opens right ahead of the fleet, which heads for it
 func _on_objectives_completed():
@@ -170,7 +174,7 @@ func _on_objectives_completed():
 		Events.radio_message.emit(rift_open_message)
 	wormhole.global_position = mother_ship.global_position + _route_heading * rift_distance
 	initial_distance_to_wormhole = rift_distance
-	get_tree().call_group("flock", "set_convoy_path", wormhole.global_position, mother_ship.global_position)
+	_set_course(wormhole.global_position)
 	wormhole.scale = Vector2.ONE * 0.01
 	wormhole.visible = true
 	wormhole.open()
@@ -330,10 +334,6 @@ func _civilians() -> Array:
 	return get_tree().get_nodes_in_group("flock").filter(
 		func(ship): return ship is AbstractCivilianShip and not ship is MotherShip)
 
-func _record_formation():
-	for ship in _civilians():
-		ship.set_meta(FORMATION_OFFSET_META, ship.global_position - mother_ship.global_position)
-
 ## The mothership moves aside to guard the wormhole, the civilians head straight into it
 func _start_evacuation():
 	_evacuating = true
@@ -462,17 +462,31 @@ func _update_swallowing(delta: float):
 		ship.rotation = lerp_angle(ship.rotation, direction.angle(), 1.0 - exp(-10.0 * delta))
 		ship.scale = Vector2.ONE * clampf(distance / entry.start_distance, SWALLOW_MIN_SCALE, 1.0)
 
-## Brings back the ships that went through, around the mothership, in their place in the formation
+## Brings back the ships that went through. Game then lines them up in the next sector (see welcome_fleet).
 func restore_jumped_ships():
-	# The mothership itself is in the wormhole by now: its rotation still tells where the fleet was going
-	var heading = Vector2.from_angle(mother_ship.rotation)
 	for ship in get_tree().get_nodes_in_group("jumped"):
 		ship.unpark()
-		var offset = ship.get_meta(FORMATION_OFFSET_META,
-			-heading * randf_range(150, 600) + heading.orthogonal() * randf_range(-300, 300))
-		ship.global_position = mother_ship.global_position + offset
-		ship.rotation = heading.angle()
 	mother_ship.unpark()
+
+## Replaces the fleet of the scene, only a mothership, by the one coming from the previous sector:
+## it starts from the same spot, in formation, heading for this sector's wormhole.
+## Called before the sector enters the tree.
+func welcome_fleet(fleet: Node2D):
+	var scene_fleet: Node2D = get_node("Flock")
+	fleet.position = scene_fleet.position
+	fleet.get_node("MotherShip").position = scene_fleet.get_node("MotherShip").position
+	remove_child(scene_fleet)
+	scene_fleet.queue_free()
+	add_child(fleet)
+	line_up_fleet()
+
+## Puts the fleet in formation behind the mothership. Works before the sector enters the tree.
+func line_up_fleet():
+	fleet_formation.line_up(get_node("Flock"), _heading_to_wormhole())
+
+func _heading_to_wormhole() -> Vector2:
+	var fleet: Node2D = get_node("Flock")
+	return (get_node("Wormhole").position - fleet.position - fleet.get_node("MotherShip").position).normalized()
 
 func get_global_position_to_fleet_proportion(node: Node2D) -> float:
 	return mother_ship.get_global_position_to_fleet_proportion(node)

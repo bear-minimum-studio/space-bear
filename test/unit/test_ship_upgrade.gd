@@ -32,7 +32,7 @@ func _first_upgrade(model: ShipCatalog.ShipModels) -> ShipCatalogResourceElement
 func test_upgrade_replaces_the_ship_in_place():
 	var ship = _spawn("res://npc/civilians/CivilianShip.tscn")
 	var behavior = ship.behavior
-	ship.set_meta(AbstractCivilianShip.FORMATION_OFFSET_META, Vector2(-80, 30))
+	ship.formation_rank = 3
 
 	ship.upgrade(_first_upgrade(ShipCatalog.ShipModels.SMALL_TURRET))
 
@@ -46,7 +46,7 @@ func test_upgrade_replaces_the_ship_in_place():
 	assert_eq(new_ship.get_parent(), fleet)
 	assert_eq(new_ship.ship_model, ShipCatalog.ShipModels.SMALL_TURRET)
 	assert_eq(new_ship.behavior, behavior, "the new ship keeps flying with the fleet")
-	assert_eq(new_ship.get_meta(AbstractCivilianShip.FORMATION_OFFSET_META), Vector2(-80, 30),
+	assert_eq(new_ship.formation_rank, 3,
 		"the new ship keeps its place in the formation")
 
 func test_upgrade_keeps_a_boosted_ship_boosted():
