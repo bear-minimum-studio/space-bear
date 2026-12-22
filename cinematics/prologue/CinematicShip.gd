@@ -6,7 +6,6 @@ class_name CinematicShip
 ## Not a gameplay ship: no physics, no collisions, it is moved by animations.
 
 const ENEMY_RIM_MATERIAL = preload("res://shared/materials/EnemyRimMaterial.tres")
-const ENEMY_FLAMES_MATERIAL = preload("res://shared/materials/EnemyFlamesMaterial.tres")
 const BOB_AMPLITUDE = 3.0
 const BOB_SPEED = 2.0
 const RECOIL_DISTANCE = 5.0
@@ -79,7 +78,6 @@ func _apply():
 	halo.visible = is_enemy
 	# Set again so that its size follows the new texture and scale
 	halo.fit_to = body
-	flames_sprite.material = ENEMY_FLAMES_MATERIAL if is_enemy else null
 	flames_sprite.frames = flames
 	flames_sprite.visible = not flames.is_empty()
 	flames_sprite.scale = Vector2.ONE * ship_scale
