@@ -1,11 +1,10 @@
 extends AbstractCivilianShip
 
-## The looks of a plain civilian ship, one is picked at random. Each one has its flames, at the same index.
-@export var ship_textures: Array[Texture2D] = []
-@export var flame_textures: Array[Texture2D] = []
+## The looks of a plain civilian ship, with their flames. One is picked at random.
+@export var looks: Array[LayeredLook] = []
 
 func _ready():
 	super._ready()
-	var look = randi() % ship_textures.size()
-	ship.texture = ship_textures[look]
-	flammes.texture = flame_textures[look]
+	var look: LayeredLook = looks.pick_random()
+	ship.texture = look.texture
+	flammes.texture = look.overlay

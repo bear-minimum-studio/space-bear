@@ -11,11 +11,9 @@ const FIGHTER_TINT = Color(0.85, 0.75, 0.85)
 
 @export var battle_active = true
 @export_group("Fighters")
-@export var defender_texture: Texture2D
-@export var defender_flames: Texture2D
-## Each enemy look has its flames, at the same index
-@export var enemy_textures: Array[Texture2D] = []
-@export var enemy_flame_textures: Array[Texture2D] = []
+## The looks of the fighters, with their flames
+@export var defender_look: LayeredLook
+@export var enemy_looks: Array[LayeredLook] = []
 
 @onready var planet: Sprite2D = $Planet
 @onready var battle: Node2D = $Battle
@@ -47,13 +45,9 @@ func _random_point() -> Vector2:
 func _spawn_dogfighter():
 	var is_enemy = randf() < 0.6
 	var ship: CinematicShip = SHIP_SCENE.instantiate()
-	if is_enemy:
-		var look = randi() % enemy_textures.size()
-		ship.texture = enemy_textures[look]
-		ship.flames.assign([enemy_flame_textures[look]])
-	else:
-		ship.texture = defender_texture
-		ship.flames.assign([defender_flames])
+	var look: LayeredLook = enemy_looks.pick_random() if is_enemy else defender_look
+	ship.texture = look.texture
+	ship.flames.assign([look.overlay])
 	ship.ship_scale = 1.2
 	ship.is_enemy = is_enemy
 	ship.modulate = FIGHTER_TINT

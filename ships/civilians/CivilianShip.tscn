@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://cb8xhpqcuwf8r"]
+[gd_scene format=3 uid="uid://cb8xhpqcuwf8r"]
 
 [ext_resource type="PackedScene" uid="uid://etyatu5407jp" path="res://ships/civilians/AbstractCivilianShip.tscn" id="1_0bdkf"]
 [ext_resource type="Script" path="res://ships/civilians/CivilianShip.gd" id="1_fv8tp"]
@@ -13,14 +13,40 @@
 [ext_resource type="Texture2D" uid="uid://cu826jwjackma" path="res://ships/civilians/vaisseau_civil_3_flammes.png" id="flames_2"]
 [ext_resource type="Texture2D" uid="uid://dx33v0ragcwlu" path="res://ships/civilians/vaisseau_civil_4_flammes.png" id="flames_3"]
 [ext_resource type="Texture2D" uid="uid://d3tegnn0admas" path="res://ships/civilians/vaisseau_civil_5_flammes.png" id="flames_4"]
+[ext_resource type="Script" path="res://shared/visual/LayeredLook.gd" id="look"]
+
+[sub_resource type="Resource" id="Look_1"]
+script = ExtResource("look")
+texture = ExtResource("2_2kdh0")
+overlay = ExtResource("3_0664p")
+
+[sub_resource type="Resource" id="Look_2"]
+script = ExtResource("look")
+texture = ExtResource("ship_1")
+overlay = ExtResource("flames_1")
+
+[sub_resource type="Resource" id="Look_3"]
+script = ExtResource("look")
+texture = ExtResource("ship_2")
+overlay = ExtResource("flames_2")
+
+[sub_resource type="Resource" id="Look_4"]
+script = ExtResource("look")
+texture = ExtResource("ship_3")
+overlay = ExtResource("flames_3")
+
+[sub_resource type="Resource" id="Look_5"]
+script = ExtResource("look")
+texture = ExtResource("ship_4")
+overlay = ExtResource("flames_4")
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_l23cd"]
 radius = 8.0
 height = 24.0
 
 [node name="CivilianShip" instance=ExtResource("1_0bdkf")]
 script = ExtResource("1_fv8tp")
-ship_textures = Array[Texture2D]([ExtResource("2_2kdh0"), ExtResource("ship_1"), ExtResource("ship_2"), ExtResource("ship_3"), ExtResource("ship_4")])
-flame_textures = Array[Texture2D]([ExtResource("3_0664p"), ExtResource("flames_1"), ExtResource("flames_2"), ExtResource("flames_3"), ExtResource("flames_4")])
+looks = Array[ExtResource("look")]([SubResource("Look_1"), SubResource("Look_2"), SubResource("Look_3"), SubResource("Look_4"), SubResource("Look_5")])
 
 [node name="Ship" parent="." index="0"]
 texture = ExtResource("2_2kdh0")

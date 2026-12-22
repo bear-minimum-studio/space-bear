@@ -2,9 +2,8 @@ extends RigidBody2D
 
 @export var has_resources = true
 @export_range(1, 100, 1) var kill_bonus = 6
-## The looks of a rock, one is picked at random. Each one has its ore, at the same index.
-@export var rock_textures: Array[Texture2D] = []
-@export var ore_textures: Array[Texture2D] = []
+## The looks of a rock, with their ore. One is picked at random.
+@export var looks: Array[LayeredLook] = []
 
 @export_group("Drift")
 ## Damage dealt to a ship of the fleet (or the pilot) it crashes into, when drifting
@@ -51,9 +50,9 @@ var _drift_origin = Vector2.ZERO
 @onready var meteor_effect = $MeteorEffect
 
 func _ready():
-	var look = randi() % rock_textures.size()
-	sprite.texture = rock_textures[look]
-	minerals.texture = ore_textures[look]
+	var look: LayeredLook = looks.pick_random()
+	sprite.texture = look.texture
+	minerals.texture = look.overlay
 	
 	sprite_container.rotation = randf_range(0, 2*PI)
 	animation_player.speed_scale = randf_range(0.2, 2)
