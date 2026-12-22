@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" uid="uid://cll4jfkr62fcy" path="res://ships/ship-behaviors/TargetShipBehavior.tscn" id="1_target"]
+[ext_resource type="Script" path="res://ships/ship-behaviors/BombardShipBehavior.gd" id="2_bombard"]
+
+[node name="BombardShipBehavior" instance=ExtResource("1_target")]
+script = ExtResource("2_bombard")

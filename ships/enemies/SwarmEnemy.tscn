@@ -28,5 +28,5 @@ offset_bottom = 32.0
 
 [node name="AutoBulltetTurret" parent="Turrets" index="0"]
 position = Vector2(4, 0)
-turret_range = 250.0
-shots_per_second = 2.6
+turret_range = 350.0
+shots_per_second = 1.3

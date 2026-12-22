@@ -3,14 +3,14 @@
 [ext_resource type="PackedScene" uid="uid://cxxrm5lvp7lfs" path="res://ships/enemies/AbstractEnemy.tscn" id="1_nc15t"]
 [ext_resource type="Texture2D" uid="uid://brnjul1rmrmr6" path="res://ships/enemies/bad_guy_3.png" id="2_5h2kd"]
 [ext_resource type="Texture2D" uid="uid://c83hqlsby8aii" path="res://ships/enemies/bad_guy_3_flammes.png" id="3_n8ieu"]
-[ext_resource type="PackedScene" uid="uid://cwbvuhuqg5ceb" path="res://ships/ship-behaviors/AutoTargetShipBehavior.tscn" id="3_q1klg"]
+[ext_resource type="PackedScene" path="res://ships/ship-behaviors/BombardShipBehavior.tscn" id="3_q1klg"]
 [ext_resource type="PackedScene" path="res://ships/enemies/EnemyBulletTurret.tscn" id="4_fulqs"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_yoa61"]
 radius = 20.0
 
 [node name="BaseEnemy" instance=ExtResource("1_nc15t")]
-proximity_ratio = 0.7
+proximity_ratio = 0.8
 kill_bonus = 6
 speed = 70.0
 default_behavior_scene = ExtResource("3_q1klg")
@@ -31,6 +31,6 @@ max_health = 150
 
 [node name="AutoBulltetTurret" parent="Turrets" index="0" instance=ExtResource("4_fulqs")]
 position = Vector2(7, 0)
-turret_range = 300.0
+turret_range = 420.0
 bullet_size = 1.0
-shots_per_second = 10.4
+shots_per_second = 5.2

@@ -1,10 +1,10 @@
 extends TestCase
 
 const ENEMIES = {
-	"res://ships/enemies/BaseEnemy.tscn": 0.7,
-	"res://ships/enemies/Enemy.tscn": 0.7,
+	"res://ships/enemies/BaseEnemy.tscn": 0.8,
+	"res://ships/enemies/Enemy.tscn": 0.8,
 	"res://ships/enemies/VultureEnemy.tscn": 1.35,
-	"res://ships/enemies/SwarmEnemy.tscn": 0.7,
+	"res://ships/enemies/SwarmEnemy.tscn": 0.8,
 }
 
 var _world: Node2D
@@ -24,6 +24,41 @@ func test_enemies_keep_their_distance_from_their_target():
 		_world.add_child(enemy)
 		var turret_range = enemy.get_node("Turrets").get_child(0).turret_range
 		assert_almost_eq(enemy.behavior.distance_to_target, ENEMIES[path] * turret_range, 0.001, path.get_file())
+		enemy.free()
+
+## Whatever ship they chase, they circle around the whole fleet without coming close to any ship,
+## and stay close enough to shoot. Only the vulture dives into it.
+func test_enemies_bombard_the_fleet_from_a_distance():
+	var fleet = []
+	for x in 4:
+		for y in 3:
+			var ship = CharacterBody2D.new()
+			ship.add_to_group(Groups.ALLY)
+			_world.add_child(ship)
+			ship.global_position = Vector2(x, y) * 100.0
+			fleet.append(ship)
+	for path in ENEMIES:
+		if "Vulture" in path:
+			continue
+		var enemy = load(path).instantiate()
+		_world.add_child(enemy)
+		enemy.set_physics_process(false)
+		enemy.global_position = Vector2(-800, 50)
+		var turret_range = enemy.get_node("Turrets").get_child(0).turret_range
+		var closest = INF
+		var distance = INF
+		# 40 s, without waiting for them
+		for i in 2400:
+			enemy.behavior._physics_process(1.0 / 60.0)
+			enemy._set_rotation_target()
+			enemy.rotation = lerp_angle(enemy.rotation, enemy.rotation_target, enemy.rotation_speed / 60.0)
+			enemy._set_velocity(1.0 / 60.0)
+			enemy.global_position += enemy.velocity / 60.0
+			var nearest = Helpers.find_nearest_node(enemy, fleet)
+			distance = enemy.global_position.distance_to(nearest.global_position)
+			closest = minf(closest, distance)
+		assert_true(closest > 0.6 * turret_range, "%s came as close as %d" % [path.get_file(), closest])
+		assert_true(distance < turret_range, "%s ended out of range, at %d" % [path.get_file(), distance])
 		enemy.free()
 
 func test_an_enemy_without_turrets_still_spawns():
