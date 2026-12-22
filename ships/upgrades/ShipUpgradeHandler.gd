@@ -7,6 +7,7 @@ var selected_ship
 func _ready():
 	Events.selected_ship_changed.connect(_on_selected_ship_changed)
 	wheel_displayer.upgrade_selected.connect(_on_upgrade_selected)
+	wheel_displayer.elements_provider = _wheel_elements
 
 func _upgrade_selected_ship(selected_upgrade):
 	if selected_upgrade == null:
@@ -27,21 +28,12 @@ func _on_upgrade_selected(selected_upgrade_element):
 
 func _on_selected_ship_changed(new_ship):
 	selected_ship = new_ship
-	
-	if selected_ship == null or selected_ship.is_ship_upgradable == false:
-		wheel_displayer.disable()
-		return
 
-	wheel_displayer.enable()
-	var current_ship_in_catalog = ShipCatalog.find_ship_in_tree(new_ship)
-
-	var available_upgrades = ShipCatalog.catalog.ships if current_ship_in_catalog == null else current_ship_in_catalog.upgrades
-	
-	if available_upgrades == null or available_upgrades.size() == 0:
-		wheel_displayer.disable()
-		return
-
-	var elements = available_upgrades.map(func (upgrade):
+## What the wheel offers for the selected ship, with the ore the fleet has right now. Empty: nothing to open.
+func _wheel_elements() -> Array:
+	if not is_instance_valid(selected_ship) or not ShipCatalog.is_upgradable(selected_ship):
+		return []
+	return ShipCatalog.upgrades_of(selected_ship).map(func(upgrade):
 		return {
 			"parameters": {
 				"cost": upgrade.price,
@@ -51,8 +43,6 @@ func _on_selected_ship_changed(new_ship):
 			"catalog_element": upgrade,
 		}
 	)
-	wheel_displayer.set_elements(elements)
-
 
 var _initial_z_index
 func _on_wheel_displayer_opening_upgrades():

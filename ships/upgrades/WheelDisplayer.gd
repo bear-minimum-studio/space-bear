@@ -5,9 +5,10 @@ extends Control
 
 var saved_mouse_position: Vector2
 
-var _enabled
-var _elements
- 
+## Gives the elements to show, asked each time the wheel opens so that they are never out of date.
+## The wheel stays closed when there are none.
+var elements_provider: Callable
+
 var _enough_time_elapsed = false
 
 signal upgrade_selected
@@ -17,13 +18,14 @@ signal closing_upgrades
 
 func _input(event):
 	if event.is_action_pressed("upgrade"):
-		if not _enabled:
+		var elements = elements_provider.call()
+		if elements.is_empty():
 			return
 
 		process_mode = Node.PROCESS_MODE_ALWAYS
 		get_tree().paused = true
 		_start_timer()
-		ship_upgrade_wheel.show_and_init(_elements)
+		ship_upgrade_wheel.show_and_init(elements)
 		
 		self.opening_upgrades.emit()
 
@@ -54,12 +56,3 @@ func _on_visibility_changed():
 	else:
 		Helpers.set_mouse_position(self, saved_mouse_position)
 		ship_upgrade_wheel.process_mode = Node.PROCESS_MODE_DISABLED
-
-func enable():
-	_enabled = true
-
-func disable():
-	_enabled = false
-
-func set_elements(new_elements):
-	_elements = new_elements
