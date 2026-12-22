@@ -17,23 +17,14 @@ var is_chained = false
 
 ## Screen shake of an explosion of scale 1 right under the camera, in screen pixels
 const SHAKE_PER_SCALE = 4.0
-## Explosions further from the camera than this, in world units, don't shake the screen
-const SHAKE_RANGE = 2500.0
+## How sharply the shake drops with the distance: a big explosion far away is barely felt
+const SHAKE_FALLOFF = 2.0
 
 func _ready():
 	rotation = randf() * TAU
-	_shake_camera()
+	GameCamera.shake_from(self, SHAKE_PER_SCALE * global_scale.x, SHAKE_FALLOFF)
 	if not is_chained and global_scale.x >= CHAIN_MIN_SCALE:
 		_chain_explosions()
-
-## The closer and the bigger, the stronger
-func _shake_camera():
-	var camera = get_viewport().get_camera_2d()
-	if camera == null or not camera.has_method("add_shake"):
-		return
-	var distance = camera.get_screen_center_position().distance_to(global_position)
-	var falloff = clampf(1.0 - distance / SHAKE_RANGE, 0.0, 1.0)
-	camera.add_shake(SHAKE_PER_SCALE * global_scale.x * falloff * falloff)
 
 func _chain_explosions():
 	var parent = get_parent()

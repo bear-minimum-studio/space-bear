@@ -46,3 +46,16 @@ func test_a_focused_node_that_is_destroyed_stops_the_focus():
 	target.free()
 	await next_frame()
 	assert_false(camera.do_focus_on_node_animation)
+
+func _shake_at(distance: float, falloff := 1.0) -> float:
+	camera._shake = 0.0
+	target.global_position = camera.get_screen_center_position() + Vector2(distance, 0)
+	GameCamera.shake_from(target, 10.0, falloff)
+	return camera._shake
+
+func test_the_shake_depends_on_the_distance():
+	camera.make_current()
+	assert_almost_eq(_shake_at(0.0), 10.0, 0.01)
+	assert_almost_eq(_shake_at(GameCamera.SHAKE_RANGE / 2.0), 5.0, 0.01)
+	assert_almost_eq(_shake_at(GameCamera.SHAKE_RANGE / 2.0, 2.0), 2.5, 0.01)
+	assert_almost_eq(_shake_at(GameCamera.SHAKE_RANGE * 2.0), 0.0)

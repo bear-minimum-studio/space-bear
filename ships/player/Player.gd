@@ -42,8 +42,6 @@ var controls_enabled = true
 @onready var flammes = {flammes_down: [0.0], flammes_right: [-PI/2], flammes_up: [-PI,PI], flammes_left: [PI/2]}
 const flamme_overlap_angle = 5 * PI / 9
 
-var explosion_scene = preload("res://shared/explosion/Explosion.tscn")
-
 func _ready():
 	var turrets = $Sprites/Turrets.get_children()
 	for auto_turret in turrets:
@@ -171,14 +169,7 @@ func _on_health_system_hp_changed(health, max_health, difference):
 func _on_health_system_dead():
 	sprites.visible = false
 	Events.dead_ship.emit(self)
-	var new_explosion = explosion_scene.instantiate()
-
-	new_explosion.global_position = self.global_position
-	new_explosion.scale = explosion_scale * Vector2.ONE
-	# Play the explosion even through the game over
-	new_explosion.process_mode = PROCESS_MODE_ALWAYS
-	WorldReference.current_world.add_child(new_explosion)
-
+	Effects.explode(global_position, explosion_scale)
 
 func _on_shield_shield_hp_changed(shield_hp, shield_max_hp, difference):
 	Events.player_shield_hp_changed.emit(shield_hp, shield_max_hp, difference)

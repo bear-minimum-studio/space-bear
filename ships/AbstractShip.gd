@@ -23,8 +23,6 @@ class_name AbstractShip
 var movement_target: Vector2
 var behavior : AbstractShipBehavior
 
-var explosion_scene = preload("res://shared/explosion/Explosion.tscn")
-
 func _ready():
 	if default_behavior_scene != null and behavior == null:
 		set_behavior(default_behavior_scene.instantiate())
@@ -103,13 +101,4 @@ func _draw():
 		draw_line(Vector2.ZERO, (movement_target - global_position).rotated(-global_rotation), Color.CYAN, 2.0)
 
 func _on_dead():
-	var new_explosion = explosion_scene.instantiate()
-
-	new_explosion.global_position = self.global_position
-	new_explosion.scale = explosion_scale * Vector2.ONE
-	
-	# Play the explosion even if the game is paused
-	# useful for gameover screen
-	# It will play explosions while player upgrades a ship, though
-	new_explosion.process_mode = Node.PROCESS_MODE_ALWAYS
-	WorldReference.current_world.add_child(new_explosion)
+	Effects.explode(global_position, explosion_scale)

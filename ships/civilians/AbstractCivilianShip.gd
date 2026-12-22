@@ -12,7 +12,6 @@ const CRUISE_SPEED_META = "cruise_speed"
 var formation_rank = -1
 
 var contour_material = preload("res://shared/materials/ContourMaterial.tres")
-var civilian_malus_scene = preload("res://shared/popups/CivilianMalus.tscn")
 
 var selected = false :
 	set(new_value):
@@ -128,8 +127,4 @@ func upgrade(ship_upgrade: ShipCatalogResourceElement):
 
 func _on_dead():
 	super._on_dead()
-	
-	var civilian_malus = civilian_malus_scene.instantiate()
-	civilian_malus.init(number_of_passengers)
-	civilian_malus.global_position = self.global_position
-	WorldReference.current_world.add_child(civilian_malus)
+	Effects.show_civilian_loss(global_position, number_of_passengers)

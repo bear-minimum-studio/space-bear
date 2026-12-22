@@ -1,4 +1,5 @@
 extends Camera2D
+class_name GameCamera
 
 @export var focus_zoom_animation_speed = 0.2
 @export var focus_zoom_animation_value = 1.5
@@ -10,6 +11,8 @@ extends Camera2D
 ## Screen shake, in screen pixels. It fades out quickly.
 const MAX_SHAKE = 22.0
 const SHAKE_FADE = 7.0
+## What happens further from the camera than this, in world units, does not shake the screen
+const SHAKE_RANGE = 2500.0
 
 ## Where the camera looks, relative to the player. Animate this rather than `offset`,
 ## which also carries the shake.
@@ -27,6 +30,15 @@ var _return_tween: Tween
 ## Shakes the screen, adding up with the shakes already going on
 func add_shake(screen_pixels: float):
 	_shake = minf(_shake + screen_pixels, MAX_SHAKE)
+
+## Something shakes the screen from where it is: the closer, the stronger. With a higher falloff,
+## the shake drops faster with the distance. Does nothing under another camera, as in the cinematics.
+static func shake_from(source: Node2D, screen_pixels: float, falloff := 1.0):
+	var camera = source.get_viewport().get_camera_2d() as GameCamera
+	if camera == null:
+		return
+	var distance = camera.get_screen_center_position().distance_to(source.global_position)
+	camera.add_shake(screen_pixels * pow(clampf(1.0 - distance / SHAKE_RANGE, 0.0, 1.0), falloff))
 
 func _process(delta):
 	_update_shake(delta)

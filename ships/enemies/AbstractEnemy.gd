@@ -7,8 +7,6 @@ extends "res://ships/AbstractShip.gd"
 
 @onready var health_system = $HealthSystem
 
-var bonus_resources_scene = preload("res://shared/popups/BonusResources.tscn")
-
 func _ready():
 	super._ready()
 	var turrets = get_node_or_null("Turrets")
@@ -21,8 +19,4 @@ func _on_dead():
 	if world != null and not world.kills_pay:
 		return
 	FlockResources.earn_resources(kill_bonus)
-
-	var bonus_resources = bonus_resources_scene.instantiate()
-	bonus_resources.init(kill_bonus)
-	bonus_resources.global_position = self.global_position
-	WorldReference.current_world.add_child(bonus_resources)
+	Effects.show_ore_gain(global_position, kill_bonus)

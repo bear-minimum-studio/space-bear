@@ -50,8 +50,6 @@ var _drift_origin = Vector2.ZERO
 @onready var impact_area: Area2D = $ImpactArea
 @onready var meteor_effect = $MeteorEffect
 
-var bonus_resources_scene = preload("res://shared/popups/BonusResources.tscn")
-
 func _ready():
 	var look = randi() % rock_textures.size()
 	sprite.texture = rock_textures[look]
@@ -110,7 +108,7 @@ func _on_impact(body: Node2D):
 	_burst(IMPACT_FLASH_COLOR, IMPACT_RING_COLOR)
 	_throw_chunks()
 	_throw_chunks()
-	_shake_camera(MINED_SHAKE * 2.0 * _size_scale)
+	GameCamera.shake_from(self, MINED_SHAKE * 2.0 * _size_scale)
 	sprite_container.visible = false
 	mineral_particles.emitting = true
 	get_tree().create_timer(2.0, false).timeout.connect(queue_free)
@@ -135,15 +133,11 @@ func _on_health_system_dead():
 	_remove_resources()
 	FlockResources.earn_resources(kill_bonus)
 	Events.asteroid_mined.emit()
-
-	var bonus_resources = bonus_resources_scene.instantiate()
-	bonus_resources.init(kill_bonus)
-	bonus_resources.global_position = self.global_position
-	WorldReference.current_world.add_child(bonus_resources)
+	Effects.show_ore_gain(global_position, kill_bonus)
 	mineral_particles.emitting = true
 	_burst(MINED_FLASH_COLOR, MINED_RING_COLOR)
 	_throw_chunks()
-	_shake_camera(MINED_SHAKE * _size_scale)
+	GameCamera.shake_from(self, MINED_SHAKE * _size_scale)
 
 	# A drifting rock breaks apart for good
 	if _drifting:
@@ -198,12 +192,6 @@ func _throw_chunks():
 		tween.tween_property(chunk, "scale", chunk.scale * 0.4, CHUNK_LIFETIME).set_ease(Tween.EASE_IN)
 		tween.tween_property(chunk, "modulate:a", 0.0, CHUNK_LIFETIME * 0.5).set_delay(CHUNK_LIFETIME * 0.5)
 		tween.chain().tween_callback(chunk.queue_free)
-
-func _shake_camera(screen_pixels: float):
-	var camera = get_viewport().get_camera_2d()
-	if camera != null and camera.has_method("add_shake"):
-		var distance = camera.get_screen_center_position().distance_to(global_position)
-		camera.add_shake(screen_pixels * clampf(1.0 - distance / 2500.0, 0.0, 1.0))
 
 func _remove_resources():
 	minerals.texture = null
