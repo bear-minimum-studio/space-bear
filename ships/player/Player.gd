@@ -40,7 +40,7 @@ var controls_enabled = true
 @onready var flammes = {flammes_down: [0.0], flammes_right: [-PI/2], flammes_up: [-PI,PI], flammes_left: [PI/2]}
 const flamme_overlap_angle = 5 * PI / 9
 
-var explosion_scene = preload("res://fx/explosion/Explosion.tscn")
+var explosion_scene = preload("res://shared/explosion/Explosion.tscn")
 
 func _ready():
 	var turrets = $Sprites/Turrets.get_children()

@@ -15,7 +15,7 @@ extends RigidBody2D
 ## Drifting asteroids that still threaten the fleet
 const DRIFTING_GROUP = "drifting-asteroids"
 
-const BURST_SCENE = preload("res://fx/explosion/ExplosionBurst.tscn")
+const BURST_SCENE = preload("res://shared/explosion/ExplosionBurst.tscn")
 
 ## Each hit shakes the rock a little
 const HIT_SHAKE = 6.0
@@ -53,7 +53,7 @@ var _drift_origin = Vector2.ZERO
 @onready var impact_area: Area2D = $ImpactArea
 @onready var meteor_effect = $MeteorEffect
 
-var bonus_resources_scene = preload("res://fx/popups/BonusResources.tscn")
+var bonus_resources_scene = preload("res://shared/popups/BonusResources.tscn")
 
 func _ready():
 	var look = randi() % rock_textures.size()

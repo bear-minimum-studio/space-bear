@@ -5,8 +5,8 @@ class_name CinematicShip
 ## A ship for cinematics: its sprite heading right, its flames, a slight bobbing.
 ## Not a gameplay ship: no physics, no collisions, it is moved by animations.
 
-const ENEMY_RIM_MATERIAL = preload("res://materials/EnemyRimMaterial.tres")
-const ENEMY_FLAMES_MATERIAL = preload("res://materials/EnemyFlamesMaterial.tres")
+const ENEMY_RIM_MATERIAL = preload("res://shared/materials/EnemyRimMaterial.tres")
+const ENEMY_FLAMES_MATERIAL = preload("res://shared/materials/EnemyFlamesMaterial.tres")
 const BOB_AMPLITUDE = 3.0
 const BOB_SPEED = 2.0
 const RECOIL_DISTANCE = 5.0

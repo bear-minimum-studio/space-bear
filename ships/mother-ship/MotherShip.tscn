@@ -5,13 +5,13 @@
 [ext_resource type="Texture2D" uid="uid://cwbr4f3kr4ird" path="res://ships/mother-ship/mothership.png" id="3_kencp"]
 [ext_resource type="Texture2D" uid="uid://eh8oh6wb3n0f" path="res://ships/mother-ship/mothership_flammes1.png" id="4_l0wre"]
 [ext_resource type="Texture2D" uid="uid://bvxq00l3pbcvn" path="res://ships/mother-ship/mothership_flammes2.png" id="5_0wri5"]
-[ext_resource type="PackedScene" uid="uid://djo7oaxj6obr3" path="res://components/shield/Shield.tscn" id="5_7a3ox"]
+[ext_resource type="PackedScene" uid="uid://djo7oaxj6obr3" path="res://shared/shield/Shield.tscn" id="5_7a3ox"]
 [ext_resource type="PackedScene" uid="uid://cd5agnegfannm" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.tscn" id="5_vqqiw"]
 [ext_resource type="Texture2D" uid="uid://x73a5d6y4dif" path="res://ships/mother-ship/mothership_flammes3.png" id="6_hklbc"]
 [ext_resource type="Texture2D" uid="uid://b2x5fvauju7v7" path="res://ships/mother-ship/mothership_flammes4.png" id="7_6n25w"]
 [ext_resource type="Script" path="res://ships/mother-ship/FleetPositionIndicator.gd" id="7_o1eq3"]
 [ext_resource type="Texture2D" uid="uid://c5s81dgpgp4ib" path="res://ships/mother-ship/icon.svg" id="8_doa43"]
-[ext_resource type="Script" path="res://components/visual/FlipbookSprite.gd" id="flipbook_script"]
+[ext_resource type="Script" path="res://shared/visual/FlipbookSprite.gd" id="flipbook_script"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_tks0q"]
 radius = 71.0

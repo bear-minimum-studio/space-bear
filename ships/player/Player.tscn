@@ -19,8 +19,8 @@
 [ext_resource type="Texture2D" uid="uid://dtlc2wn4dptdw" path="res://ships/player/flames/vaisseau_joueur_flammes_droite3.png" id="7_uvi1j"]
 [ext_resource type="Texture2D" uid="uid://cvfkrkv7brglx" path="res://ships/player/flames/vaisseau_joueur_flammes_bas3.png" id="8_6pe7v"]
 [ext_resource type="AudioStream" uid="uid://ceejpknwjtsq0" path="res://ships/player/sfx/fire_sustain.wav" id="8_xrqab"]
-[ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://components/health/HealthSystem.tscn" id="11_n0jhs"]
-[ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://components/health/HurtAnimation.tscn" id="12_uwy2g"]
+[ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://shared/health/HealthSystem.tscn" id="11_n0jhs"]
+[ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://shared/health/HurtAnimation.tscn" id="12_uwy2g"]
 [ext_resource type="PackedScene" uid="uid://ba06loe142qwy" path="res://ships/player/SelectionZone.tscn" id="13_n8rio"]
 [ext_resource type="PackedScene" uid="uid://dvf582hv62snf" path="res://weapons/turrets/bullet-turrets/BulletTurret.tscn" id="14_0m4ls"]
 [ext_resource type="Texture2D" uid="uid://837ubqfblgba" path="res://ships/player/damage/vaisseau_joueur_degats1-1.png" id="15_mwcnb"]
@@ -33,9 +33,9 @@
 [ext_resource type="Texture2D" uid="uid://dnwcufs3p52il" path="res://ships/player/damage/vaisseau_joueur_degats2-1.png" id="18_ea1ar"]
 [ext_resource type="Texture2D" uid="uid://cqwcpkfb7l2ei" path="res://ships/player/damage/vaisseau_joueur_degats2-2.png" id="19_d5nhr"]
 [ext_resource type="Texture2D" uid="uid://bvyupe6vlwjo1" path="res://ships/player/damage/vaisseau_joueur_degats2-3.png" id="20_bj8o4"]
-[ext_resource type="PackedScene" uid="uid://djo7oaxj6obr3" path="res://components/shield/Shield.tscn" id="26_ou017"]
-[ext_resource type="PackedScene" path="res://components/visual/Halo.tscn" id="40_halo"]
-[ext_resource type="Script" path="res://components/visual/FlipbookSprite.gd" id="flipbook_script"]
+[ext_resource type="PackedScene" uid="uid://djo7oaxj6obr3" path="res://shared/shield/Shield.tscn" id="26_ou017"]
+[ext_resource type="PackedScene" path="res://shared/visual/Halo.tscn" id="40_halo"]
+[ext_resource type="Script" path="res://shared/visual/FlipbookSprite.gd" id="flipbook_script"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nobpd"]
 radius = 97.6997

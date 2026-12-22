@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" uid="uid://cy5srf1xm0us3" path="res://shared/health/ProgressBar.tscn" id="1_bar"]
+[ext_resource type="Script" path="res://shared/health/ShipHealth.gd" id="2_script"]
+
+[node name="ShipHealthBar" instance=ExtResource("1_bar")]
+script = ExtResource("2_script")
+
+[node name="HideTimer" type="Timer" parent="."]
+wait_time = 2.0
+one_shot = true
+
+[connection signal="timeout" from="HideTimer" to="." method="_on_hide_timer_timeout"]

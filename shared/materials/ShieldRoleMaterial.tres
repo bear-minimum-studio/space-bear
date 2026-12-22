@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://shared/materials/Contour.gdshader" id="1_contour"]
+
+[sub_resource type="Gradient" id="Gradient_ramp"]
+offsets = PackedFloat32Array(0.204, 0.238, 0.304, 0.414, 0.513, 0.627, 0.768)
+colors = PackedColorArray(0.2784, 0.0275, 0.251, 1, 0.2706, 0.1412, 0.349, 1, 0.2941, 0.1647, 0.4706, 1, 0.3725, 0.2706, 0.6588, 1, 0.4784, 0.3765, 0.7922, 1, 0.6235, 0.5176, 0.9098, 1, 0.8627, 0.7961, 1.0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ramp"]
+gradient = SubResource("Gradient_ramp")
+
+[resource]
+shader = ExtResource("1_contour")
+shader_parameter/color = Color(1, 1, 1, 0)
+shader_parameter/width = 0.0
+shader_parameter/pattern = 0
+shader_parameter/inside = true
+shader_parameter/add_margins = false
+shader_parameter/use_ramp = true
+shader_parameter/ramp = SubResource("GradientTexture1D_ramp")
+shader_parameter/ramp_strength = 0.35

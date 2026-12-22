@@ -1,8 +1,8 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://cinematics/prologue/CinematicShip.gd" id="1_script"]
-[ext_resource type="Script" path="res://components/visual/FlipbookSprite.gd" id="2_flipbook"]
-[ext_resource type="PackedScene" path="res://components/visual/Halo.tscn" id="halo"]
+[ext_resource type="Script" path="res://shared/visual/FlipbookSprite.gd" id="2_flipbook"]
+[ext_resource type="PackedScene" path="res://shared/visual/Halo.tscn" id="halo"]
 
 [node name="CinematicShip" type="Node2D"]
 script = ExtResource("1_script")

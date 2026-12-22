@@ -2,7 +2,7 @@ class_name CinematicFx
 
 ## Shots and explosions for cinematics: plain sprites moved by tweens, no collisions
 
-const EXPLOSION_SCENE = preload("res://fx/explosion/Explosion.tscn")
+const EXPLOSION_SCENE = preload("res://shared/explosion/Explosion.tscn")
 const BULLET_SCENE = preload("res://cinematics/prologue/CinematicBullet.tscn")
 const PLAYER_BULLET_COLOR = Color(1, 0.49, 0.9)
 const ENEMY_BULLET_COLOR = Color(1, 0.42, 0.48)

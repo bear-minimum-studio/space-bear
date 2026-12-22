@@ -10,7 +10,7 @@ extends Control
 @export var color_hover_not_selectable := Color("dfdfdf", 0.7)
 @export var background_color := Color("dfdfdf", 0.7)
 @export_range(0.0, 1.0, 0.1) var disabled_opacity = 0.4
-var grayer_material = preload("res://materials/GrayerMaterial.tres")
+var grayer_material = preload("res://shared/materials/GrayerMaterial.tres")
 
 @export var antialiasing = false
 @export_range(0.0, 500.0, 1.0) var line_length: float = 100.0

@@ -23,7 +23,7 @@ class_name AbstractShip
 var movement_target: Vector2
 var behavior : AbstractShipBehavior
 
-var explosion_scene = preload("res://fx/explosion/Explosion.tscn")
+var explosion_scene = preload("res://shared/explosion/Explosion.tscn")
 
 func _ready():
 	if default_behavior_scene != null and behavior == null:

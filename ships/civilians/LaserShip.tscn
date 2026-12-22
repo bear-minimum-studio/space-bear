@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://dy3bpltseck0v" path="res://ships/civilians/vaisseau_defense_3.png" id="2_6yxko"]
 [ext_resource type="Texture2D" uid="uid://bv1u6t45s2sua" path="res://ships/civilians/vaisseau_defense_3_flammes.png" id="3_u2rsm"]
 [ext_resource type="PackedScene" uid="uid://myhvoxif2wyo" path="res://weapons/turrets/laser-turrets/AutoLaserTurret.tscn" id="4_k6707"]
-[ext_resource type="Material" path="res://materials/TurretRoleMaterial.tres" id="role_material"]
+[ext_resource type="Material" path="res://shared/materials/TurretRoleMaterial.tres" id="role_material"]
 
 [node name="LaserShip" instance=ExtResource("1_5ynrm")]
 ship_model = 7

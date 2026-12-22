@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://c6rge1fruy4k8" path="res://ui/hud/health/vaisseau_joueur_ui.png" id="2_hgpfo"]
 [ext_resource type="Script" path="res://ui/hud/health/Health.gd" id="3_pqavy"]
-[ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://components/health/HurtAnimation.tscn" id="3_rp61y"]
+[ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://shared/health/HurtAnimation.tscn" id="3_rp61y"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
 bg_color = Color(0.635294, 0.196078, 0.486275, 0.45)

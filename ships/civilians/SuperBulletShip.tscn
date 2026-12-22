@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://876ifecl54ww" path="res://ships/civilians/vaisseau_defense.png" id="2_5fapw"]
 [ext_resource type="Texture2D" uid="uid://dg1k0isxxsv4q" path="res://ships/civilians/vaisseau_defense_flammes.png" id="3_ewqat"]
 [ext_resource type="PackedScene" uid="uid://cd5agnegfannm" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.tscn" id="4_fyy57"]
-[ext_resource type="Material" path="res://materials/TurretRoleMaterial.tres" id="role_material"]
+[ext_resource type="Material" path="res://shared/materials/TurretRoleMaterial.tres" id="role_material"]
 
 [node name="SuperBulletShip" instance=ExtResource("1_xgdrx")]
 ship_model = 8

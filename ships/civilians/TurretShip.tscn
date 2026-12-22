@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://cjwwkejvxmsqj" path="res://ships/civilians/vaisseau_defense_4.png" id="2_ppvx8"]
 [ext_resource type="Texture2D" uid="uid://d1p40tyv2eqio" path="res://ships/civilians/vaisseau_defense_4_flammes.png" id="3_8ika6"]
 [ext_resource type="PackedScene" uid="uid://cd5agnegfannm" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.tscn" id="4_273rr"]
-[ext_resource type="Material" path="res://materials/TurretRoleMaterial.tres" id="role_material"]
+[ext_resource type="Material" path="res://shared/materials/TurretRoleMaterial.tres" id="role_material"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_t24if"]
 radius = 22.0907

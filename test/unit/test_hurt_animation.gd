@@ -1,6 +1,6 @@
 extends TestCase
 
-const HurtAnimationScene = preload("res://components/health/HurtAnimation.tscn")
+const HurtAnimationScene = preload("res://shared/health/HurtAnimation.tscn")
 
 var hurt_animation: Node
 var sprite: Node2D

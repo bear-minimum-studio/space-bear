@@ -3,7 +3,7 @@ extends TestCase
 var shield: Shield
 
 func before_each():
-	shield = load("res://components/shield/Shield.tscn").instantiate()
+	shield = load("res://shared/shield/Shield.tscn").instantiate()
 	add_child(shield)
 
 func after_each():

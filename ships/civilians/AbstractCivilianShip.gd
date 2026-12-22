@@ -11,8 +11,8 @@ const CRUISE_SPEED_META = "cruise_speed"
 ## -1 until it has one.
 var formation_rank = -1
 
-var contour_material = preload("res://materials/ContourMaterial.tres")
-var civilian_malus_scene = preload("res://fx/popups/CivilianMalus.tscn")
+var contour_material = preload("res://shared/materials/ContourMaterial.tres")
+var civilian_malus_scene = preload("res://shared/popups/CivilianMalus.tscn")
 
 var selected = false :
 	set(new_value):
