@@ -3,8 +3,14 @@ extends Control
 @onready var resume_button = $MainMenu/VBoxContainer/Resume
 
 func _unhandled_input(event):
-	if (event && event.is_action_pressed("pause")):
-		self.is_paused = !is_paused
+	if not event.is_action_pressed("pause"):
+		return
+	if is_paused:
+		is_paused = false
+	elif not get_tree().paused:
+		# Already paused by something else (the upgrade wheel, the warp screen): it is the one
+		# that unpauses, a menu over it would resume the game too early
+		is_paused = true
 
 var is_paused = false:
 	set(value):

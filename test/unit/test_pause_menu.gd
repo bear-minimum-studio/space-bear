@@ -1,0 +1,68 @@
+extends TestCase
+
+## The pause menu stays out of the way of what pauses the game on its own
+
+var game: Node2D
+
+func before_each():
+	FlockResources.reset()
+	game = load("res://game/Game.tscn").instantiate()
+	# As the main scene: paused with the tree (the test runner itself never pauses)
+	game.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(game)
+	await Events.game_ready
+
+func after_each():
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	game.free()
+	WorldReference.current_world = null
+	FlockResources.reset()
+
+func _send(action: String, pressed: bool):
+	var event = InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	await next_frame()
+	await next_frame()
+
+func _press_pause():
+	await _send("pause", true)
+	await _send("pause", false)
+
+func test_pauses_then_resumes():
+	await _press_pause()
+	assert_true(game.pause_menu.visible)
+	assert_true(get_tree().paused)
+	await _press_pause()
+	assert_false(game.pause_menu.visible)
+	assert_false(get_tree().paused)
+
+func test_does_not_open_over_the_upgrade_wheel():
+	var ship = game.world.civilians().filter(ShipCatalog.is_upgradable)[0]
+	Events.selected_ship_changed.emit(ship)
+	await _send("upgrade", true)
+	assert_true(get_tree().paused, "the wheel pauses the game")
+	await _press_pause()
+	assert_false(game.pause_menu.visible)
+	await _send("upgrade", false)
+	assert_false(game.pause_menu.visible)
+	assert_false(get_tree().paused, "the game goes on once the wheel is closed")
+
+func test_does_not_resume_the_game_during_the_warp():
+	_press_pause_during_the_warp()
+	await game._level_change()
+	assert_true(_pressed_during_the_warp)
+	assert_false(get_tree().paused, "the game goes on in the next sector")
+
+var _pressed_during_the_warp = false
+
+func _press_pause_during_the_warp():
+	await next_frame()
+	assert_true(get_tree().paused, "the warp screen pauses the game")
+	await _press_pause()
+	assert_false(game.pause_menu.visible)
+	await _press_pause()
+	assert_true(get_tree().paused, "still paused")
+	_pressed_during_the_warp = true
