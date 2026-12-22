@@ -4,7 +4,7 @@ class_name CinematicFx
 
 const EXPLOSION_SCENE = preload("res://shared/explosion/Explosion.tscn")
 const BULLET_SCENE = preload("res://cinematics/prologue/CinematicBullet.tscn")
-const PLAYER_BULLET_COLOR = Color(1, 0.49, 0.9)
+const PLAYER_BULLET_COLOR = Color(1.25, 1.1, 0.3)
 const ENEMY_BULLET_COLOR = Color(1, 0.42, 0.48)
 
 ## A shot flying straight for a while
