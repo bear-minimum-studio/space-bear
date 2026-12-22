@@ -32,9 +32,8 @@ func _ready():
 			turret.init(self)
 
 func _process(_delta):
-	if Engine.is_editor_hint():
-		return
-	queue_redraw()
+	if debug_enabled:
+		queue_redraw()
 
 func _physics_process(delta):
 	if Engine.is_editor_hint():
