@@ -28,7 +28,7 @@ const HULL_FILL = 0.8
 	set(value):
 		ship_scale = value
 		_apply()
-## Enemies get the red of the gameplay enemies, and a dark halo to stand out on the burning planet
+## Enemies get the red of the gameplay enemies, and a light shadow to stand out on the burning planet
 @export var is_enemy := false:
 	set(value):
 		is_enemy = value

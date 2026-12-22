@@ -41,4 +41,7 @@ offset_top = 30.0
 offset_bottom = 46.0
 tint_progress = Color(1, 0.2, 0.25, 1)
 
+[node name="Halo" parent="." index="6"]
+modulate = Color(0.06, 0, 0.1, 0.25)
+
 [node name="Turrets" type="Node2D" parent="." index="6"]

@@ -18,5 +18,5 @@ script = ExtResource("2_flipbook")
 
 [node name="Halo" parent="Hull" node_paths=PackedStringArray("fit_to") instance=ExtResource("halo")]
 visible = false
-modulate = Color(0.06, 0, 0.1, 0.85)
+modulate = Color(0.06, 0, 0.1, 0.3)
 fit_to = NodePath("../Body")
