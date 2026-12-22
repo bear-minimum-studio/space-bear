@@ -39,10 +39,9 @@ func _place(distances: Array):
 func test_a_ship_is_selected_once_while_it_stays_the_nearest():
 	await _place([5.0, 5000.0])
 	assert_true(ships[0].selected)
-	var contour = ships[0].get_node("Ship").material
 	for i in 5:
 		await get_tree().physics_frame
-	assert_eq(ships[0].get_node("Ship").material, contour, "its contour is not made again")
+	assert_eq(ships[0].material, ships[0].contour_material, "it keeps its contour")
 	assert_eq(_selections, 1)
 
 func test_the_selection_goes_to_the_nearest_ship():

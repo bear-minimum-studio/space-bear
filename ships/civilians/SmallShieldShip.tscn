@@ -1,10 +1,9 @@
-[gd_scene load_steps=7 format=3 uid="uid://ce70vac86kgms"]
+[gd_scene load_steps=6 format=3 uid="uid://ce70vac86kgms"]
 
 [ext_resource type="PackedScene" uid="uid://etyatu5407jp" path="res://ships/civilians/AbstractCivilianShip.tscn" id="1_lvvp6"]
 [ext_resource type="Texture2D" uid="uid://c6xv4onn08un4" path="res://ships/civilians/vaisseau_bouclier_petit.png" id="2_7bclq"]
 [ext_resource type="Texture2D" uid="uid://bey2guva57hqc" path="res://ships/civilians/vaisseau_bouclier_petit_flammes.png" id="3_7s6l4"]
 [ext_resource type="PackedScene" uid="uid://djo7oaxj6obr3" path="res://shared/shield/Shield.tscn" id="4_h8w2n"]
-[ext_resource type="Material" path="res://shared/materials/ShieldRoleMaterial.tres" id="role_material"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_a4q5u"]
 radius = 20.0998
@@ -14,8 +13,6 @@ ship_model = 2
 formation_role = 2
 
 [node name="Ship" parent="." index="0"]
-use_parent_material = false
-material = ExtResource("role_material")
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_7bclq")
 

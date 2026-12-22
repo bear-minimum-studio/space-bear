@@ -1,10 +1,9 @@
-[gd_scene load_steps=7 format=3 uid="uid://byossaqm6hr1b"]
+[gd_scene load_steps=6 format=3 uid="uid://byossaqm6hr1b"]
 
 [ext_resource type="PackedScene" uid="uid://etyatu5407jp" path="res://ships/civilians/AbstractCivilianShip.tscn" id="1_bielc"]
 [ext_resource type="Texture2D" uid="uid://ddrm3s28564e8" path="res://ships/civilians/vaisseau_soin_petit.png" id="2_3y1e2"]
 [ext_resource type="Texture2D" uid="uid://cknbsul2oun0p" path="res://ships/civilians/vaisseau_soin_petit_flammes.png" id="3_ndae1"]
 [ext_resource type="PackedScene" uid="uid://pdwe57bo3bq7" path="res://weapons/turrets/healing-turrets/AutoHealingTurret.tscn" id="4_ptw4n"]
-[ext_resource type="Material" path="res://shared/materials/HealRoleMaterial.tres" id="role_material"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_vw0vo"]
 radius = 21.0238
@@ -14,8 +13,6 @@ ship_model = 3
 formation_role = 2
 
 [node name="Ship" parent="." index="0"]
-use_parent_material = false
-material = ExtResource("role_material")
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_3y1e2")
 
@@ -41,8 +38,3 @@ offset_bottom = 38.0
 [node name="AutoHealingTurret" parent="Turrets" index="0" instance=ExtResource("4_ptw4n")]
 damage_or_heal = 3
 shots_per_second = 1.0
-
-[node name="Icon" parent="Turrets/AutoHealingTurret" index="1"]
-material = ExtResource("role_material")
-
-[editable path="Turrets/AutoHealingTurret"]

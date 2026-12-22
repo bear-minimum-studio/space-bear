@@ -1,31 +1,52 @@
 extends TestCase
 
-const TurretShipScene = preload("res://ships/civilians/TurretShip.tscn")
 const TransportShipScene = preload("res://ships/civilians/TransportShip.tscn")
+const TURRET_ICON = preload("res://weapons/turrets/tourelle_defense.png")
+const HEALING_ICON = preload("res://weapons/turrets/tourelle_soin.png")
 
-func test_a_specialist_keeps_its_role_color_under_the_contour():
-	var ship = TurretShipScene.instantiate()
-	add_child(ship)
-	var sprite = ship.get_node("Ship")
-	var livery = sprite.material
+## The ships that have the colors of their role, with the weapon they carry
+const SPECIALISTS = {
+	"res://ships/civilians/SmallShieldShip.tscn": null,
+	"res://ships/civilians/ShieldShip.tscn": null,
+	"res://ships/civilians/SmallHealingShip.tscn": HEALING_ICON,
+	"res://ships/civilians/HealingShip.tscn": HEALING_ICON,
+	"res://ships/civilians/TurretShip.tscn": TURRET_ICON,
+	"res://ships/civilians/DoubleTurretShip.tscn": TURRET_ICON,
+	"res://ships/civilians/LaserShip.tscn": TURRET_ICON,
+	"res://ships/civilians/SuperBulletShip.tscn": TURRET_ICON,
+}
+
+func _assert_contour_follows_selection(ship: AbstractCivilianShip, ship_name: String):
+	for part in ["Ship", "Flammes"]:
+		assert_true(ship.get_node(part).use_parent_material, ship_name + ": the contour shows on " + part)
+	assert_null(ship.material, ship_name + ": no contour before the selection")
 	ship.select()
-	assert_false(sprite.use_parent_material, "the hull has its own contour")
-	assert_eq(sprite.material.get_shader_parameter("width"), ship.contour_material.get_shader_parameter("width"), "the contour shows")
-	assert_true(sprite.material.get_shader_parameter("use_ramp"), "the contour is painted with the livery")
-	assert_eq(sprite.material.get_shader_parameter("ramp"), livery.get_shader_parameter("ramp"), "the colors of the livery")
-	assert_eq(sprite.material.get_shader_parameter("ramp_strength"), livery.get_shader_parameter("ramp_strength"), "as strong as the livery")
-	assert_eq(ship.material, ship.contour_material, "the flames keep their own colors")
+	assert_eq(ship.material, ship.contour_material, ship_name + ": the contour shows")
 	ship.unselect()
-	assert_eq(sprite.material, livery, "after the selection")
-	ship.free()
+	assert_null(ship.material, ship_name + ": no contour after the selection")
+
+func test_a_specialist_gets_the_contour_and_keeps_its_colors():
+	for path in SPECIALISTS:
+		var ship = load(path).instantiate()
+		add_child(ship)
+		_assert_contour_follows_selection(ship, path.get_file())
+		# Its colors are those of its image: neither the contour nor the hull repaints them
+		assert_null(ship.get_node("Ship").material, path.get_file())
+		assert_ne(ship.contour_material.get_shader_parameter("use_ramp"), true, path.get_file())
+		ship.free()
+
+func test_the_weapons_of_a_specialist_have_the_colors_of_its_role():
+	for path in SPECIALISTS:
+		var ship = load(path).instantiate()
+		var weapons = ship.get_node("Turrets").get_children() if ship.has_node("Turrets") else []
+		assert_eq(weapons.is_empty(), SPECIALISTS[path] == null, path.get_file())
+		for weapon in weapons:
+			assert_eq(weapon.get_node("Icon").texture, SPECIALISTS[path], path.get_file())
+			assert_null(weapon.get_node("Icon").material, path.get_file())
+		ship.free()
 
 func test_an_ordinary_ship_gets_the_contour():
 	var ship = TransportShipScene.instantiate()
 	add_child(ship)
-	var sprite = ship.get_node("Ship")
-	ship.select()
-	assert_true(sprite.use_parent_material, "the contour shows on the sprite")
-	assert_eq(ship.material, ship.contour_material)
-	ship.unselect()
-	assert_true(ship.material == null, "no contour after the selection")
+	_assert_contour_follows_selection(ship, "TransportShip")
 	ship.free()

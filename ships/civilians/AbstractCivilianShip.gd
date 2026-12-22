@@ -23,25 +23,13 @@ var contour_material = preload("res://shared/materials/ContourMaterial.tres")
 var selected = false :
 	set(new_value):
 		selected = new_value
+		# The hull and the flames are painted with the material of the ship
 		if (selected):
 			self.material = contour_material
 			health_bar.pin()
 		else:
 			self.material = null
 			health_bar.unpin()
-		# The contour is on the ship itself, for its hull and its flames. The hull of the specialists
-		# has its own material, the livery of their role: it gets a contour that keeps its colors
-		if livery != null:
-			$Ship.material = _contour_over_livery() if selected else livery
-
-## The material of the hull, for the ships that have their own colors
-@onready var livery: ShaderMaterial = $Ship.material
-
-func _contour_over_livery() -> ShaderMaterial:
-	var contour = contour_material.duplicate()
-	for parameter in ["use_ramp", "ramp", "ramp_strength"]:
-		contour.set_shader_parameter(parameter, livery.get_shader_parameter(parameter))
-	return contour
 
 func select():
 	selected = true

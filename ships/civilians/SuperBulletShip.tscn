@@ -4,15 +4,13 @@
 [ext_resource type="Texture2D" uid="uid://876ifecl54ww" path="res://ships/civilians/vaisseau_super_tourelle.png" id="2_5fapw"]
 [ext_resource type="Texture2D" uid="uid://dg1k0isxxsv4q" path="res://ships/civilians/vaisseau_super_tourelle_flammes.png" id="3_ewqat"]
 [ext_resource type="PackedScene" uid="uid://cd5agnegfannm" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.tscn" id="4_fyy57"]
-[ext_resource type="Material" path="res://shared/materials/TurretRoleMaterial.tres" id="role_material"]
+[ext_resource type="Texture2D" uid="uid://nwasyxfctj80" path="res://weapons/turrets/tourelle_defense.png" id="turret_icon"]
 
 [node name="SuperBulletShip" instance=ExtResource("1_xgdrx")]
 ship_model = 8
 formation_role = 1
 
 [node name="Ship" parent="." index="0"]
-use_parent_material = false
-material = ExtResource("role_material")
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_5fapw")
 
@@ -39,6 +37,6 @@ turret_allegiance = 1
 shots_per_second = 5.0
 
 [node name="Icon" parent="Turrets/AutoBulltetTurret" index="1"]
-material = ExtResource("role_material")
+texture = ExtResource("turret_icon")
 
 [editable path="Turrets/AutoBulltetTurret"]
