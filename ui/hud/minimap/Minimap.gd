@@ -53,8 +53,8 @@ func _draw():
 	draw_circle(center, radius, background_color, true, -1.0, true)
 	draw_arc(center, radius - 0.5, 0.0, TAU, 64, border_color, 1.0, true)
 
-	var world = WorldReference.current_world
-	if world == null or not is_instance_valid(world) or not world.is_inside_tree():
+	var world = WorldReference.world_in_play()
+	if world == null:
 		return
 	var origin: Vector2 = world.player.global_position
 	var map_scale = (radius - EDGE_INSET) / world_range

@@ -87,8 +87,8 @@ func _merge_by_direction(groups: Array, canvas_transform: Transform2D, center: V
 	return arrows
 
 func _draw_rift(screen: Rect2, center: Vector2, canvas_transform: Transform2D, alpha: float):
-	var world = WorldReference.current_world
-	if world == null or not is_instance_valid(world) or not world.is_inside_tree():
+	var world = WorldReference.world_in_play()
+	if world == null:
 		return
 	var wormhole: Node2D = world.wormhole
 	if not wormhole.visible:

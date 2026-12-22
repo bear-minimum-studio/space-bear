@@ -41,8 +41,8 @@ func _bucket_direction(bucket: int) -> Vector2:
 
 ## The pilot, on the screen: the arrows go around it
 func _ring_center() -> Vector2:
-	var world = WorldReference.current_world
-	if world == null or not is_instance_valid(world) or not world.is_inside_tree():
+	var world = WorldReference.world_in_play()
+	if world == null:
 		return size / 2.0
 	return world.player.get_global_transform_with_canvas().origin
 
