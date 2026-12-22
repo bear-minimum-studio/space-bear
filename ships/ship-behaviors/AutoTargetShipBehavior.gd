@@ -1,4 +1,4 @@
-extends "res://ships/ship-behaviors/TargetShipBehavior.gd"
+extends TargetShipBehavior
 
 class_name AutoTargetShipBehavior
 

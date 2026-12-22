@@ -1,8 +1,9 @@
-extends "res://weapons/turrets/turret-behaviors/AbstractTurretBehavior.gd"
+extends AbstractTurretBehavior
+class_name AutoTurretBehavior
 
 const turret_target_mapping = {
-	Allegiance.Allegiance.ENEMY: Groups.ALLY,
-	Allegiance.Allegiance.ALLY: Groups.ENEMY
+	AbstractTurret.Allegiance.ENEMY: Groups.ALLY,
+	AbstractTurret.Allegiance.ALLY: Groups.ENEMY
 }
 
 var shoot_target : PhysicsBody2D = null
@@ -31,7 +32,7 @@ func _set_target():
 func _is_target(body: Node) -> bool:
 	if body.is_in_group(turret_target_mapping[turret.turret_allegiance]):
 		return true
-	return turret.turret_allegiance == Allegiance.Allegiance.ALLY and body.is_in_group(Groups.DRIFTING_ASTEROIDS)
+	return turret.turret_allegiance == AbstractTurret.Allegiance.ALLY and body.is_in_group(Groups.DRIFTING_ASTEROIDS)
 
 func _set_rotation_target():
 	if turret == null:

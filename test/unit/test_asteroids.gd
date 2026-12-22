@@ -57,9 +57,9 @@ func test_ally_turrets_shoot_drifting_asteroids():
 	_world.add_child(still)
 	_world.add_child(drifting)
 	drifting.drift(Vector2.RIGHT)
-	turret.turret_allegiance = Allegiance.Allegiance.ALLY
+	turret.turret_allegiance = AbstractTurret.Allegiance.ALLY
 	assert_true(behavior._is_target(drifting))
 	assert_false(behavior._is_target(still), "a still asteroid is left to the pilot")
-	turret.turret_allegiance = Allegiance.Allegiance.ENEMY
+	turret.turret_allegiance = AbstractTurret.Allegiance.ENEMY
 	assert_false(behavior._is_target(drifting), "enemies don't care")
 	turret.free()

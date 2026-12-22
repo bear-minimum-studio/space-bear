@@ -1,4 +1,4 @@
-extends "res://ships/ship-behaviors/AutoTargetShipBehavior.gd"
+extends AutoTargetShipBehavior
 
 class_name VultureShipBehavior
 

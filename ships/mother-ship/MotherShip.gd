@@ -1,4 +1,4 @@
-extends "res://ships/civilians/AbstractCivilianShip.gd"
+extends AbstractCivilianShip
 
 class_name MotherShip
 

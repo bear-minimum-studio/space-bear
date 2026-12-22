@@ -1,5 +1,5 @@
 @tool
-extends "res://weapons/turrets/AbstractTurret.gd"
+extends AbstractTurret
 
 ## Shoots a laser, which hurts what it hits or heals it, depending on its scene
 

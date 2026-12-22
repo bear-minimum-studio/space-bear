@@ -1,4 +1,5 @@
 extends Node2D
+class_name Laser
 
 @onready var line_2d = $Line2D
 @onready var ray_cast_2d = $RayCast2D

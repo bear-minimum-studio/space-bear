@@ -1,4 +1,4 @@
-extends "res://weapons/turrets/turret-behaviors/AutoTurretBehavior.gd"
+extends AutoTurretBehavior
 
 func _set_target():
 	if turret.shooter == null:

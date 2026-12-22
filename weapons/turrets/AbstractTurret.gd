@@ -1,7 +1,11 @@
 @tool
 extends Area2D
+class_name AbstractTurret
 
-@export var turret_allegiance: Allegiance.Allegiance = Allegiance.Allegiance.ENEMY
+## Whose side a turret is on
+enum Allegiance { ENEMY, ALLY }
+
+@export var turret_allegiance: Allegiance = Allegiance.ENEMY
 
 @export_range(0, PI, PI/32) var rotation_range: float = PI
 @export_range(0.1,10.0,0.1,"or_greater") var rotation_speed = 5.0

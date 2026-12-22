@@ -1,4 +1,4 @@
-extends "res://ships/civilians/AbstractCivilianShip.gd"
+extends AbstractCivilianShip
 
 ## The looks of a plain civilian ship, one is picked at random. Each one has its flames, at the same index.
 @export var ship_textures: Array[Texture2D] = []

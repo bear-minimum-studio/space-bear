@@ -1,4 +1,4 @@
-extends "res://ships/ship-behaviors/AbstractShipBehavior.gd"
+extends AbstractShipBehavior
 
 class_name TargetShipBehavior
 

@@ -1,4 +1,4 @@
-extends "res://ships/AbstractShip.gd"
+extends AbstractShip
 class_name AbstractCivilianShip
 
 @export_range(0,10000,1,"or_greater") var number_of_passengers = 10;

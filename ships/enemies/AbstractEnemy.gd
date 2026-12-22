@@ -1,4 +1,4 @@
-extends "res://ships/AbstractShip.gd"
+extends AbstractShip
 
 @export_category("Enemy properties")
 @export var kill_bonus = 5
