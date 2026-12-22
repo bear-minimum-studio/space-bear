@@ -487,6 +487,3 @@ func line_up_fleet():
 func _heading_to_wormhole() -> Vector2:
 	var fleet: Node2D = get_node("Flock")
 	return (get_node("Wormhole").position - fleet.position - fleet.get_node("MotherShip").position).normalized()
-
-func get_global_position_to_fleet_proportion(node: Node2D) -> float:
-	return mother_ship.get_global_position_to_fleet_proportion(node)

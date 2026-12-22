@@ -1,16 +1,9 @@
 extends Control
 
-signal upgrade_01_signal
-signal upgrade_02_signal
-signal upgrade_03_signal
-
 @onready var resume_button = $MainMenu/VBoxContainer/Resume
-@onready var main_menu = $MainMenu
 
 func _unhandled_input(event):
 	if (event && event.is_action_pressed("pause")):
-		if (self.is_paused):
-				main_menu.visible = true
 		self.is_paused = !is_paused
 
 var is_paused = false:
@@ -30,18 +23,3 @@ func _on_quit_pressed():
 func _on_visibility_changed():
 	if visible:
 		resume_button.grab_focus()
-
-func _on_upgrade_pressed():
-	main_menu.visible = false
-
-func _on_back_pressed():
-	main_menu.visible = true
-
-func _on_upgrade_1_pressed():
-	emit_signal("upgrade_01_signal")
-
-func _on_upgrade_2_pressed():
-	emit_signal("upgrade_02_signal")
-
-func _on_upgrade_3_pressed():
-	emit_signal("upgrade_03_signal")

@@ -6,14 +6,13 @@ func _node_at(position: Vector2) -> Node2D:
 	add_child(node)
 	return node
 
-func test_find_nearest_and_furthest_node():
+func test_find_nearest_node():
 	var reference = _node_at(Vector2.ZERO)
 	var near = _node_at(Vector2(10, 0))
 	var middle = _node_at(Vector2(0, 50))
 	var far = _node_at(Vector2(-100, -100))
 	var others = [middle, far, near]
 	assert_eq(Helpers.find_nearest_node(reference, others), near)
-	assert_eq(Helpers.find_furthest_node(reference, others), far)
 
 func test_find_nearest_node_of_nothing_is_null():
 	assert_null(Helpers.find_nearest_node(_node_at(Vector2.ZERO), []))

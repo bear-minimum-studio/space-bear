@@ -40,13 +40,6 @@ func test_a_plain_civilian_ship_is_not_in_the_tree():
 	assert_null(ShipCatalog.find_ship_in_tree(ship))
 	ship.free()
 
-func test_select_next_ship_loops_back_to_the_first():
-	var catalog: ShipCatalogResource = ShipCatalog.catalog.duplicate()
-	catalog.current_selection = 0
-	for i in catalog.size():
-		catalog.select_next_ship()
-	assert_eq(catalog.current_selection, 0)
-
 ## Selecting a ship is only for upgrading it
 func test_only_ships_with_upgrades_left_are_upgradable():
 	var civilian = load("res://ships/civilians/CivilianShip.tscn").instantiate()

@@ -42,11 +42,6 @@ func punch(node: Node2D, ratio: float):
 	_punch_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_punch_tween.tween_property(node, "scale", _punched_sprite_scale, RECOVER_DURATION)
 
-func animate_hurt_opacity(sprite: Node):
-	var tween = create_tween()
-	tween.tween_property(sprite, "modulate:a", 0.5, 0.1)
-	tween.tween_property(sprite, "modulate:a", 1, 0.1)
-
 func animate_heal(sprite: Node):
 	_restart_color_tween()
 	_color_tween.tween_property(sprite, "modulate", heal_tint, 0.1)
