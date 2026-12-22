@@ -82,16 +82,24 @@ func test_a_new_turret_ship_already_on_the_edge_stays_there():
 		assert_eq(_cells(), before, "nobody moves")
 
 func test_a_ship_that_grows_gets_room():
-	var shield = _upgrade(_in_the_middle(1), "SmallShieldShip")
-	assert_true(shield.formation_cells.position.x in [1, 2])
+	var healer = _upgrade(_in_the_middle(1), "SmallHealingShip")
+	assert_true(healer.formation_cells.position.x in [1, 2])
 	await next_frame()
-	shield = _upgrade(shield, "ShieldShip")
-	assert_eq(shield.formation_cells.size, Vector2i(2, 2))
+	healer = _upgrade(healer, "HealingShip")
+	assert_eq(healer.formation_cells.size, Vector2i(2, 2))
 	var cells = _cells().values()
 	for i in cells.size():
 		for j in range(i + 1, cells.size()):
 			assert_false(cells[i].intersects(cells[j]), "%s and %s overlap" % [cells[i], cells[j]])
 	assert_true(await _wait_until_in_place(20.0), "every ship gets to its place")
+
+## So that several of them don't stretch the fleet out of their own shields
+func test_a_big_shield_ship_takes_no_more_room_than_a_small_one():
+	var before = _cells()
+	var shield = _upgrade(_in_the_middle(1), "SmallShieldShip")
+	await next_frame()
+	_upgrade(shield, "ShieldShip")
+	assert_eq(_cells(), before, "nobody moves")
 
 func test_the_fleet_keeps_its_shape_on_the_way():
 	Engine.time_scale = 4.0
