@@ -27,6 +27,8 @@ var controls_enabled = true
 @onready var sfx = $SFX
 @onready var turret = $Sprites/Turrets/Turret
 @onready var health_system = $HealthSystem
+@onready var shield = $Shield
+@onready var collision_shape = $CollisionShape2D
 @onready var hurt_animation = $HurtAnimation
 @onready var selection_zone = $SelectionZone
 @onready var player_sprite = $Sprites/Player
@@ -47,6 +49,19 @@ func _ready():
 	for auto_turret in turrets:
 		auto_turret.init(self)
 	_deactivate_flammes()
+
+## Out of the player's hands and of the physics: it is moved by a tween, through anything on its way
+func start_scripted_flight():
+	controls_enabled = false
+	freeze = true
+	linear_velocity = Vector2.ZERO
+	collision_shape.set_deferred("disabled", true)
+
+## Back in the physics, going at that velocity. The controls stay off: turn them on once the ship is stable.
+func end_scripted_flight(velocity: Vector2):
+	collision_shape.set_deferred("disabled", false)
+	freeze = false
+	linear_velocity = velocity
 
 func _shoot():
 	turret.shoot()

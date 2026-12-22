@@ -390,10 +390,8 @@ func _swallow_pilot():
 		return
 	_pilot_jumping = true
 	Events.pilot_jumping.emit()
-	player.controls_enabled = false
-	player.freeze = true
+	player.start_scripted_flight()
 	player.health_system.invulnerable = true
-	player.get_node("CollisionShape2D").set_deferred("disabled", true)
 	var center = wormhole.global_position
 	var tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tween.tween_property(player, "global_position", center, PILOT_SWALLOW_DURATION)

@@ -152,16 +152,12 @@ func _arrive_from_prologue():
 ## Puts the pilot at the start of its flight, behind the fleet, before the sector shows up
 func _prepare_arrival():
 	var player: Player = world.player
-	player.controls_enabled = false
-	player.freeze = true
+	player.start_scripted_flight()
 	# Invulnerable while it went through the wormhole
 	player.health_system.invulnerable = false
-	player.linear_velocity = Vector2.ZERO
-	# Flies through the fleet without bumping into it
-	player.get_node("CollisionShape2D").set_deferred("disabled", true)
 	var heading = (world.wormhole.global_position - player.global_position).normalized()
 	player.rotation = heading.angle()
-	player.get_node("Shield").modulate.a = 0.0
+	player.shield.modulate.a = 0.0
 
 	var fleet = get_tree().get_nodes_in_group(Groups.FLOCK)
 	_arrival_destination = HyperspaceArrival.beside(player.global_position, heading, fleet)
@@ -195,12 +191,10 @@ func _play_arrival(announce_sector := true):
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await HyperspaceArrival.play(player, player.sprites, _arrival_destination, world)
 	camera.position_smoothing_enabled = true
-	player.get_node("CollisionShape2D").set_deferred("disabled", false)
 
 	# The pilot keeps a bit of momentum
-	player.freeze = false
-	player.linear_velocity = Vector2.from_angle(player.rotation) * ARRIVAL_EXIT_SPEED
-	create_tween().tween_property(player.get_node("Shield"), "modulate:a", 1.0, 0.4)
+	player.end_scripted_flight(Vector2.from_angle(player.rotation) * ARRIVAL_EXIT_SPEED)
+	create_tween().tween_property(player.shield, "modulate:a", 1.0, 0.4)
 	# Brakes while the controls are off
 	await get_tree().create_timer(ARRIVAL_STABILIZE_DURATION, false).timeout
 	player.controls_enabled = true
