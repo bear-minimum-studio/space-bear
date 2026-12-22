@@ -1,0 +1,109 @@
+extends TestCase
+
+## The fleet on its way, in formation: an upgraded ship flies to the place of its new role
+
+var world: AbstractWorld
+
+func before_each():
+	FlockResources.reset()
+	world = load("res://world/World2.tscn").instantiate()
+	var flock = world.get_node("Flock")
+	for i in 14:
+		var ship = load("res://ships/civilians/CivilianShip.tscn").instantiate()
+		# As in the game, the ships are ready before the sector is
+		add_child(ship)
+		remove_child(ship)
+		flock.add_child(ship)
+	world.line_up_fleet()
+	add_child(world)
+	# Nobody to fight on the way
+	for enemy in world.enemies.get_children():
+		enemy.free()
+	for i in 10:
+		await get_tree().physics_frame
+
+func after_each():
+	Engine.time_scale = 1.0
+	world.free()
+	WorldReference.current_world = null
+	FlockResources.reset()
+
+func _upgrade(ship: AbstractCivilianShip, scene_name: String) -> AbstractCivilianShip:
+	var rank = ship.formation_rank
+	var element = ShipCatalogResourceElement.new()
+	element.scene = load("res://ships/civilians/%s.tscn" % scene_name)
+	ship.upgrade(element)
+	return _ship(rank)
+
+func _ship(rank: int) -> AbstractCivilianShip:
+	return Helpers.find_in_array(world.civilians(), func(ship):
+		return ship.formation_rank == rank and not ship.is_queued_for_deletion())
+
+func _cells() -> Dictionary:
+	var cells = {}
+	for ship in world.civilians():
+		if not ship.is_queued_for_deletion():
+			cells[ship.formation_rank] = ship.formation_cells
+	return cells
+
+func _in_the_middle(row: int) -> AbstractCivilianShip:
+	return _at(Vector2i(1, row))
+
+func _at(cell: Vector2i) -> AbstractCivilianShip:
+	return Helpers.find_in_array(world.civilians(), func(ship):
+		return ship.formation_cells.position == cell and not ship.is_queued_for_deletion())
+
+func _wait_until_in_place(seconds: float) -> bool:
+	Engine.time_scale = 4.0
+	for i in int(seconds * Engine.physics_ticks_per_second / Engine.time_scale):
+		await get_tree().physics_frame
+		if world.civilians().all(func(ship): return ship.behavior.is_in_place()):
+			return true
+	return false
+
+func test_a_new_turret_ship_swaps_with_a_ship_on_the_edge_of_its_row():
+	var before = _cells()
+	var turret = _upgrade(_in_the_middle(1), "TurretShip")
+	var after = _cells()
+	assert_eq(turret.formation_cells.position.y, 1, "in the same row")
+	assert_true(turret.formation_cells.position.x in [0, 3], "on the edge")
+	var moved = after.keys().filter(func(rank): return after[rank] != before[rank])
+	assert_eq(moved.size(), 2, "only the two ships that swap move")
+	assert_false(turret.behavior.is_in_place(), "it still has to fly there")
+	var start = world.mother_ship.global_position
+	assert_true(await _wait_until_in_place(10.0), "they get there")
+	assert_true(world.mother_ship.global_position.distance_to(start) > 10.0, "while the fleet moves on")
+
+func test_a_new_turret_ship_already_on_the_edge_stays_there():
+	# Another one on the same side: the other side would need it more
+	for row in [0, 1]:
+		var before = _cells()
+		_upgrade(_at(Vector2i(0, row)), "TurretShip")
+		assert_eq(_cells(), before, "nobody moves")
+
+func test_a_ship_that_grows_gets_room():
+	var shield = _upgrade(_in_the_middle(1), "SmallShieldShip")
+	assert_true(shield.formation_cells.position.x in [1, 2])
+	await next_frame()
+	shield = _upgrade(shield, "ShieldShip")
+	assert_eq(shield.formation_cells.size, Vector2i(2, 2))
+	var cells = _cells().values()
+	for i in cells.size():
+		for j in range(i + 1, cells.size()):
+			assert_false(cells[i].intersects(cells[j]), "%s and %s overlap" % [cells[i], cells[j]])
+	assert_true(await _wait_until_in_place(20.0), "every ship gets to its place")
+
+func test_the_fleet_keeps_its_shape_on_the_way():
+	Engine.time_scale = 4.0
+	for i in 120:
+		await get_tree().physics_frame
+	for ship in world.civilians():
+		var place = world.mother_ship.global_position + world.fleet_formation.place_of(ship, world.route_heading)
+		assert_true(ship.global_position.distance_to(place) < 5.0, "%s is %s off" % [ship.name, ship.global_position - place])
+
+func test_nobody_goes_back_in_formation_during_the_evacuation():
+	world.evacuation._start()
+	var ship = _upgrade(_in_the_middle(1), "TurretShip")
+	await get_tree().physics_frame
+	assert_false(ship.behavior.is_following())
+	assert_eq(ship.behavior.target_position, world.wormhole.global_position, "it still heads for the wormhole")

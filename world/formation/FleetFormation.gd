@@ -29,26 +29,67 @@ func new_grid() -> FleetGrid:
 
 ## Puts the whole fleet in formation behind its mothership, facing that way and stopped.
 ## The ships keep their order from the last time, the new ones go last. The gaps left by the lost ships are filled.
-## Works before the fleet enters the tree. Returns the grid, for the ships that join later.
-func line_up(flock: Node2D, heading: Vector2) -> FleetGrid:
+## Works before the fleet enters the tree.
+func line_up(flock: Node2D, heading: Vector2):
 	var mother_ship: MotherShip = flock.get_node("MotherShip")
 	_face(mother_ship, heading)
+	_give_places(flock)
+	for ship in _in_order(flock):
+		ship.position = mother_ship.position + place_of(ship, heading)
+		_face(ship, heading)
+
+## The ship was upgraded: it swaps with a ship of its row if its new role asks for it.
+## If it grew, the ships around and behind make room for it.
+## Only gives the places: the ships still have to fly there (see place_of).
+func adapt_to_upgrade(ship: AbstractCivilianShip, flock: Node2D):
+	var grid = new_grid()
+	var ships = _in_order(flock)
+	var places = _places_of(ships)
+	var size = grid.fit(cells_for(ship))
+	if size == ship.formation_cells.size:
+		grid.settle(places, _roles_of(ships), ships.find(ship))
+	else:
+		grid.grow(places, _roles_of(ships), ships.find(ship), size)
+	_set_places(ships, places)
+
+## Gives the ship that joins later the next free place, whatever its role
+func add_ship(ship: AbstractCivilianShip, flock: Node2D):
+	var others = _in_order(flock).filter(func(other): return other != ship and has_place(other))
+	var grid = new_grid()
+	for place in _places_of(others):
+		grid.occupy(place)
+	ship.formation_rank = 0 if others.is_empty() else others[-1].formation_rank + 1
+	ship.formation_cells = grid.take(cells_for(ship))
+
+func has_place(ship: AbstractCivilianShip) -> bool:
+	return ship.formation_cells.has_area()
+
+## The place of the ship, from the mothership, the fleet heading that way
+func place_of(ship: AbstractCivilianShip, heading: Vector2) -> Vector2:
+	return offset_of(ship.formation_cells, heading)
+
+## From front to back in their order, then each in its row according to its role
+func _give_places(flock: Node2D):
 	var grid = new_grid()
 	var ships = _in_order(flock)
 	var places: Array[Rect2i] = []
-	for ship in ships:
-		ship.formation_rank = grid.ship_count
-		places.append(grid.take(cells_for(ship)))
-	grid.arrange(places, ships.map(func(ship): return ship.formation_role))
 	for i in ships.size():
-		ships[i].position = mother_ship.position + offset_of(places[i], heading)
-		_face(ships[i], heading)
-	return grid
+		ships[i].formation_rank = i
+		places.append(grid.take(cells_for(ships[i])))
+	grid.arrange(places, _roles_of(ships))
+	_set_places(ships, places)
 
-## Gives the ship that joins later the next free place, whatever its role, and returns it, from the mothership
-func take_place(ship: AbstractCivilianShip, grid: FleetGrid, heading: Vector2) -> Vector2:
-	ship.formation_rank = grid.ship_count
-	return offset_of(grid.take(cells_for(ship)), heading)
+func _places_of(ships: Array) -> Array[Rect2i]:
+	var places: Array[Rect2i] = []
+	places.assign(ships.map(func(ship): return ship.formation_cells))
+	return places
+
+func _roles_of(ships: Array) -> Array:
+	return ships.map(func(ship): return ship.formation_role)
+
+func _set_places(ships: Array, places: Array[Rect2i]):
+	for i in ships.size():
+		ships[i].formation_cells = places[i]
 
 ## How many places the ship takes: across, then along the route
 func cells_for(ship: AbstractCivilianShip) -> Vector2i:

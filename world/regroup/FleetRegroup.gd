@@ -19,9 +19,6 @@ signal fleet_regrouped
 ## Said by the commander once the whole fleet is in place
 @export_multiline var set_off_message = "Everyone's here. All ships, follow me to the rift!"
 
-## Ships rush to their place
-const JOIN_SPEED_BOOST = 8.0
-const IN_PLACE_DISTANCE = 20.0
 ## Pause once everyone is in place, before setting off
 const SET_OFF_DELAY = 1.5
 ## A ship joining says something now and then. The first one always does, so that the player notices.
@@ -69,10 +66,6 @@ const THANKS = [
 var _world: AbstractWorld
 ## The route: the places are behind the mothership
 var _heading = Vector2.RIGHT
-## The places taken in the formation
-var _grid: FleetGrid
-## Ships flying to their place: {ship, place}
-var _joining: Array[Dictionary] = []
 var _stranded_at_start = 0
 var _rescued = 0
 var _thanked = false
@@ -110,12 +103,10 @@ func stranded_count() -> int:
 func begin(world: AbstractWorld, heading: Vector2):
 	_world = world
 	_heading = heading
-	_grid = world.fleet_formation.line_up(world.flock, heading)
-	for ship in world.flock.get_children():
-		if ship is AbstractCivilianShip:
-			ship.behavior.target_position = ship.global_position
+	world.fleet_formation.line_up(world.flock, heading)
+	world.follow_mother_ship()
 	for ship in stranded():
-		ship.behavior.target_position = ship.global_position
+		ship.behavior.head_for(ship.global_position)
 
 func is_regrouped() -> bool:
 	return _regrouped
@@ -128,7 +119,7 @@ func _physics_process(delta):
 	for ship in stranded():
 		if ship.global_position.distance_to(pilot.global_position) < rescue_radius:
 			rescue(ship)
-	_update_joining()
+	_update_regroup()
 	# Nobody calls while the commander speaks
 	if _world.intro_pending or Events.radio_playing:
 		_call_timer = 0.0
@@ -145,38 +136,22 @@ func rescue(ship: AbstractCivilianShip, lines: Array = THANKS):
 	ship.join_fleet()
 	ship.reparent(_world.flock)
 
-	var place = _take_place(ship)
-	ship.behavior.target_position = place
-	ship.boost_speed(JOIN_SPEED_BOOST)
-	_joining.append({"ship": ship, "place": place})
+	_world.fleet_formation.add_ship(ship, _world.flock)
+	ship.behavior.follow(_world.mother_ship, _world.fleet_formation.place_of(ship, _heading), _heading)
 
 	_rescued += 1
 	Events.ship_rescued.emit(ship)
 	if not lines.is_empty() and (not _thanked or randf() < THANKS_CHANCE) and _say(ship, lines.pick_random()):
 		_thanked = true
 
-## The next free place in the formation, for that ship
-func _take_place(ship: AbstractCivilianShip) -> Vector2:
-	return _world.mother_ship.global_position + _world.fleet_formation.take_place(ship, _grid, _heading)
-
-func _update_joining():
-	for entry in _joining.duplicate():
-		var ship = entry.ship
-		if not is_instance_valid(ship):
-			_joining.erase(entry)
-			continue
-		if ship.global_position.distance_to(entry.place) < IN_PLACE_DISTANCE:
-			_joining.erase(entry)
-			ship.reset_speed()
-			# Faces the route, like the mothership
-			ship.rotation_target = _heading.angle()
+func _update_regroup():
 	if not stranded().is_empty():
 		return
 	if not _latecomers.is_empty():
 		if not _latecomers_called:
 			_bring_latecomers()
 		return
-	if _joining.is_empty():
+	if _world.civilians().all(func(ship): return ship.behavior.is_in_place()):
 		_set_off()
 
 ## The latecomers jump in on screen, near the pilot and away from the fleet, then join

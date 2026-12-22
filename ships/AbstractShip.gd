@@ -74,9 +74,13 @@ func _set_velocity(delta):
 		curr_speed = lerp(velocity.length(), 0.0, brake * delta)
 		flammes.visible = false
 	else:
-		curr_speed = lerp(velocity.length(), speed, acceleration * delta)
+		curr_speed = lerp(velocity.length(), _wanted_speed(), acceleration * delta)
 		flammes.visible = true
 	velocity = curr_speed * Vector2.from_angle(rotation)
+
+## How fast it flies to its target
+func _wanted_speed() -> float:
+	return speed
 
 func _on_health_system_dead():
 	Events.dead_ship.emit(self)

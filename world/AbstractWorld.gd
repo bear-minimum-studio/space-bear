@@ -76,8 +76,7 @@ func _ready():
 	route_heading = _heading_to_wormhole()
 	if regroup != null:
 		# The fleet waits where it is until it is complete
-		for ship in get_tree().get_nodes_in_group(Groups.FLOCK):
-			ship.behavior.target_position = ship.global_position
+		mother_ship.behavior.head_for(mother_ship.global_position)
 		regroup.begin(self, route_heading)
 		regroup.fleet_regrouped.connect(_set_off)
 		for objective in objectives:
@@ -93,13 +92,31 @@ func _ready():
 	_progress_events.assign(events.filter(func(event): return event.after_step < 0))
 	_progress_events.sort_custom(func(a, b): return a.at_progress < b.at_progress)
 	Events.objective_step_shown.connect(_on_objective_step_shown)
+	Events.ship_upgraded.connect(_on_ship_upgraded)
 
-## The whole fleet heads for that point, each ship keeping its place in the formation.
+## The mothership heads for that point, the others follow it.
+func _set_course(destination: Vector2):
+	mother_ship.behavior.head_for(destination)
+	follow_mother_ship()
+
+## Every ship flies to its place in the formation, and keeps it.
 ## Not with call_group: it skips the ships that just came from the previous sector (Godot leaves out
 ## the nodes removed from the tree during the same frame), they would keep heading for the old wormhole.
-func _set_course(destination: Vector2):
-	for ship in get_tree().get_nodes_in_group(Groups.FLOCK):
-		ship.set_convoy_path(destination, mother_ship.global_position)
+func follow_mother_ship():
+	for ship in civilians():
+		# Put in the scene by hand, without a place: it stays where it is from the mothership
+		var place = fleet_formation.place_of(ship, route_heading) if fleet_formation.has_place(ship) \
+			else ship.global_position - mother_ship.global_position
+		ship.behavior.follow(mother_ship, place, route_heading)
+
+## An upgraded ship may take another place, and others make room for it.
+## Not once the fleet is going through the wormhole: nobody is in formation anymore.
+func _on_ship_upgraded(ship: AbstractCivilianShip):
+	if ship == null or mother_ship == null or evacuation.is_active \
+			or not ship.is_in_group(Groups.FLOCK) or not fleet_formation.has_place(ship):
+		return
+	fleet_formation.adapt_to_upgrade(ship, flock)
+	follow_mother_ship()
 
 ## Called by Game once the sector is on screen and the player has control
 func start_sector():

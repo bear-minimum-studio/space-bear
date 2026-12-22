@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://dujcwt8umqhfd" path="res://ships/AbstractShip.tscn" id="1_0bdkf"]
 [ext_resource type="Script" path="res://ships/civilians/AbstractCivilianShip.gd" id="2_obvko"]
 [ext_resource type="Texture2D" uid="uid://bmh4mpwalfow7" path="res://ships/civilians/hammer.png" id="3_n1mij"]
-[ext_resource type="PackedScene" uid="uid://du2uf3w4rp1xj" path="res://ships/ship-behaviors/AbstractShipBehavior.tscn" id="3_uspjt"]
+[ext_resource type="PackedScene" path="res://ships/ship-behaviors/FleetShipBehavior.tscn" id="3_uspjt"]
 [ext_resource type="PackedScene" path="res://ships/upgrades/ui/upgrade-hint/UpgradeHint.tscn" id="4_upgradehint"]
 
 [sub_resource type="Curve" id="Curve_eqljy"]

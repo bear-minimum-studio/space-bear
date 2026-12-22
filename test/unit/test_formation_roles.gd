@@ -62,6 +62,36 @@ func test_a_ship_joining_later_takes_a_free_place():
 		assert_false(places.any(func(other): return other.intersects(place)), "place %s is free" % place)
 		places.append(place)
 
+## Whatever the fleet looks like and whoever grows: no overlap, nobody moves up
+func test_a_ship_can_grow_anywhere():
+	var random = RandomNumberGenerator.new()
+	random.seed = 7
+	for run in 60:
+		var ships = []
+		for i in 18:
+			ships.append([random.randi_range(0, 2), BIG if random.randf() < 0.25 else SMALL])
+		var arranged = _arrange(ships)
+		for index in ships.size():
+			if ships[index][1] == BIG:
+				continue
+			var places = arranged.duplicate()
+			var roles = ships.map(func(ship): return ship[0])
+			roles[index] = SUPPORT
+			FleetGrid.new(4).grow(places, roles, index, BIG)
+			assert_eq(places[index].size, BIG)
+			for i in places.size():
+				assert_true(places[i].position.x >= 0 and places[i].end.x <= 4, "in the grid")
+				assert_true(i == index or places[i].position.y >= arranged[i].position.y, "ship %d moved up" % i)
+				for j in range(i + 1, places.size()):
+					assert_false(places[i].intersects(places[j]), "run %d, ship %d: %s and %s overlap" % [run, index, places[i], places[j]])
+
+## Next to a big ship, on the edge: the fleet opens right behind its row, the front stays in front
+func test_a_stuck_ship_grows_right_behind_its_row():
+	var places: Array[Rect2i] = [Rect2i(0, 0, 1, 1), Rect2i(1, 0, 2, 1), Rect2i(3, 0, 1, 1), Rect2i(0, 1, 1, 1)]
+	FleetGrid.new(4).grow(places, [CIVILIAN, CIVILIAN, MILITARY, CIVILIAN], 0, BIG)
+	var expected: Array[Rect2i] = [Rect2i(1, 1, 2, 2), Rect2i(1, 0, 2, 1), Rect2i(3, 0, 1, 1), Rect2i(0, 3, 1, 1)]
+	assert_eq(places, expected)
+
 func test_without_roles_nothing_moves():
 	grid = FleetGrid.new(4)
 	var places: Array[Rect2i] = []

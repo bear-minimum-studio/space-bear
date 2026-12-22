@@ -15,6 +15,8 @@ const CRUISE_SPEED_META = "cruise_speed"
 ## Its turn to take a place in the formation, kept from one sector to the next (see FleetFormation).
 ## -1 until it has one.
 var formation_rank = -1
+## The cells it takes in the formation (see FleetGrid). Empty until it has some.
+var formation_cells = Rect2i()
 
 var contour_material = preload("res://shared/materials/ContourMaterial.tres")
 
@@ -97,14 +99,9 @@ func unpark():
 	$HealthSystem.invulnerable = false
 	$UI.visible = true
 
-func set_convoy_path(target_position: Vector2, mothership_position: Vector2):
-	# all allies should aim to reach the wormhole while keeping their relative position
-	# the allies behind the mothership have a longer way to go
-	var mothership_trajectory = target_position - mothership_position
-	var direction = mothership_trajectory / mothership_trajectory.length()
-	var additional_trajectory = (mothership_position - self.global_position).project(direction)
-	var trajectory = mothership_trajectory + additional_trajectory
-	behavior.target_position = self.global_position + trajectory
+## In the formation, as fast as it takes to be at its place
+func _wanted_speed() -> float:
+	return behavior.formation_speed if behavior.is_following() else speed
 
 func animate_construction():
 	construction_particles.emitting = true
@@ -122,13 +119,14 @@ func upgrade(ship_upgrade: ShipCatalogResourceElement):
 	parent.add_child(new_ship)
 	# The new ship takes the old one's place in the fleet, at the same pace
 	new_ship.formation_rank = formation_rank
+	new_ship.formation_cells = formation_cells
 	if has_meta(CRUISE_SPEED_META):
 		new_ship.boost_speed(speed / get_meta(CRUISE_SPEED_META))
 	
 	new_ship.animate_construction()
-	Events.ship_upgraded.emit(new_ship)
-
+	# Before the signal: whoever looks at the fleet must not count both
 	self.queue_free()
+	Events.ship_upgraded.emit(new_ship)
 
 func _on_dead():
 	super._on_dead()

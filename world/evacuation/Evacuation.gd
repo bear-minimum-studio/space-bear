@@ -74,10 +74,10 @@ func _start():
 	_trigger_horde()
 
 	var heading = (world.wormhole.global_position - world.mother_ship.global_position).normalized()
-	world.mother_ship.behavior.target_position = world.wormhole.global_position \
-		- heading * GUARD_BACK_DISTANCE + heading.orthogonal() * GUARD_SIDE_DISTANCE
+	world.mother_ship.behavior.head_for(world.wormhole.global_position \
+		- heading * GUARD_BACK_DISTANCE + heading.orthogonal() * GUARD_SIDE_DISTANCE)
 	for ship in world.civilians():
-		ship.behavior.target_position = world.wormhole.global_position
+		ship.behavior.head_for(world.wormhole.global_position)
 		ship.boost_speed(SPEED_BOOST)
 	_check_done()
 
@@ -141,7 +141,7 @@ func _check_done():
 	_mothership_jumping = true
 	if mothership_jump_message != "":
 		Events.radio_message.emit(mothership_jump_message)
-	world.mother_ship.behavior.target_position = world.wormhole.global_position
+	world.mother_ship.behavior.head_for(world.wormhole.global_position)
 	world.mother_ship.boost_speed(SPEED_BOOST)
 	# Already in the wormhole: it will not enter it again
 	if world.wormhole.overlaps_body(world.mother_ship):
