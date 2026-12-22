@@ -64,8 +64,6 @@ const THANKS = [
 ]
 
 var _world: AbstractWorld
-## The route: the places are behind the mothership
-var _heading = Vector2.RIGHT
 var _stranded_at_start = 0
 var _rescued = 0
 var _thanked = false
@@ -102,7 +100,6 @@ func stranded_count() -> int:
 ## the stranded ships drift where they are
 func begin(world: AbstractWorld, heading: Vector2):
 	_world = world
-	_heading = heading
 	world.fleet_formation.line_up(world.flock, heading)
 	world.follow_mother_ship()
 	for ship in stranded():
@@ -137,7 +134,7 @@ func rescue(ship: AbstractCivilianShip, lines: Array = THANKS):
 	ship.reparent(_world.flock)
 
 	_world.fleet_formation.add_ship(ship, _world.flock)
-	ship.behavior.follow(_world.mother_ship, _world.fleet_formation.place_of(ship, _heading), _heading)
+	_world.send_to_place(ship)
 
 	_rescued += 1
 	Events.ship_rescued.emit(ship)

@@ -73,7 +73,7 @@ func test_the_rescued_ships_take_places_behind_the_mothership():
 		regroup.rescue(ship)
 		var place: Vector2 = ship.behavior.target_position - mother_ship.global_position
 		assert_true(place.dot(-heading) > 100.0, "behind the mothership")
-		assert_true(absf(place.dot(heading.orthogonal())) < world.fleet_formation.columns * world.fleet_formation.cell_size / 2.0,
+		assert_true(absf(place.dot(heading.orthogonal())) < world.fleet_formation.columns * world.fleet_formation.cell_size * world.fleet_formation.loose_spacing / 2.0,
 			"no wider than a row")
 		places.append(place)
 	var behind = places.map(func(p): return p.dot(-heading))

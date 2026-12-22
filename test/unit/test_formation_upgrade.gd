@@ -98,8 +98,44 @@ func test_the_fleet_keeps_its_shape_on_the_way():
 	for i in 120:
 		await get_tree().physics_frame
 	for ship in world.civilians():
-		var place = world.mother_ship.global_position + world.fleet_formation.place_of(ship, world.route_heading)
+		var place = world.mother_ship.global_position + world.fleet_formation.place_of(ship, world.route_heading, true)
 		assert_true(ship.global_position.distance_to(place) < 5.0, "%s is %s off" % [ship.name, ship.global_position - place])
+
+## How far the fleet spreads behind the mothership
+func _length() -> float:
+	return world.civilians().map(func(ship):
+		return (world.mother_ship.global_position - ship.global_position).dot(world.route_heading)).max()
+
+func test_the_fleet_closes_ranks_when_an_enemy_comes_then_spreads_out():
+	var cells = _cells()
+	var loose = _length()
+	# Something in the group of the enemies is enough: this one neither moves nor shoots
+	var enemy = Node2D.new()
+	enemy.add_to_group(Groups.ENEMY)
+	world.enemies.add_child(enemy)
+	enemy.global_position = world.mother_ship.global_position + world.route_heading * (world.fleet_alert.alert_distance + 300.0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_false(world.fleet_alert.on_alert, "too far")
+
+	enemy.global_position = world.mother_ship.global_position + world.route_heading * 600.0
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_true(world.fleet_alert.on_alert)
+	assert_true(await _wait_until_in_place(8.0), "the ships get to their closer places")
+	assert_true(_length() < loose - 50.0, "the fleet is shorter: %s instead of %s" % [_length(), loose])
+
+	enemy.free()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_true(world.fleet_alert.on_alert, "not right away")
+	world.fleet_alert.calm_delay = 0.0
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_false(world.fleet_alert.on_alert)
+	assert_true(await _wait_until_in_place(20.0), "the ships spread out")
+	assert_true(absf(_length() - loose) < 25.0)
+	assert_eq(_cells(), cells, "nobody changed place")
 
 func test_nobody_goes_back_in_formation_during_the_evacuation():
 	world.evacuation._start()

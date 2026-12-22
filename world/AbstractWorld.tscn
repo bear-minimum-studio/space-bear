@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://ujm2pogbpnnp"]
+[gd_scene load_steps=13 format=3 uid="uid://ujm2pogbpnnp"]
 
 [ext_resource type="Script" path="res://world/AbstractWorld.gd" id="1_oipqh"]
 [ext_resource type="PackedScene" uid="uid://cm0sum8oi2m1s" path="res://world/background/ParallaxBackground.tscn" id="2_v0g8j"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://world/editor/Guide.gd" id="7_htrv5"]
 [ext_resource type="Script" path="res://world/SectorEventSpawner.gd" id="8_spawner"]
 [ext_resource type="Script" path="res://world/evacuation/Evacuation.gd" id="9_evacuation"]
+[ext_resource type="Script" path="res://world/formation/FleetAlert.gd" id="10_alert"]
 
 [sub_resource type="Environment" id="Environment_uyldo"]
 background_mode = 3
@@ -72,4 +73,8 @@ script = ExtResource("8_spawner")
 process_physics_priority = -1
 script = ExtResource("9_evacuation")
 
+[node name="FleetAlert" type="Node" parent="."]
+script = ExtResource("10_alert")
+
 [connection signal="ship_entered" from="Wormhole" to="Evacuation" method="_on_ship_entered_wormhole"]
+[connection signal="alert_changed" from="FleetAlert" to="." method="_on_fleet_alert_changed"]

@@ -17,6 +17,8 @@ class_name AbstractWorld
 @onready var event_spawner: SectorEventSpawner = $EventSpawner
 ## The fleet going through the wormhole, once it is close
 @onready var evacuation: Evacuation = $Evacuation
+## Tells when enemies are near: the fleet closes ranks
+@onready var fleet_alert: FleetAlert = $FleetAlert
 ## The fleet came out of the jump scattered: it waits until the pilot brings every ship back
 @onready var regroup: FleetRegroup = get_node_or_null("Regroup")
 @onready var initial_distance_to_wormhole = (wormhole.global_position - mother_ship.global_position).length()
@@ -104,10 +106,20 @@ func _set_course(destination: Vector2):
 ## the nodes removed from the tree during the same frame), they would keep heading for the old wormhole.
 func follow_mother_ship():
 	for ship in civilians():
-		# Put in the scene by hand, without a place: it stays where it is from the mothership
-		var place = fleet_formation.place_of(ship, route_heading) if fleet_formation.has_place(ship) \
-			else ship.global_position - mother_ship.global_position
-		ship.behavior.follow(mother_ship, place, route_heading)
+		send_to_place(ship)
+
+## The ship flies to its place in the formation, loose or tight, and keeps it
+func send_to_place(ship: AbstractCivilianShip):
+	# Put in the scene by hand, without a place: it stays where it is from the mothership
+	var place = fleet_formation.place_of(ship, route_heading, not fleet_alert.on_alert) if fleet_formation.has_place(ship) \
+		else ship.global_position - mother_ship.global_position
+	ship.behavior.follow(mother_ship, place, route_heading)
+
+## Enemies are near: the ships close ranks. They are gone: the ships spread out.
+## Not once the fleet is going through the wormhole: nobody is in formation anymore.
+func _on_fleet_alert_changed(_on_alert: bool):
+	if mother_ship != null and not evacuation.is_active:
+		follow_mother_ship()
 
 ## An upgraded ship may take another place, and others make room for it.
 ## Not once the fleet is going through the wormhole: nobody is in formation anymore.

@@ -16,6 +16,9 @@ class_name FleetFormation
 @export_range(40.0, 200.0, 1.0, "or_greater") var cell_size = 74.0
 ## From the mothership's center to the front of the first row
 @export_range(0.0, 500.0, 5.0, "or_greater") var start_distance = 150.0
+## How much further apart the rows and the ships of a row are while no enemy is near (see FleetAlert).
+## 1: as close as in an attack
+@export_range(1.0, 3.0, 0.05) var loose_spacing = 1.6
 ## Each ship is moved off its place by up to that much, in cells: x across, y along the route.
 ## A given place is always moved the same way, so that the formation is the same in every sector.
 @export var jitter = Vector2(0.12, 0.3)
@@ -27,7 +30,7 @@ const SPRITE_FILL = 0.8
 func new_grid() -> FleetGrid:
 	return FleetGrid.new(columns)
 
-## Puts the whole fleet in formation behind its mothership, facing that way and stopped.
+## Puts the whole fleet in formation behind its mothership, facing that way and stopped, in loose formation.
 ## The ships keep their order from the last time, the new ones go last. The gaps left by the lost ships are filled.
 ## Works before the fleet enters the tree.
 func line_up(flock: Node2D, heading: Vector2):
@@ -35,7 +38,7 @@ func line_up(flock: Node2D, heading: Vector2):
 	_face(mother_ship, heading)
 	_give_places(flock)
 	for ship in _in_order(flock):
-		ship.position = mother_ship.position + place_of(ship, heading)
+		ship.position = mother_ship.position + place_of(ship, heading, true)
 		_face(ship, heading)
 
 ## The ship was upgraded: it swaps with a ship of its row if its new role asks for it.
@@ -65,8 +68,8 @@ func has_place(ship: AbstractCivilianShip) -> bool:
 	return ship.formation_cells.has_area()
 
 ## The place of the ship, from the mothership, the fleet heading that way
-func place_of(ship: AbstractCivilianShip, heading: Vector2) -> Vector2:
-	return offset_of(ship.formation_cells, heading)
+func place_of(ship: AbstractCivilianShip, heading: Vector2, loose: bool) -> Vector2:
+	return offset_of(ship.formation_cells, heading, loose_spacing if loose else 1.0)
 
 ## From front to back in their order, then each in its row according to its role
 func _give_places(flock: Node2D):
@@ -101,12 +104,12 @@ func cells_for(ship: AbstractCivilianShip) -> Vector2i:
 	return Vector2i(maxi(ceili(size.y / cell_size), 1), maxi(ceili(size.x / cell_size), 1))
 
 ## From the mothership to the middle of those cells, slightly off, the fleet heading that way
-func offset_of(cells: Rect2i, heading: Vector2) -> Vector2:
+func offset_of(cells: Rect2i, heading: Vector2, spacing: float) -> Vector2:
 	var random = RandomNumberGenerator.new()
 	random.seed = hash(cells)
 	var center = Vector2(cells.position) + Vector2(cells.size) / 2.0
-	var across = (center.x - columns / 2.0 + random.randf_range(-jitter.x, jitter.x)) * cell_size
-	var behind = start_distance + (center.y + random.randf_range(-jitter.y, jitter.y)) * cell_size
+	var across = (center.x - columns / 2.0 + random.randf_range(-jitter.x, jitter.x)) * cell_size * spacing
+	var behind = start_distance + (center.y + random.randf_range(-jitter.y, jitter.y)) * cell_size * spacing
 	return -heading * behind + heading.orthogonal() * across
 
 ## The ships behind the mothership, by rank. The ones without a rank yet go last, in the order of the scene.
