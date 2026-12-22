@@ -12,7 +12,7 @@ extends Control
 @export var view_color = Color(1.0, 1.0, 1.0, 0.2)
 @export var civilian_color = Color(1.0, 0.75, 0.92)
 @export var mothership_color = Color(1.0, 0.9, 0.5)
-@export var player_color = Color(1.0, 0.92, 0.98)
+@export var player_color = Color.WHITE
 @export var enemy_color = Color(1.0, 0.2, 0.25)
 @export var turret_color = Color(1.0, 0.55, 0.15)
 @export var shield_color = Color(0.68, 0.57, 1.0)

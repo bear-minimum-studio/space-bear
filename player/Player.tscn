@@ -36,7 +36,6 @@
 [ext_resource type="PackedScene" uid="uid://djo7oaxj6obr3" path="res://components/shield/Shield.tscn" id="26_ou017"]
 [ext_resource type="PackedScene" path="res://components/visual/Halo.tscn" id="40_halo"]
 [ext_resource type="Script" path="res://components/visual/FlipbookSprite.gd" id="flipbook_script"]
-[ext_resource type="Material" path="res://materials/PlayerMaterial.tres" id="player_material"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nobpd"]
 radius = 97.6997
@@ -59,7 +58,7 @@ script = ExtResource("1_rsmvc")
 [node name="Sprites" type="Node2D" parent="." unique_id=538741903]
 
 [node name="Halo" parent="Sprites" unique_id=1696517187 instance=ExtResource("40_halo")]
-modulate = Color(0.06, 0, 0.1, 0.8)
+modulate = Color(1, 0.62, 0.9, 0.42)
 scale = Vector2(1.25, 1.25)
 radius = 60.0
 
@@ -101,7 +100,6 @@ frames = Array[Texture2D]([ExtResource("6_ydsah"), ExtResource("7_mh4ko"), ExtRe
 fps = 6.0
 
 [node name="Player" type="Sprite2D" parent="Sprites" unique_id=319939813]
-material = ExtResource("player_material")
 texture_filter = 3
 rotation = 1.5708
 scale = Vector2(1.5, 1.5)
@@ -157,7 +155,6 @@ max_health = 100
 should_free_on_death = false
 
 [node name="HurtAnimation" parent="." unique_id=449991712 instance=ExtResource("12_uwy2g")]
-hurt_tint = Color(1.9, 0.5, 0.8, 1)
 
 [node name="SelectionZone" parent="." unique_id=2002817335 instance=ExtResource("13_n8rio")]
 
@@ -169,9 +166,6 @@ bullet_spread = 2.5
 bullet_damage = 3
 turret_allegiance = 1
 
-[node name="Icon" parent="Sprites/Turrets/Turret" index="0"]
-material = ExtResource("player_material")
-
 [node name="Shield" parent="." unique_id=402556927 instance=ExtResource("26_ou017")]
 max_health = 40
 shield_size = 50.0
@@ -179,5 +173,3 @@ shield_size = 50.0
 [connection signal="dead" from="HealthSystem" to="." method="_on_health_system_dead"]
 [connection signal="hp_changed" from="HealthSystem" to="." method="_on_health_system_hp_changed"]
 [connection signal="shield_hp_changed" from="Shield" to="." method="_on_shield_shield_hp_changed"]
-
-[editable path="Sprites/Turrets/Turret"]

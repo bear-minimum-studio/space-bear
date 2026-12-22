@@ -8,7 +8,6 @@ enum PlayerOrMothership {
 @export var health_color = Color(1, 0.341176, 0.776471)
 ## In screen pixels
 @export var health_bar_height = 3.0
-@export var icon_material: Material
 
 @onready var health_bar = $Bars/Health
 @onready var ship_icon = $ShipIcon
@@ -43,7 +42,6 @@ func _ready():
 	Events.connect(event_hp_mapping[player_or_mothership], _on_hp_changed)
 	Events.connect(event_shield_hp_mapping[player_or_mothership], _on_shield_hp_changed)
 	ship_icon.texture = icon_mapping[player_or_mothership]
-	ship_icon.material = icon_material
 	health_fill.bg_color = health_color
 	health_bar.custom_minimum_size.y = health_bar_height
 
