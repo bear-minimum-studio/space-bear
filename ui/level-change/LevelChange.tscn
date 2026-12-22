@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://ui/level-change/LevelChange.gd" id="1_5cvsd"]
 [ext_resource type="Shader" path="res://ui/level-change/WarpTunnel.gdshader" id="2_warp"]
-[ext_resource type="Texture2D" uid="uid://cl8ky8qqpiv8y" path="res://environment/wormhole/worm.png" id="3_worm"]
-[ext_resource type="Texture2D" uid="uid://b0v7b6ticbp8o" path="res://environment/wormhole/hole.png" id="4_hole"]
+[ext_resource type="Texture2D" uid="uid://cl8ky8qqpiv8y" path="res://world/wormhole/worm.png" id="3_worm"]
+[ext_resource type="Texture2D" uid="uid://b0v7b6ticbp8o" path="res://world/wormhole/hole.png" id="4_hole"]
 [ext_resource type="Texture2D" uid="uid://do8jwjuc4t3a0" path="res://ui/portraits/bear.png" id="5_bear"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_warp"]

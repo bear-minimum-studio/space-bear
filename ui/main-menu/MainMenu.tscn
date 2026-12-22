@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/main-menu/MainMenu.gd" id="1_menu"]
 [ext_resource type="Theme" uid="uid://bewsyshgup2l6" path="res://ui/theme/DefaultTheme.tres" id="2_theme"]
-[ext_resource type="PackedScene" uid="uid://cm0sum8oi2m1s" path="res://background/ParallaxBackground.tscn" id="3_bg"]
+[ext_resource type="PackedScene" uid="uid://cm0sum8oi2m1s" path="res://world/background/ParallaxBackground.tscn" id="3_bg"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 length = 0.001

@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://npc/enemies/BaseEnemy.tscn" id="3_pwdcx"]
 [ext_resource type="Script" uid="uid://cf8tccabdttce" path="res://world/objectives/Objective.gd" id="4_objective"]
 [ext_resource type="Script" uid="uid://dvnb6b32id4xe" path="res://world/SectorEvent.gd" id="5_event"]
-[ext_resource type="PackedScene" uid="uid://dhhcyl4sosjuq" path="res://asteroids/Asteroid.tscn" id="6_asteroid"]
+[ext_resource type="PackedScene" uid="uid://dhhcyl4sosjuq" path="res://world/asteroids/Asteroid.tscn" id="6_asteroid"]
 [ext_resource type="PackedScene" uid="uid://b5wrmenemy8sq" path="res://npc/enemies/SwarmEnemy.tscn" id="7_swarm"]
 
 [sub_resource type="Resource" id="Objective_mine"]

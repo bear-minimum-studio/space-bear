@@ -4,7 +4,7 @@ extends EdgeIndicator
 ## an arrow around the pilot, toward each of them, with a small asteroid behind it.
 ## The closer they get, the bigger and the faster it blinks.
 
-@export var rock_texture: Texture2D = preload("res://asteroids/asteroide1.png")
+@export var rock_texture: Texture2D = preload("res://world/asteroids/asteroide1.png")
 ## Size of the rock, in screen pixels
 const ROCK_SIZE = 9.0
 ## Beyond that distance from the screen, in world units, asteroids are not worth a warning yet

@@ -1,0 +1,124 @@
+[gd_scene load_steps=11 format=3 uid="uid://cm0sum8oi2m1s"]
+
+[ext_resource type="Texture2D" uid="uid://bmb3kxcws53c8" path="res://world/background/etoiles_loin.png" id="1_sp3f8"]
+[ext_resource type="Texture2D" uid="uid://cpsip7famptfr" path="res://world/background/nebula_bigger.png" id="2_66le6"]
+[ext_resource type="Texture2D" uid="uid://b6scl32qej5cw" path="res://world/background/nebula2.png" id="3_u43jn"]
+[ext_resource type="Texture2D" uid="uid://dqqo5fr3qj188" path="res://world/background/nebula1.png" id="4_3vp0m"]
+[ext_resource type="Texture2D" uid="uid://twufk2gd3ibk" path="res://world/background/etoiles_moyennes.png" id="5_jgd72"]
+[ext_resource type="Texture2D" uid="uid://bhc56kw4vat4c" path="res://world/background/etoiles_grosses.png" id="6_vmw36"]
+[ext_resource type="Texture2D" uid="uid://cxaewrws3acee" path="res://world/background/dust.png" id="7_j6kuq"]
+[ext_resource type="Texture2D" uid="uid://cfg6s66o2uyi6" path="res://world/background/planete.png" id="7_vm44g"]
+[ext_resource type="Texture2D" uid="uid://bhtkiisrmgbe7" path="res://world/background/planete2.png" id="7_wa17k"]
+[ext_resource type="Script" path="res://world/background/SectorBackground.gd" id="sector_background"]
+
+[node name="ParallaxBackground" type="ParallaxBackground"]
+script = ExtResource("sector_background")
+
+[node name="Tint" type="CanvasModulate" parent="."]
+
+[node name="Space" type="ColorRect" parent="."]
+offset_left = -10000.0
+offset_top = -10000.0
+offset_right = 10000.0
+offset_bottom = 10000.0
+mouse_filter = 2
+color = Color(0.129412, 0.0431373, 0.176471, 1)
+
+[node name="FarthestStars" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0.05, 0.05)
+motion_mirroring = Vector2(512, 512)
+
+[node name="Sprite2D" type="Sprite2D" parent="FarthestStars"]
+texture_repeat = 2
+texture = ExtResource("1_sp3f8")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 2048, 2048)
+
+[node name="FurthestNebula" type="ParallaxLayer" parent="."]
+position = Vector2(1, 0)
+motion_scale = Vector2(0.1, 0.1)
+motion_mirroring = Vector2(4096, 4096)
+
+[node name="NebulaBigger" type="Sprite2D" parent="FurthestNebula"]
+modulate = Color(0.62, 0.55, 0.85, 0.5)
+position = Vector2(249, 226)
+texture = ExtResource("2_66le6")
+
+[node name="Nebula2" type="ParallaxLayer" parent="."]
+position = Vector2(1, 0)
+motion_scale = Vector2(0.1, 0.1)
+motion_mirroring = Vector2(2048, 2048)
+
+[node name="Nebula2" type="Sprite2D" parent="Nebula2"]
+modulate = Color(0.62, 0.55, 0.85, 0.5)
+position = Vector2(406, 1136)
+texture = ExtResource("3_u43jn")
+
+[node name="Nebula1" type="ParallaxLayer" parent="."]
+position = Vector2(1, 0)
+motion_scale = Vector2(0.1, 0.1)
+motion_mirroring = Vector2(2048, 2048)
+
+[node name="Nebula1" type="Sprite2D" parent="Nebula1"]
+modulate = Color(0.62, 0.55, 0.85, 0.5)
+position = Vector2(1090, 13)
+texture = ExtResource("4_3vp0m")
+
+[node name="AverageDistanceStars" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0.1, 0.1)
+motion_mirroring = Vector2(512, 512)
+
+[node name="Sprite2D" type="Sprite2D" parent="AverageDistanceStars"]
+texture_repeat = 2
+texture = ExtResource("5_jgd72")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 2048, 2048)
+
+[node name="CloseStars" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0.3, 0.3)
+motion_mirroring = Vector2(512, 512)
+
+[node name="Sprite2D" type="Sprite2D" parent="CloseStars"]
+texture_repeat = 2
+texture = ExtResource("6_vmw36")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 2048, 2048)
+
+[node name="Planet" type="ParallaxLayer" parent="."]
+position = Vector2(1070, 566)
+motion_scale = Vector2(0.1, 0.1)
+
+[node name="Sprite2D" type="Sprite2D" parent="Planet"]
+modulate = Color(0.42, 0.42, 0.6, 1)
+texture_repeat = 2
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("7_vm44g")
+centered = false
+region_rect = Rect2(0, 0, 2048, 2048)
+
+[node name="Planet2" type="ParallaxLayer" parent="."]
+position = Vector2(1070, 566)
+motion_scale = Vector2(0.15, 0.15)
+
+[node name="Sprite2D" type="Sprite2D" parent="Planet2"]
+modulate = Color(0.42, 0.42, 0.6, 1)
+texture_repeat = 2
+position = Vector2(257, -547)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("7_wa17k")
+centered = false
+region_rect = Rect2(0, 0, 2048, 2048)
+
+[node name="VeryCloseDust" type="ParallaxLayer" parent="."]
+motion_mirroring = Vector2(2048, 2048)
+
+[node name="Sprite2D" type="Sprite2D" parent="VeryCloseDust"]
+modulate = Color(1, 1, 1, 0.196078)
+texture_repeat = 2
+texture = ExtResource("7_j6kuq")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 2048, 2048)

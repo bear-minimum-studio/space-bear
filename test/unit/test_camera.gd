@@ -5,7 +5,7 @@ var target: Node2D
 
 func before_each():
 	camera = Camera2D.new()
-	camera.set_script(load("res://game/Camera.gd"))
+	camera.set_script(load("res://world/Camera.gd"))
 	camera.zoom = Vector2(0.3, 0.3)
 	add_child(camera)
 	target = Node2D.new()

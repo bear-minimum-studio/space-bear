@@ -73,7 +73,7 @@ const SWALLOW_MAX_DURATION = 2.5
 const MIN_SPAWN_DISTANCE_BEFORE_WORMHOLE = 400.0
 ## The fleet rushes during the evacuation, so that it doesn't drag on
 const EVACUATION_SPEED_BOOST = 2.5
-const ASTEROID_SCENE = preload("res://asteroids/Asteroid.tscn")
+const ASTEROID_SCENE = preload("res://world/asteroids/Asteroid.tscn")
 ## Until the rift opens, the fleet heads for a point that far along its route, that it never reaches
 const CRUISE_DISTANCE = 100000.0
 ## Enemies jumping in come out one after the other

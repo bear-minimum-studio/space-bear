@@ -1,0 +1,158 @@
+[gd_scene load_steps=15 format=3 uid="uid://dhhcyl4sosjuq"]
+
+[ext_resource type="Script" path="res://world/asteroids/Asteroid.gd" id="1_81esk"]
+[ext_resource type="Texture2D" uid="uid://ckx1poxyuopep" path="res://world/asteroids/asteroide1.png" id="2_yim38"]
+[ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://components/health/HealthSystem.tscn" id="3_6qulr"]
+[ext_resource type="Texture2D" uid="uid://71jscnqj7b5c" path="res://world/asteroids/asteroide_minerais1.png" id="3_il1vb"]
+[ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://components/health/HurtAnimation.tscn" id="4_v1u7x"]
+[ext_resource type="Texture2D" uid="uid://dfkaolsvensv5" path="res://world/asteroids/particle_minerai.png" id="6_3i4h0"]
+[ext_resource type="PackedScene" path="res://world/asteroids/MeteorEffect.tscn" id="7_meteor"]
+
+[ext_resource type="Texture2D" uid="uid://dhg78f4s3jp50" path="res://world/asteroids/asteroide2.png" id="rock_1"]
+[ext_resource type="Texture2D" uid="uid://dksls3sp8u5yl" path="res://world/asteroids/asteroide3.png" id="rock_2"]
+[ext_resource type="Texture2D" uid="uid://c18jldt0xx018" path="res://world/asteroids/asteroide_minerais2.png" id="ore_1"]
+[ext_resource type="Texture2D" uid="uid://bxfxsm1brawjy" path="res://world/asteroids/asteroide_minerais3.png" id="ore_2"]
+[sub_resource type="CircleShape2D" id="CircleShape2D_ncwxg"]
+radius = 33.0151
+
+[sub_resource type="Animation" id="Animation_cwm7n"]
+resource_name = "Idle"
+length = 10.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SpriteContainer/Sprite:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 10),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 6.28319]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("SpriteContainer/Minerals:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 10),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 6.28319]
+}
+
+[sub_resource type="Animation" id="Animation_nqbci"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SpriteContainer/Sprite:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("SpriteContainer/Minerals:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_8juyh"]
+_data = {
+"Idle": SubResource("Animation_cwm7n"),
+"RESET": SubResource("Animation_nqbci")
+}
+
+[sub_resource type="Curve" id="Curve_s40q0"]
+_data = [Vector2(0, 0.509137), 0.0, 0.0, 0, 0, Vector2(0.495623, 1), -0.0957463, -0.0957463, 0, 0, Vector2(0.994641, 0.490863), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_w27hm"]
+curve = SubResource("Curve_s40q0")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_2yr4r"]
+particle_flag_disable_z = true
+spread = 180.0
+gravity = Vector3(2.08165e-12, 2.08165e-12, 2.08165e-12)
+initial_velocity_min = 80.0
+initial_velocity_max = 260.0
+orbit_velocity_min = 0.0
+orbit_velocity_max = 0.0
+damping_min = 60.0
+damping_max = 120.0
+scale_min = 0.5
+scale_max = 2.0
+scale_curve = SubResource("CurveTexture_w27hm")
+
+[node name="Asteroid" type="RigidBody2D" groups=["resources-deposit"]]
+collision_layer = 4
+collision_mask = 0
+mass = 1.72
+script = ExtResource("1_81esk")
+rock_textures = Array[Texture2D]([ExtResource("2_yim38"), ExtResource("rock_1"), ExtResource("rock_2")])
+ore_textures = Array[Texture2D]([ExtResource("3_il1vb"), ExtResource("ore_1"), ExtResource("ore_2")])
+
+[node name="SpriteContainer" type="Node2D" parent="."]
+rotation = 0.958186
+
+[node name="Sprite" type="Sprite2D" parent="SpriteContainer"]
+scale = Vector2(2.59375, 2.59375)
+texture = ExtResource("2_yim38")
+
+[node name="Minerals" type="Sprite2D" parent="SpriteContainer"]
+scale = Vector2(2.594, 2.594)
+texture = ExtResource("3_il1vb")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_ncwxg")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+autoplay = "Idle"
+libraries = {
+"": SubResource("AnimationLibrary_8juyh")
+}
+
+[node name="NavigationObstacle2D" type="NavigationObstacle2D" parent="."]
+
+[node name="HealthSystem" parent="." instance=ExtResource("3_6qulr")]
+max_health = 30
+should_free_on_death = false
+
+[node name="HurtAnimation" parent="." instance=ExtResource("4_v1u7x")]
+
+[node name="MineralParticles" type="GPUParticles2D" parent="."]
+emitting = false
+amount = 26
+process_material = SubResource("ParticleProcessMaterial_2yr4r")
+texture = ExtResource("6_3i4h0")
+one_shot = true
+explosiveness = 0.75
+
+[node name="ImpactArea" type="Area2D" parent="."]
+monitoring = false
+monitorable = false
+collision_layer = 0
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ImpactArea"]
+shape = SubResource("CircleShape2D_ncwxg")
+
+[node name="MeteorEffect" parent="." instance=ExtResource("7_meteor")]
+
+[connection signal="dead" from="HealthSystem" to="." method="_on_health_system_dead"]
+[connection signal="hp_changed" from="HealthSystem" to="." method="_on_health_system_hp_changed"]
+[connection signal="body_entered" from="ImpactArea" to="." method="_on_impact"]

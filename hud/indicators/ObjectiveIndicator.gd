@@ -9,7 +9,7 @@ extends EdgeIndicator
 @export var rift_color = Color(0.8, 0.45, 1.0)
 ## The same icon for every stranded ship, the fleet's in the HUD: it only tells that friends wait there, not which ship
 @export var friend_icon: Texture2D = preload("res://hud/fleet-progression/vaisseau_ui.png")
-@export var rift_icon: Texture2D = preload("res://environment/wormhole/worm.png")
+@export var rift_icon: Texture2D = preload("res://world/wormhole/worm.png")
 ## Sizes of the icons, in screen pixels
 const ICON_SIZE = 10.0
 const RIFT_ICON_SIZE = 11.0

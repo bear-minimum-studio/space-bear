@@ -1,6 +1,6 @@
 extends TestCase
 
-const ASTEROID_SCENE = preload("res://asteroids/Asteroid.tscn")
+const ASTEROID_SCENE = preload("res://world/asteroids/Asteroid.tscn")
 
 var _world: Node2D
 var _previous_world
