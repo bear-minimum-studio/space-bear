@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6xv4onn08un4"
-path="res://.godot/imported/vaisseau_shield_petit.png-5eeb56c7b433ddef5242f587eb7ab03b.ctex"
+uid="uid://bv1u6t45s2sua"
+path="res://.godot/imported/vaisseau_laser_flammes.png-c76c0a7a8ad82700beb61d8d1d08586f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ships/civilians/vaisseau_shield_petit.png"
-dest_files=["res://.godot/imported/vaisseau_shield_petit.png-5eeb56c7b433ddef5242f587eb7ab03b.ctex"]
+source_file="res://ships/civilians/vaisseau_laser_flammes.png"
+dest_files=["res://.godot/imported/vaisseau_laser_flammes.png-c76c0a7a8ad82700beb61d8d1d08586f.ctex"]
 
 [params]
 

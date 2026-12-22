@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bv1u6t45s2sua"
-path="res://.godot/imported/vaisseau_defense_3_flammes.png-9d7b33c72d52313c379c58fbe6450ba8.ctex"
+uid="uid://nev7qlkacryn"
+path="res://.godot/imported/vaisseau_tourelle_double_flammes.png-4fb4542450113d869d6d12520dea8175.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ships/civilians/vaisseau_defense_3_flammes.png"
-dest_files=["res://.godot/imported/vaisseau_defense_3_flammes.png-9d7b33c72d52313c379c58fbe6450ba8.ctex"]
+source_file="res://ships/civilians/vaisseau_tourelle_double_flammes.png"
+dest_files=["res://.godot/imported/vaisseau_tourelle_double_flammes.png-4fb4542450113d869d6d12520dea8175.ctex"]
 
 [params]
 

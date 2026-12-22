@@ -38,8 +38,8 @@
 [ext_resource type="Texture2D" path="res://ships/player/flames/vaisseau_joueur_flammes_bas2.png" id="t29"]
 [ext_resource type="Texture2D" path="res://ships/player/flames/vaisseau_joueur_flammes_bas3.png" id="t30"]
 
-[ext_resource type="Texture2D" uid="uid://876ifecl54ww" path="res://ships/civilians/vaisseau_defense.png" id="defender_0"]
-[ext_resource type="Texture2D" uid="uid://dg1k0isxxsv4q" path="res://ships/civilians/vaisseau_defense_flammes.png" id="defender_flames_0"]
+[ext_resource type="Texture2D" uid="uid://876ifecl54ww" path="res://ships/civilians/vaisseau_super_tourelle.png" id="defender_0"]
+[ext_resource type="Texture2D" uid="uid://dg1k0isxxsv4q" path="res://ships/civilians/vaisseau_super_tourelle_flammes.png" id="defender_flames_0"]
 [ext_resource type="Script" path="res://shared/visual/LayeredLook.gd" id="look"]
 
 [sub_resource type="Resource" id="Look_enemy_1"]

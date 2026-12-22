@@ -1,8 +1,8 @@
 [gd_scene load_steps=6 format=3 uid="uid://p7jl7a2um85x"]
 
 [ext_resource type="PackedScene" uid="uid://etyatu5407jp" path="res://ships/civilians/AbstractCivilianShip.tscn" id="1_xgdrx"]
-[ext_resource type="Texture2D" uid="uid://876ifecl54ww" path="res://ships/civilians/vaisseau_defense.png" id="2_5fapw"]
-[ext_resource type="Texture2D" uid="uid://dg1k0isxxsv4q" path="res://ships/civilians/vaisseau_defense_flammes.png" id="3_ewqat"]
+[ext_resource type="Texture2D" uid="uid://876ifecl54ww" path="res://ships/civilians/vaisseau_super_tourelle.png" id="2_5fapw"]
+[ext_resource type="Texture2D" uid="uid://dg1k0isxxsv4q" path="res://ships/civilians/vaisseau_super_tourelle_flammes.png" id="3_ewqat"]
 [ext_resource type="PackedScene" uid="uid://cd5agnegfannm" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.tscn" id="4_fyy57"]
 [ext_resource type="Material" path="res://shared/materials/TurretRoleMaterial.tres" id="role_material"]
 
