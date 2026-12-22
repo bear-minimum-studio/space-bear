@@ -7,8 +7,6 @@ extends Control
 @export var world_range = 1600.0
 
 @export_group("Colors")
-@export var background_color = Color(0.156863, 0.0509804, 0.215686, 0.75)
-@export var border_color = Color(0.95, 0.55, 0.85, 0.6)
 @export var view_color = Color(1.0, 1.0, 1.0, 0.2)
 @export var civilian_color = Color(1.0, 0.75, 0.92)
 @export var mothership_color = Color(1.0, 0.9, 0.5)
@@ -22,6 +20,9 @@ extends Control
 @export var rift_color = Color(0.8, 0.45, 1.0)
 ## Ships of the fleet waiting for the pilot to bring them back: they blink
 @export var stranded_color = Color(0.55, 1.0, 0.85)
+
+var background_color = Palette.color(&"night", 0.75)
+var border_color = Palette.color(&"light_pink", 0.6)
 
 const STRANDED_BLINK_SPEED = 4.0
 const STRANDED_RADIUS = 1.2

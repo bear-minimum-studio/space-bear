@@ -1,13 +1,16 @@
-[gd_scene load_steps=17 format=3 uid="uid://c3j1rnw6mno83"]
+[gd_scene load_steps=18 format=3 uid="uid://c3j1rnw6mno83"]
 
 [ext_resource type="Script" path="res://ui/level-change/LevelChange.gd" id="1_5cvsd"]
 [ext_resource type="Shader" path="res://ui/level-change/WarpTunnel.gdshader" id="2_warp"]
 [ext_resource type="Texture2D" uid="uid://cl8ky8qqpiv8y" path="res://world/wormhole/worm.png" id="3_worm"]
 [ext_resource type="Texture2D" uid="uid://b0v7b6ticbp8o" path="res://world/wormhole/hole.png" id="4_hole"]
 [ext_resource type="Texture2D" uid="uid://do8jwjuc4t3a0" path="res://ui/portraits/bear.png" id="5_bear"]
+[ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="palette_colors"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_warp"]
 shader = ExtResource("2_warp")
+shader_parameter/glow_color = Color(0.509804, 0.133333, 0.396078, 1)
+shader_parameter/streak_color = Color(1, 0.592157, 0.831373, 1)
 
 [sub_resource type="Gradient" id="Gradient_band"]
 offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
@@ -435,8 +438,7 @@ theme_override_constants/separation = 4
 [node name="Cleared" type="Label" parent="CenterContainer/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.6, 0.88, 1)
-theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
+theme_type_variation = &"AccentLabel"
 theme_override_constants/outline_size = 4
 text = "Sector 1 cleared"
 horizontal_alignment = 1
@@ -445,7 +447,6 @@ uppercase = true
 [node name="Title" type="Label" parent="CenterContainer/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 24
 text = "Warping to sector 2"
@@ -456,7 +457,7 @@ uppercase = true
 custom_minimum_size = Vector2(160, 1)
 layout_mode = 2
 size_flags_horizontal = 4
-color = Color(1, 0.6, 0.88, 0.6)
+color = Color(1, 0.592157, 0.831373, 0.6)
 
 [node name="Spacer" type="Control" parent="CenterContainer/Content"]
 custom_minimum_size = Vector2(0, 4)
@@ -478,7 +479,6 @@ stretch_mode = 5
 [node name="Count" type="Label" parent="CenterContainer/Content/Civilians"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 16
 text = "2200"
@@ -486,7 +486,6 @@ vertical_alignment = 1
 
 [node name="Aboard" type="Label" parent="CenterContainer/Content/Civilians"]
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
 theme_override_constants/outline_size = 4
 text = "civilians aboard"
 vertical_alignment = 1
@@ -494,7 +493,6 @@ vertical_alignment = 1
 [node name="Losses" type="Label" parent="CenterContainer/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
 theme_override_constants/outline_size = 4
 text = "No civilian lost!"
 horizontal_alignment = 1
@@ -513,3 +511,11 @@ color = Color(1, 0.92, 0.98, 0)
 libraries = {
 &"": SubResource("AnimationLibrary_warp")
 }
+
+[node name="PaletteColors" type="Node" parent="."]
+script = ExtResource("palette_colors")
+colors = Dictionary[String, StringName]({
+"CenterContainer/Content/Divider:color": &"light_pink",
+"Backdrop:material:shader_parameter/glow_color": &"berry",
+"Backdrop:material:shader_parameter/streak_color": &"light_pink"
+})

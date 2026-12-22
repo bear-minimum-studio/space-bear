@@ -21,6 +21,17 @@ to building or wiring things up from scripts.
 
 Within reason: when the pure-nodes version would be too complex or brittle, stay with code.
 
+## Colors come from the palette
+
+The colors of the sprites' master palette are in `ui/theme/DefaultTheme.tres`, type `Palette`
+(`pink` is the main one). Do not write their values anywhere else:
+- in a scene, add a `PaletteColors` node, which gives them to the properties of the other nodes;
+- for the pink labels, use the theme type variation `AccentLabel`;
+- in a script, use `Palette.color(&"pink")`.
+
+A few resources can only hold a copy (the styles of the panels, the colors of the labels):
+`test/unit/test_palette.gd` lists them, and fails when they no longer follow the palette.
+
 ## Where files go
 
 A scene, its script, its images and its sounds stay side by side, in the folder of the part of the game they belong to:

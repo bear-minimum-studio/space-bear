@@ -16,7 +16,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.4),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Color(1, 1, 1, 1), Color(1, 0.6, 0.88, 0.55)]
+"values": [Color(1, 1, 1, 1), Color(1, 0.592157, 0.831373, 0.55)]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_prompt"]
@@ -43,7 +43,6 @@ anchor_bottom = 0.5
 offset_top = -64.0
 offset_bottom = -32.0
 grow_horizontal = 2
-theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 24
 text = "Get in the wormhole!"

@@ -17,3 +17,6 @@ modulate = Color(0.784314, 1, 0.490196, 1)
 
 [node name="ImpactParticles" parent="." index="4"]
 modulate = Color(0.784314, 1, 0.490196, 1)
+
+[node name="PaletteColors" parent="." index="5"]
+colors = Dictionary[String, StringName]({})

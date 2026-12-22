@@ -6,10 +6,10 @@ extends Control
 
 @export_category("Appearance")
 @export var color := Color("ffffff", 0.7)
-@export var color_hover := Color("ff57c6", 0.7)
 @export var color_hover_not_selectable := Color("dfdfdf", 0.7)
 @export var background_color := Color("dfdfdf", 0.7)
 @export_range(0.0, 1.0, 0.1) var disabled_opacity = 0.4
+var color_hover := Palette.color(&"rose", 0.7)
 var grayer_material = preload("res://shared/materials/GrayerMaterial.tres")
 
 @export var antialiasing = false

@@ -5,7 +5,6 @@ enum PlayerOrMothership {
 	MOTHERSHIP
 }
 @export var player_or_mothership = PlayerOrMothership.PLAYER
-@export var health_color = Color(1, 0.341176, 0.776471)
 ## In screen pixels
 @export var health_bar_height = 3.0
 
@@ -21,6 +20,7 @@ const LOW_HEALTH_RATIO = 0.3
 const LOW_HEALTH_TINT = Color(1.0, 0.25, 0.3)
 const LOW_HEALTH_PULSE_DURATION = 0.35
 
+var health_color = Palette.color(&"rose")
 var _low_health_tween: Tween
 
 const icon_mapping = {

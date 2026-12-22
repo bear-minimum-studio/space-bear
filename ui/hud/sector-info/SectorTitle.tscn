@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/sector-info/SectorTitle.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="palette_colors"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 length = 0.001
@@ -140,7 +141,6 @@ theme_override_constants/separation = 4
 [node name="Title" type="Label" parent="Center/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0.13, 0.03, 0.13, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 24
 text = "Sector 1"
@@ -152,9 +152,15 @@ custom_minimum_size = Vector2(120, 1)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-color = Color(1, 0.6, 0.88, 0.6)
+color = Color(1, 0.592157, 0.831373, 0.6)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
 &"": SubResource("AnimationLibrary_sector")
 }
+
+[node name="PaletteColors" type="Node" parent="."]
+script = ExtResource("palette_colors")
+colors = Dictionary[String, StringName]({
+"Center/Content/Divider:color": &"light_pink"
+})

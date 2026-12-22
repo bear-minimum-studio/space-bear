@@ -24,7 +24,8 @@ const BADGE_OPACITY = 0.85
 ## From the pilot to the tips of the arrows, in screen pixels
 @export var ring_radius = 52.0
 @export var arrow_color = Color(1.0, 0.25, 0.35)
-@export var outline_color = Color(0.156863, 0.0509804, 0.215686)
+
+var outline_color = Palette.color(&"night")
 
 var _time = 0.0
 

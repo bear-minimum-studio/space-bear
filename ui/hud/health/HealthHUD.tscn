@@ -1,16 +1,17 @@
-[gd_scene load_steps=8 format=3 uid="uid://bu7nycnekir1f"]
+[gd_scene load_steps=9 format=3 uid="uid://bu7nycnekir1f"]
 
 [ext_resource type="Texture2D" uid="uid://c6rge1fruy4k8" path="res://ui/hud/health/vaisseau_joueur_ui.png" id="2_hgpfo"]
 [ext_resource type="Script" path="res://ui/hud/health/Health.gd" id="3_pqavy"]
 [ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://shared/health/HurtAnimation.tscn" id="3_rp61y"]
+[ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="palette_colors"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
-bg_color = Color(0.635294, 0.196078, 0.486275, 0.45)
+bg_color = Color(0.729412, 0.176471, 0.509804, 0.45)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.156863, 0.0509804, 0.215686, 1)
+border_color = Color(0.14902, 0.0509804, 0.203922, 1)
 expand_margin_left = 1.0
 expand_margin_top = 1.0
 expand_margin_right = 1.0
@@ -21,7 +22,7 @@ bg_color = Color(0.639216, 0.486275, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
 resource_local_to_scene = true
-bg_color = Color(1, 0.341176, 0.776471, 1)
+bg_color = Color(0.94902, 0.372549, 0.709804, 1)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
 
@@ -66,3 +67,11 @@ max_value = 1.0
 step = 0.0
 value = 1.0
 show_percentage = false
+
+[node name="PaletteColors" type="Node" parent="."]
+script = ExtResource("palette_colors")
+colors = Dictionary[String, StringName]({
+"Bars/Health:theme_override_styles/background:bg_color": &"magenta",
+"Bars/Health:theme_override_styles/background:border_color": &"night",
+"Bars/Health:theme_override_styles/fill:bg_color": &"rose"
+})

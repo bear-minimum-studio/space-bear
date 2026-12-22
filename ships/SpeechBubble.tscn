@@ -1,18 +1,19 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://ships/SpeechBubble.gd" id="1_bubble"]
+[ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="palette_colors"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bubble"]
 content_margin_left = 14.0
 content_margin_top = 8.0
 content_margin_right = 14.0
 content_margin_bottom = 8.0
-bg_color = Color(0.156863, 0.0509804, 0.215686, 0.9)
+bg_color = Color(0.14902, 0.0509804, 0.203922, 0.9)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.95, 0.55, 0.85, 0.9)
+border_color = Color(1, 0.592157, 0.831373, 0.9)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -116,13 +117,13 @@ position = Vector2(0, -46)
 script = ExtResource("1_bubble")
 
 [node name="Tail" type="Polygon2D" parent="."]
-color = Color(0.156863, 0.0509804, 0.215686, 0.9)
+color = Color(0.14902, 0.0509804, 0.203922, 0.9)
 polygon = PackedVector2Array(-8.4, -13, 8.4, -13, 0, 0)
 
 [node name="TailBorder" type="Line2D" parent="."]
 points = PackedVector2Array(-8.4, -13, 0, 0, 8.4, -13)
 width = 2.0
-default_color = Color(0.95, 0.55, 0.85, 0.9)
+default_color = Color(1, 0.592157, 0.831373, 0.9)
 antialiased = true
 
 [node name="Panel" type="PanelContainer" parent="."]
@@ -143,6 +144,15 @@ libraries = {
 &"": SubResource("AnimationLibrary_bubble")
 }
 autoplay = "pop"
+
+[node name="PaletteColors" type="Node" parent="."]
+script = ExtResource("palette_colors")
+colors = Dictionary[String, StringName]({
+"Tail:color": &"night",
+"TailBorder:default_color": &"light_pink",
+"Panel:theme_override_styles/panel:bg_color": &"night",
+"Panel:theme_override_styles/panel:border_color": &"light_pink"
+})
 
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_finished"]
 [connection signal="timeout" from="HoldTimer" to="AnimationPlayer" method="play" binds= [&"fade"]]
