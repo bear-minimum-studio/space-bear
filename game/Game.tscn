@@ -31,6 +31,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/sector-info/SectorTitle.tscn" id="26_sectortitle"]
 [ext_resource type="PackedScene" path="res://ui/hud/radio-message/RadioMessage.tscn" id="24_radio"]
 [ext_resource type="PackedScene" path="res://ui/hud/wormhole-prompt/WormholePrompt.tscn" id="25_wormholeprompt"]
+[ext_resource type="Script" path="res://world/arrival/SectorArrival.gd" id="29_arrival"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_minimap"]
 
@@ -217,3 +218,10 @@ script = ExtResource("11_ni3o8")
 
 [node name="HurtIndicator" parent="CanvasLayer" instance=ExtResource("16_6torn")]
 visible = false
+
+[node name="Arrival" type="Node" parent="." node_paths=PackedStringArray("level_change", "title_card", "sector_title", "gameplay_ui")]
+script = ExtResource("29_arrival")
+level_change = NodePath("../CanvasLayer/LevelChange")
+title_card = NodePath("../CanvasLayer/TitleCard")
+sector_title = NodePath("../CanvasLayer/SectorTitle")
+gameplay_ui = [NodePath("../CanvasLayer/HUD"), NodePath("../CanvasLayer/ObjectiveIndicator"), NodePath("../CanvasLayer/AttackedShipsIndicator"), NodePath("../CanvasLayer/AsteroidWarningIndicator"), NodePath("../CanvasLayer/EnemyWarningIndicator")]

@@ -1,45 +1,16 @@
 extends Node2D
 
-@onready var world: Node2D
+var world: AbstractWorld
 @onready var civilians_left = $CanvasLayer/HUD/BottomLeft/VBox/Counters/CiviliansLeft
 @onready var game_over = $CanvasLayer/GameOver
 @onready var level_end = $CanvasLayer/LevelEnd
 @onready var pause_menu = $CanvasLayer/PauseMenu
 @onready var level_change = $CanvasLayer/LevelChange
 @onready var sector_info = $CanvasLayer/HUD/TopMiddle/SectorInfo
-@onready var title_card = $CanvasLayer/TitleCard
-@onready var sector_title = $CanvasLayer/SectorTitle
 @onready var sector_label = $CanvasLayer/HUD/TopLeft/VBox/SectorLabel
 @onready var fleet_progression = $CanvasLayer/HUD/TopRight/FleetProgression
-## Hidden during the establishing shot, so that it looks like a movie
-@onready var gameplay_ui: Array[CanvasItem] = [
-	$CanvasLayer/HUD,
-	# The radar's arrows around the pilot
-	$CanvasLayer/ObjectiveIndicator,
-	$CanvasLayer/AttackedShipsIndicator,
-	$CanvasLayer/AsteroidWarningIndicator,
-	$CanvasLayer/EnemyWarningIndicator,
-]
-
-## Establishing shot of the first sector, after the prologue
-const ESTABLISHING_CLOSE_ZOOM = 1.6
-const ESTABLISHING_PULL_BACK_DURATION = 3.0
-const ESTABLISHING_HOLD_DURATION = 1.6
-const ESTABLISHING_RETURN_DURATION = 1.4
-## Room around the fleet and the wormhole in the wide shot, in screen proportion
-const ESTABLISHING_MARGIN = 0.85
-## Top part of the screen left free for the title in the wide shot
-const ESTABLISHING_TITLE_SPACE = 0.3
-## The wide shot shows what is around the fleet up to that distance from the mothership
-const ESTABLISHING_RANGE = 1800.0
-
-## At the start of every sector, the pilot drops out of light speed behind the fleet
-## and streaks along it to its spot (see HyperspaceArrival).
-## Speed left at the end, then the ship stabilizes before the player takes over
-const ARRIVAL_EXIT_SPEED = 40.0
-const ARRIVAL_STABILIZE_DURATION = 0.3
-## The camera is zoomed out by that much during the flight, to show more of the fleet
-const ARRIVAL_ZOOM_OUT = 0.7
+## The pilot flying into each sector, before the player takes over
+@onready var arrival: SectorArrival = $Arrival
 
 @export var worlds : Array[PackedScene] = []
 
@@ -55,9 +26,6 @@ const ARRIVAL_ZOOM_OUT = 0.7
 
 var current_world = 0
 var _civilians_at_sector_start = 0
-## Where the pilot ends its flight, and the camera's zoom then
-var _arrival_destination = Vector2.ZERO
-var _arrival_zoom = Vector2.ONE
 
 func _ready():
 	Engine.time_scale = 1.0
@@ -81,18 +49,25 @@ func _ready():
 	Events.convoy_reached_wormhole.connect(_on_convoy_reached_wormhole)
 	Events.ship_rescued.connect(func(_ship): _update_text(_count_civilians()))
 
+	_show_sector_in_hud()
+	if Prologue.consume_pending_warp():
+		await arrival.play_from_prologue(world)
+	else:
+		arrival.prepare(world)
+		await arrival.play(current_world + 1)
+	_start_sector()
+	Events.game_ready.emit()
+
+func _show_sector_in_hud():
 	sector_label.text = "Sector %d" % (current_world + 1)
 	# Progress toward the wormhole only matters when there is one to reach
 	fleet_progression.visible = not world.rift_appears_on_objectives
-	if Prologue.consume_pending_warp():
-		await _arrive_from_prologue()
-	else:
-		_prepare_arrival()
-		await _play_arrival()
+
+## The pilot has arrived, the player has control
+func _start_sector():
 	# The commander's intro comes before the objectives' messages
 	world.start_sector()
 	sector_info.show_sector_objectives(world)
-	Events.game_ready.emit()
 
 ## Moves the ships of start_fleet into the world's fleet, lined up behind the mothership, before it starts
 func _add_start_fleet(new_world: Node2D):
@@ -104,119 +79,6 @@ func _add_start_fleet(new_world: Node2D):
 		flock.add_child(ship)
 	new_world.line_up_fleet()
 	start_fleet.queue_free()
-
-## The prologue ends on the warp screen: finish that warp into sector 1,
-## the pilot comes out of a wormhole, then the camera pulls back to show
-## the whole fleet and what lies ahead of it
-func _arrive_from_prologue():
-	get_tree().paused = true
-	# Nothing played yet: no summary, only the warp
-	await level_change.cover_with("", "", 0, "", Color.WHITE, true)
-
-	# Behind the warp screen: close on the pilot, no HUD, no control
-	var camera: Camera2D = world.camera
-	var player: Node2D = world.player
-	var initial_zoom = camera.zoom
-	camera.zoom = initial_zoom * ESTABLISHING_CLOSE_ZOOM
-	for ui in gameplay_ui:
-		ui.modulate.a = 0.0
-	_prepare_arrival()
-
-	await _reveal_arrival(false)
-	player.controls_enabled = false
-
-	# Pull back until the fleet and what is around it are on screen, the title shows up
-	var wide_shot = _establishing_shot_rect()
-	var viewport_size = get_viewport().get_visible_rect().size
-	var framed_height = viewport_size.y * (1.0 - ESTABLISHING_TITLE_SPACE)
-	var wide_zoom = minf(viewport_size.x / wide_shot.size.x, framed_height / wide_shot.size.y) * ESTABLISHING_MARGIN
-	# Aim above the shot, so that it sits below the title
-	var wide_center = wide_shot.get_center() - Vector2(0, viewport_size.y * ESTABLISHING_TITLE_SPACE / 2.0 / wide_zoom)
-	var pull_back = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	pull_back.tween_property(camera, "zoom", Vector2.ONE * wide_zoom, ESTABLISHING_PULL_BACK_DURATION)
-	pull_back.tween_property(camera, "focus_offset", wide_center - player.global_position, ESTABLISHING_PULL_BACK_DURATION)
-	pull_back.chain().tween_interval(ESTABLISHING_HOLD_DURATION)
-	get_tree().create_timer(ESTABLISHING_PULL_BACK_DURATION * 0.5).timeout.connect(
-		title_card.play.bind(ESTABLISHING_HOLD_DURATION + 0.6))
-	await pull_back.finished
-
-	# Back to the pilot, the HUD slides in and the player takes over
-	var back = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	back.tween_property(camera, "zoom", initial_zoom, ESTABLISHING_RETURN_DURATION)
-	back.tween_property(camera, "focus_offset", Vector2.ZERO, ESTABLISHING_RETURN_DURATION)
-	for ui in gameplay_ui:
-		back.tween_property(ui, "modulate:a", 1.0, 0.6).set_delay(ESTABLISHING_RETURN_DURATION * 0.6)
-	await back.finished
-	player.controls_enabled = true
-
-## Puts the pilot at the start of its flight, behind the fleet, before the sector shows up
-func _prepare_arrival():
-	var player: Player = world.player
-	player.start_scripted_flight()
-	# Invulnerable while it went through the wormhole
-	player.health_system.invulnerable = false
-	var heading = (world.wormhole.global_position - player.global_position).normalized()
-	player.rotation = heading.angle()
-	player.shield.modulate.a = 0.0
-
-	var fleet = get_tree().get_nodes_in_group(Groups.FLOCK)
-	_arrival_destination = HyperspaceArrival.beside(player.global_position, heading, fleet)
-	var origin = HyperspaceArrival.start_point(_arrival_destination, heading, fleet)
-	HyperspaceArrival.prepare(player, player.sprites, origin)
-
-	# The camera sticks to the pilot during the flight, zoomed out
-	var camera: Camera2D = world.camera
-	_arrival_zoom = camera.zoom
-	camera.zoom = _arrival_zoom * ARRIVAL_ZOOM_OUT
-	camera.position_smoothing_enabled = false
-	camera.reset_smoothing()
-
-## The warp screen jumps into the sector while the pilot's flight starts
-func _reveal_arrival(with_summary := true):
-	level_change.reveal(with_summary)
-	await level_change.jumped
-	get_tree().paused = false
-	# Without a summary, it is the arrival from the prologue: the game's title has the screen
-	await _play_arrival(with_summary)
-
-## The pilot streaks along the fleet and brakes at its spot.
-## The player gets control back once there.
-## The sector's number is announced big meanwhile, unless announce_sector is false.
-func _play_arrival(announce_sector := true):
-	if announce_sector:
-		sector_title.announce(current_world + 1)
-	var player: Player = world.player
-	var camera: Camera2D = world.camera
-	create_tween().tween_property(camera, "zoom", _arrival_zoom, HyperspaceArrival.DURATION) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await HyperspaceArrival.play(player, player.sprites, _arrival_destination, world)
-	camera.position_smoothing_enabled = true
-
-	# The pilot keeps a bit of momentum
-	player.end_scripted_flight(Vector2.from_angle(player.rotation) * ARRIVAL_EXIT_SPEED)
-	create_tween().tween_property(player.shield, "modulate:a", 1.0, 0.4)
-	# Brakes while the controls are off
-	await get_tree().create_timer(ARRIVAL_STABILIZE_DURATION, false).timeout
-	player.controls_enabled = true
-
-## The fleet, plus the stranded ships, asteroids, enemies and wormhole close enough to it
-func _establishing_shot_rect() -> Rect2:
-	var center = world.mother_ship.global_position
-	var rect = Rect2(world.player.global_position, Vector2.ZERO)
-	for ship in get_tree().get_nodes_in_group(Groups.FLOCK):
-		rect = rect.expand(ship.global_position)
-
-	var surroundings = world.asteroids.get_children() + world.enemies.get_children() \
-		+ get_tree().get_nodes_in_group(Groups.STRANDED)
-	for node in surroundings:
-		if node.global_position.distance_to(center) < ESTABLISHING_RANGE:
-			rect = rect.expand(node.global_position)
-
-	var wormhole = world.wormhole
-	if wormhole.visible and wormhole.global_position.distance_to(center) < ESTABLISHING_RANGE:
-		var radius = wormhole.get_collision_size() * wormhole.scale.x
-		rect = rect.merge(Rect2(wormhole.global_position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0))
-	return rect
 
 func _on_convoy_reached_wormhole():
 	call_deferred("_level_change")
@@ -254,15 +116,11 @@ func _level_change():
 	new_world.add_child(current_player)
 	self.add_child(new_world)
 	world = new_world
-	_prepare_arrival()
-	sector_label.text = "Sector %d" % (current_world + 1)
-	# Progress toward the wormhole only matters when there is one to reach
-	fleet_progression.visible = not world.rift_appears_on_objectives
+	arrival.prepare(world)
+	_show_sector_in_hud()
 
-	await _reveal_arrival()
-
-	new_world.start_sector()
-	sector_info.show_sector_objectives(new_world)
+	await arrival.reveal(current_world + 1)
+	_start_sector()
 
 func _input(event):
 	if OS.is_debug_build() and event.is_action_pressed("debug1"):
