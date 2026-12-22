@@ -1,60 +1,21 @@
-extends EdgeIndicator
+extends WarningIndicator
 
-## Warns about enemies outside of the screen: an arrow around the pilot toward them,
-## with the silhouette of the closest one behind it, coming at the pilot. Enemies in the same direction share one warning,
-## a small pile of silhouettes when there are more of them. The closer they get, the bigger and the faster it blinks.
+## Warns about enemies outside of the screen, with the silhouette of the closest one behind the arrow,
+## coming at the pilot, or a small pile of silhouettes when there are more of them
 
 ## Brightens the sprite, which is dark once tiny
 const SILHOUETTE_COLOR = Color(1.8, 1.0, 1.1)
 ## Size of the silhouette, its longest side, in screen pixels
 const SILHOUETTE_SIZE = 8.0
-## Beyond that distance from the screen, in world units, enemies are not worth a warning yet
-const WARNING_RANGE = 1800.0
-const MAX_PROXIMITY_SCALE = 1.6
-const WARNING_BLINK_SPEED = 6.0
 
-func _draw():
-	var screen = Rect2(Vector2.ZERO, size)
-	var center = _ring_center()
-	var canvas_transform = get_viewport().get_canvas_transform()
-	var screen_in_world = canvas_transform.affine_inverse() * screen
-
-	# bucket index -> {closeness of the closest enemy in that direction, from 0 to 1, that enemy, count}
-	var groups = {}
-	for enemy in get_tree().get_nodes_in_group(Groups.ENEMY):
-		if not enemy is Node2D or enemy.is_queued_for_deletion():
-			continue
-		var on_screen = canvas_transform * enemy.global_position
-		if screen.has_point(on_screen):
-			continue
-		var distance = _distance_to_rect(enemy.global_position, screen_in_world)
-		if distance > WARNING_RANGE:
-			continue
-		var bucket = _direction_bucket((on_screen - center).normalized())
-		var group = groups.get(bucket, {"closeness": -1.0, "enemy": null, "count": 0})
-		var closeness = 1.0 - distance / WARNING_RANGE
-		if closeness > group.closeness:
-			group.closeness = closeness
-			group.enemy = enemy
-		group.count += 1
-		groups[bucket] = group
-
-	for bucket in groups:
-		var group = groups[bucket]
-		var direction = _bucket_direction(bucket)
-		var arrow_scale = lerpf(1.0, MAX_PROXIMITY_SCALE, group.closeness)
-		var blink_speed = WARNING_BLINK_SPEED * (1.0 + group.closeness)
-		var alpha = 0.7 + 0.3 * sin(_time * blink_speed)
-		var tip = _ring_tip(center, direction)
-		_draw_arrow(tip, direction, arrow_scale, alpha)
-		_draw_silhouette(group.enemy, _behind_arrow(tip, direction, arrow_scale, SILHOUETTE_SIZE, 2.0),
-			-direction, group.count, alpha)
+func _threats() -> Array:
+	return get_tree().get_nodes_in_group(Groups.ENEMY)
 
 ## The enemy's own sprite, small and tinted, heading for the center of the screen
-func _draw_silhouette(enemy: Node2D, silhouette_center: Vector2, heading: Vector2, count: int, alpha: float):
+func _draw_threat(enemy: Node2D, count: int, tip: Vector2, direction: Vector2, arrow_scale: float, alpha: float):
 	var sprite = enemy.get_node_or_null("Ship") as Sprite2D
 	if sprite == null or sprite.texture == null:
 		return
 	# The sprites face up: rotated a quarter turn, they face the heading
-	_draw_icon(sprite.texture, silhouette_center, SILHOUETTE_SIZE, alpha, count, heading.angle() + PI / 2,
-		SILHOUETTE_COLOR)
+	_draw_icon(sprite.texture, _behind_arrow(tip, direction, arrow_scale, SILHOUETTE_SIZE, 2.0), SILHOUETTE_SIZE, alpha,
+		count, (-direction).angle() + PI / 2, SILHOUETTE_COLOR)

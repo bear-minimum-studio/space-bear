@@ -164,6 +164,8 @@ grow_vertical = 2
 texture_filter = 2
 mouse_filter = 2
 script = ExtResource("25_asteroidwarning")
+warning_range = 2500.0
+max_proximity_scale = 1.7
 ring_radius = 76.0
 arrow_color = Color(1, 0.7, 0.2, 1)
 
@@ -177,6 +179,8 @@ grow_vertical = 2
 texture_filter = 2
 mouse_filter = 2
 script = ExtResource("26_enemywarning")
+warning_range = 1800.0
+max_proximity_scale = 1.6
 ring_radius = 76.0
 arrow_color = Color(1, 0.2, 0.25, 1)
 
