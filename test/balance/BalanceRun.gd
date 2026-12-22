@@ -106,6 +106,8 @@ var _retreating = false
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Plays before anything else moves, the evacuation included
+	process_physics_priority = -2
 	var args = _parse_args()
 	strategy_name = args.get("strategy", "balanced")
 	strategy = STRATEGIES[strategy_name]

@@ -122,7 +122,7 @@ func is_regrouped() -> bool:
 
 func _physics_process(delta):
 	# Nothing happens until the sector has started and the player has control
-	if _world == null or _regrouped or not _world._started:
+	if _world == null or _regrouped or not _world.started:
 		return
 	var pilot: Node2D = _world.player
 	for ship in stranded():

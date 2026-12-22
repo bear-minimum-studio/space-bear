@@ -15,7 +15,6 @@ direction = 1
 distance = 1300.0
 
 [node name="World" instance=ExtResource("1_fj8i6")]
-evacuation_wave = SubResource("SectorEvent_evacuation")
 mission = "Watch your back!"
 
 [node name="ParallaxBackground" parent="." index="0"]
@@ -54,3 +53,6 @@ position = Vector2(3611, -547)
 
 [node name="Enemy3" parent="Enemies" index="9" instance=ExtResource("4_xgq5p")]
 position = Vector2(3611, -359)
+
+[node name="Evacuation" parent="." index="9"]
+wave = SubResource("SectorEvent_evacuation")

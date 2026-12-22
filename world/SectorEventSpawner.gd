@@ -18,7 +18,7 @@ const WARP_IN_SCREEN_MARGIN = 0.12
 func trigger(event: SectorEvent):
 	if event.message != "":
 		Events.radio_message.emit(event.message)
-	spawn_wave(event)
+	_spawn_wave(event)
 	_spawn_drifting_asteroids(event)
 
 func _event_direction(event: SectorEvent) -> Vector2:
@@ -40,7 +40,7 @@ func _before_wormhole(point: Vector2) -> Vector2:
 		point -= world.route_heading * beyond_wormhole
 	return point
 
-func spawn_wave(event: SectorEvent):
+func _spawn_wave(event: SectorEvent):
 	if event.enemies.is_empty() or world.mother_ship == null:
 		return
 

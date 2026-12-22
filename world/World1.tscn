@@ -23,7 +23,6 @@ objectives_in_steps = true
 intro_delay = 3.0
 rift_appears_on_objectives = true
 rift_open_message = "Our scouts found a way out: a rift is opening right ahead! All ships, go!"
-evacuation_message = "All civilians, through the rift! Pilot, you go last."
 
 [node name="ParallaxBackground" parent="." index="0"]
 tint = Color(0.8, 1.05, 1.2, 1)
@@ -41,3 +40,6 @@ position = Vector2(2016, -759)
 
 [node name="Asteroid2" parent="Asteroids" index="2" instance=ExtResource("6_asteroid")]
 position = Vector2(2080, -880)
+
+[node name="Evacuation" parent="." index="9"]
+message = "All civilians, through the rift! Pilot, you go last."

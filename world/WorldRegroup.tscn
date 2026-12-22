@@ -17,7 +17,6 @@ objectives = Array[ExtResource("5_objective")]([SubResource("Objective_rescue")]
 keep_mission_visible = true
 intro_message = "The jump scattered our fleet. Pilot, bring every ship back!"
 intro_delay = 1.0
-evacuation_message = ""
 
 [node name="Regroup" type="Node2D" parent="." index="4"]
 script = ExtResource("6_regroup")
@@ -144,3 +143,6 @@ rotation = -0.684
 [node name="Transport4" parent="Regroup/Latecomers" instance=ExtResource("3_transport")]
 position = Vector2(32, -143)
 rotation = -0.684
+
+[node name="Evacuation" parent="." index="10"]
+message = ""

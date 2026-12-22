@@ -1,0 +1,186 @@
+extends Node
+class_name Evacuation
+
+## The end of a sector: once the mothership is close to the open wormhole, it moves aside to guard it
+## while the civilians go through, under attack. Then the mothership jumps, and the pilot goes last.
+
+## Once the mothership is this close to the open wormhole, it moves aside to guard it
+## and the civilians go through, one after the other
+@export var start_distance = 650.0
+@export_multiline var message = "All civilians, through the rift! Pilot, cover them until the last one is through."
+## Enemies attacking while the civilians go through. Its progress is not used.
+@export var wave: SectorEvent
+## More waves while the civilians go through: a horde of small enemies coming from everywhere.
+## Each wave comes once that share of the civilians is through, its progress from 0 to 1.
+## The last ones are the safest to make big: few civilians are left to protect by then.
+@export var horde: Array[SectorEvent] = []
+@export_multiline var mothership_jump_message = "Everyone is through. Mothership jumping, follow us through, pilot!"
+
+## Where the mothership waits during the evacuation, from the wormhole:
+## back along the way it came, and to its side
+const GUARD_BACK_DISTANCE = 80.0
+const GUARD_SIDE_DISTANCE = 280.0
+## Ships keep their momentum when entering the wormhole, then curve toward its center
+## and speed up, shrinking as they get closer
+const SWALLOW_ACCELERATION = 350.0
+const SWALLOW_MAX_SPEED = 900.0
+const SWALLOW_TURN_RATE = 6.0
+const SWALLOW_MIN_SCALE = 0.05
+## How long the pilot takes to be sucked into the wormhole
+const PILOT_SWALLOW_DURATION = 0.9
+const SWALLOW_MAX_DURATION = 2.5
+## The fleet rushes during the evacuation, so that it doesn't drag on
+const SPEED_BOOST = 2.5
+
+@onready var world: AbstractWorld = get_parent()
+
+## The fleet is going through
+var is_active = false
+## Civilians when the evacuation started
+var _civilians_at_start = 0
+## Waves of the evacuation horde still to come, in order
+var _horde: Array[SectorEvent] = []
+var _mothership_jumping = false
+## The fleet is through, the sector ends once the pilot is
+var _waiting_for_pilot = false
+var _pilot_jumping = false
+## Ships being sucked into the wormhole: {ship, velocity, start_distance, on_swallowed}
+var _swallowing: Array[Dictionary] = []
+
+func _ready():
+	Events.player_reached_wormhole.connect(_on_player_reached_wormhole)
+
+## Before the ships move, thanks to its physics priority in the scene
+func _physics_process(delta):
+	_update_swallowing(delta)
+	if world.started and not is_active and _is_in_reach():
+		_start()
+
+## The wormhole is open, and the mothership close to it
+func _is_in_reach() -> bool:
+	return world.wormhole.is_open and world.mother_ship != null \
+		and world.mother_ship.global_position.distance_to(world.wormhole.global_position) < start_distance
+
+## The mothership moves aside to guard the wormhole, the civilians head straight into it
+func _start():
+	is_active = true
+	if message != "":
+		Events.radio_message.emit(message)
+	if wave != null:
+		world.event_spawner.trigger(wave)
+	_civilians_at_start = world.civilians().size()
+	_horde.assign(horde)
+	_horde.sort_custom(func(a, b): return a.at_progress < b.at_progress)
+	_trigger_horde()
+
+	var heading = (world.wormhole.global_position - world.mother_ship.global_position).normalized()
+	world.mother_ship.behavior.target_position = world.wormhole.global_position \
+		- heading * GUARD_BACK_DISTANCE + heading.orthogonal() * GUARD_SIDE_DISTANCE
+	for ship in world.civilians():
+		ship.behavior.target_position = world.wormhole.global_position
+		ship.boost_speed(SPEED_BOOST)
+	_check_done()
+
+func _on_ship_entered_wormhole(ship: Node2D):
+	# Already being swallowed
+	if ship.process_mode == Node.PROCESS_MODE_DISABLED:
+		return
+	if ship is MotherShip:
+		if _mothership_jumping:
+			_swallow(ship, _on_mothership_through)
+	elif ship is AbstractCivilianShip and ship.is_in_group(Groups.FLOCK):
+		_swallow(ship, func():
+			ship.park_after_jump()
+			_trigger_horde()
+			_check_done())
+
+## The last of the fleet is through: the pilot goes last
+func _on_mothership_through():
+	# Gone through: not left tiny in the middle of the wormhole. It comes back with unpark().
+	world.mother_ship.visible = false
+	_waiting_for_pilot = true
+	world.kills_pay = false
+	Events.pilot_must_jump.emit()
+	# Already in the wormhole: it will not enter it again
+	if world.wormhole.overlaps_body(world.player):
+		_swallow_pilot()
+
+func _on_player_reached_wormhole():
+	if _waiting_for_pilot:
+		_swallow_pilot()
+
+## The pilot is sucked in like the fleet, then the sector ends
+func _swallow_pilot():
+	if _pilot_jumping:
+		return
+	_pilot_jumping = true
+	Events.pilot_jumping.emit()
+	world.player.start_scripted_flight()
+	world.player.health_system.invulnerable = true
+	var center = world.wormhole.global_position
+	var tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tween.tween_property(world.player, "global_position", center, PILOT_SWALLOW_DURATION)
+	tween.tween_property(world.player, "rotation", world.player.rotation + TAU, PILOT_SWALLOW_DURATION)
+	tween.tween_property(world.player.sprites, "scale", Vector2.ONE * SWALLOW_MIN_SCALE, PILOT_SWALLOW_DURATION)
+	# Fades out at the very end, instead of staying tiny in the middle of the wormhole
+	tween.tween_property(world.player.sprites, "modulate:a", 0.0, PILOT_SWALLOW_DURATION * 0.3) \
+		.set_delay(PILOT_SWALLOW_DURATION * 0.7)
+	tween.chain().tween_callback(Events.convoy_reached_wormhole.emit)
+
+## Sends the horde's waves whose share of the civilians is through
+func _trigger_horde():
+	if _mothership_jumping or _civilians_at_start == 0:
+		return
+	var through = 1.0 - float(world.civilians().size()) / _civilians_at_start
+	while not _horde.is_empty() and through >= _horde[0].at_progress:
+		world.event_spawner.trigger(_horde.pop_front())
+
+func _check_done():
+	if not is_active or _mothership_jumping or not world.civilians().is_empty():
+		return
+	_mothership_jumping = true
+	if mothership_jump_message != "":
+		Events.radio_message.emit(mothership_jump_message)
+	world.mother_ship.behavior.target_position = world.wormhole.global_position
+	world.mother_ship.boost_speed(SPEED_BOOST)
+	# Already in the wormhole: it will not enter it again
+	if world.wormhole.overlaps_body(world.mother_ship):
+		_on_ship_entered_wormhole(world.mother_ship)
+
+func _swallow(ship: Node2D, on_swallowed: Callable):
+	var velocity = ship.velocity
+	ship.enter_wormhole()
+	_swallowing.append({
+		"ship": ship,
+		"velocity": velocity,
+		"start_distance": maxf(ship.global_position.distance_to(world.wormhole.global_position), 60.0),
+		"on_swallowed": on_swallowed,
+		"time": 0.0,
+	})
+
+func _update_swallowing(delta: float):
+	var center = world.wormhole.global_position
+	for entry in _swallowing.duplicate():
+		# Gone while being swallowed: nothing left to move
+		if not is_instance_valid(entry.ship):
+			_swallowing.erase(entry)
+			_trigger_horde()
+			_check_done()
+			continue
+		var ship: Node2D = entry.ship
+		var to_center = center - ship.global_position
+		var distance = to_center.length()
+		var speed = minf(entry.velocity.length() + SWALLOW_ACCELERATION * delta, SWALLOW_MAX_SPEED)
+		entry.time += delta
+		# Reached the center (or circling around it for too long)
+		if distance <= maxf(speed * delta, 12.0) or entry.time > SWALLOW_MAX_DURATION:
+			_swallowing.erase(entry)
+			ship.global_position = center
+			entry.on_swallowed.call()
+			continue
+		var direction = entry.velocity.normalized() if entry.velocity.length() > 1.0 else to_center / distance
+		direction = direction.slerp(to_center / distance, 1.0 - exp(-SWALLOW_TURN_RATE * delta))
+		entry.velocity = direction * speed
+		ship.global_position += entry.velocity * delta
+		ship.rotation = lerp_angle(ship.rotation, direction.angle(), 1.0 - exp(-10.0 * delta))
+		ship.scale = Vector2.ONE * clampf(distance / entry.start_distance, SWALLOW_MIN_SCALE, 1.0)
