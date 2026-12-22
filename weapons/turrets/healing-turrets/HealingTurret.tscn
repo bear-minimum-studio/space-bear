@@ -1,9 +1,11 @@
-[gd_scene load_steps=3 format=3 uid="uid://cn3dswjs4posp"]
+[gd_scene load_steps=4 format=3 uid="uid://cn3dswjs4posp"]
 
 [ext_resource type="PackedScene" uid="uid://cgwkvr3qwd5pj" path="res://weapons/turrets/AbstractTurret.tscn" id="1_kdjg1"]
-[ext_resource type="Script" path="res://weapons/turrets/healing-turrets/HealingTurret.gd" id="2_05s84"]
+[ext_resource type="Script" path="res://weapons/turrets/laser-turrets/LaserTurret.gd" id="2_05s84"]
+[ext_resource type="PackedScene" uid="uid://cbvr3hdqqne7v" path="res://weapons/projectiles/laser/HealingLaser.tscn" id="3_laser"]
 
 [node name="HealingTurret" instance=ExtResource("1_kdjg1")]
 script = ExtResource("2_05s84")
+laser_scene = ExtResource("3_laser")
 laser_range = 300.0
-heal = 5
+damage_or_heal = 5

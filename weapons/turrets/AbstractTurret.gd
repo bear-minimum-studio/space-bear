@@ -1,3 +1,4 @@
+@tool
 extends Area2D
 
 @export var turret_allegiance: Allegiance.Allegiance = Allegiance.Allegiance.ENEMY
@@ -11,11 +12,26 @@ extends Area2D
 @onready var shooting_speed = 1.0 / shots_per_second
 var _reloading = false
 
+## How far the turret looks for targets: the radius of its CollisionShape2D.
+## Only for the turrets that aim on their own, the others have no such shape.
+@export_range(0.0, 500.0, 10.0, "or_greater") var turret_range: float = 250.0:
+	set(new_turret_range):
+		turret_range = new_turret_range
+		_update_range()
+
 @onready var nozzle = $Nozzle
 @onready var default_rotation = rotation
 @onready var rotation_target: float = default_rotation
 
 var shooter : PhysicsBody2D = null
+
+func _ready():
+	_update_range()
+
+func _update_range():
+	var range_shape = get_node_or_null("CollisionShape2D")
+	if range_shape != null:
+		range_shape.shape.radius = turret_range
 
 # Clamps given angle to angle range:
 #   min : default_rotation - rotation_range
@@ -35,14 +51,14 @@ func _is_in_angle_range(angle: float) -> bool:
 # Computes the angle needed for the turret to align with the given target
 func _compute_shooting_direction(shoot_target: PhysicsBody2D) -> float:
 	var direction_to_target = (shoot_target.global_position - global_position).normalized()
-	var correction = _compute_shooting_corretion(shoot_target)
+	var correction = _compute_shooting_correction(shoot_target)
 	var shooting_direction = direction_to_target + correction
 	return shooting_direction.angle() - shooter.global_rotation
 
 # Computes the correction vector to add to the shooting_direction to compensate
 # for the shooter and the target velocity
 # Overload based on how the turrets shoots
-func _compute_shooting_corretion(_shoot_target: PhysicsBody2D) -> Vector2:
+func _compute_shooting_correction(_shoot_target: PhysicsBody2D) -> Vector2:
 	return Vector2.ZERO
 
 func _physics_process(delta):

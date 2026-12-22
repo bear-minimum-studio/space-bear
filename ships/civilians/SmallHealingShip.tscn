@@ -38,7 +38,7 @@ offset_bottom = 38.0
 [node name="Turrets" type="Node2D" parent="." index="7"]
 
 [node name="AutoHealingTurret" parent="Turrets" index="0" instance=ExtResource("4_ptw4n")]
-heal = 3
+damage_or_heal = 3
 shots_per_second = 1.0
 
 [node name="Icon" parent="Turrets/AutoHealingTurret" index="1"]

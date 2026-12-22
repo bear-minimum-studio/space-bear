@@ -1,7 +1,6 @@
-[gd_scene load_steps=5 format=3 uid="uid://cd5agnegfannm"]
+[gd_scene load_steps=4 format=3 uid="uid://cd5agnegfannm"]
 
 [ext_resource type="PackedScene" uid="uid://dvf582hv62snf" path="res://weapons/turrets/bullet-turrets/BulletTurret.tscn" id="1_bmnnh"]
-[ext_resource type="Script" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.gd" id="2_egh23"]
 [ext_resource type="PackedScene" uid="uid://b1g15na57uki6" path="res://weapons/turrets/turret-behaviors/AutoTurretBehavior.tscn" id="3_ml1wp"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_7opnc"]
@@ -9,7 +8,6 @@ resource_local_to_scene = true
 radius = 250.0
 
 [node name="AutoBulltetTurret" instance=ExtResource("1_bmnnh")]
-script = ExtResource("2_egh23")
 turret_range = 250.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." index="0"]
