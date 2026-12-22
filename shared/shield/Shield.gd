@@ -47,7 +47,7 @@ const FLASH_BRIGHTNESS = 1.2
 const BREAK_DURATION = 0.3
 const REBOOT_DURATION = 0.45
 
-signal shield_hp_changed
+signal shield_hp_changed(health: int, max_health: int, difference: int)
 
 ## Seconds left before the shield starts recharging
 var _recharge_wait = 0.0
