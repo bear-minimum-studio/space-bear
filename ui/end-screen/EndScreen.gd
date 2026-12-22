@@ -1,4 +1,7 @@
 extends Control
+class_name EndScreen
+
+## Base of the screens shown once the run is over: a title, and a restart on space, a click or a controller button
 
 func _input(event):
 	# A click to shoot as the game ends must not restart it right away
@@ -11,7 +14,7 @@ func _input(event):
 ## Space or a controller restart, on a touch screen it's the action button
 func _process(_delta):
 	if visible and InputMode.is_touch():
-		$Panel/CenterContainer/VBoxContainer/Label2.text = "Tap the button to restart..."
+		$Panel/CenterContainer/VBoxContainer/RestartHint.text = "Tap the button to restart..."
 
 func _on_visibility_changed():
 	if visible:
