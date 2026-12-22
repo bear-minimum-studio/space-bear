@@ -1,23 +1,7 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://ships/SpeechBubble.gd" id="1_bubble"]
 [ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="palette_colors"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bubble"]
-content_margin_left = 14.0
-content_margin_top = 8.0
-content_margin_right = 14.0
-content_margin_bottom = 8.0
-bg_color = Color(0.14902, 0.0509804, 0.203922, 0.9)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.592157, 0.831373, 0.9)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
 
 [sub_resource type="Animation" id="Animation_reset"]
 length = 0.001
@@ -129,7 +113,7 @@ antialiased = true
 [node name="Panel" type="PanelContainer" parent="."]
 offset_right = 40.0
 offset_bottom = 40.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_bubble")
+theme_type_variation = &"SpeechBubblePanel"
 
 [node name="Label" type="Label" parent="Panel"]
 layout_mode = 2
@@ -149,9 +133,7 @@ autoplay = "pop"
 script = ExtResource("palette_colors")
 colors = Dictionary[String, StringName]({
 "Tail:color": &"night",
-"TailBorder:default_color": &"light_pink",
-"Panel:theme_override_styles/panel:bg_color": &"night",
-"Panel:theme_override_styles/panel:border_color": &"light_pink"
+"TailBorder:default_color": &"light_pink"
 })
 
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_finished"]

@@ -12,15 +12,15 @@ enum PlayerOrMothership {
 @onready var ship_icon = $ShipIcon
 @onready var shield_health_bar = $Bars/ShieldHealth
 @onready var hurt_animation = $ShipIcon/HurtAnimation
-## Its color pulses when health is low: the style is local to the scene, so this changes this bar only
-@onready var health_fill: StyleBoxFlat = health_bar.get_theme_stylebox("fill")
+## Its color pulses when health is low: a copy of the style of the theme, so this changes this bar only
+@onready var health_fill: StyleBoxFlat = health_bar.get_theme_stylebox("fill").duplicate()
+@onready var health_color = health_fill.bg_color
 
 ## Below this health ratio, the health bar pulses to warn the player
 const LOW_HEALTH_RATIO = 0.3
 const LOW_HEALTH_TINT = Color(1.0, 0.25, 0.3)
 const LOW_HEALTH_PULSE_DURATION = 0.35
 
-var health_color = Palette.color(&"rose")
 var _low_health_tween: Tween
 
 const icon_mapping = {
@@ -42,7 +42,7 @@ func _ready():
 	Events.connect(event_hp_mapping[player_or_mothership], _on_hp_changed)
 	Events.connect(event_shield_hp_mapping[player_or_mothership], _on_shield_hp_changed)
 	ship_icon.texture = icon_mapping[player_or_mothership]
-	health_fill.bg_color = health_color
+	health_bar.add_theme_stylebox_override("fill", health_fill)
 	health_bar.custom_minimum_size.y = health_bar_height
 
 

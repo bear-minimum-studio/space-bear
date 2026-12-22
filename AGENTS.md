@@ -25,11 +25,12 @@ Within reason: when the pure-nodes version would be too complex or brittle, stay
 
 The colors of the sprites' master palette are in `ui/theme/DefaultTheme.tres`, type `Palette`
 (`pink` is the main one; `shield`, `heal` and `turret` are the roles of the ships). Do not write their values anywhere else:
-- in a scene, add a `PaletteColors` node, which gives them to the properties of the other nodes;
-- for the pink labels, use the theme type variation `AccentLabel`;
+- for the look of a UI element, use a type variation of the theme (`AccentLabel`, `HealthBar`, `SpeechBubblePanel`…);
+- in a scene, where the theme cannot reach (`Node2D`, `modulate`, shaders), add a `PaletteColors` node,
+  which gives the colors to the properties of the other nodes;
 - in a script, use `Palette.color(&"pink")`.
 
-A few resources can only hold a copy (the styles of the panels, the colors of the labels):
+A few resources can only hold a copy (the styles and the label colors of the theme, the styles of the HUD panels):
 `test/unit/test_palette.gd` lists them, and fails when they no longer follow the palette.
 
 ## Where files go

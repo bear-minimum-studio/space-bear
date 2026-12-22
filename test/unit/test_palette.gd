@@ -10,6 +10,14 @@ func test_the_copies_of_the_palette_follow_it():
 	_assert_palette(theme.get_color("font_color", "AccentLabel"), &"light_pink", "AccentLabel")
 	_assert_palette(theme.get_color("font_outline_color", "Label"), &"night", "the outline of the labels")
 	_assert_palette(theme.get_stylebox("panel", "Panel").bg_color, &"plum", "Panel")
+	_assert_palette(theme.get_stylebox("background", "HealthBar").bg_color, &"magenta", "the background of HealthBar")
+	_assert_palette(theme.get_stylebox("background", "HealthBar").border_color, &"night", "the border of HealthBar")
+	_assert_palette(theme.get_stylebox("fill", "HealthBar").bg_color, &"rose", "HealthBar")
+	_assert_palette(theme.get_stylebox("fill", "ShieldBar").bg_color, &"shield", "ShieldBar")
+	_assert_palette(theme.get_stylebox("panel", "ProgressDot").bg_color, &"pink", "ProgressDot")
+	_assert_palette(theme.get_stylebox("panel", "ProgressDot").border_color, &"berry", "the border of ProgressDot")
+	_assert_palette(theme.get_stylebox("panel", "SpeechBubblePanel").bg_color, &"night", "SpeechBubblePanel")
+	_assert_palette(theme.get_stylebox("panel", "SpeechBubblePanel").border_color, &"light_pink", "the border of SpeechBubblePanel")
 	for style_name in ["HudPanelStyle", "HudCornerPanelStyle"]:
 		var style = load("res://ui/hud/theme/%s.tres" % style_name)
 		_assert_palette(style.bg_color, &"night", style_name)
@@ -32,7 +40,7 @@ func test_a_scene_takes_the_colors_of_the_palette_and_keeps_its_opacity():
 
 ## An unknown node or color logs an error, which fails the test
 func test_every_scene_finds_its_nodes_and_colors():
-	for path in ["res://shared/health/ProgressBar.tscn", "res://ui/hud/health/HealthHUD.tscn",
+	for path in ["res://shared/health/ProgressBar.tscn",
 			"res://ui/hud/fleet-progression/FleetProgression.tscn", "res://ships/SpeechBubble.tscn",
 			"res://weapons/projectiles/laser/Laser.tscn", "res://ui/hud/sector-info/SectorTitle.tscn",
 			"res://ui/level-change/LevelChange.tscn", "res://shared/shield/Shield.tscn"]:
@@ -62,3 +70,16 @@ func test_the_healing_laser_and_the_health_of_the_enemies_keep_their_own_color()
 	assert_true(bar.tint_progress.b < 0.3, "the health of the enemies is red")
 	bar.free()
 	enemy.free()
+
+func test_the_low_health_warning_pulses_a_single_bar():
+	var bars = []
+	for i in 2:
+		var bar = load("res://ui/hud/health/HealthHUD.tscn").instantiate()
+		add_child(bar)
+		bars.append(bar)
+	bars[0].health_fill.bg_color = Color.RED
+	assert_eq(bars[0].health_bar.get_theme_stylebox("fill").bg_color, Color.RED)
+	_assert_palette(bars[1].health_bar.get_theme_stylebox("fill").bg_color, &"rose", "the other bar")
+	_assert_palette(ThemeDB.get_project_theme().get_stylebox("fill", "HealthBar").bg_color, &"rose", "the theme")
+	for bar in bars:
+		bar.free()
