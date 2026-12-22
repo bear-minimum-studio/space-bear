@@ -27,8 +27,6 @@
 [ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_4_flammes.png" id="t16"]
 [ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_5.png" id="t17"]
 [ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_5_flammes.png" id="t18"]
-[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_soin.png" id="t19"]
-[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_soin_flammes.png" id="t20"]
 [ext_resource type="Texture2D" path="res://ships/enemies/bad_guy.png" id="t21"]
 [ext_resource type="Texture2D" path="res://ships/enemies/bad_guy_flammes.png" id="t22"]
 [ext_resource type="Texture2D" path="res://ships/enemies/bad_guy_2.png" id="t23"]
@@ -1005,9 +1003,9 @@ ship_scale = 1.5
 [node name="Civilian7" parent="World/Fleet/Civilians" instance=ExtResource("ship")]
 visible = false
 position = Vector2(-360, 150)
-texture = ExtResource("t19")
-flames = Array[Texture2D]([ExtResource("t20")])
-ship_scale = 1.2
+texture = ExtResource("t17")
+flames = Array[Texture2D]([ExtResource("t18")])
+ship_scale = 1.5
 
 [node name="Civilian8" parent="World/Fleet/Civilians" instance=ExtResource("ship")]
 visible = false
