@@ -12,9 +12,6 @@ extends Control
 @export var mothership_color = Color(1.0, 0.9, 0.5)
 @export var player_color = Color.WHITE
 @export var enemy_color = Color(1.0, 0.2, 0.25)
-@export var turret_color = Color(1.0, 0.55, 0.15)
-@export var shield_color = Color(0.68, 0.57, 1.0)
-@export var heal_color = Color(0.4, 1.0, 0.45)
 @export var asteroid_color = Color(0.62, 0.6, 0.72)
 @export var drifting_asteroid_color = Color(0.95, 0.9, 0.85)
 @export var rift_color = Color(0.8, 0.45, 1.0)
@@ -23,6 +20,9 @@ extends Control
 
 var background_color = Palette.color(&"night", 0.75)
 var border_color = Palette.color(&"light_pink", 0.6)
+var turret_color = Palette.color(&"turret")
+var shield_color = Palette.color(&"shield")
+var heal_color = Palette.color(&"heal")
 
 const STRANDED_BLINK_SPEED = 4.0
 const STRANDED_RADIUS = 1.2

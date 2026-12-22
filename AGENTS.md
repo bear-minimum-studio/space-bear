@@ -24,7 +24,7 @@ Within reason: when the pure-nodes version would be too complex or brittle, stay
 ## Colors come from the palette
 
 The colors of the sprites' master palette are in `ui/theme/DefaultTheme.tres`, type `Palette`
-(`pink` is the main one). Do not write their values anywhere else:
+(`pink` is the main one; `shield`, `heal` and `turret` are the roles of the ships). Do not write their values anywhere else:
 - in a scene, add a `PaletteColors` node, which gives them to the properties of the other nodes;
 - for the pink labels, use the theme type variation `AccentLabel`;
 - in a script, use `Palette.color(&"pink")`.

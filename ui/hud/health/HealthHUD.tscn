@@ -18,7 +18,7 @@ expand_margin_right = 1.0
 expand_margin_bottom = 1.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shield_fill"]
-bg_color = Color(0.639216, 0.486275, 1, 1)
+bg_color = Color(0.72549, 0.34902, 0.811765, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
 resource_local_to_scene = true
@@ -73,5 +73,6 @@ script = ExtResource("palette_colors")
 colors = Dictionary[String, StringName]({
 "Bars/Health:theme_override_styles/background:bg_color": &"magenta",
 "Bars/Health:theme_override_styles/background:border_color": &"night",
-"Bars/Health:theme_override_styles/fill:bg_color": &"rose"
+"Bars/Health:theme_override_styles/fill:bg_color": &"rose",
+"Bars/ShieldHealth:theme_override_styles/fill:bg_color": &"shield"
 })

@@ -1,9 +1,10 @@
-[gd_scene load_steps=12 format=3 uid="uid://djo7oaxj6obr3"]
+[gd_scene load_steps=13 format=3 uid="uid://djo7oaxj6obr3"]
 
 [ext_resource type="Shader" path="res://shared/shield/Shield.gdshader" id="1_jp8d1"]
 [ext_resource type="Script" path="res://shared/shield/Shield.gd" id="1_s6dcc"]
 [ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://shared/health/HealthSystem.tscn" id="2_w6wil"]
 [ext_resource type="Texture2D" uid="uid://cdeebs73g8m1y" path="res://shared/shield/polygon.png" id="5_8sh2p"]
+[ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="palette_colors"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_hsxn2"]
 resource_local_to_scene = true
@@ -18,7 +19,7 @@ shader_parameter/hit_intensity = 0.0
 shader_parameter/honeycomb = 2.5
 shader_parameter/osc_amount = 0.0
 shader_parameter/osc_speed = 6.646
-shader_parameter/color = Color(0.858824, 0.309804, 0.827451, 1)
+shader_parameter/color = Color(0.72549, 0.34902, 0.811765, 1)
 shader_parameter/outer_size = 0.3
 shader_parameter/feather_size = 0.262
 
@@ -134,7 +135,7 @@ z_index = 20
 collision_layer = 9
 collision_mask = 0
 script = ExtResource("1_s6dcc")
-shield_color = Color(0.858824, 0.309804, 0.827451, 1)
+shield_color = Color(0.72549, 0.34902, 0.811765, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_hsxn2")
@@ -156,5 +157,11 @@ one_shot = true
 libraries = {
 &"": SubResource("AnimationLibrary_shield")
 }
+
+[node name="PaletteColors" type="Node" parent="."]
+script = ExtResource("palette_colors")
+colors = Dictionary[String, StringName]({
+".:shield_color": &"shield"
+})
 
 [connection signal="hp_changed" from="HealthSystem" to="." method="_on_health_system_hp_changed"]
