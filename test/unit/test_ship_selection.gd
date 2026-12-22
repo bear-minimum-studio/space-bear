@@ -13,6 +13,7 @@ func test_a_specialist_keeps_its_role_color_under_the_contour():
 	assert_eq(sprite.material.get_shader_parameter("width"), ship.contour_material.get_shader_parameter("width"), "the contour shows")
 	assert_true(sprite.material.get_shader_parameter("use_ramp"), "the contour is painted with the livery")
 	assert_eq(sprite.material.get_shader_parameter("ramp"), livery.get_shader_parameter("ramp"), "the colors of the livery")
+	assert_eq(sprite.material.get_shader_parameter("ramp_strength"), livery.get_shader_parameter("ramp_strength"), "as strong as the livery")
 	assert_eq(ship.material, ship.contour_material, "the flames keep their own colors")
 	ship.unselect()
 	assert_eq(sprite.material, livery, "after the selection")

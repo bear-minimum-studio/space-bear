@@ -18,3 +18,4 @@ shader_parameter/inside = true
 shader_parameter/add_margins = false
 shader_parameter/use_ramp = true
 shader_parameter/ramp = SubResource("GradientTexture1D_ramp")
+shader_parameter/ramp_strength = 0.5

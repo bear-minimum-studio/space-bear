@@ -4,7 +4,7 @@
 
 [sub_resource type="Gradient" id="Gradient_ramp"]
 offsets = PackedFloat32Array(0.204, 0.238, 0.304, 0.414, 0.513, 0.627, 0.768)
-colors = PackedColorArray(0.2275, 0.0627, 0.3137, 1, 0.2275, 0.1647, 0.4, 1, 0.1843, 0.2902, 0.4392, 1, 0.1843, 0.4549, 0.502, 1, 0.2196, 0.5882, 0.5961, 1, 0.3451, 0.749, 0.6745, 1, 0.8157, 1.0, 0.9098, 1)
+colors = PackedColorArray(0.2784, 0.02745, 0.251, 1, 0.3529, 0.1255, 0.3765, 1, 0.502, 0.1882, 0.4392, 1, 0.6902, 0.2902, 0.5647, 1, 0.8471, 0.4392, 0.6902, 1, 0.9725, 0.6588, 0.8157, 1, 1, 0.9098, 0.9569, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_ramp"]
 gradient = SubResource("Gradient_ramp")
@@ -18,3 +18,4 @@ shader_parameter/inside = true
 shader_parameter/add_margins = false
 shader_parameter/use_ramp = true
 shader_parameter/ramp = SubResource("GradientTexture1D_ramp")
+shader_parameter/ramp_strength = 0.65

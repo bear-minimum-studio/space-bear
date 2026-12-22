@@ -32,8 +32,8 @@ var selected = false :
 
 func _contour_over_livery() -> ShaderMaterial:
 	var contour = contour_material.duplicate()
-	contour.set_shader_parameter("use_ramp", livery.get_shader_parameter("use_ramp"))
-	contour.set_shader_parameter("ramp", livery.get_shader_parameter("ramp"))
+	for parameter in ["use_ramp", "ramp", "ramp_strength"]:
+		contour.set_shader_parameter(parameter, livery.get_shader_parameter(parameter))
 	return contour
 
 func select():
