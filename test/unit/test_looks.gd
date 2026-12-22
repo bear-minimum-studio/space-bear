@@ -8,7 +8,7 @@ func _assert_complete(looks: Array[LayeredLook], count: int, owner_name: String)
 
 func test_every_look_has_its_two_textures():
 	var ship = load("res://ships/civilians/CivilianShip.tscn").instantiate()
-	_assert_complete(ship.looks, 5, "civilian ship")
+	_assert_complete(ship.looks, 6, "civilian ship")
 	ship.free()
 	var asteroid = load("res://world/asteroids/Asteroid.tscn").instantiate()
 	_assert_complete(asteroid.looks, 3, "asteroid")

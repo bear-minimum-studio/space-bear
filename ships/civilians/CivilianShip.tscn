@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" uid="uid://cu826jwjackma" path="res://ships/civilians/vaisseau_civil_3_flammes.png" id="flames_2"]
 [ext_resource type="Texture2D" uid="uid://dx33v0ragcwlu" path="res://ships/civilians/vaisseau_civil_4_flammes.png" id="flames_3"]
 [ext_resource type="Texture2D" uid="uid://d3tegnn0admas" path="res://ships/civilians/vaisseau_civil_5_flammes.png" id="flames_4"]
+[ext_resource type="Texture2D" uid="uid://bhmtgg6stupax" path="res://ships/civilians/vaisseau_civil_11.png" id="ship_5"]
+[ext_resource type="Texture2D" uid="uid://gd8l5shfr0kw" path="res://ships/civilians/vaisseau_civil_11_flammes.png" id="flames_5"]
 [ext_resource type="Script" path="res://shared/visual/LayeredLook.gd" id="look"]
 
 [sub_resource type="Resource" id="Look_1"]
@@ -40,13 +42,18 @@ script = ExtResource("look")
 texture = ExtResource("ship_4")
 overlay = ExtResource("flames_4")
 
+[sub_resource type="Resource" id="Look_6"]
+script = ExtResource("look")
+texture = ExtResource("ship_5")
+overlay = ExtResource("flames_5")
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_l23cd"]
 radius = 8.0
 height = 24.0
 
 [node name="CivilianShip" instance=ExtResource("1_0bdkf")]
 script = ExtResource("1_fv8tp")
-looks = Array[ExtResource("look")]([SubResource("Look_1"), SubResource("Look_2"), SubResource("Look_3"), SubResource("Look_4"), SubResource("Look_5")])
+looks = Array[ExtResource("look")]([SubResource("Look_1"), SubResource("Look_2"), SubResource("Look_3"), SubResource("Look_4"), SubResource("Look_5"), SubResource("Look_6")])
 
 [node name="Ship" parent="." index="0"]
 texture = ExtResource("2_2kdh0")
