@@ -106,7 +106,31 @@ func _length() -> float:
 	return world.civilians().map(func(ship):
 		return (world.mother_ship.global_position - ship.global_position).dot(world.route_heading)).max()
 
+func _announcement() -> Node:
+	return world.mother_ship.get_node_or_null("UI/SpeechBubble")
+
+func test_an_alert_during_the_arrival_is_announced_once_the_sector_starts():
+	world.fleet_alert._set_alert(true)
+	assert_null(_announcement(), "nobody is there to see it yet")
+	world.started = true
+	world._announce_alert()
+	assert_not_null(_announcement())
+
+func test_the_announcement_stays_on_screen_when_the_mothership_is_not():
+	world.started = true
+	world.player.global_position = world.mother_ship.global_position + Vector2(0, 6000)
+	world.camera.reset_smoothing()
+	await next_frame()
+	world.fleet_alert._set_alert(true)
+	await next_frame()
+	await next_frame()
+	var bubble = _announcement()
+	var on_screen = bubble.get_global_transform_with_canvas().origin
+	assert_true(world.get_viewport_rect().has_point(on_screen), "the bubble is at %s on screen" % on_screen)
+	assert_false(bubble.tail.visible, "nothing to point at")
+
 func test_the_fleet_closes_ranks_when_an_enemy_comes_then_spreads_out():
+	world.started = true
 	var cells = _cells()
 	var loose = _length()
 	# Something in the group of the enemies is enough: this one neither moves nor shoots
@@ -117,14 +141,22 @@ func test_the_fleet_closes_ranks_when_an_enemy_comes_then_spreads_out():
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	assert_false(world.fleet_alert.on_alert, "too far")
+	assert_null(_announcement())
 
 	enemy.global_position = world.mother_ship.global_position + world.route_heading * 600.0
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	assert_true(world.fleet_alert.on_alert)
+	assert_not_null(_announcement(), "the mothership announces it")
 	assert_true(await _wait_until_in_place(8.0), "the ships get to their closer places")
 	assert_true(_length() < loose - 50.0, "the fleet is shorter: %s instead of %s" % [_length(), loose])
 
+	world.fleet_alert.calm_delay = 0.0
+	enemy.global_position = world.mother_ship.global_position + world.route_heading * (world.fleet_alert.calm_distance - 100.0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_true(world.fleet_alert.on_alert, "the next enemies are on their way")
+	world.fleet_alert.calm_delay = 10.0
 	enemy.free()
 	await get_tree().physics_frame
 	await get_tree().physics_frame

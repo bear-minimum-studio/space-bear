@@ -120,6 +120,12 @@ func send_to_place(ship: AbstractCivilianShip):
 func _on_fleet_alert_changed(_on_alert: bool):
 	if mother_ship != null and not evacuation.is_active:
 		follow_mother_ship()
+		_announce_alert()
+
+## The mothership calls the ships to battle formation, once the player is there to see it
+func _announce_alert():
+	if started and fleet_alert.on_alert and mother_ship != null and fleet_alert.announcement != "":
+		SpeechBubble.say(mother_ship, fleet_alert.announcement, true)
 
 ## An upgraded ship may take another place, and others make room for it.
 ## Not once the fleet is going through the wormhole: nobody is in formation anymore.
@@ -133,6 +139,8 @@ func _on_ship_upgraded(ship: AbstractCivilianShip):
 ## Called by Game once the sector is on screen and the player has control
 func start_sector():
 	started = true
+	# Enemies were already near during the arrival
+	_announce_alert()
 	intro_pending = true
 	_play_intro()
 

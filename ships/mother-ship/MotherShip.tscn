@@ -47,6 +47,9 @@ offset_top = 118.0
 offset_right = 94.0
 offset_bottom = 134.0
 
+[node name="SpeechAnchor" type="Marker2D" parent="UI" index="1"]
+position = Vector2(0, -130)
+
 [node name="Shield" parent="." index="7" instance=ExtResource("5_7a3ox")]
 position = Vector2(-1, 0)
 max_health = 50
