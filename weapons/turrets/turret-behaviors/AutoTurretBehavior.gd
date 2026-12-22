@@ -1,12 +1,9 @@
 extends "res://weapons/turrets/turret-behaviors/AbstractTurretBehavior.gd"
 
 const turret_target_mapping = {
-	Allegiance.Allegiance.ENEMY: "ally",
-	Allegiance.Allegiance.ALLY: "enemy"
+	Allegiance.Allegiance.ENEMY: Groups.ALLY,
+	Allegiance.Allegiance.ALLY: Groups.ENEMY
 }
-
-## Ally turrets also break up the asteroids drifting toward the fleet
-const DRIFTING_ASTEROIDS_GROUP = "drifting-asteroids"
 
 var shoot_target : PhysicsBody2D = null
 
@@ -30,10 +27,11 @@ func _set_target():
 	var potential_targets = bodies.filter(_is_target)
 	shoot_target = Helpers.find_nearest_node(turret.shooter, potential_targets)
 	
+## Ally turrets also break up the asteroids drifting toward the fleet
 func _is_target(body: Node) -> bool:
 	if body.is_in_group(turret_target_mapping[turret.turret_allegiance]):
 		return true
-	return turret.turret_allegiance == Allegiance.Allegiance.ALLY and body.is_in_group(DRIFTING_ASTEROIDS_GROUP)
+	return turret.turret_allegiance == Allegiance.Allegiance.ALLY and body.is_in_group(Groups.DRIFTING_ASTEROIDS)
 
 func _set_rotation_target():
 	if turret == null:

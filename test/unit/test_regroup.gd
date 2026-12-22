@@ -58,7 +58,7 @@ func test_a_ship_joins_the_fleet_when_the_pilot_comes_close():
 	assert_eq(ship.get_parent(), world.flock)
 	var rescued = world.flock.get_children().filter(func(s): return not s in already_there)
 	assert_true(rescued.size() >= 1)
-	assert_true(far_away.all(func(other): return other.is_in_group(FleetRegroup.STRANDED_GROUP)),
+	assert_true(far_away.all(func(other): return other.is_in_group(Groups.STRANDED)),
 		"the ships far from the pilot stay stranded")
 	var passengers = rescued.reduce(func(total, s): return total + s.number_of_passengers, 0)
 	assert_eq(game._count_civilians(), civilians + passengers, "their civilians count")

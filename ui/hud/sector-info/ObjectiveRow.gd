@@ -42,7 +42,7 @@ func _ready():
 			Events.ship_rescued.connect(_advance.unbind(1))
 
 func _on_dead_ship(ship):
-	if ship.is_in_group("enemy"):
+	if ship.is_in_group(Groups.ENEMY):
 		_advance()
 
 func advance():

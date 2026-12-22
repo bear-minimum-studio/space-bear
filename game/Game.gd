@@ -163,7 +163,7 @@ func _prepare_arrival():
 	player.rotation = heading.angle()
 	player.get_node("Shield").modulate.a = 0.0
 
-	var fleet = get_tree().get_nodes_in_group("flock")
+	var fleet = get_tree().get_nodes_in_group(Groups.FLOCK)
 	_arrival_destination = HyperspaceArrival.beside(player.global_position, heading, fleet)
 	var origin = HyperspaceArrival.start_point(_arrival_destination, heading, fleet)
 	HyperspaceArrival.prepare(player, player.sprites, origin)
@@ -209,11 +209,11 @@ func _play_arrival(announce_sector := true):
 func _establishing_shot_rect() -> Rect2:
 	var center = world.mother_ship.global_position
 	var rect = Rect2(world.player.global_position, Vector2.ZERO)
-	for ship in get_tree().get_nodes_in_group("flock"):
+	for ship in get_tree().get_nodes_in_group(Groups.FLOCK):
 		rect = rect.expand(ship.global_position)
 
 	var surroundings = world.get_node("Asteroids").get_children() + world.get_node("Enemies").get_children() \
-		+ get_tree().get_nodes_in_group(FleetRegroup.STRANDED_GROUP)
+		+ get_tree().get_nodes_in_group(Groups.STRANDED)
 	for node in surroundings:
 		if node.global_position.distance_to(center) < ESTABLISHING_RANGE:
 			rect = rect.expand(node.global_position)
@@ -286,7 +286,7 @@ func _on_dead_civilian(dead_ship: Node2D):
 		Events.game_over.emit(GameOver.Reasons.MOTHERSHIP_DIED)
 		return
 	
-	if dead_ship.is_in_group("flock") and dead_ship is AbstractCivilianShip:
+	if dead_ship.is_in_group(Groups.FLOCK) and dead_ship is AbstractCivilianShip:
 		# The civilian is freed AFTER the signal is sent. So, it won't be counted as dead when we receive the signal.
 		var nb_of_civilians_left = _count_civilians() - dead_ship.number_of_passengers
 		_update_text(nb_of_civilians_left)
@@ -297,7 +297,7 @@ func _on_dead_civilian(dead_ship: Node2D):
 func _count_civilians():
 	var number_of_civilians = 0
 	# Ships that already went through the wormhole are still part of the fleet
-	for ship in get_tree().get_nodes_in_group("flock") + get_tree().get_nodes_in_group("jumped"):
+	for ship in get_tree().get_nodes_in_group(Groups.FLOCK) + get_tree().get_nodes_in_group(Groups.JUMPED):
 		if ship is AbstractCivilianShip:
 			number_of_civilians += ship.number_of_passengers
 	return number_of_civilians

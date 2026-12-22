@@ -12,8 +12,6 @@ class_name FleetRegroup
 ## The whole fleet is in place: it can set off
 signal fleet_regrouped
 
-const STRANDED_GROUP = "stranded"
-
 ## How close the pilot must fly to a stranded ship to bring it back
 @export var rescue_radius = 320.0
 ## Said by the commander when the latecomers jump in
@@ -88,20 +86,16 @@ var _latecomers_called = false
 func _ready():
 	_stranded_at_start = stranded().size()
 	for ship in stranded():
-		_leave_fleet(ship)
-		ship.add_to_group(STRANDED_GROUP)
+		ship.leave_fleet()
+		ship.add_to_group(Groups.STRANDED)
 	var latecomers = get_node_or_null("Latecomers")
 	if latecomers != null:
 		_latecomers.assign(latecomers.get_children())
 	# Out of play until they jump in
 	for ship in _latecomers:
-		_leave_fleet(ship)
+		ship.leave_fleet()
 		ship.visible = false
 		ship.process_mode = Node.PROCESS_MODE_DISABLED
-
-func _leave_fleet(ship: Node):
-	ship.remove_from_group("flock")
-	ship.remove_from_group("ally")
 
 ## Stranded ships still waiting for the pilot
 func stranded() -> Array:
@@ -147,9 +141,8 @@ func _physics_process(delta):
 ## The ship joins the fleet and flies to the next free place behind the mothership.
 ## It may say one of the lines, if any.
 func rescue(ship: AbstractCivilianShip, lines: Array = THANKS):
-	ship.remove_from_group(STRANDED_GROUP)
-	ship.add_to_group("ally")
-	ship.add_to_group("flock")
+	ship.remove_from_group(Groups.STRANDED)
+	ship.join_fleet()
 	ship.reparent(_world.flock)
 
 	var place = _take_place(ship)
@@ -207,7 +200,7 @@ func _bring_latecomers():
 ## On the right of the pilot or above it, a point clear of the fleet
 func _latecomers_arrival() -> Vector2:
 	var pilot = _world.player.global_position
-	var fleet = get_tree().get_nodes_in_group("flock")
+	var fleet = get_tree().get_nodes_in_group(Groups.FLOCK)
 	var best = pilot
 	var best_distance = -1.0
 	for i in 7:

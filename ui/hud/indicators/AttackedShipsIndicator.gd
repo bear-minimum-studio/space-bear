@@ -17,7 +17,7 @@ func _ready():
 	Events.ship_hurt.connect(_on_ship_hurt)
 
 func _on_ship_hurt(ship: Node2D):
-	if ship.is_in_group("flock"):
+	if ship.is_in_group(Groups.FLOCK):
 		_attacked_ships[ship] = ATTACK_DISPLAY_DURATION
 
 func _process(delta):

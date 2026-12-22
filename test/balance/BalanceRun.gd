@@ -141,14 +141,14 @@ func _scale_prices(elements: Array, multiplier: float):
 
 ## Enemies and rocks are tuned as they show up, before their _ready
 func _on_node_added(node: Node):
-	if node.is_in_group("enemy") and "kill_bonus" in node:
+	if node.is_in_group(Groups.ENEMY) and "kill_bonus" in node:
 		node.kill_bonus = maxi(1, roundi(node.kill_bonus * _multipliers.ore))
 	elif node is RigidBody2D and node.has_method("resize"):
 		node.kill_bonus = maxi(1, roundi(node.kill_bonus * _multipliers.ore))
-	elif node is HealthSystem and node.get_parent().is_in_group("enemy"):
+	elif node is HealthSystem and node.get_parent().is_in_group(Groups.ENEMY):
 		node.max_health = maxi(1, roundi(node.max_health * _multipliers.enemy_hp))
 	elif "shots_per_second" in node and node.get_parent() != null and node.get_parent().get_parent() != null \
-			and node.get_parent().get_parent().is_in_group("enemy"):
+			and node.get_parent().get_parent().is_in_group(Groups.ENEMY):
 		node.shots_per_second *= _multipliers.enemy_dps
 
 func _physics_process(delta):
@@ -166,7 +166,7 @@ func _physics_process(delta):
 	_track_mothership()
 	if OS.get_cmdline_user_args().has("verbose=1") and Engine.get_physics_frames() % 600 == 0:
 		print("[sector %d, %.0fs] enemies %d, nodes %d, ore %d, pilot hp %d, retreating %s" % [_sector, _time - _sector_start_time,
-			get_tree().get_nodes_in_group("enemy").size(), get_tree().get_node_count(), FlockResources.get_resources(),
+			get_tree().get_nodes_in_group(Groups.ENEMY).size(), get_tree().get_node_count(), FlockResources.get_resources(),
 			game.world.player.health_system.health, _retreating])
 	_fly_pilot(delta)
 	_shopping_timer -= delta
@@ -234,9 +234,9 @@ func _on_resources_change():
 func _on_dead_ship(ship: Node):
 	if _stats.is_empty():
 		return
-	if ship.is_in_group("enemy"):
+	if ship.is_in_group(Groups.ENEMY):
 		_stats.enemies_killed += 1
-	elif ship is AbstractCivilianShip and ship.is_in_group("flock") and not ship is MotherShip:
+	elif ship is AbstractCivilianShip and ship.is_in_group(Groups.FLOCK) and not ship is MotherShip:
 		_stats.ships_lost += 1
 		_stats.passengers_lost += ship.number_of_passengers
 
@@ -249,7 +249,7 @@ func _track_mothership():
 	_stats.pilot_min_hp = minf(_stats.pilot_min_hp, float(pilot_health.health) / pilot_health.max_health)
 
 func _fleet_ships() -> Array:
-	return (get_tree().get_nodes_in_group("flock") + get_tree().get_nodes_in_group("jumped")).filter(
+	return (get_tree().get_nodes_in_group(Groups.FLOCK) + get_tree().get_nodes_in_group(Groups.JUMPED)).filter(
 		func(ship): return ship is AbstractCivilianShip and not ship is MotherShip)
 
 func _passengers() -> int:
@@ -270,7 +270,7 @@ func _fleet_composition() -> Dictionary:
 # --- Upgrades ---
 
 func _shop():
-	var ships = get_tree().get_nodes_in_group("flock").filter(
+	var ships = get_tree().get_nodes_in_group(Groups.FLOCK).filter(
 		func(ship): return ship is AbstractCivilianShip and ship.can_be_upgraded() and not ship.is_queued_for_deletion())
 	var upgradable_count = ships.size()
 	for rule in strategy:
@@ -380,7 +380,7 @@ func _fly_pilot(delta: float):
 
 ## Next to a healing ship, or behind the mothership if there is none
 func _healing_spot(world: AbstractWorld) -> Vector2:
-	var healers = get_tree().get_nodes_in_group("flock").filter(
+	var healers = get_tree().get_nodes_in_group(Groups.FLOCK).filter(
 		func(ship): return ship.get("ship_model") in [M.SMALL_HEAL, M.HEAL])
 	if not healers.is_empty():
 		return Helpers.find_nearest_node(world.player, healers).global_position + Vector2(0, 60)
@@ -390,17 +390,17 @@ func _healing_spot(world: AbstractWorld) -> Vector2:
 ## then rocks to mine
 func _pick_target(world: AbstractWorld, player: Node2D) -> Node2D:
 	var fleet_center = world.mother_ship.global_position
-	var enemies = get_tree().get_nodes_in_group("enemy").filter(func(enemy):
+	var enemies = get_tree().get_nodes_in_group(Groups.ENEMY).filter(func(enemy):
 		return enemy.process_mode != Node.PROCESS_MODE_DISABLED and (
 			enemy.global_position.distance_to(fleet_center) < THREAT_RANGE
 			or enemy.global_position.distance_to(player.global_position) < PILOT_THREAT_RANGE))
 	if not enemies.is_empty():
 		return Helpers.find_nearest_node(player, enemies)
-	var drifting = get_tree().get_nodes_in_group("drifting-asteroids").filter(func(rock):
+	var drifting = get_tree().get_nodes_in_group(Groups.DRIFTING_ASTEROIDS).filter(func(rock):
 		return rock.global_position.distance_to(fleet_center) < THREAT_RANGE)
 	if not drifting.is_empty():
 		return Helpers.find_nearest_node(player, drifting)
-	var deposits = get_tree().get_nodes_in_group("resources-deposit").filter(func(rock):
+	var deposits = get_tree().get_nodes_in_group(Groups.RESOURCES_DEPOSIT).filter(func(rock):
 		return rock.global_position.distance_to(fleet_center) < MINING_RANGE)
 	if not deposits.is_empty():
 		return Helpers.find_nearest_node(player, deposits)

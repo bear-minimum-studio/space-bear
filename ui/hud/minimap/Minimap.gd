@@ -61,8 +61,8 @@ func _draw():
 
 	_draw_view(world, center, origin, map_scale)
 
-	for asteroid in get_tree().get_nodes_in_group("resources-deposit"):
-		var color = drifting_asteroid_color if asteroid.is_in_group("drifting-asteroids") else asteroid_color
+	for asteroid in get_tree().get_nodes_in_group(Groups.RESOURCES_DEPOSIT):
+		var color = drifting_asteroid_color if asteroid.is_in_group(Groups.DRIFTING_ASTEROIDS) else asteroid_color
 		_draw_dot(center, (asteroid.global_position - origin) * map_scale, radius, ASTEROID_RADIUS, color)
 
 	if world.wormhole.visible:
@@ -70,13 +70,13 @@ func _draw():
 		draw_arc(rift.point, 3.0, 0.0, TAU, 16, Color(rift_color, PINNED_ALPHA if rift.pinned else 1.0), 1.5, true)
 
 	var stranded_color = Color(stranded_color, 0.6 + 0.4 * sin(_time * STRANDED_BLINK_SPEED))
-	for ship in get_tree().get_nodes_in_group(FleetRegroup.STRANDED_GROUP):
+	for ship in get_tree().get_nodes_in_group(Groups.STRANDED):
 		_draw_dot(center, (ship.global_position - origin) * map_scale, radius, STRANDED_RADIUS, stranded_color)
 
 	var mothership: Node2D = null
 	# The bigger dots on top, so that the few upgraded ships stand out among the civilians
 	var ships = []
-	for ship in get_tree().get_nodes_in_group("flock"):
+	for ship in get_tree().get_nodes_in_group(Groups.FLOCK):
 		if ship is MotherShip:
 			mothership = ship
 		else:
@@ -88,7 +88,7 @@ func _draw():
 		_draw_dot(center, (mothership.global_position - origin) * map_scale, radius, MOTHERSHIP_RADIUS, mothership_color)
 
 	var enemy_color = Color(enemy_color, 0.75 + 0.25 * sin(_time * ENEMY_BLINK_SPEED))
-	for enemy in get_tree().get_nodes_in_group("enemy"):
+	for enemy in get_tree().get_nodes_in_group(Groups.ENEMY):
 		if enemy is Node2D and not enemy.is_queued_for_deletion():
 			_draw_dot(center, (enemy.global_position - origin) * map_scale, radius, ENEMY_RADIUS, enemy_color)
 

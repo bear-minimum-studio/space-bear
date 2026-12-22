@@ -44,6 +44,16 @@ func unselect():
 	selected = false
 
 
+## Part of the fleet: it counts among its civilians, and the enemies chase it
+func join_fleet():
+	add_to_group(Groups.ALLY)
+	add_to_group(Groups.FLOCK)
+
+## Out of the fleet: lost somewhere, or already through the wormhole
+func leave_fleet():
+	remove_from_group(Groups.ALLY)
+	remove_from_group(Groups.FLOCK)
+
 ## Going into a wormhole: no more control, no damage, no health bar
 func enter_wormhole():
 	process_mode = Node.PROCESS_MODE_DISABLED
@@ -56,9 +66,8 @@ func can_be_upgraded() -> bool:
 
 ## Once through a wormhole, the ship waits out of play until the fleet reaches the next sector
 func park_after_jump():
-	remove_from_group("ally")
-	remove_from_group("flock")
-	add_to_group("jumped")
+	leave_fleet()
+	add_to_group(Groups.JUMPED)
 	visible = false
 	process_mode = Node.PROCESS_MODE_DISABLED
 
@@ -76,9 +85,8 @@ func reset_speed():
 ## Back in play in the next sector
 func unpark():
 	reset_speed()
-	remove_from_group("jumped")
-	add_to_group("ally")
-	add_to_group("flock")
+	remove_from_group(Groups.JUMPED)
+	join_fleet()
 	visible = true
 	scale = Vector2.ONE
 	process_mode = Node.PROCESS_MODE_INHERIT

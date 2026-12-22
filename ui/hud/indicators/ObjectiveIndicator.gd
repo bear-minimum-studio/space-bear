@@ -29,7 +29,7 @@ func _draw():
 	_draw_rift(screen, center, canvas_transform, alpha)
 
 	var off_screen: Array[Vector2] = []
-	for ship in get_tree().get_nodes_in_group(FleetRegroup.STRANDED_GROUP):
+	for ship in get_tree().get_nodes_in_group(Groups.STRANDED):
 		if not ship is Node2D or ship.is_queued_for_deletion():
 			continue
 		if not screen.has_point(canvas_transform * ship.global_position):

@@ -12,8 +12,6 @@ const WARNING_RANGE = 2500.0
 const MAX_PROXIMITY_SCALE = 1.7
 const WARNING_BLINK_SPEED = 6.0
 
-const ASTEROID_GROUP = "drifting-asteroids"
-
 func _draw():
 	var screen = Rect2(Vector2.ZERO, size)
 	var center = _ring_center()
@@ -22,7 +20,7 @@ func _draw():
 
 	# bucket index -> closeness of the closest asteroid in that direction, from 0 to 1
 	var groups = {}
-	for asteroid in get_tree().get_nodes_in_group(ASTEROID_GROUP):
+	for asteroid in get_tree().get_nodes_in_group(Groups.DRIFTING_ASTEROIDS):
 		var on_screen = canvas_transform * asteroid.global_position
 		if screen.has_point(on_screen):
 			continue

@@ -115,7 +115,7 @@ func _ready():
 	_route_heading = _heading_to_wormhole()
 	if regroup != null:
 		# The fleet waits where it is until it is complete
-		for ship in get_tree().get_nodes_in_group("flock"):
+		for ship in get_tree().get_nodes_in_group(Groups.FLOCK):
 			ship.behavior.target_position = ship.global_position
 		regroup.begin(self, _route_heading)
 		regroup.fleet_regrouped.connect(_set_off)
@@ -139,7 +139,7 @@ func _ready():
 ## Not with call_group: it skips the ships that just came from the previous sector (Godot leaves out
 ## the nodes removed from the tree during the same frame), they would keep heading for the old wormhole.
 func _set_course(destination: Vector2):
-	for ship in get_tree().get_nodes_in_group("flock"):
+	for ship in get_tree().get_nodes_in_group(Groups.FLOCK):
 		ship.set_convoy_path(destination, mother_ship.global_position)
 
 ## Called by Game once the sector is on screen and the player has control
@@ -331,7 +331,7 @@ func _clamp_on_screen(point: Vector2, margin: float) -> Vector2:
 # --- Evacuation through the wormhole ---
 
 func _civilians() -> Array:
-	return get_tree().get_nodes_in_group("flock").filter(
+	return get_tree().get_nodes_in_group(Groups.FLOCK).filter(
 		func(ship): return ship is AbstractCivilianShip and not ship is MotherShip)
 
 ## The mothership moves aside to guard the wormhole, the civilians head straight into it
@@ -363,7 +363,7 @@ func _on_ship_entered_wormhole(ship: Node2D):
 	if ship is MotherShip:
 		if _mothership_jumping:
 			_swallow(ship, _on_mothership_through)
-	elif ship is AbstractCivilianShip and ship.is_in_group("flock"):
+	elif ship is AbstractCivilianShip and ship.is_in_group(Groups.FLOCK):
 		_swallow(ship, func():
 			ship.park_after_jump()
 			_trigger_horde()
@@ -464,7 +464,7 @@ func _update_swallowing(delta: float):
 
 ## Brings back the ships that went through. Game then lines them up in the next sector (see welcome_fleet).
 func restore_jumped_ships():
-	for ship in get_tree().get_nodes_in_group("jumped"):
+	for ship in get_tree().get_nodes_in_group(Groups.JUMPED):
 		ship.unpark()
 	mother_ship.unpark()
 

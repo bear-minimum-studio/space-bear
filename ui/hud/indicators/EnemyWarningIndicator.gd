@@ -13,8 +13,6 @@ const WARNING_RANGE = 1800.0
 const MAX_PROXIMITY_SCALE = 1.6
 const WARNING_BLINK_SPEED = 6.0
 
-const ENEMY_GROUP = "enemy"
-
 func _draw():
 	var screen = Rect2(Vector2.ZERO, size)
 	var center = _ring_center()
@@ -23,7 +21,7 @@ func _draw():
 
 	# bucket index -> {closeness of the closest enemy in that direction, from 0 to 1, that enemy, count}
 	var groups = {}
-	for enemy in get_tree().get_nodes_in_group(ENEMY_GROUP):
+	for enemy in get_tree().get_nodes_in_group(Groups.ENEMY):
 		if not enemy is Node2D or enemy.is_queued_for_deletion():
 			continue
 		var on_screen = canvas_transform * enemy.global_position
