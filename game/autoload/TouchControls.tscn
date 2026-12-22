@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/autoload/TouchControls.gd" id="1_controls"]
+[ext_resource type="Script" path="res://game/autoload/TouchStick.gd" id="2_stick"]
+[ext_resource type="Script" path="res://game/autoload/TouchButton.gd" id="3_button"]
+
+[node name="TouchControls" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+visible = false
+script = ExtResource("1_controls")
+
+[node name="Canvas" type="Control" parent="."]
+modulate = Color(1, 0.85, 0.95, 1)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Sticks" type="Node2D" parent="Canvas"]
+
+[node name="MoveStick" type="Node2D" parent="Canvas/Sticks"]
+position = Vector2(70, 165)
+script = ExtResource("2_stick")
+actions = Array[StringName]([&"go_left", &"go_right", &"go_up", &"go_down"])
+
+[node name="AimStick" type="Node2D" parent="Canvas/Sticks"]
+position = Vector2(405, 165)
+script = ExtResource("2_stick")
+actions = Array[StringName]([&"look_left", &"look_right", &"look_up", &"look_down"])
+push_action = &"fire"
+
+[node name="ActionButton" type="Node2D" parent="Canvas"]
+position = Vector2(445, 100)
+script = ExtResource("3_button")
+
+[node name="Icons" type="Node2D" parent="Canvas/ActionButton"]
+
+[node name="Upgrade" type="Polygon2D" parent="Canvas/ActionButton/Icons"]
+polygon = PackedVector2Array(0, -8, 7, 0, 3, 0, 3, 7, -3, 7, -3, 0, -7, 0)
+
+[node name="Skip" type="Node2D" parent="Canvas/ActionButton/Icons"]
+visible = false
+
+[node name="Arrow1" type="Polygon2D" parent="Canvas/ActionButton/Icons/Skip"]
+position = Vector2(-6, 0)
+polygon = PackedVector2Array(0, -6, 6, 0, 0, 6)
+
+[node name="Arrow2" type="Polygon2D" parent="Canvas/ActionButton/Icons/Skip"]
+position = Vector2(1, 0)
+polygon = PackedVector2Array(0, -6, 6, 0, 0, 6)

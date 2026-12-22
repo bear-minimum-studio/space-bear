@@ -54,7 +54,7 @@ FlockResources="*res://game/autoload/FlockResources.gd"
 ShipCatalog="*res://ships/upgrades/ShipCatalog.gd"
 WorldReference="*res://game/autoload/WorldReference.gd"
 InputMode="*res://game/autoload/InputMode.gd"
-TouchControls="*res://game/autoload/TouchControls.gd"
+TouchControls="*res://game/autoload/TouchControls.tscn"
 
 [display]
 
