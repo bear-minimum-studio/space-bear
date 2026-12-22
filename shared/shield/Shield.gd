@@ -3,6 +3,8 @@ extends Area2D
 class_name Shield
 
 const COLLISION_MARGIN = 10
+## Scale of the sprite for a shield of size 1
+const SPRITE_SCALE_PER_SIZE = 0.00837607
 
 @onready var collision_shape_2d = $CollisionShape2D
 @onready var health_system: HealthSystem = $HealthSystem
@@ -24,8 +26,6 @@ const COLLISION_MARGIN = 10
 		shield_color = new_color
 		_update_shield_color()
 
-# if you change default shield size, please keep this value in sync 
-# in _update_shield_size's "default_size" default argument value
 @export var shield_size: float = 100.0 :
 	set(new_shield_size):
 		shield_size = new_shield_size
@@ -115,14 +115,11 @@ func _on_fully_recharged():
 	_flash(FULL_FLASH_INTENSITY, 0.08, 0.4)
 	animation_player.play(&"full")
 
-
-# update default_size value here if you change it in @export shield_size
-func _update_shield_size(default_size: float = 100.0):
+func _update_shield_size():
 	if collision_shape_2d != null:
 		collision_shape_2d.shape.radius = shield_size + COLLISION_MARGIN
 	if sprite_2d != null:
-		var sprite_scale = shield_size / default_size
-		sprite_2d.apply_scale(Vector2(sprite_scale,sprite_scale))
+		sprite_2d.scale = Vector2.ONE * shield_size * SPRITE_SCALE_PER_SIZE
 
 func _initialize_max_health():
 	if health_system != null:
