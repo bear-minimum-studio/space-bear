@@ -12,6 +12,8 @@ const BOB_SPEED = 2.0
 const RECOIL_DISTANCE = 5.0
 const RECOIL_DURATION = 0.08
 const HIT_FLASH_DURATION = 0.2
+## How much of the sprite the hull takes, for the shots that touch it
+const HULL_FILL = 0.8
 
 @export var texture: Texture2D:
 	set(value):
@@ -50,10 +52,18 @@ func _process(delta):
 	_time += delta
 	hull.position.y = sin(_time * BOB_SPEED + _phase) * BOB_AMPLITUDE
 
-## Brief white flash when hit
+## Brief white flash when hit, on the hull: the ship keeps its own tint
 func hit():
-	modulate = Color(3, 3, 3)
-	create_tween().tween_property(self, "modulate", Color.WHITE, HIT_FLASH_DURATION)
+	hull.modulate = Color(3, 3, 3)
+	hull.create_tween().tween_property(hull, "modulate", Color.WHITE, HIT_FLASH_DURATION)
+
+## Where something going from a point to another (both global) touches the hull,
+## Vector2.INF if it does not. The hull is an ellipse a bit smaller than the sprite.
+func touched_at(from: Vector2, to: Vector2) -> Vector2:
+	var radii = body.texture.get_size() * 0.5 * HULL_FILL
+	var closest = Geometry2D.get_closest_point_to_segment(
+		Vector2.ZERO, body.to_local(from) / radii, body.to_local(to) / radii)
+	return body.to_global(closest * radii) if closest.length() <= 1.0 else Vector2.INF
 
 ## Small kick backward of the hull on each shot
 func recoil():

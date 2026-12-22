@@ -8,6 +8,9 @@ const SHIP_SCENE = preload("res://cinematics/prologue/CinematicShip.tscn")
 ## Radius of the planet disc in its texture, in pixels
 const PLANET_RADIUS = 225.0
 const FIGHTER_TINT = Color(0.85, 0.75, 0.85)
+## Size of a fighter in the distance, and how long it takes to come from there or go back
+const FAR_SCALE = 0.2
+const FAR_DURATION = 0.7
 
 @export var battle_active = true
 @export_group("Fighters")
@@ -63,10 +66,21 @@ func _spawn_dogfighter():
 	move.tween_property(ship, "position", to, duration)
 	move.tween_callback(ship.queue_free)
 
+	# Comes from the distance and goes back to it, instead of popping in and out of sight
+	ship.scale = Vector2.ONE * FAR_SCALE
+	ship.modulate.a = 0.0
+	var depth = ship.create_tween()
+	depth.tween_property(ship, "scale", Vector2.ONE, FAR_DURATION)
+	depth.parallel().tween_property(ship, "modulate:a", 1.0, FAR_DURATION)
+	depth.tween_interval(duration - 2.0 * FAR_DURATION)
+	depth.tween_property(ship, "scale", Vector2.ONE * FAR_SCALE, FAR_DURATION)
+	depth.parallel().tween_property(ship, "modulate:a", 0.0, FAR_DURATION)
+
 	var color = CinematicFx.ENEMY_BULLET_COLOR if is_enemy else CinematicFx.PLAYER_BULLET_COLOR
-	var shots = ship.create_tween().set_loops(int(duration / 0.3))
+	var shots = ship.create_tween().set_loops(int((duration - FAR_DURATION) / 0.3))
 	shots.tween_interval(0.3)
-	shots.tween_callback(func(): CinematicFx.fire(battle, ship.position, ship.rotation, color, 500.0, 0.5))
+	shots.tween_callback(func():
+		CinematicFx.shoot(battle, ship.position, ship.rotation, color, 500.0, 250.0, _fighters(not is_enemy)))
 
 	if randf() < 0.35:
 		var death = ship.create_tween()
@@ -74,3 +88,11 @@ func _spawn_dogfighter():
 		death.tween_callback(func():
 			CinematicFx.explode(battle, ship.position, 0.7)
 			ship.queue_free())
+
+## The fighters of one side of the battle
+func _fighters(enemies: bool) -> Array[CinematicShip]:
+	var fighters: Array[CinematicShip] = []
+	for node in battle.get_children():
+		if node is CinematicShip and node.is_enemy == enemies:
+			fighters.append(node)
+	return fighters

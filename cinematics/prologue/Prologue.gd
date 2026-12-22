@@ -25,6 +25,11 @@ const LINE_HOLD = 1.3
 const LINE_HOLD_PER_CHARACTER = 0.02
 ## Speed of the animation when the player skips the end of a line
 const FAST_FORWARD_SPEED = 6.0
+## How long the pilot's shots take to reach their target
+const PILOT_SHOT_DURATION = 0.2
+const PURSUER_SHOT_SPEED = 700.0
+const PURSUER_SHOT_RANGE = 1400.0
+const PURSUER_MISS_CHANCE = 0.4
 
 ## Speed of the fleet through the scenery, keyed by the animation
 @export var fleet_speed = 0.0
@@ -34,6 +39,7 @@ const FAST_FORWARD_SPEED = 6.0
 @onready var background: ParallaxBackground = $ParallaxBackground
 @onready var homeworld: Node2D = $World/Homeworld
 @onready var fleet: Node2D = $World/Fleet
+@onready var mothership: CinematicShip = $World/Fleet/Mothership
 @onready var civilians: Node2D = $World/Fleet/Civilians
 @onready var pursuers: Node2D = $World/Fleet/Pursuers
 @onready var pilot: CinematicShip = %Pilot
@@ -137,13 +143,12 @@ func volley(pursuer_path: NodePath):
 			pilot.recoil()
 			camera.shake(2.5)
 			var from = fleet.to_local(pilot.global_position)
-			CinematicFx.shoot_at(fleet, from, pursuer.position, CinematicFx.PLAYER_BULLET_COLOR, 0.2, func():
-				if not pursuer.visible:
-					return
-				if last:
-					_destroy(pursuer)
-				else:
-					pursuer.hit()))
+			var path = pursuer.position - from
+			var targets: Array[CinematicShip] = [pursuer]
+			var bullet = CinematicFx.shoot(fleet, from, path.angle(), CinematicFx.PLAYER_BULLET_COLOR,
+				path.length() / PILOT_SHOT_DURATION, path.length() * 1.5, targets)
+			if last:
+				bullet.struck.connect(_destroy))
 		burst.tween_interval(0.1)
 
 func go_to_game():
@@ -192,7 +197,8 @@ func _play_line(id: int, length: int):
 		# Read before its time: hurry to where the next beat starts
 		animation_player.speed_scale = FAST_FORWARD_SPEED
 
-## The pursuers shoot at the rear of the fleet, missing now and then
+## The pursuers shoot at the rear of the fleet. The shots that miss their target fly on,
+## and blow up on any other ship in their way.
 func _update_pursuers_fire(delta: float):
 	_pursuer_fire_timer -= delta
 	if _pursuer_fire_timer > 0.0:
@@ -204,14 +210,13 @@ func _update_pursuers_fire(delta: float):
 		return
 	var shooter: CinematicShip = shooters.pick_random()
 	var target: CinematicShip = civilians.get_children().slice(-4).pick_random()
-	var aim = target.position + Vector2(randf_range(-30, 30), randf_range(-30, 30))
-	var hits = randf() < 0.6
-	if not hits:
-		aim += Vector2(randf_range(-80, 80), randf_range(60, 120) * signf(randf() - 0.5))
-	CinematicFx.shoot_at(fleet, shooter.position, aim, CinematicFx.ENEMY_BULLET_COLOR, 0.5, func():
-		if hits:
-			target.hit()
-			CinematicFx.explode(fleet, aim, 0.3))
+	var aim = target.position + Vector2(0, randf_range(-10, 10))
+	if randf() < PURSUER_MISS_CHANCE:
+		aim.y += randf_range(60, 120) * signf(randf() - 0.5)
+	var targets: Array[CinematicShip] = [mothership, pilot]
+	targets.append_array(civilians.get_children())
+	CinematicFx.shoot(fleet, shooter.position, (aim - shooter.position).angle(), CinematicFx.ENEMY_BULLET_COLOR,
+		PURSUER_SHOT_SPEED, PURSUER_SHOT_RANGE, targets)
 
 func _destroy(pursuer: CinematicShip):
 	CinematicFx.explode(fleet, pursuer.position, 1.2)
