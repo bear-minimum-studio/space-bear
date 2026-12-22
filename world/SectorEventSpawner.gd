@@ -11,6 +11,12 @@ const ASTEROID_SCENE = preload("res://world/asteroids/Asteroid.tscn")
 const WARP_IN_STAGGER = 0.5
 ## Their wormholes open on screen, at least this far from its edges, in screen proportion
 const WARP_IN_SCREEN_MARGIN = 0.12
+## They come out a bit further from the fleet than the distance they fight at
+const WARP_IN_CLEARANCE = 1.1
+## Where the fleet is in the way, the wormhole moves around the screen by steps of this angle,
+## then further out by steps of this proportion of the screen
+const WARP_IN_ANGLE_STEP = TAU / 24.0
+const WARP_IN_SCREEN_STEP = 0.2
 
 @onready var world: AbstractWorld = get_parent()
 ## By event: the enemies must be made to know their speed
@@ -67,7 +73,7 @@ func _spawn_wave(event: SectorEvent):
 		var offset = (i - (event.enemies.size() - 1) / 2.0) * event.spacing
 		var spawn_position = center + side * offset + Vector2.from_angle(randf() * TAU) * randf() * event.scatter
 		if event.warp_in:
-			_warp_in_enemy(enemy, _warp_in_point(direction, i, event.enemies.size()), i * WARP_IN_STAGGER)
+			_warp_in_enemy(enemy, _warp_in_angle(direction, i, event.enemies.size()), i * WARP_IN_STAGGER)
 			continue
 		world.enemies.add_child(enemy)
 		enemy.global_position = spawn_position
@@ -75,27 +81,55 @@ func _spawn_wave(event: SectorEvent):
 
 ## Enemies jumping in come out spread around the screen, so that their wormholes don't pile up:
 ## the first ones on the event's side, the others all around
-func _warp_in_point(direction: Vector2, index: int, count: int) -> Vector2:
+func _warp_in_angle(direction: Vector2, index: int, count: int) -> float:
+	return direction.angle() + (index - (count - 1) / 2.0) * TAU / maxi(count, 1)
+
+## Where the wormhole opens: on screen, so that the player sees the enemy come out, as close to that angle
+## as possible without the enemy coming closer to the fleet than `clearance`.
+## Off screen only when the fleet takes the whole screen.
+func _warp_in_origin(angle: float, clearance: float) -> Vector2:
+	var center = world.camera.get_screen_center_position()
 	var half_size = _half_screen(WARP_IN_SCREEN_MARGIN)
-	var angle = direction.angle() + (index - (count - 1) / 2.0) * TAU / maxi(count, 1)
-	return world.camera.get_screen_center_position() + Vector2(cos(angle) * half_size.x, sin(angle) * half_size.y)
+	var reach = 1.0
+	while true:
+		for i in roundi(TAU / WARP_IN_ANGLE_STEP):
+			# On one side, then on the other, further and further
+			@warning_ignore("integer_division")
+			var turned = angle + (i + 1) / 2 * (1 if i % 2 == 0 else -1) * WARP_IN_ANGLE_STEP
+			var origin = center + Vector2.from_angle(turned) * half_size * reach
+			if _is_clear_of_fleet(origin, _warp_in_destination(origin), clearance):
+				return origin
+		reach += WARP_IN_SCREEN_STEP
+	return center
+
+func _warp_in_destination(origin: Vector2) -> Vector2:
+	return origin + origin.direction_to(world.mother_ship.global_position) * WarpArrival.DISTANCE
+
+## Whether an enemy flying out of a wormhole stays that far from every ship, which keep moving meanwhile
+func _is_clear_of_fleet(origin: Vector2, destination: Vector2, clearance: float) -> bool:
+	var duration = WarpArrival.OPEN_DURATION + WarpArrival.EMERGE_DURATION
+	return ([world.mother_ship] + world.civilians()).all(func(ship):
+		var ship_position = ship.global_position
+		var closest = Geometry2D.get_closest_points_between_segments(
+			origin, destination, ship_position, ship_position + ship.velocity * duration)
+		return closest[0].distance_to(closest[1]) >= clearance)
 
 ## The enemy comes out of a small wormhole, headed for the fleet. It can't act
 ## nor be hurt until it is out.
-func _warp_in_enemy(enemy: Node2D, destination: Vector2, delay: float):
+func _warp_in_enemy(enemy: AbstractShip, angle: float, delay: float):
 	if delay > 0.0:
 		await get_tree().create_timer(delay, false).timeout
 	if world.mother_ship == null:
 		enemy.queue_free()
 		return
-	# The wormhole opens on screen, so that the player sees the enemy come out
-	var origin = _clamp_on_screen(destination, WARP_IN_SCREEN_MARGIN)
-	var heading = (world.mother_ship.global_position - origin).normalized()
-	destination = origin + heading * WarpArrival.DISTANCE
 	enemy.process_mode = Node.PROCESS_MODE_DISABLED
 	world.enemies.add_child(enemy)
+	# Known once it is in the tree
+	var clearance = enemy.behavior.distance_to_target * WARP_IN_CLEARANCE if enemy.behavior is TargetShipBehavior else 0.0
+	var origin = _warp_in_origin(angle, clearance)
+	var destination = _warp_in_destination(origin)
 	enemy.global_position = destination
-	enemy.rotation = heading.angle()
+	enemy.rotation = origin.angle_to_point(destination)
 	var ui = enemy.get_node("UI")
 	ui.visible = false
 	enemy.health_system.invulnerable = true
@@ -137,8 +171,3 @@ func _convoy_length() -> float:
 ## Half of what the camera shows, without the margins, in world units
 func _half_screen(margin: float) -> Vector2:
 	return get_viewport().get_visible_rect().size / world.camera.zoom / 2.0 * (1.0 - margin * 2.0)
-
-func _clamp_on_screen(point: Vector2, margin: float) -> Vector2:
-	var half_size = _half_screen(margin)
-	var center = world.camera.get_screen_center_position()
-	return point.clamp(center - half_size, center + half_size)
