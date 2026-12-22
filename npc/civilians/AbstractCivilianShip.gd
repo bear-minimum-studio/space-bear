@@ -22,9 +22,19 @@ var selected = false :
 		else:
 			self.material = null
 			self.health_bar.force_visibility(false)
-		# The contour is on the ship itself. The specialists have their own material, the livery
-		# of their role: it makes way for the contour while they are selected
-		$Ship.use_parent_material = selected or $Ship.material == null
+		# The contour is on the ship itself, for its hull and its flames. The hull of the specialists
+		# has its own material, the livery of their role: it gets a contour that keeps its colors
+		if livery != null:
+			$Ship.material = _contour_over_livery() if selected else livery
+
+## The material of the hull, for the ships that have their own colors
+@onready var livery: ShaderMaterial = $Ship.material
+
+func _contour_over_livery() -> ShaderMaterial:
+	var contour = contour_material.duplicate()
+	contour.set_shader_parameter("use_ramp", livery.get_shader_parameter("use_ramp"))
+	contour.set_shader_parameter("ramp", livery.get_shader_parameter("ramp"))
+	return contour
 
 func select():
 	selected = true

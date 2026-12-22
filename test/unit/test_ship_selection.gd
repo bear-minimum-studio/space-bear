@@ -3,20 +3,28 @@ extends TestCase
 const TurretShipScene = preload("res://npc/civilians/TurretShip.tscn")
 const TransportShipScene = preload("res://npc/civilians/TransportShip.tscn")
 
-func _check_selection(scene: PackedScene, uses_parent_at_rest: bool):
-	var ship = scene.instantiate()
+func test_a_specialist_keeps_its_role_color_under_the_contour():
+	var ship = TurretShipScene.instantiate()
 	add_child(ship)
 	var sprite = ship.get_node("Ship")
-	assert_eq(sprite.use_parent_material, uses_parent_at_rest, "before the selection")
+	var livery = sprite.material
+	ship.select()
+	assert_false(sprite.use_parent_material, "the hull has its own contour")
+	assert_eq(sprite.material.get_shader_parameter("width"), ship.contour_material.get_shader_parameter("width"), "the contour shows")
+	assert_true(sprite.material.get_shader_parameter("use_ramp"), "the contour is painted with the livery")
+	assert_eq(sprite.material.get_shader_parameter("ramp"), livery.get_shader_parameter("ramp"), "the colors of the livery")
+	assert_eq(ship.material, ship.contour_material, "the flames keep their own colors")
+	ship.unselect()
+	assert_eq(sprite.material, livery, "after the selection")
+	ship.free()
+
+func test_an_ordinary_ship_gets_the_contour():
+	var ship = TransportShipScene.instantiate()
+	add_child(ship)
+	var sprite = ship.get_node("Ship")
 	ship.select()
 	assert_true(sprite.use_parent_material, "the contour shows on the sprite")
 	assert_eq(ship.material, ship.contour_material)
 	ship.unselect()
-	assert_eq(sprite.use_parent_material, uses_parent_at_rest, "after the selection")
+	assert_true(ship.material == null, "no contour after the selection")
 	ship.free()
-
-func test_a_specialist_gets_the_contour_then_its_role_color_back():
-	_check_selection(TurretShipScene, false)
-
-func test_an_ordinary_ship_gets_the_contour():
-	_check_selection(TransportShipScene, true)
