@@ -111,7 +111,7 @@ health_bar_height = 6.0
 
 [node name="PlayerHealth" parent="CanvasLayer/HUD/BottomLeft/VBox/Health" instance=ExtResource("2_7pate")]
 layout_mode = 2
-health_color = Color(0.96, 0.69, 0.33, 1)
+health_color = Color(0.82, 0.42, 0.88, 1)
 icon_material = ExtResource("player_material")
 
 [node name="TopMiddle" type="VBoxContainer" parent="CanvasLayer/HUD"]
