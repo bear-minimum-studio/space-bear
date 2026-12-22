@@ -18,10 +18,10 @@ var selected = false :
 		selected = new_value
 		if (selected):
 			self.material = contour_material
-			self.health_bar.force_visibility(true)
+			health_bar.pin()
 		else:
 			self.material = null
-			self.health_bar.force_visibility(false)
+			health_bar.unpin()
 		# The contour is on the ship itself, for its hull and its flames. The hull of the specialists
 		# has its own material, the livery of their role: it gets a contour that keeps its colors
 		if livery != null:

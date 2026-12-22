@@ -6,19 +6,32 @@ extends TextureProgressBar
 @export var health_system: HealthSystem
 
 const ANIMATION_IN_DURATION = 0.2
-const ANIMATION_OUT_DURATION = 1
+const ANIMATION_OUT_DURATION = 1.0
 
 @onready var hide_timer: Timer = $HideTimer
 
+## Stays on screen whatever the timer says, while the ship is selected
+var _pinned = false
+## One fade at a time: an older one would go on and take over once the new one is done
+var _fade_tween: Tween
+
 func show_temporarily():
-	_toggle_visibility(true)
+	_fade_to(1.0, ANIMATION_IN_DURATION)
 	hide_timer.start()
 
-func force_visibility(new_visibility: bool):
-	_toggle_visibility(new_visibility, true)
+## Shows the bar right away, until unpin()
+func pin():
+	_pinned = true
+	_set_opacity(1.0)
+
+## Hides the bar right away, unless the ship was just hit
+func unpin():
+	_pinned = false
+	if hide_timer.is_stopped():
+		_set_opacity(0.0)
 
 func _ready():
-	_toggle_visibility(false, true)
+	_set_opacity(0.0)
 	health_system.hp_changed.connect(_on_hp_changed)
 
 func _on_hp_changed(health, max_health, _difference):
@@ -27,14 +40,19 @@ func _on_hp_changed(health, max_health, _difference):
 	show_temporarily()
 
 func _on_hide_timer_timeout():
-	_toggle_visibility(false)
+	if not _pinned:
+		_fade_to(0.0, ANIMATION_OUT_DURATION)
 
-func _toggle_visibility(new_visibility: bool, disable_animation = false):
-	if disable_animation:
-		self.modulate.a = 1 if new_visibility == true else 0
-		return
+func _set_opacity(opacity: float):
+	_kill_fade()
+	modulate.a = opacity
 
-	if new_visibility == true:
-		create_tween().tween_property(self, "modulate:a", 1, ANIMATION_IN_DURATION)
-	else:
-		create_tween().tween_property(self, "modulate:a", 0, ANIMATION_OUT_DURATION)
+func _fade_to(opacity: float, duration: float):
+	_kill_fade()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(self, "modulate:a", opacity, duration)
+
+func _kill_fade():
+	if _fade_tween != null:
+		_fade_tween.kill()
+		_fade_tween = null
