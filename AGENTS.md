@@ -20,3 +20,19 @@ properties, resources, AnimationPlayer tracks, signals connected in the scene, i
 to building or wiring things up from scripts.
 
 Within reason: when the pure-nodes version would be too complex or brittle, stay with code.
+
+## Where files go
+
+A scene, its script, its images and its sounds stay side by side, in the folder of the part of the game they belong to:
+
+- `game/`: the game scene, and the autoloads in `game/autoload/`
+- `world/`: the sectors and what is in space (asteroids, backgrounds, wormhole, hyperspace, fleet formation)
+- `ships/`: every ship (pilot, civilians, enemies, mothership), their behaviors and upgrades
+- `weapons/`: turrets and projectiles
+- `ui/`: the menus, the HUD in `ui/hud/`, the theme and the portraits
+- `cinematics/`: the prologue and the title card
+- `shared/`: only what several of these parts use (health, shield, explosions, popups, materials)
+- `test/`: the tests, the test scenes and the sector presets
+- `docs/`: images for the README, ignored by Godot
+
+Avoid new folders at the root.

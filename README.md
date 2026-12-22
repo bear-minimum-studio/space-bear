@@ -1,6 +1,6 @@
 # Space Bear
 
-![Screenshot](./spacebear.png)
+![Screenshot](./docs/spacebear.png)
 
 ## Tests
 
