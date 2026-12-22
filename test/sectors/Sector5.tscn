@@ -1,13 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" uid="uid://by2at5u64ytxh" path="res://game/Game.tscn" id="1_game"]
-[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://npc/civilians/CivilianShip.tscn" id="2_civilianship"]
-[ext_resource type="PackedScene" uid="uid://cp07k4q2h1yly" path="res://npc/civilians/DoubleTurretShip.tscn" id="3_doubleturretship"]
-[ext_resource type="PackedScene" uid="uid://ddh6d2f1tg850" path="res://npc/civilians/LaserShip.tscn" id="4_lasership"]
-[ext_resource type="PackedScene" uid="uid://1g287f44t86u" path="res://npc/civilians/ShieldShip.tscn" id="5_shieldship"]
-[ext_resource type="PackedScene" uid="uid://byossaqm6hr1b" path="res://npc/civilians/SmallHealingShip.tscn" id="6_smallhealingship"]
-[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://npc/civilians/TransportShip.tscn" id="7_transportship"]
-[ext_resource type="PackedScene" uid="uid://tems6a6m6bm3" path="res://npc/civilians/TurretShip.tscn" id="8_turretship"]
+[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/CivilianShip.tscn" id="2_civilianship"]
+[ext_resource type="PackedScene" uid="uid://cp07k4q2h1yly" path="res://ships/civilians/DoubleTurretShip.tscn" id="3_doubleturretship"]
+[ext_resource type="PackedScene" uid="uid://ddh6d2f1tg850" path="res://ships/civilians/LaserShip.tscn" id="4_lasership"]
+[ext_resource type="PackedScene" uid="uid://1g287f44t86u" path="res://ships/civilians/ShieldShip.tscn" id="5_shieldship"]
+[ext_resource type="PackedScene" uid="uid://byossaqm6hr1b" path="res://ships/civilians/SmallHealingShip.tscn" id="6_smallhealingship"]
+[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/TransportShip.tscn" id="7_transportship"]
+[ext_resource type="PackedScene" uid="uid://tems6a6m6bm3" path="res://ships/civilians/TurretShip.tscn" id="8_turretship"]
 
 [node name="Sector5" node_paths=PackedStringArray("start_fleet") instance=ExtResource("1_game")]
 first_world = 4

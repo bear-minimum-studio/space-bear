@@ -1,0 +1,36 @@
+[gd_scene load_steps=6 format=3 uid="uid://483wj65cn18a"]
+
+[ext_resource type="PackedScene" uid="uid://cxxrm5lvp7lfs" path="res://ships/enemies/AbstractEnemy.tscn" id="1_i1wmw"]
+[ext_resource type="PackedScene" path="res://ships/enemies/EnemyBulletTurret.tscn" id="2_4vvl4"]
+[ext_resource type="Texture2D" uid="uid://dcah24tcljjxh" path="res://ships/enemies/bad_guy_2.png" id="3_6l832"]
+[ext_resource type="PackedScene" path="res://ships/ship-behaviors/VultureShipBehavior.tscn" id="3_behgr"]
+[ext_resource type="Texture2D" uid="uid://d1xfryswpwhff" path="res://ships/enemies/bad_guy_2_flammes.png" id="4_vbl3j"]
+
+[node name="VultureEnemy" instance=ExtResource("1_i1wmw")]
+kill_bonus = 18
+proximity_ratio = 1.35
+speed = 350.0
+acceleration = 100.0
+brake = 0.5
+default_behavior_scene = ExtResource("3_behgr")
+
+[node name="Ship" parent="." index="0"]
+texture = ExtResource("3_6l832")
+
+[node name="Flammes" parent="." index="1"]
+texture = ExtResource("4_vbl3j")
+
+[node name="AutoBulltetTurret" parent="Turrets" index="0" instance=ExtResource("2_4vvl4")]
+position = Vector2(17, -20)
+rotation = -1.5708
+turret_range = 350.0
+bullet_size = 1.0
+shots_per_second = 15.6
+
+[node name="AutoBulltetTurret2" parent="Turrets" index="1" instance=ExtResource("2_4vvl4")]
+position = Vector2(1, -21)
+rotation = -1.5708
+turret_range = 350.0
+bullet_size = 1.0
+rotation_range = 0.392699
+shots_per_second = 15.6

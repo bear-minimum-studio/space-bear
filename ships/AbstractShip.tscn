@@ -1,0 +1,54 @@
+[gd_scene load_steps=9 format=3 uid="uid://dujcwt8umqhfd"]
+
+[ext_resource type="Script" path="res://ships/AbstractShip.gd" id="1_efvdm"]
+[ext_resource type="PackedScene" uid="uid://dup7bmnxifgyd" path="res://components/health/HealthSystem.tscn" id="2_butel"]
+[ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://components/health/HurtAnimation.tscn" id="3_e5uby"]
+[ext_resource type="PackedScene" path="res://components/health/ShipHealthBar.tscn" id="4_t6fe4"]
+[ext_resource type="PackedScene" path="res://components/visual/Halo.tscn" id="7_halo"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_q60kr"]
+
+[node name="AbstractShip" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_efvdm")
+
+[node name="Ship" type="Sprite2D" parent="."]
+rotation = 1.5708
+
+[node name="Flammes" type="Sprite2D" parent="."]
+rotation = 1.5708
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_q60kr")
+
+[node name="HealthSystem" parent="." node_paths=PackedStringArray("hurtable_body") instance=ExtResource("2_butel")]
+hurtable_body = NodePath("..")
+
+[node name="HurtAnimation" parent="." instance=ExtResource("3_e5uby")]
+
+[node name="UI" type="Node2D" parent="."]
+top_level = true
+
+[node name="HealthBar" parent="UI" node_paths=PackedStringArray("health_system") instance=ExtResource("4_t6fe4")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -23.0
+offset_top = 18.0
+offset_right = 23.0
+offset_bottom = 34.0
+grow_horizontal = 2
+grow_vertical = 2
+health_system = NodePath("../../HealthSystem")
+
+[node name="Halo" parent="." node_paths=PackedStringArray("fit_to") instance=ExtResource("7_halo")]
+modulate = Color(0.06, 0, 0.1, 0.6)
+fit_to = NodePath("../Ship")
+
+[node name="UIAnchor" type="RemoteTransform2D" parent="."]
+remote_path = NodePath("../UI")
+update_rotation = false
+
+[connection signal="dead" from="HealthSystem" to="." method="_on_health_system_dead"]
+[connection signal="hp_changed" from="HealthSystem" to="." method="_on_health_system_hp_changed"]

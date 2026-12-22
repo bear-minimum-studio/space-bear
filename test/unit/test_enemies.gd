@@ -1,10 +1,10 @@
 extends TestCase
 
 const ENEMIES = {
-	"res://npc/enemies/BaseEnemy.tscn": 0.7,
-	"res://npc/enemies/Enemy.tscn": 0.7,
-	"res://npc/enemies/VultureEnemy.tscn": 1.35,
-	"res://npc/enemies/SwarmEnemy.tscn": 0.7,
+	"res://ships/enemies/BaseEnemy.tscn": 0.7,
+	"res://ships/enemies/Enemy.tscn": 0.7,
+	"res://ships/enemies/VultureEnemy.tscn": 1.35,
+	"res://ships/enemies/SwarmEnemy.tscn": 0.7,
 }
 
 var _world: Node2D
@@ -27,7 +27,7 @@ func test_enemies_keep_their_distance_from_their_target():
 		enemy.free()
 
 func test_an_enemy_without_turrets_still_spawns():
-	var enemy = load("res://npc/enemies/AbstractEnemy.tscn").instantiate()
+	var enemy = load("res://ships/enemies/AbstractEnemy.tscn").instantiate()
 	_world.add_child(enemy)
 	assert_true(enemy.is_inside_tree())
 	enemy.free()
@@ -38,7 +38,7 @@ func test_killing_an_enemy_earns_its_bonus():
 	# Only receives the bonus label: kept out of the tree, so it needs no sector content
 	var bonus_world = AbstractWorld.new()
 	WorldReference.current_world = bonus_world
-	var enemy = load("res://npc/enemies/BaseEnemy.tscn").instantiate()
+	var enemy = load("res://ships/enemies/BaseEnemy.tscn").instantiate()
 	_world.add_child(enemy)
 	HealthSystem.hit_health_system(enemy, 100000)
 	assert_eq(FlockResources.get_resources(), FlockResources.initial_resources + enemy.kill_bonus)
@@ -53,7 +53,7 @@ func test_killing_an_enemy_earns_nothing_once_the_pilot_must_jump():
 	var bonus_world = AbstractWorld.new()
 	bonus_world.kills_pay = false
 	WorldReference.current_world = bonus_world
-	var enemy = load("res://npc/enemies/BaseEnemy.tscn").instantiate()
+	var enemy = load("res://ships/enemies/BaseEnemy.tscn").instantiate()
 	_world.add_child(enemy)
 	HealthSystem.hit_health_system(enemy, 100000)
 	assert_eq(FlockResources.get_resources(), FlockResources.initial_resources)

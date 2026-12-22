@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://bregroupsect1"]
 
 [ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_world"]
-[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://npc/civilians/CivilianShip.tscn" id="2_civilian"]
-[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://npc/civilians/TransportShip.tscn" id="3_transport"]
-[ext_resource type="PackedScene" uid="uid://tems6a6m6bm3" path="res://npc/civilians/TurretShip.tscn" id="4_turret"]
+[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/CivilianShip.tscn" id="2_civilian"]
+[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/TransportShip.tscn" id="3_transport"]
+[ext_resource type="PackedScene" uid="uid://tems6a6m6bm3" path="res://ships/civilians/TurretShip.tscn" id="4_turret"]
 [ext_resource type="Script" uid="uid://cf8tccabdttce" path="res://world/objectives/Objective.gd" id="5_objective"]
 [ext_resource type="Script" path="res://world/regroup/FleetRegroup.gd" id="6_regroup"]
 

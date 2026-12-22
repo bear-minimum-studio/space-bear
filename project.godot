@@ -51,7 +51,7 @@ config/icon="res://ui/portraits/bear.png"
 
 Events="*res://game/autoload/Events.gd"
 FlockResources="*res://game/autoload/FlockResources.gd"
-ShipCatalog="*res://upgrades/ShipCatalog.gd"
+ShipCatalog="*res://ships/upgrades/ShipCatalog.gd"
 WorldReference="*res://game/autoload/WorldReference.gd"
 Allegiance="*res://game/autoload/Allegiance.gd"
 InputMode="*res://game/autoload/InputMode.gd"

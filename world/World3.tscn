@@ -1,8 +1,8 @@
 [gd_scene load_steps=8 format=3 uid="uid://cgkkbhp6eam8m"]
 
 [ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_tdmob"]
-[ext_resource type="PackedScene" uid="uid://cgjq1jul4iip3" path="res://npc/enemies/Enemy.tscn" id="6_m2i0p"]
-[ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://npc/enemies/BaseEnemy.tscn" id="6_q52vq"]
+[ext_resource type="PackedScene" uid="uid://cgjq1jul4iip3" path="res://ships/enemies/Enemy.tscn" id="6_m2i0p"]
+[ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://ships/enemies/BaseEnemy.tscn" id="6_q52vq"]
 
 [ext_resource type="Script" path="res://world/SectorEvent.gd" id="90_event"]
 

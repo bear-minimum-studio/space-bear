@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3 uid="uid://cgjq1jul4iip3"]
+
+[ext_resource type="PackedScene" uid="uid://cxxrm5lvp7lfs" path="res://ships/enemies/AbstractEnemy.tscn" id="1_vfgof"]
+[ext_resource type="PackedScene" path="res://ships/enemies/EnemyBulletTurret.tscn" id="3_1eig1"]
+[ext_resource type="PackedScene" uid="uid://cwbvuhuqg5ceb" path="res://ships/ship-behaviors/AutoTargetShipBehavior.tscn" id="3_2pc3l"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_cyhtc"]
+radius = 35.0
+
+[node name="Enemy" instance=ExtResource("1_vfgof")]
+kill_bonus = 15
+proximity_ratio = 0.7
+explosion_scale = 2.0
+default_behavior_scene = ExtResource("3_2pc3l")
+
+[node name="CollisionShape2D" parent="." index="2"]
+shape = SubResource("CircleShape2D_cyhtc")
+
+[node name="AutoBulltetTurret" parent="Turrets" index="0" instance=ExtResource("3_1eig1")]
+position = Vector2(2.08165e-12, 25)
+bullet_size = 1.0
+shots_per_second = 15.6
+
+[node name="AutoBulltetTurret2" parent="Turrets" index="1" instance=ExtResource("3_1eig1")]
+position = Vector2(2.08165e-12, -25)
+bullet_size = 1.0
+shots_per_second = 15.6

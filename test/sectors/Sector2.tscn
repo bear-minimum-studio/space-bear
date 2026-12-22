@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" uid="uid://by2at5u64ytxh" path="res://game/Game.tscn" id="1_game"]
-[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://npc/civilians/CivilianShip.tscn" id="2_civilianship"]
-[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://npc/civilians/TransportShip.tscn" id="3_transportship"]
-[ext_resource type="PackedScene" uid="uid://tems6a6m6bm3" path="res://npc/civilians/TurretShip.tscn" id="4_turretship"]
+[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/CivilianShip.tscn" id="2_civilianship"]
+[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/TransportShip.tscn" id="3_transportship"]
+[ext_resource type="PackedScene" uid="uid://tems6a6m6bm3" path="res://ships/civilians/TurretShip.tscn" id="4_turretship"]
 
 [node name="Sector2" node_paths=PackedStringArray("start_fleet") instance=ExtResource("1_game")]
 first_world = 1

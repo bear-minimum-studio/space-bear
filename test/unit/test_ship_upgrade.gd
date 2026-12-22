@@ -30,7 +30,7 @@ func _first_upgrade(model: ShipCatalog.ShipModels) -> ShipCatalogResourceElement
 	return Helpers.find_in_array(ShipCatalog.catalog.ships, func(e): return e.ship_model == model)
 
 func test_upgrade_replaces_the_ship_in_place():
-	var ship = _spawn("res://npc/civilians/CivilianShip.tscn")
+	var ship = _spawn("res://ships/civilians/CivilianShip.tscn")
 	var behavior = ship.behavior
 	ship.formation_rank = 3
 
@@ -50,7 +50,7 @@ func test_upgrade_replaces_the_ship_in_place():
 		"the new ship keeps its place in the formation")
 
 func test_upgrade_keeps_a_boosted_ship_boosted():
-	var ship = _spawn("res://npc/civilians/CivilianShip.tscn")
+	var ship = _spawn("res://ships/civilians/CivilianShip.tscn")
 	ship.boost_speed(3.0)
 	ship.upgrade(_first_upgrade(ShipCatalog.ShipModels.SMALL_TURRET))
 	await next_frame()
@@ -62,7 +62,7 @@ func test_upgrade_keeps_a_boosted_ship_boosted():
 
 ## The wheel uses the scene of the ship to find which upgrades come next
 func test_an_upgraded_ship_is_offered_its_own_upgrades():
-	var ship = _spawn("res://npc/civilians/CivilianShip.tscn")
+	var ship = _spawn("res://ships/civilians/CivilianShip.tscn")
 	var turret = _first_upgrade(ShipCatalog.ShipModels.SMALL_TURRET)
 	ship.upgrade(turret)
 	await next_frame()
@@ -71,7 +71,7 @@ func test_an_upgraded_ship_is_offered_its_own_upgrades():
 ## Upgrading a ship replaces it: one being sucked into the wormhole would vanish
 ## in the middle of it, and the evacuation would wait for it forever
 func test_a_ship_going_through_the_wormhole_cannot_be_upgraded():
-	var ship = _spawn("res://npc/civilians/CivilianShip.tscn")
+	var ship = _spawn("res://ships/civilians/CivilianShip.tscn")
 	FlockResources.earn_resources(1000)
 	assert_true(ShipCatalog.is_upgradable(ship))
 	ship.enter_wormhole()

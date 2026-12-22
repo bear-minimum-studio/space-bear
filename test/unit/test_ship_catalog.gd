@@ -36,7 +36,7 @@ func test_find_ship_in_tree_finds_nested_upgrades():
 		ship.free()
 
 func test_a_plain_civilian_ship_is_not_in_the_tree():
-	var ship = load("res://npc/civilians/CivilianShip.tscn").instantiate()
+	var ship = load("res://ships/civilians/CivilianShip.tscn").instantiate()
 	assert_null(ShipCatalog.find_ship_in_tree(ship))
 	ship.free()
 
@@ -49,10 +49,10 @@ func test_select_next_ship_loops_back_to_the_first():
 
 ## Selecting a ship is only for upgrading it
 func test_only_ships_with_upgrades_left_are_upgradable():
-	var civilian = load("res://npc/civilians/CivilianShip.tscn").instantiate()
+	var civilian = load("res://ships/civilians/CivilianShip.tscn").instantiate()
 	assert_true(ShipCatalog.is_upgradable(civilian))
 	civilian.free()
-	for path in ["res://npc/mother-ship/MotherShip.tscn", "res://npc/civilians/TransportShip.tscn"]:
+	for path in ["res://ships/mother-ship/MotherShip.tscn", "res://ships/civilians/TransportShip.tscn"]:
 		var ship = load(path).instantiate()
 		assert_false(ShipCatalog.is_upgradable(ship), path)
 		ship.free()

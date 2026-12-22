@@ -2,7 +2,7 @@ extends TestCase
 
 ## The hint to open the upgrade wheel only shows under an outlined ship
 
-const UpgradeHint = preload("res://upgrades/ui/upgrade-hint/UpgradeHint.gd")
+const UpgradeHint = preload("res://ships/upgrades/ui/upgrade-hint/UpgradeHint.gd")
 
 var hint: Label
 var ship: AbstractCivilianShip
@@ -10,7 +10,7 @@ var ship: AbstractCivilianShip
 func before_each():
 	UpgradeHint._player_knows_how_to_upgrade = false
 	FlockResources.reset()
-	ship = load("res://npc/civilians/CivilianShip.tscn").instantiate()
+	ship = load("res://ships/civilians/CivilianShip.tscn").instantiate()
 	add_child(ship)
 	hint = ship.get_node("UI/UpgradeHint")
 

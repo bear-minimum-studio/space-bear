@@ -1,7 +1,7 @@
 extends TestCase
 
-const TurretShipScene = preload("res://npc/civilians/TurretShip.tscn")
-const TransportShipScene = preload("res://npc/civilians/TransportShip.tscn")
+const TurretShipScene = preload("res://ships/civilians/TurretShip.tscn")
+const TransportShipScene = preload("res://ships/civilians/TransportShip.tscn")
 
 func test_a_specialist_keeps_its_role_color_under_the_contour():
 	var ship = TurretShipScene.instantiate()

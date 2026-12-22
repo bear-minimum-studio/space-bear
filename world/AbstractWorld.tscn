@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://world/AbstractWorld.gd" id="1_oipqh"]
 [ext_resource type="PackedScene" uid="uid://cm0sum8oi2m1s" path="res://world/background/ParallaxBackground.tscn" id="2_v0g8j"]
 [ext_resource type="PackedScene" uid="uid://bvnsas5vp1sl7" path="res://world/wormhole/Wormhole.tscn" id="3_13r8k"]
-[ext_resource type="PackedScene" uid="uid://cxp6qscivdlgl" path="res://npc/mother-ship/MotherShip.tscn" id="4_tjj8d"]
-[ext_resource type="PackedScene" uid="uid://di6a53gnk5t2n" path="res://player/Player.tscn" id="5_etj6f"]
+[ext_resource type="PackedScene" uid="uid://cxp6qscivdlgl" path="res://ships/mother-ship/MotherShip.tscn" id="4_tjj8d"]
+[ext_resource type="PackedScene" uid="uid://di6a53gnk5t2n" path="res://ships/player/Player.tscn" id="5_etj6f"]
 [ext_resource type="Script" path="res://world/Camera.gd" id="6_hbfo0"]
 [ext_resource type="Script" path="res://world/editor/Guide.gd" id="7_htrv5"]
 
