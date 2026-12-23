@@ -4,6 +4,7 @@ class_name Effects
 
 const EXPLOSION_SCENE = preload("res://shared/explosion/Explosion.tscn")
 const BONUS_RESOURCES_SCENE = preload("res://shared/popups/BonusResources.tscn")
+const BONUS_FUEL_SCENE = preload("res://shared/popups/BonusFuel.tscn")
 const CIVILIAN_BONUS_SCENE = preload("res://shared/popups/CivilianBonus.tscn")
 const CIVILIAN_MALUS_SCENE = preload("res://shared/popups/CivilianMalus.tscn")
 
@@ -18,6 +19,10 @@ static func explode(at: Vector2, explosion_scale: float):
 ## "+5" in ore, floating where it was earned
 static func show_ore_gain(at: Vector2, amount: int):
 	_show_popup(BONUS_RESOURCES_SCENE, at, amount)
+
+## "+1" in fuel, floating where it was taken
+static func show_fuel_gain(at: Vector2, amount: int):
+	_show_popup(BONUS_FUEL_SCENE, at, amount)
 
 ## "-1" civilian, floating where they died
 static func show_civilian_loss(at: Vector2, amount: int):

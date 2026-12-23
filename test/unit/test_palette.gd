@@ -18,6 +18,10 @@ func test_the_copies_of_the_palette_follow_it():
 	_assert_palette(theme.get_stylebox("panel", "ProgressDot").border_color, &"berry", "the border of ProgressDot")
 	_assert_palette(theme.get_stylebox("panel", "SpeechBubblePanel").bg_color, &"night", "SpeechBubblePanel")
 	_assert_palette(theme.get_stylebox("panel", "SpeechBubblePanel").border_color, &"light_pink", "the border of SpeechBubblePanel")
+	_assert_palette(theme.get_stylebox("normal", "RouteCard").bg_color, &"night", "RouteCard")
+	_assert_palette(theme.get_stylebox("normal", "RouteCard").border_color, &"berry", "the border of RouteCard")
+	_assert_palette(theme.get_stylebox("focus", "RouteCard").bg_color, &"plum", "RouteCard with the focus")
+	_assert_palette(theme.get_stylebox("focus", "RouteCard").border_color, &"light_pink", "the border of RouteCard with the focus")
 	for style_name in ["HudPanelStyle", "HudCornerPanelStyle"]:
 		var style = load("res://ui/hud/theme/%s.tres" % style_name)
 		_assert_palette(style.bg_color, &"night", style_name)
@@ -44,6 +48,8 @@ func test_every_scene_finds_its_nodes_and_colors():
 			"res://ui/hud/fleet-progression/FleetProgression.tscn", "res://ships/SpeechBubble.tscn",
 			"res://weapons/projectiles/laser/Laser.tscn", "res://ui/hud/sector-info/SectorTitle.tscn",
 			"res://ui/level-change/LevelChange.tscn", "res://shared/shield/Shield.tscn",
+			"res://ui/route-choice/RouteChoice.tscn", "res://ui/route-choice/RouteCard.tscn",
+			"res://ui/hud/fuel/FuelHUD.tscn", "res://world/fuel/FuelTank.tscn", "res://shared/popups/BonusFuel.tscn",
 			"res://ui/game-over/GameOver.tscn", "res://ui/level-end/LevelEnd.tscn"]:
 		var scene = load(path).instantiate()
 		add_child(scene)

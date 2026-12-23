@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SectorRoute" format=3]
+
+[ext_resource type="Script" path="res://world/routes/SectorRoute.gd" id="1_route"]
+
+[resource]
+script = ExtResource("1_route")
+to_world = 4
+fuel_cost = 2

@@ -50,3 +50,13 @@ Scenes to look at one part of the game on its own, run them from the editor or w
 - `TestGameOver.tscn`: the game over, in the real game (keys 1 and 2: the pilot or the mothership dies, 3: start over).
 - `TestRegroup.tscn`: the first sector, with an autopilot bringing the scattered fleet back
   (A: autopilot on/off, G: gather everyone at once, R: start over).
+- `TestRouteChoice.tscn`: the choice of the route to sector 4, in the real game (keys 0 to 9: start over with that much fuel).
+
+## Fuel and routes (proof of concept)
+
+The jumps to sectors 4, 5 and 6 burn fuel. Each unit missing leaves the last ship of the convoy behind.
+Before sector 4, the player picks a route: the meteor belt (ore, expensive jump) or the enemy refinery (cheap jump, fuel to steal).
+
+- The routes are resources in `world/routes/`, listed in `routes` on `game/Game.tscn`. Several routes to a sector make a choice.
+- `test/sectors/Sector4Raid.tscn` starts straight into the refinery.
+- The bot of the balance runs takes the route given by `--set route=0` (belt) or `route=1` (refinery).

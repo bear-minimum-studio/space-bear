@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://gvgb5b6x2w30" path="res://shared/popups/BonusResources.tscn" id="1_bonus"]
+[ext_resource type="Texture2D" path="res://world/fuel/fuel_tank.svg" id="2_fuel"]
+[ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="3_palette"]
+
+[node name="BonusFuel" instance=ExtResource("1_bonus")]
+
+[node name="Ore" parent="LabelContainer" index="1"]
+texture_filter = 1
+texture = ExtResource("2_fuel")
+
+[node name="PaletteColors" type="Node" parent="."]
+script = ExtResource("3_palette")
+colors = Dictionary[String, StringName]({
+"LabelContainer/Ore:modulate": &"turret"
+})

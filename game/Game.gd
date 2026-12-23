@@ -6,6 +6,8 @@ var world: AbstractWorld
 @onready var level_end = $CanvasLayer/LevelEnd
 @onready var pause_menu = $CanvasLayer/PauseMenu
 @onready var level_change = $CanvasLayer/LevelChange
+@onready var route_choice: RouteChoice = $CanvasLayer/RouteChoice
+@onready var fuel_hud = $CanvasLayer/HUD/BottomLeft/VBox/Counters/FuelHUD
 @onready var sector_info = $CanvasLayer/HUD/TopMiddle/SectorInfo
 @onready var sector_label = $CanvasLayer/HUD/TopLeft/VBox/SectorLabel
 @onready var fleet_progression = $CanvasLayer/HUD/TopRight/FleetProgression
@@ -13,6 +15,11 @@ var world: AbstractWorld
 @onready var arrival: SectorArrival = $Arrival
 
 @export var worlds : Array[PackedScene] = []
+## What the jumps cost, and the detours. Several routes to a sector: the player picks one.
+## None: the jump is free. The first one to a sector plays the one of worlds.
+@export var routes: Array[SectorRoute] = []
+## Ships left behind for each unit of fuel missing for a jump, from the tail of the convoy
+@export_range(0, 5) var ships_per_missing_fuel = 1
 
 ## To start straight into a later sector with a ready-made fleet (see the presets in test/sectors/)
 @export_group("Testing")
@@ -20,6 +27,8 @@ var world: AbstractWorld
 @export var first_world = 0
 ## Ore the fleet has at the start
 @export var starting_ore = 0
+## Fuel the fleet has at the start. -1: the same as a new game
+@export var starting_fuel = -1
 ## Ships that join the mothership in the first sector. They line up behind it in the same
 ## formation as in every sector, from front to back in their order here, their roles deciding the places
 ## in a row: their positions in the scene don't matter.
@@ -43,6 +52,8 @@ func _ready():
 	current_world = first_world
 	if starting_ore > 0:
 		FlockResources.earn_resources(starting_ore)
+	if starting_fuel >= 0:
+		FlockResources.set_fuel(starting_fuel)
 
 	# Create a new world
 	var new_world_scene = worlds[current_world]
@@ -72,6 +83,7 @@ func _show_sector_in_hud():
 	sector_label.text = "Sector %d" % (current_world + 1)
 	# Progress toward the wormhole only matters when there is one to reach
 	fleet_progression.visible = not world.rift_appears_on_objectives
+	fuel_hud.needed = _cheapest_jump(current_world + 1)
 
 ## The pilot has arrived, the player has control
 func _start_sector():
@@ -107,7 +119,9 @@ func _level_change():
 	_rescued_in_sector = 0
 
 	# Create a new world
-	var new_world_scene = worlds[current_world]
+	var route = await _pick_route()
+	_burn_fuel(route)
+	var new_world_scene = worlds[current_world] if route == null or route.world == null else route.world
 	var new_world = new_world_scene.instantiate()
 	
 	# The fleet and the pilot go to the new sector, where they replace the ones of its scene
@@ -132,6 +146,48 @@ func _level_change():
 
 	await arrival.reveal(current_world + 1)
 	_start_sector()
+
+func _routes_to(index: int) -> Array[SectorRoute]:
+	return routes.filter(func(route): return route.to_world == index)
+
+func _cheapest_jump(index: int) -> int:
+	var costs = _routes_to(index).map(func(route): return route.fuel_cost)
+	return 0 if costs.is_empty() else costs.min()
+
+## The way to the sector to come: the player's choice if there are several, null if the jump is free
+func _pick_route() -> SectorRoute:
+	var choices = _routes_to(current_world)
+	if choices.size() < 2:
+		return null if choices.is_empty() else choices[0]
+	var needed_later = 0
+	for index in range(current_world + 1, worlds.size()):
+		needed_later += _cheapest_jump(index)
+	return await route_choice.choose(choices, FlockResources.fuel, needed_later,
+		func(route): return _ships_without_fuel(route).size())
+
+## The ships the jump would leave behind: the last ones of the convoy
+func _ships_without_fuel(route: SectorRoute) -> Array:
+	var missing = maxi(route.fuel_cost - FlockResources.fuel, 0)
+	var ships = (get_tree().get_nodes_in_group(Groups.FLOCK) + get_tree().get_nodes_in_group(Groups.JUMPED)).filter(
+		func(ship): return ship is AbstractCivilianShip and not ship is MotherShip and not ship.is_queued_for_deletion())
+	ships.sort_custom(func(a, b): return a.formation_rank > b.formation_rank)
+	return ships.slice(0, missing * ships_per_missing_fuel)
+
+## Pays for the jump. Never stuck: short of fuel, the fleet leaves without its last ships.
+func _burn_fuel(route: SectorRoute):
+	if route == null:
+		return
+	var abandoned = _ships_without_fuel(route)
+	FlockResources.set_fuel(FlockResources.fuel - route.fuel_cost)
+	if abandoned.is_empty():
+		return
+	var passengers = 0
+	for ship in abandoned:
+		passengers += ship.number_of_passengers
+		ship.free()
+	_civilians_left_behind += passengers
+	_update_count(_count_civilians())
+	level_change.add_left_behind(_count_civilians(), abandoned.size(), passengers)
 
 func _input(event):
 	if OS.is_debug_build() and event.is_action_pressed("debug1"):

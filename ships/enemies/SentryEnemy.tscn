@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://ships/enemies/BaseEnemy.tscn" id="1_base"]
+
+[node name="SentryEnemy" instance=ExtResource("1_base")]
+speed = 0.0

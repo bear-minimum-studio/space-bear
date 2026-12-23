@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_world"]
+[ext_resource type="Script" path="res://world/SectorEvent.gd" id="2_event"]
+[ext_resource type="Script" path="res://world/objectives/Objective.gd" id="3_objective"]
+[ext_resource type="PackedScene" path="res://world/fuel/FuelTank.tscn" id="4_tank"]
+[ext_resource type="PackedScene" path="res://ships/enemies/SentryEnemy.tscn" id="5_sentry"]
+[ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://ships/enemies/BaseEnemy.tscn" id="6_base"]
+[ext_resource type="PackedScene" uid="uid://cgjq1jul4iip3" path="res://ships/enemies/Enemy.tscn" id="7_enemy"]
+[ext_resource type="PackedScene" path="res://ships/enemies/SwarmEnemy.tscn" id="8_swarm"]
+
+[sub_resource type="Resource" id="Objective_fuel"]
+script = ExtResource("3_objective")
+text = "Steal their fuel"
+type = 5
+target_count = 3
+
+[sub_resource type="Resource" id="SectorEvent_patrol"]
+script = ExtResource("2_event")
+at_progress = 0.15
+message = "A patrol spotted the convoy! It's coming from port side."
+enemies = Array[PackedScene]([ExtResource("6_base"), ExtResource("6_base")])
+direction = 2
+
+[sub_resource type="Resource" id="SectorEvent_swarm"]
+script = ExtResource("2_event")
+at_progress = 0.45
+message = "[Civilian] Swarm behind us! Pilot, where are you?"
+enemies = Array[PackedScene]([ExtResource("8_swarm"), ExtResource("8_swarm"), ExtResource("8_swarm"), ExtResource("8_swarm"), ExtResource("8_swarm"), ExtResource("8_swarm")])
+direction = 1
+distance = 1200.0
+spacing = 80.0
+scatter = 80.0
+
+[sub_resource type="Resource" id="SectorEvent_evacuation"]
+script = ExtResource("2_event")
+message = "They sent everything they had left! Hold them off!"
+enemies = Array[PackedScene]([ExtResource("6_base"), ExtResource("7_enemy"), ExtResource("7_enemy"), ExtResource("6_base")])
+direction = 1
+
+[node name="World" instance=ExtResource("1_world")]
+objectives = Array[ExtResource("3_objective")]([SubResource("Objective_fuel")])
+keep_mission_visible = true
+intro_message = "Their refinery is right below our route. Pilot, grab the fuel tanks! The convoy can't stop: come back before it needs you."
+events = Array[ExtResource("2_event")]([SubResource("SectorEvent_patrol"), SubResource("SectorEvent_swarm")])
+
+[node name="ParallaxBackground" parent="." index="0"]
+tint = Color(1.25, 0.7, 0.7, 1)
+place = Vector2(9000, 21000)
+
+[node name="Wormhole" parent="." index="1"]
+position = Vector2(3100, -500)
+
+[node name="MotherShip" parent="Flock" index="0"]
+rotation = -0.2
+
+[node name="Sentry1" parent="Enemies" index="0" instance=ExtResource("5_sentry")]
+position = Vector2(1500, 1250)
+
+[node name="Sentry2" parent="Enemies" index="1" instance=ExtResource("5_sentry")]
+position = Vector2(2000, 1150)
+
+[node name="Sentry3" parent="Enemies" index="2" instance=ExtResource("5_sentry")]
+position = Vector2(2450, 1400)
+
+[node name="Sentry4" parent="Enemies" index="3" instance=ExtResource("5_sentry")]
+position = Vector2(1950, 1750)
+
+[node name="Evacuation" parent="." index="9"]
+wave = SubResource("SectorEvent_evacuation")
+
+[node name="FuelTanks" type="Node2D" parent="."]
+
+[node name="FuelTank1" parent="FuelTanks" instance=ExtResource("4_tank")]
+position = Vector2(1650, 1400)
+
+[node name="FuelTank2" parent="FuelTanks" instance=ExtResource("4_tank")]
+position = Vector2(2050, 1450)
+
+[node name="FuelTank3" parent="FuelTanks" instance=ExtResource("4_tank")]
+position = Vector2(2300, 1600)

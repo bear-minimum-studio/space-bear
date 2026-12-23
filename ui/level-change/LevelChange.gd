@@ -78,6 +78,12 @@ func cover_with(header: String, title: String, civilians_left: int, losses_text:
 		return
 	await animation_player.animation_finished
 
+## Ships were left behind for want of fuel. Called after cover, before the summary shows up.
+func add_left_behind(civilians_left: int, ships: int, passengers: int):
+	_civilians_left = civilians_left
+	losses_label.text += "\nOut of fuel: %d %s left behind, %d aboard" % [ships, "ship" if ships == 1 else "ships", passengers]
+	losses_label.add_theme_color_override("font_color", LOSS_COLOR)
+
 ## Shows the sector summary, then jumps through the wormhole and fades out.
 ## Without summary, there is no sector behind to sum up: it only jumps, after a short look at the wormhole.
 func reveal(with_summary := true):

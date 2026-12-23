@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SectorRoute" format=3]
+
+[ext_resource type="Script" path="res://world/routes/SectorRoute.gd" id="1_route"]
+
+[resource]
+script = ExtResource("1_route")
+to_world = 3
+fuel_cost = 3
+title = "Meteor belt"
+description = "A long way around, through a belt full of ore."
+reward = "Plenty of ore, no fuel"
+threat = "Patrols, meteor showers"

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hud/fuel/FuelHUD.gd" id="1_fuel"]
+[ext_resource type="Texture2D" path="res://world/fuel/fuel_tank.svg" id="2_texture"]
+[ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="3_palette"]
+
+[node name="FuelHUD" type="HBoxContainer"]
+script = ExtResource("1_fuel")
+
+[node name="Icon" type="TextureRect" parent="."]
+texture_filter = 1
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_texture")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+text = "4/2"
+vertical_alignment = 1
+
+[node name="PaletteColors" type="Node" parent="."]
+script = ExtResource("3_palette")
+colors = Dictionary[String, StringName]({
+"Icon:modulate": &"turret"
+})

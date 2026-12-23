@@ -29,6 +29,8 @@ signal radio_messages_done
 signal objective_step_shown(step: int)
 
 signal asteroid_mined
+## The pilot took a fuel tank
+signal fuel_collected
 ## A stranded ship of the fleet was found by the pilot and joins the line
 signal ship_rescued(ship: AbstractCivilianShip)
 

@@ -12,6 +12,7 @@
 [node name="Sector6" node_paths=PackedStringArray("start_fleet") instance=ExtResource("1_game")]
 first_world = 5
 starting_ore = 40
+starting_fuel = 0
 start_fleet = NodePath("StartFleet")
 
 [node name="StartFleet" type="Node2D" parent="."]

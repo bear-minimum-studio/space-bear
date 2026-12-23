@@ -4,6 +4,7 @@ extends TestCase
 func _worlds() -> Array:
 	var game = load("res://game/Game.tscn").instantiate()
 	var worlds = game.worlds.duplicate()
+	worlds.append_array(game.routes.filter(func(route): return route.world != null).map(func(route): return route.world))
 	game.free()
 	return worlds
 

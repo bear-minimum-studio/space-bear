@@ -16,5 +16,7 @@ const JUMPED = "jumped"
 const STRANDED = "stranded"
 ## Asteroids that still have ore
 const RESOURCES_DEPOSIT = "resources-deposit"
+## Fuel tanks to steal
+const FUEL = "fuel"
 ## Asteroids that threaten the fleet
 const DRIFTING_ASTEROIDS = "drifting-asteroids"

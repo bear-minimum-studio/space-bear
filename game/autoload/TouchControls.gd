@@ -69,6 +69,9 @@ func _layout_for_scene() -> Layout:
 	var game = _game()
 	if game == null:
 		return Layout.NONE
+	# Its cards are plain buttons, like a menu
+	if game.route_choice.visible:
+		return Layout.NONE
 	return Layout.END if game.is_run_over else Layout.GAME
 
 func _set_layout(layout: Layout):

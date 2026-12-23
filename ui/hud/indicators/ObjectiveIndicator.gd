@@ -4,12 +4,15 @@ extends EdgeIndicator
 ## toward the stranded ships waiting to be brought back, with the fleet's icon behind it, the one of the HUD.
 ## Ships close to each other share one arrow, with a small pile of icons when there are several.
 ## And toward the rift once it is open, with its spiral behind it.
+## And toward the fuel tanks to steal.
 ## Calmer than the warnings: faint, a slow pulse.
 
 @export var rift_color = Color(0.8, 0.45, 1.0)
 ## The same icon for every stranded ship, the fleet's in the HUD: it only tells that friends wait there, not which ship
 @export var friend_icon: Texture2D = preload("res://ui/hud/fleet-progression/vaisseau_ui.png")
 @export var rift_icon: Texture2D = preload("res://world/wormhole/worm.png")
+@export var fuel_icon: Texture2D = preload("res://world/fuel/fuel_tank.svg")
+var fuel_color = Palette.color(&"turret")
 ## Sizes of the icons, in screen pixels
 const ICON_SIZE = 10.0
 const RIFT_ICON_SIZE = 11.0
@@ -28,18 +31,24 @@ func _draw():
 
 	_draw_rift(screen, center, canvas_transform, alpha)
 
+	_draw_targets(Groups.STRANDED, friend_icon, arrow_color, Color.WHITE, screen, center, canvas_transform, alpha)
+	_draw_targets(Groups.FUEL, fuel_icon, fuel_color, fuel_color, screen, center, canvas_transform, alpha)
+
+## An arrow and an icon toward the nodes of the group that are off screen
+func _draw_targets(group_name: StringName, icon: Texture2D, color: Color, icon_color: Color, screen: Rect2,
+		center: Vector2, canvas_transform: Transform2D, alpha: float):
 	var off_screen: Array[Vector2] = []
-	for ship in get_tree().get_nodes_in_group(Groups.STRANDED):
-		if not ship is Node2D or ship.is_queued_for_deletion():
+	for node in get_tree().get_nodes_in_group(group_name):
+		if not node is Node2D or node.is_queued_for_deletion():
 			continue
-		if not screen.has_point(canvas_transform * ship.global_position):
-			off_screen.append(ship.global_position)
+		if not screen.has_point(canvas_transform * node.global_position):
+			off_screen.append(node.global_position)
 
 	for group in _merge_by_direction(_cluster(off_screen), canvas_transform, center):
 		var direction: Vector2 = group.direction
 		var tip = _ring_tip(center, direction)
-		_draw_arrow(tip, direction, 1.0, alpha)
-		_draw_icon(friend_icon, _behind_arrow(tip, direction, 1.0, ICON_SIZE), ICON_SIZE, alpha, group.count)
+		_draw_arrow(tip, direction, 1.0, alpha, color)
+		_draw_icon(icon, _behind_arrow(tip, direction, 1.0, ICON_SIZE), ICON_SIZE, alpha, group.count, 0.0, icon_color)
 
 ## Groups of ships close to each other, chained: [{position (their center), count}]
 func _cluster(positions: Array[Vector2]) -> Array:

@@ -23,6 +23,7 @@ var border_color = Palette.color(&"light_pink", 0.6)
 var turret_color = Palette.color(&"turret")
 var shield_color = Palette.color(&"shield")
 var heal_color = Palette.color(&"heal")
+var fuel_color = Palette.color(&"turret")
 
 const STRANDED_BLINK_SPEED = 4.0
 const STRANDED_RADIUS = 1.2
@@ -40,6 +41,7 @@ const SMALL_SPECIALIST_RADIUS = 1.0
 const SPECIALIST_RADIUS = 1.5
 const ASTEROID_RADIUS = 1.2
 const ENEMY_RADIUS = 1.5
+const FUEL_RADIUS = 2.0
 const MOTHERSHIP_RADIUS = 2.0
 
 var _time = 0.0
@@ -92,6 +94,11 @@ func _draw():
 	for enemy in get_tree().get_nodes_in_group(Groups.ENEMY):
 		if enemy is Node2D and not enemy.is_queued_for_deletion():
 			_draw_dot(center, (enemy.global_position - origin) * map_scale, radius, ENEMY_RADIUS, enemy_color)
+
+	# Rings, not to be taken for enemies
+	for tank in get_tree().get_nodes_in_group(Groups.FUEL):
+		var place = _place(center, (tank.global_position - origin) * map_scale, radius)
+		draw_arc(place.point, FUEL_RADIUS, 0.0, TAU, 12, Color(fuel_color, PINNED_ALPHA if place.pinned else 1.0), 1.0, true)
 
 	_draw_player(center, world.player.rotation)
 

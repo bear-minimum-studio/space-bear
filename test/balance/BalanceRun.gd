@@ -16,6 +16,7 @@ extends Node
 ##   enemy_hp=1.0  multiplies the enemies' health
 ##   enemy_dps=1.0 multiplies how fast the enemies shoot
 ##   aim=0.08      the pilot's aim error, in radians (0 is perfect)
+##   route=0       which route it takes when there is a choice, counted from 0
 ##   verbose=1     prints what is going on every 10 s
 ## Balance runs are driven and compared to targets by test/balance/balance.py.
 
@@ -129,6 +130,8 @@ func _ready():
 	# The bot must not beat the player's record
 	game.keep_record = false
 	add_child(game)
+	var route = int(args.get("route", 0))
+	game.route_choice.opened.connect(func(routes): game.route_choice.pick(routes[mini(route, routes.size() - 1)]))
 
 func _parse_args() -> Dictionary:
 	var args = {}
@@ -213,6 +216,8 @@ func _end_sector(outcome: String):
 	_stats.ore_end = FlockResources.get_resources()
 	_stats.ships_end = _fleet_ships().size()
 	_stats.fleet = _fleet_composition()
+	_stats.passengers_end = _passengers()
+	_stats.fuel_end = FlockResources.fuel
 	_stats.mothership_min_hp = snappedf(_stats.mothership_min_hp, 0.01)
 	_stats.pilot_min_hp = snappedf(_stats.pilot_min_hp, 0.01)
 	print("BALANCE ", JSON.stringify(_stats))
@@ -360,6 +365,10 @@ func _fly_pilot(delta: float):
 		destination = _healing_spot(world)
 	else:
 		target = _pick_target(world, player)
+		# Fuel to steal, once nothing around shoots
+		var tanks = get_tree().get_nodes_in_group(Groups.FUEL)
+		if target == null and not tanks.is_empty():
+			destination = Helpers.find_nearest_node(player, tanks).global_position
 		if target != null:
 			shoot = true
 			var away = (player.global_position - target.global_position).normalized()

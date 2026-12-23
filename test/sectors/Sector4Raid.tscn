@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://by2at5u64ytxh" path="res://game/Game.tscn" id="1_game"]
+[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/CivilianShip.tscn" id="2_civilianship"]
+[ext_resource type="PackedScene" uid="uid://cp07k4q2h1yly" path="res://ships/civilians/DoubleTurretShip.tscn" id="3_doubleturretship"]
+[ext_resource type="PackedScene" uid="uid://byossaqm6hr1b" path="res://ships/civilians/SmallHealingShip.tscn" id="4_smallhealingship"]
+[ext_resource type="PackedScene" uid="uid://ce70vac86kgms" path="res://ships/civilians/SmallShieldShip.tscn" id="5_smallshieldship"]
+[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/TransportShip.tscn" id="6_transportship"]
+[ext_resource type="PackedScene" uid="uid://tems6a6m6bm3" path="res://ships/civilians/TurretShip.tscn" id="7_turretship"]
+
+[ext_resource type="PackedScene" path="res://world/WorldRegroup.tscn" id="w1"]
+[ext_resource type="PackedScene" path="res://world/World1.tscn" id="w2"]
+[ext_resource type="PackedScene" path="res://world/World2.tscn" id="w3"]
+[ext_resource type="PackedScene" path="res://world/WorldRefinery.tscn" id="w4"]
+[ext_resource type="PackedScene" path="res://world/World4.tscn" id="w5"]
+[ext_resource type="PackedScene" path="res://world/World5.tscn" id="w6"]
+
+[node name="Sector4Raid" node_paths=PackedStringArray("start_fleet") instance=ExtResource("1_game")]
+worlds = Array[PackedScene]([ExtResource("w1"), ExtResource("w2"), ExtResource("w3"), ExtResource("w4"), ExtResource("w5"), ExtResource("w6")])
+first_world = 3
+starting_ore = 25
+starting_fuel = 3
+start_fleet = NodePath("StartFleet")
+
+[node name="StartFleet" type="Node2D" parent="."]
+
+[node name="TurretShip1" parent="StartFleet" instance=ExtResource("7_turretship")]
+
+[node name="TurretShip2" parent="StartFleet" instance=ExtResource("7_turretship")]
+
+[node name="DoubleTurretShip1" parent="StartFleet" instance=ExtResource("3_doubleturretship")]
+
+[node name="SmallShieldShip1" parent="StartFleet" instance=ExtResource("5_smallshieldship")]
+
+[node name="SmallHealingShip1" parent="StartFleet" instance=ExtResource("4_smallhealingship")]
+
+[node name="TransportShip1" parent="StartFleet" instance=ExtResource("6_transportship")]
+
+[node name="TransportShip2" parent="StartFleet" instance=ExtResource("6_transportship")]
+
+[node name="TransportShip3" parent="StartFleet" instance=ExtResource("6_transportship")]
+
+[node name="CivilianShip1" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip2" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip3" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip4" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip5" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip6" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip7" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip8" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip9" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip10" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip11" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip12" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip13" parent="StartFleet" instance=ExtResource("2_civilianship")]

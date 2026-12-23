@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/route-choice/RouteCard.gd" id="1_card"]
+[ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="2_palette"]
+
+[node name="RouteCard" type="Button"]
+custom_minimum_size = Vector2(190, 140)
+theme_type_variation = &"RouteCard"
+script = ExtResource("1_card")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Title" type="Label" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 14
+text = "Meteor belt"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Description" type="Label" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "A long way around."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Reward" type="Label" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Plenty of ore"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Threat" type="Label" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Patrols"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Cost" type="Label" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+text = "Jump: 3 fuel"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Outcome" type="Label" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "1 left after it"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="PaletteColors" type="Node" parent="."]
+script = ExtResource("2_palette")
+colors = Dictionary[String, StringName]({
+"Margin/VBox/Threat:self_modulate": &"turret"
+})

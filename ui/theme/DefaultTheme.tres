@@ -62,6 +62,30 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_route"]
+bg_color = Color(0.14902, 0.0509804, 0.203922, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.509804, 0.133333, 0.396078, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_route_focus"]
+bg_color = Color(0.278431, 0.027451, 0.207843, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.592157, 0.831373, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [resource]
 default_font = ExtResource("1_kkjrk")
 default_font_size = 10
@@ -86,6 +110,12 @@ Palette/colors/violet = Color(0.4, 0.0901961, 0.305882, 1)
 Panel/styles/panel = SubResource("StyleBoxFlat_km44v")
 ProgressDot/base_type = &"Panel"
 ProgressDot/styles/panel = SubResource("StyleBoxFlat_progress_dot")
+RouteCard/base_type = &"Button"
+RouteCard/styles/disabled = SubResource("StyleBoxFlat_route")
+RouteCard/styles/focus = SubResource("StyleBoxFlat_route_focus")
+RouteCard/styles/hover = SubResource("StyleBoxFlat_route_focus")
+RouteCard/styles/normal = SubResource("StyleBoxFlat_route")
+RouteCard/styles/pressed = SubResource("StyleBoxFlat_route_focus")
 ShieldBar/base_type = &"ProgressBar"
 ShieldBar/styles/background = SubResource("StyleBoxEmpty_shield_background")
 ShieldBar/styles/fill = SubResource("StyleBoxFlat_shield_fill")
