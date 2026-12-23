@@ -35,11 +35,18 @@ Set `GODOT` to the Godot binary if it is not `godot`. The strategies and the bot
 `test/balance/BalanceRun.gd`, the targets in `balance.py`. To watch the bot play one game:
 `godot --path . res://test/TestBalance.tscn -- strategy=balanced`.
 
+## Links to a sector
+
+On the web, `?sector=4` at the end of the address starts straight into sector 4, with the fleet and ore of its
+preset (`test/sectors/`): <https://bear-minimum-studio.github.io/space-bear/?sector=4>.
+
 ## Test scenes
 
 Scenes to look at one part of the game on its own, run them from the editor or with
 `godot --path . res://test/<scene>.tscn`:
 
 - `TestLevelChange.tscn`: the between-sectors warp screen (keys 1, 2, 3 for each case).
+- `TestLevelEnd.tscn`: the end screen and its endings (keys 1 to 8 for each case).
+- `TestGameOver.tscn`: the game over, in the real game (keys 1 and 2: the pilot or the mothership dies, 3: start over).
 - `TestRegroup.tscn`: the first sector, with an autopilot bringing the scattered fleet back
   (A: autopilot on/off, G: gather everyone at once, R: start over).

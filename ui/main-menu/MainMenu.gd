@@ -12,6 +12,13 @@ const BACKGROUND_DRIFT_SPEED = Vector2(-12.0, -4.0)
 var _starting = false
 
 func _ready():
+	var requested_scene = SectorLink.requested_scene()
+	if requested_scene != "":
+		# The menu stays black: its fade in has not started. Not right now: the tree is still being set up.
+		_starting = true
+		get_tree().change_scene_to_file.call_deferred(requested_scene)
+		return
+
 	# Quitting makes no sense in a browser tab
 	if OS.has_feature("web"):
 		quit_button.visible = false
