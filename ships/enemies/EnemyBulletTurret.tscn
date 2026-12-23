@@ -1,9 +1,11 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" uid="uid://cd5agnegfannm" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.tscn" id="1_turret"]
 [ext_resource type="Material" path="res://shared/materials/EnemyRimMaterial.tres" id="2_rim"]
+[ext_resource type="Texture2D" uid="uid://kslykca441eg" path="res://weapons/turrets/tourelle_ennemie.png" id="3_icon"]
 
 [node name="EnemyBulletTurret" instance=ExtResource("1_turret")]
 
 [node name="Icon" parent="." index="1"]
 material = ExtResource("2_rim")
+texture = ExtResource("3_icon")

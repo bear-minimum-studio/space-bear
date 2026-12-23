@@ -7,6 +7,8 @@ const ENEMIES = {
 	"res://ships/enemies/SwarmEnemy.tscn": 0.8,
 }
 
+const ENEMY_TURRET_ICON = preload("res://weapons/turrets/tourelle_ennemie.png")
+
 var _world: Node2D
 
 func before_each():
@@ -95,3 +97,16 @@ func test_killing_an_enemy_earns_nothing_once_the_pilot_must_jump():
 	WorldReference.current_world = previous_world
 	bonus_world.free()
 	FlockResources.reset()
+
+## Their red is in their images: the material of the rim only adds the rim
+func test_enemies_have_their_colors_in_their_images():
+	for path in ENEMIES:
+		var enemy = load(path).instantiate()
+		_world.add_child(enemy)
+		var parts = [enemy.get_node("Ship")]
+		for turret in enemy.get_node("Turrets").get_children():
+			parts.append(turret.get_node("Icon"))
+			assert_eq(parts.back().texture, ENEMY_TURRET_ICON, path.get_file())
+		for part in parts:
+			assert_ne(part.material.get_shader_parameter("use_ramp"), true, path.get_file())
+		enemy.free()
