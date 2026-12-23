@@ -977,7 +977,7 @@ visible = false
 position = Vector2(-330, -20)
 texture = ExtResource("t11")
 flames = Array[Texture2D]([ExtResource("t12")])
-ship_scale = 1.2
+ship_scale = 2.0
 
 [node name="Civilian4" parent="World/Fleet/Civilians" instance=ExtResource("ship")]
 visible = false
