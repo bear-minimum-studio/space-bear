@@ -9,14 +9,13 @@ class_name RouteCard
 @onready var reward: Label = $VBox/Margin/Facts/RewardRow/Label
 @onready var reward_icon: TextureRect = $VBox/Margin/Facts/RewardRow/Icon
 @onready var threat: Label = $VBox/Margin/Facts/ThreatRow/Label
-@onready var cost: FuelGauge = %Cost
+@onready var cost: Label = %Cost
 ## Ships left behind, hidden when there is enough fuel
-@onready var loss: Control = %Loss
-@onready var loss_label: Label = $VBox/Margin/Facts/CostRow/Loss/Label
+@onready var loss: Label = %Loss
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 ## left_behind: how many ships the fleet would lose, short of fuel
-func show_route(route: SectorRoute, fuel: int, left_behind: int):
+func show_route(route: SectorRoute, left_behind: int):
 	title.text = route.title
 	reward.text = route.reward
 	reward_icon.texture = route.reward_icon
@@ -25,9 +24,9 @@ func show_route(route: SectorRoute, fuel: int, left_behind: int):
 	threat.text = route.threat
 	if route.illustration != null:
 		stage.add_child(route.illustration.instantiate())
-	cost.show_units(route.fuel_cost, fuel)
+	cost.text = "Costs %d" % route.fuel_cost
 	loss.visible = left_behind > 0
-	loss_label.text = "-%d" % left_behind
+	loss.text = "%d %s lost" % [left_behind, "ship" if left_behind == 1 else "ships"]
 
 func _on_focus_entered():
 	animation_player.play(&"focus")

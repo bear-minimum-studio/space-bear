@@ -102,10 +102,12 @@ func test_the_cards_tell_what_each_route_costs():
 	var texts = []
 	choice.opened.connect(func(routes):
 		for card in choice.cards.get_children():
-			texts.append(card.loss_label.text if card.loss.visible else "")
+			texts.append([card.cost.text, card.loss.text if card.loss.visible else ""])
 		choice.cards.get_child(1).pressed.emit.call_deferred(), CONNECT_ONE_SHOT)
 	await game._level_change()
-	assert_eq(texts, ["-2", ""])
+	assert_eq(texts, [["Costs 3", "2 ships lost"], ["Costs 1", ""]])
+	assert_eq(choice.fuel_label.text, "1")
+	assert_true("5 more fuel" in choice.later_label.text)
 	assert_eq(game.world.scene_file_path, "res://world/WorldRefinery.tscn", "pressing a card picks its route")
 
 func test_the_hud_shows_the_fuel_only_when_the_next_jump_takes_some():
@@ -115,16 +117,3 @@ func test_the_hud_shows_the_fuel_only_when_the_next_jump_takes_some():
 	game.free()
 	await _start("Sector6")
 	assert_false(game.fuel_hud.visible)
-
-func test_the_gauges_follow_the_card_with_the_focus():
-	await _start("Sector3")
-	var choice = game.route_choice
-	var full = func(gauge): return gauge.get_children().filter(func(icon): return icon.visible and icon.modulate.a == 1.0).size()
-	var seen = []
-	choice.opened.connect(func(routes):
-		for card in choice.cards.get_children():
-			card.grab_focus()
-			seen.append([full.call(choice.fuel_gauge), full.call(choice.later_gauge)])
-		choice.pick(routes[0]), CONNECT_ONE_SHOT)
-	await game._level_change()
-	assert_eq(seen, [[1, 1], [3, 3]])

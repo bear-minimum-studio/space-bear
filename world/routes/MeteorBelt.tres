@@ -9,7 +9,6 @@ script = ExtResource("1_route")
 to_world = 3
 fuel_cost = 3
 title = "Meteor belt"
-description = "The long way around, far from their bases."
 reward = "Plenty of ore"
 threat = "Patrols, meteors"
 reward_icon = ExtResource("3_icon")

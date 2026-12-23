@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/route-choice/RouteChoice.gd" id="1_choice"]
 [ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="2_palette"]
-[ext_resource type="Script" path="res://ui/route-choice/FuelGauge.gd" id="3_gauge"]
+[ext_resource type="Texture2D" path="res://world/fuel/fuel_tank.svg" id="3_fuel"]
 
 [sub_resource type="Animation" id="Animation_open"]
 resource_name = "open"
@@ -85,11 +85,18 @@ alignment = 1
 layout_mode = 2
 text = "Our fuel"
 
-[node name="Fuel" type="HBoxContainer" parent="Center/VBox/FuelRow"]
+[node name="Icon" type="TextureRect" parent="Center/VBox/FuelRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture = ExtResource("3_fuel")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Fuel" type="Label" parent="Center/VBox/FuelRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 1
-script = ExtResource("3_gauge")
+text = "4"
 
 [node name="Cards" type="HBoxContainer" parent="Center/VBox"]
 unique_name_in_owner = true
@@ -98,31 +105,11 @@ layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="Description" type="Label" parent="Center/VBox"]
+[node name="Later" type="Label" parent="Center/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"AccentLabel"
-text = "The long way around."
+text = "The next jumps take 5 more fuel, or we leave ships behind"
 horizontal_alignment = 1
-
-[node name="LaterRow" type="HBoxContainer" parent="Center/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 6
-alignment = 1
-
-[node name="Label" type="Label" parent="Center/VBox/LaterRow"]
-layout_mode = 2
-text = "Later jumps"
-
-[node name="Later" type="HBoxContainer" parent="Center/VBox/LaterRow"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 1
-script = ExtResource("3_gauge")
-
-[node name="Rule" type="Label" parent="Center/VBox/LaterRow"]
-layout_mode = 2
-text = "1 missing = 1 ship left behind"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
@@ -133,5 +120,5 @@ libraries = {
 script = ExtResource("2_palette")
 colors = Dictionary[String, StringName]({
 "Shade:color": &"night",
-"Center/VBox/LaterRow/Rule:self_modulate": &"turret"
+"Center/VBox/FuelRow/Icon:modulate": &"turret"
 })

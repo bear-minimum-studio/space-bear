@@ -13,7 +13,6 @@ class_name SectorRoute
 
 @export_group("Choice")
 @export var title = ""
-@export_multiline var description = ""
 ## What there is to win, and what to fear: one short line each
 @export var reward = ""
 @export var reward_icon: Texture2D

@@ -11,7 +11,6 @@ to_world = 3
 fuel_cost = 1
 world = ExtResource("2_world")
 title = "Enemy refinery"
-description = "A short jump, right under their guns."
 reward = "Up to 3 fuel to steal"
 threat = "Heavy defenses"
 reward_icon = ExtResource("3_icon")

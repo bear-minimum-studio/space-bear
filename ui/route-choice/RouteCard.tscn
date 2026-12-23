@@ -2,9 +2,8 @@
 
 [ext_resource type="Script" path="res://ui/route-choice/RouteCard.gd" id="1_card"]
 [ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="2_palette"]
-[ext_resource type="Script" path="res://ui/route-choice/FuelGauge.gd" id="3_gauge"]
+[ext_resource type="Texture2D" path="res://world/fuel/fuel_tank.svg" id="3_fuel"]
 [ext_resource type="Texture2D" uid="uid://brnjul1rmrmr6" path="res://ships/enemies/bad_guy_3.png" id="4_enemy"]
-[ext_resource type="Texture2D" path="res://ui/hud/fleet-progression/vaisseau_ui.png" id="5_ship"]
 
 [sub_resource type="Gradient" id="Gradient_fade"]
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.95)
@@ -168,35 +167,25 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Jump" type="Label" parent="VBox/Margin/Facts/CostRow"]
+[node name="Icon" type="TextureRect" parent="VBox/Margin/Facts/CostRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
-text = "Jump"
+mouse_filter = 2
+texture = ExtResource("3_fuel")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Cost" type="HBoxContainer" parent="VBox/Margin/Facts/CostRow"]
+[node name="Cost" type="Label" parent="VBox/Margin/Facts/CostRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
-theme_override_constants/separation = 1
-script = ExtResource("3_gauge")
+text = "Costs 3"
 
-[node name="Loss" type="HBoxContainer" parent="VBox/Margin/Facts/CostRow"]
+[node name="Loss" type="Label" parent="VBox/Margin/Facts/CostRow"]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-
-[node name="Label" type="Label" parent="VBox/Margin/Facts/CostRow/Loss"]
-layout_mode = 2
-text = "-2"
-
-[node name="Icon" type="TextureRect" parent="VBox/Margin/Facts/CostRow/Loss"]
-custom_minimum_size = Vector2(14, 14)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("5_ship")
-expand_mode = 1
-stretch_mode = 5
+text = "2 ships lost"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
@@ -209,7 +198,8 @@ colors = Dictionary[String, StringName]({
 "VBox/Banner/Fade:self_modulate": &"night",
 "VBox/Margin/Facts/Divider:color": &"light_pink",
 "VBox/Margin/Facts/ThreatRow/Label:self_modulate": &"turret",
-"VBox/Margin/Facts/CostRow/Loss/Label:self_modulate": &"turret"
+"VBox/Margin/Facts/CostRow/Loss:self_modulate": &"turret",
+"VBox/Margin/Facts/CostRow/Icon:modulate": &"turret"
 })
 
 [connection signal="focus_entered" from="." to="." method="_on_focus_entered"]
