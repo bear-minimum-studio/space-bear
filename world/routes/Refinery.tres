@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="SectorRoute" format=3]
 
 [ext_resource type="Script" path="res://world/routes/SectorRoute.gd" id="1_route"]
+[ext_resource type="Texture2D" path="res://world/fuel/fuel_tank.svg" id="3_icon"]
+[ext_resource type="PackedScene" path="res://ui/route-choice/illustrations/Refinery.tscn" id="4_illustration"]
 [ext_resource type="PackedScene" path="res://world/WorldRefinery.tscn" id="2_world"]
 
 [resource]
@@ -9,6 +11,9 @@ to_world = 3
 fuel_cost = 1
 world = ExtResource("2_world")
 title = "Enemy refinery"
-description = "A short jump, right past their fuel depot."
+description = "A short jump, right under their guns."
 reward = "Up to 3 fuel to steal"
 threat = "Heavy defenses"
+reward_icon = ExtResource("3_icon")
+reward_icon_color = &"turret"
+illustration = ExtResource("4_illustration")

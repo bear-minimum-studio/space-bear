@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://world/background/etoiles_moyennes.png" id="stars"]
+[ext_resource type="Texture2D" path="res://world/background/nebula1.png" id="neb"]
+[ext_resource type="Texture2D" path="res://world/background/planete2.png" id="planet"]
+[ext_resource type="Texture2D" path="res://world/asteroids/asteroide1.png" id="r1"]
+[ext_resource type="Texture2D" path="res://world/asteroids/asteroide2.png" id="r2"]
+[ext_resource type="Texture2D" path="res://world/asteroids/asteroide3.png" id="r3"]
+[ext_resource type="Texture2D" path="res://world/asteroids/asteroide_minerais1.png" id="o1"]
+[ext_resource type="Texture2D" path="res://world/asteroids/asteroide_minerais2.png" id="o2"]
+[ext_resource type="Texture2D" path="res://world/asteroids/asteroide_minerais3.png" id="o3"]
+
+[sub_resource type="Animation" id="Idle"]
+resource_name = "idle"
+length = 24.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Rock1:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 24),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 6.28319]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Rock2:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 24),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, -6.28319]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Rock3:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 24),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 6.28319]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Rock4:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 24),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, -6.28319]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Rock5:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 24),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 6.28319]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Rock6:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 24),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 6.28319]
+}
+
+[sub_resource type="AnimationLibrary" id="Library"]
+_data = {
+&"idle": SubResource("Idle")
+}
+
+[node name="MeteorBelt" type="Node2D"]
+
+[node name="Stars" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("stars")
+
+[node name="Nebula" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.45)
+position = Vector2(-30, 0)
+scale = Vector2(1, 1)
+texture = ExtResource("neb")
+
+[node name="Planet" type="Sprite2D" parent="."]
+position = Vector2(62, -8)
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("planet")
+
+[node name="Rock1" type="Node2D" parent="."]
+position = Vector2(-66, -8)
+
+[node name="Stone" type="Sprite2D" parent="Rock1"]
+position = Vector2(0, 0)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("r1")
+
+[node name="Ore" type="Sprite2D" parent="Rock1"]
+position = Vector2(0, 0)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("o1")
+
+[node name="Rock2" type="Node2D" parent="."]
+position = Vector2(-26, 12)
+
+[node name="Stone" type="Sprite2D" parent="Rock2"]
+position = Vector2(0, 0)
+scale = Vector2(0.95, 0.95)
+texture = ExtResource("r2")
+
+[node name="Ore" type="Sprite2D" parent="Rock2"]
+position = Vector2(0, 0)
+scale = Vector2(0.95, 0.95)
+texture = ExtResource("o2")
+
+[node name="Rock3" type="Node2D" parent="."]
+position = Vector2(10, -14)
+
+[node name="Stone" type="Sprite2D" parent="Rock3"]
+position = Vector2(0, 0)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("r3")
+
+[node name="Ore" type="Sprite2D" parent="Rock3"]
+position = Vector2(0, 0)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("o3")
+
+[node name="Rock4" type="Node2D" parent="."]
+position = Vector2(28, 14)
+
+[node name="Stone" type="Sprite2D" parent="Rock4"]
+position = Vector2(0, 0)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("r1")
+
+[node name="Ore" type="Sprite2D" parent="Rock4"]
+position = Vector2(0, 0)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("o1")
+
+[node name="Rock5" type="Node2D" parent="."]
+position = Vector2(-44, -22)
+
+[node name="Stone" type="Sprite2D" parent="Rock5"]
+position = Vector2(0, 0)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("r3")
+
+[node name="Ore" type="Sprite2D" parent="Rock5"]
+position = Vector2(0, 0)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("o3")
+
+[node name="Rock6" type="Node2D" parent="."]
+position = Vector2(80, 18)
+
+[node name="Stone" type="Sprite2D" parent="Rock6"]
+position = Vector2(0, 0)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("r2")
+
+[node name="Ore" type="Sprite2D" parent="Rock6"]
+position = Vector2(0, 0)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("o2")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+autoplay = "idle"
+libraries = {
+&"": SubResource("Library")
+}

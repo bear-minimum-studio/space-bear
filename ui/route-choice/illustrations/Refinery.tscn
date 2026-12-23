@@ -1,0 +1,156 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://world/background/etoiles_moyennes.png" id="stars"]
+[ext_resource type="Texture2D" path="res://world/background/nebula1.png" id="neb"]
+[ext_resource type="Texture2D" path="res://world/background/planete.png" id="planet"]
+[ext_resource type="Texture2D" path="res://world/fuel/fuel_tank.svg" id="tank"]
+[ext_resource type="Texture2D" path="res://ships/enemies/bad_guy.png" id="big"]
+[ext_resource type="Texture2D" path="res://ships/enemies/bad_guy_flammes.png" id="bigf"]
+[ext_resource type="Texture2D" path="res://ships/enemies/bad_guy_3.png" id="small"]
+[ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="pal"]
+
+[sub_resource type="Animation" id="Idle"]
+resource_name = "idle"
+length = 4.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Tank1:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(-22, 4), Vector2(-22, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Tank2:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0, -4), Vector2(0, -1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Tank3:position")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(22, 5), Vector2(22, 2)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Boss:position")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(70, 8), Vector2(66, 6)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Guard1:position")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(-62, -14), Vector2(-59, -12)]
+}
+
+[sub_resource type="AnimationLibrary" id="Library"]
+_data = {
+&"idle": SubResource("Idle")
+}
+
+[node name="Refinery" type="Node2D"]
+
+[node name="Stars" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("stars")
+
+[node name="Nebula" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.45)
+position = Vector2(20, 0)
+scale = Vector2(1, 1)
+texture = ExtResource("neb")
+
+[node name="Planet" type="Sprite2D" parent="."]
+position = Vector2(-58, 34)
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("planet")
+
+[node name="Tank1" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(-22, 4)
+scale = Vector2(1, 1)
+texture = ExtResource("tank")
+
+[node name="Tank2" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -4)
+scale = Vector2(1, 1)
+texture = ExtResource("tank")
+
+[node name="Tank3" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(22, 5)
+scale = Vector2(1, 1)
+texture = ExtResource("tank")
+
+[node name="Guard1" type="Sprite2D" parent="."]
+rotation = 0.35
+position = Vector2(-62, -14)
+scale = Vector2(1, 1)
+texture = ExtResource("small")
+
+[node name="Guard2" type="Sprite2D" parent="."]
+rotation = 2.6
+position = Vector2(48, -18)
+scale = Vector2(1, 1)
+texture = ExtResource("small")
+
+[node name="Boss" type="Node2D" parent="."]
+position = Vector2(70, 8)
+rotation = 3.3
+
+[node name="Flames" type="Sprite2D" parent="Boss"]
+position = Vector2(0, 0)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("bigf")
+
+[node name="Ship" type="Sprite2D" parent="Boss"]
+position = Vector2(0, 0)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("big")
+
+[node name="PaletteColors" type="Node" parent="."]
+script = ExtResource("pal")
+colors = Dictionary[String, StringName]({
+"Tank1:modulate": &"turret",
+"Tank2:modulate": &"turret",
+"Tank3:modulate": &"turret"
+})
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+autoplay = "idle"
+libraries = {
+&"": SubResource("Library")
+}

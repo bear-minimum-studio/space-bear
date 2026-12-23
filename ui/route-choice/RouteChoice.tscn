@@ -2,6 +2,40 @@
 
 [ext_resource type="Script" path="res://ui/route-choice/RouteChoice.gd" id="1_choice"]
 [ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="2_palette"]
+[ext_resource type="Script" path="res://ui/route-choice/FuelGauge.gd" id="3_gauge"]
+
+[sub_resource type="Animation" id="Animation_open"]
+resource_name = "open"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:modulate:a")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25),
+"transitions": PackedFloat32Array(1, 0.4),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Center/VBox/Cards:theme_override_constants/separation")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 0.4),
+"update": 0,
+"values": [60, 14]
+}
+
+[sub_resource type="AnimationLibrary" id="Library_choice"]
+_data = {
+&"open": SubResource("Animation_open")
+}
 
 [node name="RouteChoice" type="Control"]
 process_mode = 3
@@ -32,39 +66,72 @@ grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 7
 
 [node name="Title" type="Label" parent="Center/VBox"]
 layout_mode = 2
+theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "Choose our route"
 horizontal_alignment = 1
 uppercase = true
 
-[node name="Fuel" type="Label" parent="Center/VBox"]
+[node name="FuelRow" type="HBoxContainer" parent="Center/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Label" type="Label" parent="Center/VBox/FuelRow"]
+layout_mode = 2
+text = "Our fuel"
+
+[node name="Fuel" type="HBoxContainer" parent="Center/VBox/FuelRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"AccentLabel"
-theme_override_font_sizes/font_size = 14
-text = "Fuel: 4"
-horizontal_alignment = 1
+theme_override_constants/separation = 1
+script = ExtResource("3_gauge")
 
 [node name="Cards" type="HBoxContainer" parent="Center/VBox"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="Needed" type="Label" parent="Center/VBox"]
+[node name="Description" type="Label" parent="Center/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(394, 0)
 layout_mode = 2
-text = "The jumps after this one will take 5 fuel."
+theme_type_variation = &"AccentLabel"
+text = "The long way around."
 horizontal_alignment = 1
-autowrap_mode = 2
+
+[node name="LaterRow" type="HBoxContainer" parent="Center/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Label" type="Label" parent="Center/VBox/LaterRow"]
+layout_mode = 2
+text = "Later jumps"
+
+[node name="Later" type="HBoxContainer" parent="Center/VBox/LaterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 1
+script = ExtResource("3_gauge")
+
+[node name="Rule" type="Label" parent="Center/VBox/LaterRow"]
+layout_mode = 2
+text = "1 missing = 1 ship left behind"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Library_choice")
+}
 
 [node name="PaletteColors" type="Node" parent="."]
 script = ExtResource("2_palette")
 colors = Dictionary[String, StringName]({
-"Shade:color": &"night"
+"Shade:color": &"night",
+"Center/VBox/LaterRow/Rule:self_modulate": &"turret"
 })

@@ -13,17 +13,23 @@ const CARD_SCENE = preload("res://ui/route-choice/RouteCard.tscn")
 const GUARD_SECONDS = 0.6
 
 @onready var cards: HBoxContainer = %Cards
-@onready var fuel_label: Label = %Fuel
-@onready var needed_label: Label = %Needed
+@onready var description: Label = %Description
+## The fuel of the fleet: what the route with the focus burns is empty
+@onready var fuel_gauge: FuelGauge = %Fuel
+## What the jumps after this one take: what the fleet would lack, with that route, is empty
+@onready var later_gauge: FuelGauge = %Later
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 var _routes: Array[SectorRoute] = []
+var _fuel = 0
+var _fuel_needed_later = 0
 
 ## fuel_needed_later: what the jumps after this one will cost, at least.
 ## left_behind: how many ships a route would leave behind, short of fuel.
 func choose(routes: Array[SectorRoute], fuel: int, fuel_needed_later: int, left_behind: Callable) -> SectorRoute:
 	_routes = routes
-	fuel_label.text = "Fuel: %d" % fuel
-	needed_label.text = "The jumps after this one will take %d fuel. Every missing unit leaves a ship behind." % fuel_needed_later
+	_fuel = fuel
+	_fuel_needed_later = fuel_needed_later
 	for card in cards.get_children():
 		cards.remove_child(card)
 		card.queue_free()
@@ -32,8 +38,11 @@ func choose(routes: Array[SectorRoute], fuel: int, fuel_needed_later: int, left_
 		cards.add_child(card)
 		card.show_route(route, fuel, left_behind.call(route))
 		card.pressed.connect(pick.bind(route))
+		card.focus_entered.connect(_preview.bind(route))
 		card.disabled = true
 	visible = true
+	animation_player.play(&"open")
+	cards.get_child(0).grab_focus()
 	_open.call_deferred()
 	var route = await picked
 	visible = false
@@ -46,8 +55,14 @@ func _open():
 		return
 	for card in cards.get_children():
 		card.disabled = false
-	cards.get_child(0).grab_focus()
 
 func pick(route: SectorRoute):
 	if visible:
 		picked.emit(route)
+
+## What the route with the focus would do to the fuel of the fleet
+func _preview(route: SectorRoute):
+	var left = maxi(_fuel - route.fuel_cost, 0)
+	description.text = route.description
+	fuel_gauge.show_units(_fuel, left)
+	later_gauge.show_units(_fuel_needed_later, left)

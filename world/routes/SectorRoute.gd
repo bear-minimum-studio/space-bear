@@ -16,4 +16,9 @@ class_name SectorRoute
 @export_multiline var description = ""
 ## What there is to win, and what to fear: one short line each
 @export var reward = ""
+@export var reward_icon: Texture2D
+## Color of the icon in the palette, for the white ones. Empty: the colors of its image
+@export var reward_icon_color: StringName
 @export var threat = ""
+## Drawn at the top of its card, around its origin (see ui/route-choice/illustrations/)
+@export var illustration: PackedScene
