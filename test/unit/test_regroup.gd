@@ -69,8 +69,11 @@ func test_the_rescued_ships_take_places_behind_the_mothership():
 	var mother_ship = world.mother_ship
 	var heading = Vector2.from_angle(mother_ship.rotation)
 	var places = []
-	for ship in _stranded():
+	var rescued = _stranded()
+	for ship in rescued:
 		regroup.rescue(ship)
+	# Once they are all there: some change places on the way, to guard the rear
+	for ship in rescued:
 		var place: Vector2 = ship.behavior.target_position - mother_ship.global_position
 		assert_true(place.dot(-heading) > 100.0, "behind the mothership")
 		assert_true(absf(place.dot(heading.orthogonal())) < world.fleet_formation.columns * world.fleet_formation.cell_size * world.fleet_formation.loose_spacing / 2.0,
@@ -81,6 +84,31 @@ func test_the_rescued_ships_take_places_behind_the_mothership():
 	for i in places.size():
 		for j in range(i + 1, places.size()):
 			assert_true(places[i].distance_to(places[j]) > world.fleet_formation.cell_size * 0.4, "places %d and %d overlap" % [i, j])
+
+## The transports are slow and unarmed: small ships close the march, whoever joins last
+func test_no_transport_is_last_in_the_fleet():
+	_assert_rear_guard()
+	for ship in _stranded():
+		regroup.rescue(ship)
+		_assert_rear_guard()
+	for ship in _latecomers():
+		regroup.rescue(ship)
+		_assert_rear_guard()
+	world.line_up_fleet()
+	_assert_rear_guard()
+
+func _assert_rear_guard():
+	var ships = world.civilians()
+	var line = 0
+	for ship in ships:
+		if ship.formation_cells.size != Vector2i.ONE:
+			line = maxi(line, ship.formation_cells.end.y)
+	var guards = ships.filter(func(ship): return ship.formation_cells.position.y >= line)
+	assert_true(guards.size() >= world.fleet_formation.rear_guard, "only %d ships behind the last transport" % guards.size())
+	for i in ships.size():
+		for j in range(i + 1, ships.size()):
+			assert_false(ships[i].formation_cells.intersects(ships[j].formation_cells),
+				"%s and %s overlap" % [ships[i].name, ships[j].name])
 
 func test_a_transport_takes_more_room_than_a_small_ship():
 	var sizes = {}

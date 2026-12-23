@@ -92,6 +92,36 @@ func test_a_stuck_ship_grows_right_behind_its_row():
 	var expected: Array[Rect2i] = [Rect2i(1, 1, 2, 2), Rect2i(1, 0, 2, 1), Rect2i(3, 0, 1, 1), Rect2i(0, 3, 1, 1)]
 	assert_eq(places, expected)
 
+func test_small_ships_go_behind_the_last_big_one():
+	var places = _arrange([[CIVILIAN, SMALL], [MILITARY, SMALL], [SUPPORT, SMALL], [CIVILIAN, SMALL], [CIVILIAN, BIG]])
+	var ships = [CIVILIAN, MILITARY, SUPPORT, CIVILIAN, CIVILIAN]
+	grid.guard_rear(places, ships, 2)
+	assert_eq(places[1].position.y, places[4].end.y, "the military ship first")
+	assert_eq(places[2].position.y, 0, "the support ship stays")
+	assert_eq(places.filter(func(place): return place.position.y >= places[4].end.y).size(), 2)
+	var guarded = places.duplicate()
+	grid.guard_rear(places, ships, 2)
+	assert_eq(places, guarded, "enough of them: nobody moves")
+
+## Whatever the fleet looks like: no overlap, no empty row
+func test_the_rear_guard_of_any_fleet():
+	var random = RandomNumberGenerator.new()
+	random.seed = 3
+	for run in 60:
+		var ships = []
+		for i in random.randi_range(1, 20):
+			ships.append([random.randi_range(0, 2), BIG if random.randf() < 0.3 else SMALL])
+		var places = _arrange(ships)
+		grid.guard_rear(places, ships.map(func(ship): return ship[0]), 3)
+		var rows = {}
+		for i in places.size():
+			assert_true(places[i].position.x >= 0 and places[i].end.x <= 4, "in the grid")
+			for row in range(places[i].position.y, places[i].end.y):
+				rows[row] = true
+			for j in range(i + 1, places.size()):
+				assert_false(places[i].intersects(places[j]), "run %d: %d and %d overlap" % [run, i, j])
+		assert_eq(rows.size(), rows.keys().max() + 1, "run %d: no empty row" % run)
+
 func test_without_roles_nothing_moves():
 	grid = FleetGrid.new(4)
 	var places: Array[Rect2i] = []

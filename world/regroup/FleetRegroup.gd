@@ -135,7 +135,8 @@ func rescue(ship: AbstractCivilianShip, lines: Array = THANKS):
 	ship.reparent(_world.flock)
 
 	_world.fleet_formation.add_ship(ship, _world.flock)
-	_world.send_to_place(ship)
+	# The others too: some may have to guard the rear
+	_world.follow_mother_ship()
 
 	_rescued += 1
 	Events.ship_rescued.emit(ship)

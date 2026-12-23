@@ -103,6 +103,51 @@ func _gather_support(places: Array[Rect2i], roles: Array):
 			_go_to_the_middle(places, i, placed)
 			placed.append(i)
 
+## The big ships are slow targets: none of them, unless military, closes the march. When too few small ships
+## are behind the last one, the closest ones go right behind it, the military ones of a row first.
+## The support ships stay among the ones they help. Nobody moves when enough ships are there already.
+func guard_rear(places: Array[Rect2i], roles: Array, count: int):
+	var line = 0
+	for i in places.size():
+		if places[i].size != Vector2i.ONE and roles[i] != AbstractCivilianShip.FormationRole.MILITARY:
+			line = maxi(line, places[i].end.y)
+	if line == 0:
+		return
+	_occupy_only(places, [])
+	var guards = range(places.size()).filter(func(i):
+		return places[i].size == Vector2i.ONE and roles[i] != AbstractCivilianShip.FormationRole.SUPPORT)
+	var missing = count - guards.filter(func(i): return places[i].position.y >= line).size()
+	var ahead = guards.filter(func(i): return places[i].position.y < line)
+	ahead.sort_custom(func(a, b):
+		if places[a].position.y != places[b].position.y:
+			return places[a].position.y > places[b].position.y
+		var a_is_military = roles[a] == AbstractCivilianShip.FormationRole.MILITARY
+		var b_is_military = roles[b] == AbstractCivilianShip.FormationRole.MILITARY
+		return a_is_military and not b_is_military if a_is_military != b_is_military else a < b)
+	for i in ahead.slice(0, maxi(missing, 0)):
+		var row = line
+		while _free_places(row, row).is_empty():
+			row += 1
+		var free = _free_places(row, row)
+		free.sort_custom(func(a, b): return _off_center(a) < _off_center(b))
+		_release(places[i])
+		places[i] = free[0]
+		_take(places[i])
+	if missing > 0:
+		_close_empty_rows(places)
+
+## The ships behind a row that nobody is in anymore move up
+func _close_empty_rows(places: Array[Rect2i]):
+	var last_row = 0
+	for place in places:
+		last_row = maxi(last_row, place.end.y)
+	for row in range(last_row - 1, -1, -1):
+		if _free_places(row, row).size() == columns:
+			for i in places.size():
+				if places[i].position.y > row:
+					places[i].position.y -= 1
+	_occupy_only(places, [])
+
 ## Only that ship changes role: it swaps with one ship of its row at most, the others stay where they are
 func settle(places: Array[Rect2i], roles: Array, index: int):
 	if places[index].size != Vector2i.ONE:

@@ -7,7 +7,8 @@ class_name FleetFormation
 ## (see Game.start_fleet) and the arrival in every sector use it. To change the formation, edit
 ## FleetFormation.tres in the inspector, or give a sector its own (see AbstractWorld.fleet_formation).
 ## Within its row, the role of a ship decides its place (see FleetGrid.arrange), never how far behind it is:
-## that is up to the player, who picks which ship to upgrade.
+## that is up to the player, who picks which ship to upgrade. The only exception is the rear guard:
+## a few small ships go behind the last big one (see FleetGrid.guard_rear).
 ## For a whole other shape, override offset_of in a script that extends this one.
 
 ## Ships per row, when they are all small
@@ -19,6 +20,8 @@ class_name FleetFormation
 ## How much further apart the rows and the ships of a row are while no enemy is near (see FleetAlert).
 ## 1: as close as in an attack
 @export_range(1.0, 3.0, 0.05) var loose_spacing = 1.6
+## Small ships, civilian or military, that stay behind the last transport to protect it. 0: no rear guard
+@export_range(0, 8) var rear_guard = 3
 ## Each ship is moved off its place by up to that much, in cells: x across, y along the route.
 ## A given place is always moved the same way, so that the formation is the same in every sector.
 @export var jitter = Vector2(0.12, 0.3)
@@ -53,9 +56,11 @@ func adapt_to_upgrade(ship: AbstractCivilianShip, flock: Node2D):
 		grid.settle(places, _roles_of(ships), ships.find(ship))
 	else:
 		grid.grow(places, _roles_of(ships), ships.find(ship), size)
+	grid.guard_rear(places, _roles_of(ships), rear_guard)
 	_set_places(ships, places)
 
-## Gives the ship that joins later the next free place, whatever its role
+## Gives the ship that joins later the next free place, whatever its role.
+## Behind the last transport, a few others may have to go and guard it: their places change too.
 func add_ship(ship: AbstractCivilianShip, flock: Node2D):
 	var others = _in_order(flock).filter(func(other): return other != ship and has_place(other))
 	var grid = new_grid()
@@ -63,6 +68,10 @@ func add_ship(ship: AbstractCivilianShip, flock: Node2D):
 		grid.occupy(place)
 	ship.formation_rank = 0 if others.is_empty() else others[-1].formation_rank + 1
 	ship.formation_cells = grid.take(cells_for(ship))
+	var ships = others + [ship]
+	var places = _places_of(ships)
+	grid.guard_rear(places, _roles_of(ships), rear_guard)
+	_set_places(ships, places)
 
 func has_place(ship: AbstractCivilianShip) -> bool:
 	return ship.formation_cells.has_area()
@@ -80,6 +89,7 @@ func _give_places(flock: Node2D):
 		ships[i].formation_rank = i
 		places.append(grid.take(cells_for(ships[i])))
 	grid.arrange(places, _roles_of(ships))
+	grid.guard_rear(places, _roles_of(ships), rear_guard)
 	_set_places(ships, places)
 
 func _places_of(ships: Array) -> Array[Rect2i]:
