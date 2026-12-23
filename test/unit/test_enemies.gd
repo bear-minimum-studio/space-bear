@@ -8,6 +8,7 @@ const ENEMIES = {
 }
 
 const ENEMY_TURRET_ICON = preload("res://weapons/turrets/tourelle_ennemie.png")
+const ENEMY_BULLET = preload("res://weapons/projectiles/bullet/projectile_ennemi.png")
 
 var _world: Node2D
 
@@ -98,15 +99,17 @@ func test_killing_an_enemy_earns_nothing_once_the_pilot_must_jump():
 	bonus_world.free()
 	FlockResources.reset()
 
-## Their red is in their images: the material of the rim only adds the rim
+## Their red is in their images, no material repaints them
 func test_enemies_have_their_colors_in_their_images():
 	for path in ENEMIES:
 		var enemy = load(path).instantiate()
 		_world.add_child(enemy)
-		var parts = [enemy.get_node("Ship")]
 		for turret in enemy.get_node("Turrets").get_children():
-			parts.append(turret.get_node("Icon"))
-			assert_eq(parts.back().texture, ENEMY_TURRET_ICON, path.get_file())
-		for part in parts:
-			assert_ne(part.material.get_shader_parameter("use_ramp"), true, path.get_file())
+			assert_eq(turret.get_node("Icon").texture, ENEMY_TURRET_ICON, path.get_file())
+			assert_null(turret.get_node("Icon").material, path.get_file())
+		assert_null(enemy.get_node("Ship").material, path.get_file())
 		enemy.free()
+	var bullet = load("res://weapons/projectiles/bullet/EnemyBullet.tscn").instantiate()
+	assert_eq(bullet.get_node("Sprite").texture, ENEMY_BULLET)
+	assert_null(bullet.get_node("Sprite").material)
+	bullet.free()

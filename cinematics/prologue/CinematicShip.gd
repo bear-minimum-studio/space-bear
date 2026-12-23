@@ -5,7 +5,6 @@ class_name CinematicShip
 ## A ship for cinematics: its sprite heading right, its flames, a slight bobbing.
 ## Not a gameplay ship: no physics, no collisions, it is moved by animations.
 
-const ENEMY_RIM_MATERIAL = preload("res://shared/materials/EnemyRimMaterial.tres")
 const BOB_AMPLITUDE = 3.0
 const BOB_SPEED = 2.0
 const RECOIL_DISTANCE = 5.0
@@ -27,7 +26,7 @@ const HULL_FILL = 0.8
 	set(value):
 		ship_scale = value
 		_apply()
-## Enemies get the bright rim of the gameplay enemies, and a light shadow to stand out on the burning planet
+## Enemies get a light shadow to stand out on the burning planet
 @export var is_enemy := false:
 	set(value):
 		is_enemy = value
@@ -74,7 +73,6 @@ func _apply():
 		return
 	body.texture = texture
 	body.scale = Vector2.ONE * ship_scale
-	body.material = ENEMY_RIM_MATERIAL if is_enemy else null
 	halo.visible = is_enemy
 	# Set again so that its size follows the new texture and scale
 	halo.fit_to = body
