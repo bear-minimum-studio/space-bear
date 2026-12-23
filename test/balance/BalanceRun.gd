@@ -126,6 +126,8 @@ func _ready():
 	Events.ship_upgraded.connect(func(_ship): _stats.upgrades += 1)
 
 	game = load("res://game/Game.tscn").instantiate()
+	# The bot must not beat the player's record
+	game.keep_record = false
 	add_child(game)
 
 func _parse_args() -> Dictionary:

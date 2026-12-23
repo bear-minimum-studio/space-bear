@@ -48,7 +48,6 @@ func test_the_fleet_and_the_player_move_to_the_next_sector():
 
 	assert_eq(_civilian_ships().size(), ships.size(), "every ship made it")
 	assert_eq(game._count_civilians(), civilians, "every civilian made it")
-	assert_eq(game._civilians_at_sector_start, civilians)
 	assert_eq(FlockResources.get_resources(), resources, "the fleet keeps its resources")
 	for ship in ships:
 		assert_eq(ship.get_parent(), new_world.flock)

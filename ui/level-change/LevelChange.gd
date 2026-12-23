@@ -49,18 +49,14 @@ func _spin_wormhole():
 	hole.rotation = -WORMHOLE_SPIN_SPEED * 0.6 * seconds
 
 ## Fades the warp screen in. Resolves once the screen is fully covered.
-func cover(cleared_sector: int, civilians_left: int, civilians_lost: int):
-	var losses_text: String
-	var losses_color: Color
+func cover(cleared_sector: int, civilians_left: int, civilians_lost: int, civilians_rescued: int):
+	var news = []
+	if civilians_rescued > 0:
+		news.append("%d rescued" % civilians_rescued)
 	if civilians_lost > 0:
-		losses_text = "%d lost in this sector" % civilians_lost
-		losses_color = LOSS_COLOR
-	elif civilians_lost < 0:
-		losses_text = "%d rescued in this sector" % -civilians_lost
-		losses_color = NO_LOSS_COLOR
-	else:
-		losses_text = "No civilian lost!"
-		losses_color = NO_LOSS_COLOR
+		news.append("%d lost" % civilians_lost)
+	var losses_text = "No civilian lost!" if news.is_empty() else ", ".join(news) + " in this sector"
+	var losses_color = LOSS_COLOR if civilians_lost > 0 else NO_LOSS_COLOR
 	await cover_with(
 		"Sector %d cleared" % cleared_sector,
 		"Warping to sector %d" % (cleared_sector + 1),

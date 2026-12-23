@@ -1,8 +1,488 @@
-[gd_scene load_steps=2 format=3 uid="uid://d0rrwdxtxpel4"]
+[gd_scene format=3 uid="uid://d0rrwdxtxpel4"]
 
-[ext_resource type="PackedScene" path="res://ui/end-screen/EndScreen.tscn" id="1_endscreen"]
+[ext_resource type="PackedScene" path="res://ui/end-screen/EndScreen.tscn" id="base"]
+[ext_resource type="Script" path="res://ui/level-end/LevelEnd.gd" id="script"]
+[ext_resource type="Script" path="res://ui/level-end/Ending.gd" id="ending"]
+[ext_resource type="Script" path="res://shared/visual/FlipbookSprite.gd" id="flip"]
+[ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="pal"]
+[ext_resource type="Texture2D" uid="uid://do8jwjuc4t3a0" path="res://ui/portraits/bear.png" id="bear"]
+[ext_resource type="Texture2D" uid="uid://cfg6s66o2uyi6" path="res://world/background/planete.png" id="planet"]
+[ext_resource type="Texture2D" uid="uid://bmb3kxcws53c8" path="res://world/background/etoiles_loin.png" id="far"]
+[ext_resource type="Texture2D" uid="uid://twufk2gd3ibk" path="res://world/background/etoiles_moyennes.png" id="mid"]
+[ext_resource type="Texture2D" uid="uid://cpsip7famptfr" path="res://world/background/nebula_bigger.png" id="neb"]
+[ext_resource type="Texture2D" uid="uid://cwbr4f3kr4ird" path="res://ships/mother-ship/mothership.png" id="ms"]
+[ext_resource type="Texture2D" uid="uid://eh8oh6wb3n0f" path="res://ships/mother-ship/mothership_flammes1.png" id="mf1"]
+[ext_resource type="Texture2D" uid="uid://bvxq00l3pbcvn" path="res://ships/mother-ship/mothership_flammes2.png" id="mf2"]
+[ext_resource type="Texture2D" uid="uid://x73a5d6y4dif" path="res://ships/mother-ship/mothership_flammes3.png" id="mf3"]
+[ext_resource type="Texture2D" uid="uid://b2x5fvauju7v7" path="res://ships/mother-ship/mothership_flammes4.png" id="mf4"]
+[ext_resource type="Texture2D" uid="uid://dnfexlynuag6t" path="res://ships/civilians/vaisseau_civil_1.png" id="civil_1"]
+[ext_resource type="Texture2D" uid="uid://5u7y1ei2tu6r" path="res://ships/civilians/vaisseau_civil_1_flammes.png" id="civil_1_f"]
+[ext_resource type="Texture2D" uid="uid://cg5rndgf2ctv8" path="res://ships/civilians/vaisseau_civil_2.png" id="civil_2"]
+[ext_resource type="Texture2D" uid="uid://bhjay3ledbtfr" path="res://ships/civilians/vaisseau_civil_2_flammes.png" id="civil_2_f"]
+[ext_resource type="Texture2D" uid="uid://b2rep2b4hl2jj" path="res://ships/civilians/vaisseau_civil_3.png" id="civil_3"]
+[ext_resource type="Texture2D" uid="uid://cu826jwjackma" path="res://ships/civilians/vaisseau_civil_3_flammes.png" id="civil_3_f"]
+[ext_resource type="Texture2D" uid="uid://b2q2xgal76gbr" path="res://ships/civilians/vaisseau_civil_4.png" id="civil_4"]
+[ext_resource type="Texture2D" uid="uid://dx33v0ragcwlu" path="res://ships/civilians/vaisseau_civil_4_flammes.png" id="civil_4_f"]
+[ext_resource type="Texture2D" uid="uid://cdvhykx53e6ab" path="res://ships/civilians/vaisseau_civil_5.png" id="civil_5"]
+[ext_resource type="Texture2D" uid="uid://d3tegnn0admas" path="res://ships/civilians/vaisseau_civil_5_flammes.png" id="civil_5_f"]
+[ext_resource type="Texture2D" uid="uid://dgt7qmm0nrcku" path="res://ships/civilians/vaisseau_transport.png" id="transport"]
+[ext_resource type="Texture2D" uid="uid://dwpdmpa4tnvdp" path="res://ships/civilians/vaisseau_transport_flammes.png" id="transport_f"]
 
-[node name="LevelEnd" instance=ExtResource("1_endscreen")]
+[sub_resource type="Resource" id="Ending_everyone"]
+script = ExtResource("ending")
+min_share = 1.0
+title = "No one left behind"
+text = "Every single one of them made it. They will tell this story for generations."
+light = 1.0
 
-[node name="Title" parent="Panel/CenterContainer/VBoxContainer" index="0"]
-text = "You reached the end!"
+[sub_resource type="Resource" id="Ending_most"]
+script = ExtResource("ending")
+min_share = 0.75
+title = "A new home"
+text = "Most of them made it. Tonight, they light a candle for the others."
+light = 0.9
+
+[sub_resource type="Resource" id="Ending_half"]
+script = ExtResource("ending")
+min_share = 0.4
+title = "The survivors"
+text = "Too many empty seats. But those who are left will rebuild."
+light = 0.7
+
+[sub_resource type="Resource" id="Ending_few"]
+script = ExtResource("ending")
+min_share = 0.01
+title = "A handful of bears"
+text = "So few of them are left. Was it worth the journey?"
+light = 0.5
+
+[sub_resource type="Resource" id="Ending_nobody"]
+script = ExtResource("ending")
+min_share = 0.0
+title = "An empty sky"
+text = "The mothership made it. There is no one left to follow it."
+light = 0.35
+
+[sub_resource type="Animation" id="intro"]
+resource_name = "intro"
+length = 4.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Fade:color:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Backdrop/Planet:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 4.2),
+"transitions": PackedFloat32Array(0.4, 0.4),
+"update": 0,
+"values": [Vector2(240, 480), Vector2(240, 440)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Backdrop/Convoy:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 4.2),
+"transitions": PackedFloat32Array(0.35, 0.35),
+"update": 0,
+"values": [Vector2(-90, 212), Vector2(290, 212)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Content/Title:modulate:a")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.7, 1.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Content/EndingText:modulate:a")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 1.3, 1.9),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Content/Saved:modulate:a")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 1.9, 2.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Content/Seats:modulate:a")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 1.9, 2.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath(".:count_progress")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 2.2, 3.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Content/Record:modulate:a")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 3.6, 3.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("RestartHint:visible")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+
+[sub_resource type="Animation" id="drift"]
+resource_name = "drift"
+length = 120
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Backdrop/FarStars:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 120),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(-512, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Backdrop/Stars:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 60, 60.001, 120),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(-512, 0), Vector2(0, 0), Vector2(-512, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib"]
+_data = {
+&"intro": SubResource("intro")
+}
+
+[sub_resource type="AnimationLibrary" id="lib_drift"]
+_data = {
+&"drift": SubResource("drift")
+}
+
+[node name="LevelEnd" instance=ExtResource("base")]
+script = ExtResource("script")
+endings = Array[ExtResource("ending")]([SubResource("Ending_everyone"), SubResource("Ending_most"), SubResource("Ending_half"), SubResource("Ending_few"), SubResource("Ending_nobody")])
+civilian_icon = ExtResource("bear")
+
+[node name="Backdrop" type="Control" parent="." index="0"]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Space" type="ColorRect" parent="Backdrop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.14902, 0.0509804, 0.203922, 1)
+
+[node name="FarStars" type="TextureRect" parent="Backdrop"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1024.0
+offset_bottom = 512.0
+mouse_filter = 2
+texture = ExtResource("far")
+stretch_mode = 1
+
+[node name="Stars" type="TextureRect" parent="Backdrop"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1024.0
+offset_bottom = 512.0
+mouse_filter = 2
+texture = ExtResource("mid")
+stretch_mode = 1
+
+[node name="Nebula" type="Sprite2D" parent="Backdrop"]
+modulate = Color(0.62, 0.55, 0.85, 0.45)
+position = Vector2(380, 70)
+texture = ExtResource("neb")
+
+[node name="Planet" type="Sprite2D" parent="Backdrop"]
+modulate = Color(0.7, 0.62, 0.75, 1)
+position = Vector2(240, 440)
+texture = ExtResource("planet")
+
+[node name="Convoy" type="Node2D" parent="Backdrop"]
+position = Vector2(290, 212)
+
+[node name="Escorts" type="Node2D" parent="Backdrop/Convoy"]
+unique_name_in_owner = true
+
+[node name="Ship1" type="Sprite2D" parent="Backdrop/Convoy/Escorts"]
+position = Vector2(-52, -16)
+rotation = 1.5708
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("civil_1")
+
+[node name="Flames" type="Sprite2D" parent="Backdrop/Convoy/Escorts/Ship1"]
+texture = ExtResource("civil_1_f")
+
+[node name="Ship2" type="Sprite2D" parent="Backdrop/Convoy/Escorts"]
+position = Vector2(-54, 14)
+rotation = 1.5708
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("civil_2")
+
+[node name="Flames" type="Sprite2D" parent="Backdrop/Convoy/Escorts/Ship2"]
+texture = ExtResource("civil_2_f")
+
+[node name="Ship3" type="Sprite2D" parent="Backdrop/Convoy/Escorts"]
+position = Vector2(-84, 0)
+rotation = 1.5708
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("transport")
+
+[node name="Flames" type="Sprite2D" parent="Backdrop/Convoy/Escorts/Ship3"]
+texture = ExtResource("transport_f")
+
+[node name="Ship4" type="Sprite2D" parent="Backdrop/Convoy/Escorts"]
+position = Vector2(-78, -29)
+rotation = 1.5708
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("civil_3")
+
+[node name="Flames" type="Sprite2D" parent="Backdrop/Convoy/Escorts/Ship4"]
+texture = ExtResource("civil_3_f")
+
+[node name="Ship5" type="Sprite2D" parent="Backdrop/Convoy/Escorts"]
+position = Vector2(-82, 28)
+rotation = 1.5708
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("civil_4")
+
+[node name="Flames" type="Sprite2D" parent="Backdrop/Convoy/Escorts/Ship5"]
+texture = ExtResource("civil_4_f")
+
+[node name="Ship6" type="Sprite2D" parent="Backdrop/Convoy/Escorts"]
+position = Vector2(-112, -17)
+rotation = 1.5708
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("civil_5")
+
+[node name="Flames" type="Sprite2D" parent="Backdrop/Convoy/Escorts/Ship6"]
+texture = ExtResource("civil_5_f")
+
+[node name="Ship7" type="Sprite2D" parent="Backdrop/Convoy/Escorts"]
+position = Vector2(-122, 14)
+rotation = 1.5708
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("transport")
+
+[node name="Flames" type="Sprite2D" parent="Backdrop/Convoy/Escorts/Ship7"]
+texture = ExtResource("transport_f")
+
+[node name="Ship8" type="Sprite2D" parent="Backdrop/Convoy/Escorts"]
+position = Vector2(-138, -10)
+rotation = 1.5708
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("civil_1")
+
+[node name="Flames" type="Sprite2D" parent="Backdrop/Convoy/Escorts/Ship8"]
+texture = ExtResource("civil_1_f")
+
+[node name="Ship9" type="Sprite2D" parent="Backdrop/Convoy/Escorts"]
+position = Vector2(-152, 24)
+rotation = 1.5708
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("civil_3")
+
+[node name="Flames" type="Sprite2D" parent="Backdrop/Convoy/Escorts/Ship9"]
+texture = ExtResource("civil_3_f")
+
+[node name="Ship10" type="Sprite2D" parent="Backdrop/Convoy/Escorts"]
+position = Vector2(-160, -22)
+rotation = 1.5708
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("civil_2")
+
+[node name="Flames" type="Sprite2D" parent="Backdrop/Convoy/Escorts/Ship10"]
+texture = ExtResource("civil_2_f")
+
+[node name="Ship11" type="Sprite2D" parent="Backdrop/Convoy/Escorts"]
+position = Vector2(-172, 4)
+rotation = 1.5708
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("civil_4")
+
+[node name="Flames" type="Sprite2D" parent="Backdrop/Convoy/Escorts/Ship11"]
+texture = ExtResource("civil_4_f")
+
+[node name="Ship12" type="Sprite2D" parent="Backdrop/Convoy/Escorts"]
+position = Vector2(-192, -12)
+rotation = 1.5708
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("civil_5")
+
+[node name="Flames" type="Sprite2D" parent="Backdrop/Convoy/Escorts/Ship12"]
+texture = ExtResource("civil_5_f")
+
+[node name="MotherShip" type="Sprite2D" parent="Backdrop/Convoy"]
+rotation = 1.5708
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("ms")
+
+[node name="Flames" type="Sprite2D" parent="Backdrop/Convoy/MotherShip"]
+texture = ExtResource("mf1")
+script = ExtResource("flip")
+frames = Array[Texture2D]([ExtResource("mf1"), ExtResource("mf2"), ExtResource("mf3"), ExtResource("mf4")])
+
+[node name="Content" type="VBoxContainer" parent="." index="1"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 18.0
+offset_bottom = 168.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 28
+text = "A new home"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="EndingText" type="Label" parent="Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/outline_size = 4
+text = "Most of them made it. Tonight, they light a candle for the others."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Saved" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+text = "38 civilians saved, 5 lost, 3 left behind"
+horizontal_alignment = 1
+
+[node name="Seats" type="HFlowContainer" parent="Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(343, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
+alignment = 1
+
+[node name="Record" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+theme_override_constants/outline_size = 4
+text = "New record!"
+horizontal_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.14902, 0.0509804, 0.203922, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("lib")
+}
+
+[node name="DriftAnimation" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("lib_drift")
+}
+autoplay = "drift"
+
+[node name="PaletteColors" type="Node" parent="."]
+script = ExtResource("pal")
+colors = Dictionary[String, StringName]({
+"Backdrop/Space:color": &"night",
+"Fade:color": &"night"
+})

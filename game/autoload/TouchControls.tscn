@@ -52,3 +52,6 @@ polygon = PackedVector2Array(0, -6, 6, 0, 0, 6)
 [node name="Arrow2" type="Polygon2D" parent="Canvas/ActionButton/Icons/Skip"]
 position = Vector2(1, 0)
 polygon = PackedVector2Array(0, -6, 6, 0, 0, 6)
+
+[node name="EndButtonPlace" type="Marker2D" parent="Canvas"]
+position = Vector2(445, 240)

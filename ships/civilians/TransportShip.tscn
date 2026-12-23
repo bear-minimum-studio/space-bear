@@ -9,7 +9,7 @@ radius = 51.0
 height = 110.0
 
 [node name="TransportShip" instance=ExtResource("1_kvjgw")]
-number_of_passengers = 100
+number_of_passengers = 5
 is_ship_upgradable = false
 explosion_scale = 2.0
 

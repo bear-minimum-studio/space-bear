@@ -481,7 +481,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 16
-text = "2200"
+text = "41"
 vertical_alignment = 1
 
 [node name="Aboard" type="Label" parent="CenterContainer/Content/Civilians"]

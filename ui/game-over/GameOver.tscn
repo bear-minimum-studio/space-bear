@@ -1,25 +1,273 @@
-[gd_scene load_steps=3 format=3 uid="uid://dsmalws6v4e8y"]
+[gd_scene format=3 uid="uid://dsmalws6v4e8y"]
 
-[ext_resource type="PackedScene" path="res://ui/end-screen/EndScreen.tscn" id="1_endscreen"]
-[ext_resource type="Script" path="res://ui/game-over/GameOver.gd" id="1_ndv6x"]
+[ext_resource type="PackedScene" path="res://ui/end-screen/EndScreen.tscn" id="base"]
+[ext_resource type="Script" path="res://ui/game-over/GameOver.gd" id="script"]
+[ext_resource type="Shader" path="res://ui/game-over/RadioStatic.gdshader" id="static"]
+[ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="pal"]
+[ext_resource type="Texture2D" uid="uid://do8jwjuc4t3a0" path="res://ui/portraits/bear.png" id="bear"]
 
-[node name="GameOver" instance=ExtResource("1_endscreen")]
-script = ExtResource("1_ndv6x")
+[sub_resource type="Gradient" id="grad"]
+offsets = PackedFloat32Array(0.25, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9)
 
-[node name="Panel" parent="." index="0"]
-self_modulate = Color(1, 1, 1, 0.478431)
+[sub_resource type="GradientTexture2D" id="vignette"]
+gradient = SubResource("grad")
+width = 240
+height = 135
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 1)
 
-[node name="Title" parent="Panel/CenterContainer/VBoxContainer" index="0"]
-theme_override_font_sizes/font_size = 30
-text = "Game Over"
+[sub_resource type="ShaderMaterial" id="mat"]
+resource_local_to_scene = true
+shader = ExtResource("static")
+shader_parameter/strength = 0.6
 
-[node name="Reason" type="Label" parent="Panel/CenterContainer/VBoxContainer" index="1"]
-layout_mode = 2
-theme_type_variation = &"HeaderMedium"
-theme_override_font_sizes/font_size = 14
-text = "Your mothership died."
+[sub_resource type="Animation" id="intro"]
+resource_name = "intro"
+length = 2.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Flash:color:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.7, 0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Vignette:modulate:a")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("TopBar:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.7),
+"transitions": PackedFloat32Array(0.4, 0.4),
+"update": 0,
+"values": [Vector2(0, -64), Vector2(0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("BottomBar:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.7),
+"transitions": PackedFloat32Array(0.4, 0.4),
+"update": 0,
+"values": [Vector2(0, 270), Vector2(0, 178)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("TopBar/Title:scale")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.6, 0.9),
+"transitions": PackedFloat32Array(0.4, 0.4, 0.4),
+"update": 0,
+"values": [Vector2(1.7, 1.7), Vector2(1.7, 1.7), Vector2(1, 1)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("TopBar/Title:modulate:a")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.6, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("BottomBar/Radio:modulate:a")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.9, 1.1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("BottomBar/Radio/Lines/Words:visible_ratio")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 1.1, 2.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("BottomBar/Radio/Lines/Fate:modulate:a")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 2.2, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("RestartHint:visible")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 2.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+
+[sub_resource type="AnimationLibrary" id="lib"]
+_data = {
+&"intro": SubResource("intro")
+}
+
+[node name="GameOver" instance=ExtResource("base")]
+script = ExtResource("script")
+
+[node name="Vignette" type="TextureRect" parent="." index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("vignette")
+modulate = Color(0.14902, 0.0509804, 0.203922, 1)
+
+[node name="TopBar" type="ColorRect" parent="." index="1"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 480.0
+offset_bottom = 56.0
+mouse_filter = 2
+color = Color(0.14902, 0.0509804, 0.203922, 1)
+
+[node name="Title" type="Label" parent="TopBar"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 8.0
+offset_right = 480.0
+offset_bottom = 50.0
+pivot_offset = Vector2(240, 21)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 32
+text = "Mothership lost"
 horizontal_alignment = 1
 vertical_alignment = 1
+uppercase = true
 
-[node name="RestartHint" parent="Panel/CenterContainer/VBoxContainer" index="2"]
+[node name="BottomBar" type="ColorRect" parent="." index="2"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 178.0
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+color = Color(0.14902, 0.0509804, 0.203922, 1)
+
+[node name="Radio" type="HBoxContainer" parent="BottomBar"]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 8.0
+offset_right = 410.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="BottomBar/Radio"]
+unique_name_in_owner = true
+material = SubResource("mat")
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("bear")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Lines" type="VBoxContainer" parent="BottomBar/Radio"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 3
+
+[node name="Speaker" type="Label" parent="BottomBar/Radio/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+theme_override_constants/outline_size = 4
+text = "Civilian"
+uppercase = true
+
+[node name="Words" type="Label" parent="BottomBar/Radio/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/outline_size = 4
+text = "The mothership is gone... Who do we follow now?"
+autowrap_mode = 2
+visible_characters_behavior = 1
+
+[node name="Fate" type="Label" parent="BottomBar/Radio/Lines"]
+unique_name_in_owner = true
+self_modulate = Color(1, 1, 1, 0.7)
+layout_mode = 2
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 8
+text = "Sector 3  -  31 civilians left on their own"
+
+[node name="Flash" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.929412, 0.407843, 0.407843, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("lib")
+}
+
+[node name="PaletteColors" type="Node" parent="."]
+script = ExtResource("pal")
+colors = Dictionary[String, StringName]({
+"BottomBar:color": &"night",
+"Flash:color": &"turret",
+"TopBar:color": &"night",
+"Vignette:modulate": &"night"
+})

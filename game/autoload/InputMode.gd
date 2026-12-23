@@ -5,6 +5,11 @@ const CONTROLLER = 1
 ## On-screen joysticks: they feed the same actions as a controller
 const TOUCH = 2
 
+## Phones and tablets have the on-screen controls right away, without waiting for the first touch
+func _ready():
+	if OS.has_feature("web_android") or OS.has_feature("web_ios"):
+		use_touch()
+
 var source = MOUSE:
 	set(value):
 		source = value

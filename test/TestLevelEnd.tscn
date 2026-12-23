@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://test/TestLevelEnd.gd" id="1_test"]
+[ext_resource type="PackedScene" uid="uid://d0rrwdxtxpel4" path="res://ui/level-end/LevelEnd.tscn" id="2_end"]
+[ext_resource type="Theme" uid="uid://bewsyshgup2l6" path="res://ui/theme/DefaultTheme.tres" id="3_theme"]
+
+[node name="TestLevelEnd" type="Node"]
+script = ExtResource("1_test")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="LevelEnd" parent="CanvasLayer" instance=ExtResource("2_end")]
+theme = ExtResource("3_theme")
+
+[node name="Help" type="Label" parent="CanvasLayer"]
+offset_left = 4.0
+offset_top = 4.0
+theme = ExtResource("3_theme")
+theme_override_font_sizes/font_size = 8
+text = "1 to 5: from everyone saved to nobody   6: no new record   7, 8: crowds"

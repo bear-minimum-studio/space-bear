@@ -4,7 +4,7 @@ extends CanvasLayer
 ## They play the part of a controller: the left stick feeds the go_* actions,
 ## the right stick feeds the look_* actions and fires when pushed far enough,
 ## and the action button sends the actions the scene listens to.
-## They only show up once the player touches the screen (InputMode.TOUCH).
+## They only show up on a phone, or once the player touches the screen (InputMode.TOUCH).
 ##
 ## The upgrade wheel opens while the button is held, and the left stick picks a ship.
 ## A quick tap pins it open instead: touching a slice of the wheel picks that ship,
@@ -14,10 +14,10 @@ extends CanvasLayer
 ## on its own half of the screen (see TouchStick).
 ## Their places, sizes and actions are set in the scene.
 
-const GAME_SCENE = "res://game/Game.tscn"
 const PROLOGUE_SCENE = "res://cinematics/prologue/Prologue.tscn"
 
-enum Layout { NONE, CINEMATIC, GAME }
+## END: the run is over, only the button is left, to restart
+enum Layout { NONE, CINEMATIC, GAME, END }
 
 ## A press shorter than this pins the upgrade wheel open
 const TAP_MSEC = 300
@@ -37,6 +37,9 @@ var _wheel_finger = -1
 @onready var move_stick: TouchStick = $Canvas/Sticks/MoveStick
 @onready var aim_stick: TouchStick = $Canvas/Sticks/AimStick
 @onready var button: TouchButton = $Canvas/ActionButton
+## Where the button goes on the end screens, out of the way of the texts
+@onready var end_button_place: Marker2D = $Canvas/EndButtonPlace
+@onready var _button_place: Vector2 = button.position
 @onready var upgrade_icon: Node2D = $Canvas/ActionButton/Icons/Upgrade
 @onready var skip_icon: Node2D = $Canvas/ActionButton/Icons/Skip
 
@@ -48,16 +51,25 @@ func _process(_delta):
 	var layout = _layout_for_scene() if InputMode.is_touch() else Layout.NONE
 	if layout != _layout:
 		_set_layout(layout)
+	if _layout == Layout.END:
+		var game = _game()
+		button.visible = game != null and game.can_restart()
+
+## The game, in its own scene or in the one of a sector (test/sectors/)
+func _game() -> Node:
+	return get_tree().get_first_node_in_group(Groups.GAME)
 
 func _layout_for_scene() -> Layout:
 	var scene = get_tree().current_scene
 	if scene == null:
 		# Between two scenes: keep what was there
 		return _layout
-	match scene.scene_file_path:
-		GAME_SCENE: return Layout.GAME
-		PROLOGUE_SCENE: return Layout.CINEMATIC
-	return Layout.NONE
+	if scene.scene_file_path == PROLOGUE_SCENE:
+		return Layout.CINEMATIC
+	var game = _game()
+	if game == null:
+		return Layout.NONE
+	return Layout.END if game.is_run_over else Layout.GAME
 
 func _set_layout(layout: Layout):
 	_release_everything()
@@ -67,7 +79,9 @@ func _set_layout(layout: Layout):
 	# In game, those clicks would fire and open the upgrade wheel on their own.
 	Input.emulate_mouse_from_touch = layout == Layout.NONE
 	sticks.visible = layout == Layout.GAME
-	button.show_icon(skip_icon if layout == Layout.CINEMATIC else upgrade_icon)
+	button.visible = layout != Layout.END
+	button.position = end_button_place.position if layout == Layout.END else _button_place
+	button.show_icon(upgrade_icon if layout == Layout.GAME else skip_icon)
 
 func _input(event):
 	if _layout == Layout.NONE:
@@ -91,6 +105,8 @@ func _on_touch(event: InputEventScreenTouch):
 			# Tapping anywhere else moves the dialogue along
 			_send_action("ui_accept", true)
 			_send_action("ui_accept", false)
+		elif _layout == Layout.END:
+			return
 		elif touch_position.x < canvas.size.x / 2:
 			move_stick.grab(event.index, touch_position)
 		else:
@@ -123,8 +139,9 @@ func _press_button(pressed: bool):
 			_send_action("pause", true)
 			_send_action("pause", false)
 		return
-	# Also restarts after a game over or a won run
-	_send_action("restart", pressed)
+	if _layout == Layout.END:
+		_send_action("restart", pressed)
+		return
 	if pressed:
 		if _wheel_pinned:
 			# Tapping the button again closes the wheel without picking anything
@@ -185,4 +202,5 @@ func _release_everything():
 		_wheel_pinned = false
 		if _layout == Layout.GAME:
 			_send_action("upgrade", false)
+		elif _layout == Layout.END:
 			_send_action("restart", false)

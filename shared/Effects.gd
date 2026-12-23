@@ -4,6 +4,7 @@ class_name Effects
 
 const EXPLOSION_SCENE = preload("res://shared/explosion/Explosion.tscn")
 const BONUS_RESOURCES_SCENE = preload("res://shared/popups/BonusResources.tscn")
+const CIVILIAN_BONUS_SCENE = preload("res://shared/popups/CivilianBonus.tscn")
 const CIVILIAN_MALUS_SCENE = preload("res://shared/popups/CivilianMalus.tscn")
 
 ## A ship blows up. The explosion plays even if the game is paused: useful for the game over screen,
@@ -18,9 +19,13 @@ static func explode(at: Vector2, explosion_scale: float):
 static func show_ore_gain(at: Vector2, amount: int):
 	_show_popup(BONUS_RESOURCES_SCENE, at, amount)
 
-## "-10" civilians, floating where they died
+## "-1" civilian, floating where they died
 static func show_civilian_loss(at: Vector2, amount: int):
 	_show_popup(CIVILIAN_MALUS_SCENE, at, amount)
+
+## "+1" civilian, floating where the ship joined the fleet
+static func show_civilian_rescue(at: Vector2, amount: int):
+	_show_popup(CIVILIAN_BONUS_SCENE, at, amount)
 
 static func _show_popup(scene: PackedScene, at: Vector2, amount: int):
 	var popup = scene.instantiate()

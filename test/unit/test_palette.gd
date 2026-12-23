@@ -43,7 +43,8 @@ func test_every_scene_finds_its_nodes_and_colors():
 	for path in ["res://shared/health/ProgressBar.tscn",
 			"res://ui/hud/fleet-progression/FleetProgression.tscn", "res://ships/SpeechBubble.tscn",
 			"res://weapons/projectiles/laser/Laser.tscn", "res://ui/hud/sector-info/SectorTitle.tscn",
-			"res://ui/level-change/LevelChange.tscn", "res://shared/shield/Shield.tscn"]:
+			"res://ui/level-change/LevelChange.tscn", "res://shared/shield/Shield.tscn",
+			"res://ui/game-over/GameOver.tscn", "res://ui/level-end/LevelEnd.tscn"]:
 		var scene = load(path).instantiate()
 		add_child(scene)
 		var palette_colors = scene.get_node("PaletteColors")

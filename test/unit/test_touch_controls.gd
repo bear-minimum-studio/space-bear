@@ -69,3 +69,17 @@ func test_the_cinematic_only_has_the_skip_button():
 	assert_false(TouchControls.sticks.visible)
 	assert_true(TouchControls.skip_icon.visible)
 	assert_false(TouchControls.upgrade_icon.visible)
+
+## Whatever the scene the game starts from: a link can open a sector right away
+func test_the_sector_presets_have_the_sticks_too():
+	for sector in range(2, 7):
+		var preset = load("res://test/sectors/Sector%d.tscn" % sector).instantiate()
+		assert_true(preset.is_in_group(Groups.GAME), "sector %d" % sector)
+		preset.free()
+
+func test_the_sticks_are_gone_once_the_run_is_over():
+	TouchControls._set_layout(TouchControls.Layout.END)
+	assert_false(TouchControls.sticks.visible)
+	_touch(0, Vector2(350, 200), true)
+	assert_false(TouchControls.aim_stick.is_held())
+	_touch(0, Vector2(350, 200), false)

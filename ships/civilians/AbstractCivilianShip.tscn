@@ -34,7 +34,7 @@ scale_curve = SubResource("CurveTexture_vfxco")
 [node name="AbstractCivilianShip" groups=["ally", "flock"] instance=ExtResource("1_0bdkf")]
 collision_layer = 8
 script = ExtResource("2_obvko")
-number_of_passengers = 10
+number_of_passengers = 1
 ship_model = 0
 is_ship_upgradable = true
 speed = 30.0

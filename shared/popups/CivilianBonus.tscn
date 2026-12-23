@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://duruv4afwwyfl" path="res://shared/popups/BonusMalus.tscn" id="1_popup"]
+
+[node name="CivilianBonus" instance=ExtResource("1_popup")]
+z_index = 20
+scale = Vector2(2.7, 2.7)
+color = Color(0.55, 1, 0.7, 1)
+
+[node name="Label" parent="LabelContainer" index="0"]
+theme_override_colors/font_color = Color(0.55, 1, 0.7, 1)
+theme_override_constants/outline_size = 4
+text = "+1"

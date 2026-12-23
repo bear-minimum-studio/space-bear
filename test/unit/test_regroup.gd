@@ -62,7 +62,7 @@ func test_a_ship_joins_the_fleet_when_the_pilot_comes_close():
 		"the ships far from the pilot stay stranded")
 	var passengers = rescued.reduce(func(total, s): return total + s.number_of_passengers, 0)
 	assert_eq(game._count_civilians(), civilians + passengers, "their civilians count")
-	assert_eq(game._civilians_at_sector_start, civilians,
+	assert_eq(game._rescued_in_sector, passengers,
 		"the next warp screen tells how many were rescued")
 
 func test_the_rescued_ships_take_places_behind_the_mothership():

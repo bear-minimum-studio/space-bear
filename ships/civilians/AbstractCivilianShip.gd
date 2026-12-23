@@ -1,7 +1,8 @@
 extends AbstractShip
 class_name AbstractCivilianShip
 
-@export_range(0,10000,1,"or_greater") var number_of_passengers = 10;
+## Civilians aboard: small numbers, so that every loss shows in the count of the fleet
+@export_range(0,100,1,"or_greater") var number_of_passengers = 1
 @onready var construction_particles = $ConstructionParticles
 @export var ship_model = ShipCatalog.ShipModels.CIVILIAN
 @export var is_ship_upgradable = true
@@ -118,4 +119,5 @@ func upgrade(ship_upgrade: ShipCatalogResourceElement):
 
 func _on_dead():
 	super._on_dead()
-	Effects.show_civilian_loss(global_position, number_of_passengers)
+	if number_of_passengers > 0:
+		Effects.show_civilian_loss(global_position, number_of_passengers)

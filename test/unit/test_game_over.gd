@@ -53,7 +53,8 @@ func _die():
 	await get_tree().process_frame
 
 func _wait_restart_delay():
-	await get_tree().create_timer(game.game_over.get_node("RestartDelay").wait_time + 0.1, true, false, true).timeout
+	await game.game_over.get_node("AnimationPlayer").animation_finished
+	await get_tree().process_frame
 
 func test_space_restarts():
 	await _die()
@@ -66,6 +67,9 @@ func test_a_click_restarts_but_not_right_away():
 	await _die()
 	await _press(_click())
 	assert_eq(restarts, 0, "a shot fired as the pilot dies does not restart")
+	await get_tree().create_timer(1.0, true, false, true).timeout
+	await _press(_click())
+	assert_eq(restarts, 0, "nor before there was time to read")
 	await _wait_restart_delay()
 	await _press(_click())
 	assert_eq(restarts, 1)
@@ -78,3 +82,18 @@ func test_escape_does_not_get_in_the_way():
 	await _wait_restart_delay()
 	await _press(_key(KEY_SPACE))
 	assert_eq(restarts, 1)
+
+func test_on_a_touch_screen_only_the_button_restarts():
+	InputMode.use_touch()
+	await _die()
+	assert_eq(TouchControls._layout_for_scene(), TouchControls.Layout.END)
+	await _wait_restart_delay()
+	await _press(_click())
+	assert_eq(restarts, 0, "touching anywhere does not")
+	TouchControls._set_layout(TouchControls.Layout.END)
+	TouchControls._press_button(true)
+	await get_tree().process_frame
+	assert_eq(restarts, 1)
+	TouchControls._press_button(false)
+	TouchControls._set_layout(TouchControls.Layout.NONE)
+	InputMode.use_mouse()

@@ -24,9 +24,19 @@ var world: AbstractWorld
 ## formation as in every sector, from front to back in their order here, their roles deciding the places
 ## in a row: their positions in the scene don't matter.
 @export var start_fleet: Node2D
+## The civilians saved at the end can beat the record. Never when starting from a later sector.
+@export var keep_record = true
 
 var current_world = 0
-var _civilians_at_sector_start = 0
+## Lost or won: only an end screen is left
+var is_run_over = false
+## Since the start of the run. With the ones in the fleet, everyone the pilot could have saved.
+var _civilians_lost = 0
+## Never brought back to the fleet before it left their sector
+var _civilians_left_behind = 0
+## In the current sector, for the next warp screen
+var _lost_in_sector = 0
+var _rescued_in_sector = 0
 
 func _ready():
 	Engine.time_scale = 1.0
@@ -44,11 +54,10 @@ func _ready():
 	Events.dead_ship.connect(_on_dead_civilian)
 	Events.game_over.connect(_on_game_over)
 	Events.restart.connect(_on_restart)
-	_civilians_at_sector_start = _count_civilians()
-	_update_text(_civilians_at_sector_start)
+	_update_count(_count_civilians())
 	
 	Events.convoy_reached_wormhole.connect(_on_convoy_reached_wormhole)
-	Events.ship_rescued.connect(func(_ship): _update_text(_count_civilians()))
+	Events.ship_rescued.connect(_on_ship_rescued)
 
 	_show_sector_in_hud()
 	if Prologue.consume_pending_warp():
@@ -85,6 +94,7 @@ func _on_convoy_reached_wormhole():
 	call_deferred("_level_change")
 
 func _level_change():
+	_civilians_left_behind += _count_left_behind()
 	current_world += 1
 	
 	if current_world == worlds.size():
@@ -92,9 +102,9 @@ func _level_change():
 		return
 	get_tree().paused = true
 
-	var civilians_left = _count_civilians()
-	await level_change.cover(current_world, civilians_left, _civilians_at_sector_start - civilians_left)
-	_civilians_at_sector_start = civilians_left
+	await level_change.cover(current_world, _count_civilians(), _lost_in_sector, _rescued_in_sector)
+	_lost_in_sector = 0
+	_rescued_in_sector = 0
 
 	# Create a new world
 	var new_world_scene = worlds[current_world]
@@ -125,6 +135,7 @@ func _level_change():
 
 func _input(event):
 	if OS.is_debug_build() and event.is_action_pressed("debug1"):
+		keep_record = false
 		_level_change()
 	
 	if OS.is_debug_build() and event.is_action_pressed("debug_fast_forward"):
@@ -139,27 +150,39 @@ func _on_dead_civilian(dead_ship: Node2D):
 		Events.game_over.emit(GameOver.Reasons.MOTHERSHIP_DIED)
 		return
 	
-	if dead_ship.is_in_group(Groups.FLOCK) and dead_ship is AbstractCivilianShip:
+	if dead_ship is AbstractCivilianShip:
+		_civilians_lost += dead_ship.number_of_passengers
+		_lost_in_sector += dead_ship.number_of_passengers
 		# The civilian is freed AFTER the signal is sent. So, it won't be counted as dead when we receive the signal.
-		var nb_of_civilians_left = _count_civilians() - dead_ship.number_of_passengers
-		_update_text(nb_of_civilians_left)
-		if nb_of_civilians_left == 0:
-			# This case should never happen here because if the fleet died then the mothership had to die first
-			Events.game_over.emit(GameOver.Reasons.MOTHERSHIP_DIED)
+		# Losing them all is not a game over: the mothership can still make it, for the saddest ending
+		_update_count(_count_civilians(dead_ship))
 
-func _count_civilians():
+func _on_ship_rescued(ship: AbstractCivilianShip):
+	_rescued_in_sector += ship.number_of_passengers
+	Effects.show_civilian_rescue(ship.global_position, ship.number_of_passengers)
+	_update_count(_count_civilians())
+
+## Civilians in the fleet, without the ones of the ship that is dying
+func _count_civilians(dying_ship: Node2D = null) -> int:
 	var number_of_civilians = 0
 	# Ships that already went through the wormhole are still part of the fleet
 	for ship in get_tree().get_nodes_in_group(Groups.FLOCK) + get_tree().get_nodes_in_group(Groups.JUMPED):
-		if ship is AbstractCivilianShip:
+		# Several ships can die in the same frame: the first ones are still in the group
+		if ship is AbstractCivilianShip and ship != dying_ship and not ship.is_queued_for_deletion():
 			number_of_civilians += ship.number_of_passengers
 	return number_of_civilians
 
-func _update_text(nb_of_civilians_left: int):
-	civilians_left.update_text(nb_of_civilians_left)
+## Civilians still out there in the sector, not part of the fleet
+func _count_left_behind() -> int:
+	return world.find_children("*", "Node2D", true, false) \
+		.filter(func(node): return node is AbstractCivilianShip and not node.is_queued_for_deletion() \
+			and not node.is_in_group(Groups.FLOCK) and not node.is_in_group(Groups.JUMPED)) \
+		.reduce(func(total, ship): return total + ship.number_of_passengers, 0)
+
+func _update_count(nb_of_civilians_left: int):
+	civilians_left.update_count(nb_of_civilians_left)
 
 func _on_game_over(reason: GameOver.Reasons):
-	game_over.set_reason(reason)
 	Engine.time_scale = 0.2
 	
 	var dramatic_zoom_target
@@ -171,16 +194,28 @@ func _on_game_over(reason: GameOver.Reasons):
 	WorldReference.current_world.camera.do_focus_animation(dramatic_zoom_target)
 
 	_end_run()
-	game_over.visible = true
+	game_over.show_defeat(reason, current_world + 1, _count_civilians())
 
 func _show_end():
 	_end_run()
-	level_end.visible = true
+	var saved = _count_civilians()
+	level_end.show_result(saved, _civilians_lost, _civilians_left_behind, CiviliansRecord.best())
+	if keep_record and first_world == 0:
+		CiviliansRecord.submit(saved)
+
+## An end screen is up, and the player had the time to read it
+func can_restart() -> bool:
+	return game_over.can_restart() or level_end.can_restart()
 
 ## No pause menu over the end screens: resuming would unpause a run that is over
 func _end_run():
+	is_run_over = true
 	pause_menu.process_mode = Node.PROCESS_MODE_DISABLED
 	pause_menu.visible = false
+	# The HUD, the radio, the indicators: everything under the end screens
+	for node in $CanvasLayer.get_children():
+		if node is CanvasItem and node.get_index() < game_over.get_index():
+			node.visible = false
 	get_tree().paused = true
 
 func _on_restart():
