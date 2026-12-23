@@ -33,6 +33,30 @@ The colors of the sprites' master palette are in `ui/theme/DefaultTheme.tres`, t
 A few resources can only hold a copy (the styles and the label colors of the theme, the styles of the HUD panels):
 `test/unit/test_palette.gd` lists them, and fails when they no longer follow the palette.
 
+### The sprites and the palette are in another repo: ask first
+
+The images of the game are exported from the Aseprite files of `space-bear-assets`, a separate git repo
+next to this one (`../space-bear-assets`). Its `palette/master.aseprite` is the source of every color.
+
+**Always ask the user before changing anything there (a color of the palette, a sprite), and wait for their OK:
+it is the art of the game.** Say which colors or sprites would change, and why. Reading it, and running
+its commands without `--write`, is fine.
+
+- The colors of a sprite are in its image. Do not recolor it in the game with a shader or a `modulate`
+  to give it its normal look: propose to change it at the source. Effects that depend on what happens
+  (hurt flash, contour of the selection, impact of a bullet) stay in the game.
+- Do not edit a PNG that comes from there: the next export would overwrite it. `tools/game-sprites.txt`,
+  in the assets repo, lists which file and layers make each image.
+
+Once the user agrees, from `space-bear-assets`:
+1. Change the colors in the palette of `palette/test_vaisseaux.aseprite`, the test board. A pixel only knows
+   the number of its color: change a color or add one at the end, never sort, insert or remove.
+2. `just palette --write` gives the palette of the board to the master and to every sprite.
+3. `just game --write` updates the images here. Without `--write`, both commands only show what would change.
+4. If the color is also in the `Palette` type of the theme, update it there, then run the tests.
+
+The user may have these files open in Aseprite: tell them to reopen them, or saving would undo the change.
+
 ## Where files go
 
 A scene, its script, its images and its sounds stay side by side, in the folder of the part of the game they belong to:
