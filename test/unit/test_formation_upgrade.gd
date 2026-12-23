@@ -174,6 +174,7 @@ func test_the_fleet_closes_ranks_when_an_enemy_comes_then_spreads_out():
 	enemy.free()
 	await _let_the_alert_see()
 	assert_false(alert.on_alert)
+	assert_eq(_announcement().text, alert.all_clear_announcement, "the mothership announces the end of it")
 	assert_true(await _wait_until_in_place(20.0), "the ships spread out")
 	assert_true(absf(_length() - loose) < 25.0)
 	assert_eq(_cells(), cells, "nobody changed place")

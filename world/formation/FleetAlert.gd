@@ -18,6 +18,8 @@ signal alert_changed(on_alert: bool)
 @export_range(0.0, 1000.0, 10.0) var attack_distance = 400.0
 ## Said by the mothership, in a bubble above it, when the alert is raised
 @export var announcement = "Enemies incoming! Battle formation!"
+## Said the same way when the alert is over and the fleet spreads out again
+@export var all_clear_announcement = "All clear! Back to cruise formation."
 
 @onready var world: AbstractWorld = get_parent()
 
