@@ -5,7 +5,7 @@
 
 [node name="BonusMalus" instance=ExtResource("1_5kkhg")]
 z_index = 20
-scale = Vector2(3.8, 3.8)
+scale = Vector2(2.7, 2.7)
 color = Color(1, 1, 1, 1)
 
 [node name="Label" parent="LabelContainer" index="0"]
