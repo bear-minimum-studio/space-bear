@@ -3,12 +3,17 @@ extends MarginContainer
 const GAIN_COLOR = Color(1.0, 0.85, 0.3)
 const SPEND_COLOR = Color(1.0, 0.4, 0.5)
 const POP_SCALE = 1.4
-const POP_DURATION = 0.25
+const POP_DURATION = 0.4
 
 @onready var resources_count = $ResourcesCount
 @onready var amount_label = $ResourcesCount/Label
 
+## What was just earned, above the counter. Gains close together add up.
+@onready var gain_label = $ResourcesCount/Gain/Label
+@onready var animation_player = $AnimationPlayer
+
 var _displayed_amount: int
+var _recent_gain = 0
 var _pop_tween: Tween
 
 func _ready():
@@ -24,8 +29,17 @@ func _on_resources_change():
 
 	if difference > 0:
 		_pop(GAIN_COLOR, POP_SCALE)
+		_show_gain(difference)
 	elif difference < 0:
 		_pop(SPEND_COLOR, 1.0 / POP_SCALE)
+
+func _show_gain(amount: int):
+	if not animation_player.is_playing():
+		_recent_gain = 0
+	_recent_gain += amount
+	gain_label.text = "+%d" % _recent_gain
+	animation_player.stop()
+	animation_player.play(&"gain")
 
 ## Briefly scale and tint the counter, then bring it back to normal
 func _pop(color: Color, target_scale: float):

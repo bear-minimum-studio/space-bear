@@ -1,5 +1,18 @@
-[gd_scene load_steps=2 format=3 uid="uid://gvgb5b6x2w30"]
+[gd_scene load_steps=3 format=3 uid="uid://gvgb5b6x2w30"]
 
 [ext_resource type="PackedScene" uid="uid://duruv4afwwyfl" path="res://shared/popups/BonusMalus.tscn" id="1_5kkhg"]
+[ext_resource type="Texture2D" uid="uid://dfkaolsvensv5" path="res://world/asteroids/particle_minerai.png" id="2_ore"]
 
 [node name="BonusMalus" instance=ExtResource("1_5kkhg")]
+z_index = 20
+scale = Vector2(3.8, 3.8)
+color = Color(1, 1, 1, 1)
+
+[node name="Label" parent="LabelContainer" index="0"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 4
+
+[node name="Ore" type="Sprite2D" parent="LabelContainer" index="1"]
+position = Vector2(-19, 0)
+scale = Vector2(0.65, 0.65)
+texture = ExtResource("2_ore")

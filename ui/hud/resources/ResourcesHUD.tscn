@@ -1,7 +1,92 @@
-[gd_scene load_steps=3 format=3 uid="uid://cg2fbsneh5pmk"]
+[gd_scene load_steps=6 format=3 uid="uid://cg2fbsneh5pmk"]
 
 [ext_resource type="Script" path="res://ui/hud/resources/ResourcesHUD.gd" id="1_oevh7"]
 [ext_resource type="PackedScene" uid="uid://ced170t4hoxad" path="res://ui/hud/resources/ResourcesCount.tscn" id="2_7gd6t"]
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("ResourcesCount/Gain/Label:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("ResourcesCount/Gain/Label:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("ResourcesCount/Gain/Label:scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_gain"]
+resource_name = "gain"
+length = 1.8
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("ResourcesCount/Gain/Label:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("ResourcesCount/Gain/Label:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.4, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("ResourcesCount/Gain/Label:scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(1.5, 1.5), Vector2(1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_gain"]
+_data = {
+"RESET": SubResource("Animation_reset"),
+"gain": SubResource("Animation_gain")
+}
 
 [node name="ResourcesHUD" type="MarginContainer"]
 offset_right = 43.0
@@ -12,3 +97,25 @@ script = ExtResource("1_oevh7")
 
 [node name="ResourcesCount" parent="." instance=ExtResource("2_7gd6t")]
 layout_mode = 2
+
+[node name="Gain" type="Control" parent="ResourcesCount" index="2"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="ResourcesCount/Gain"]
+visible = false
+layout_mode = 0
+offset_left = -34.0
+offset_top = -30.0
+offset_right = 6.0
+offset_bottom = -12.0
+pivot_offset = Vector2(20, 9)
+theme_override_font_sizes/font_size = 14
+text = "+10"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_gain")
+}
