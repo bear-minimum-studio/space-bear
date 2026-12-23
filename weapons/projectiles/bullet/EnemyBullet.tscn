@@ -1,14 +1,14 @@
 [gd_scene load_steps=3 format=3 uid="uid://hs37a7c2fbnw"]
 
 [ext_resource type="PackedScene" path="res://weapons/projectiles/bullet/Bullet.tscn" id="1_ejxly"]
-[ext_resource type="Material" path="res://shared/materials/EnemyBulletMaterial.tres" id="2_material"]
+[ext_resource type="Texture2D" uid="uid://c7p4b7ih5h1e5" path="res://weapons/projectiles/bullet/projectile_ennemi.png" id="2_texture"]
 
 [node name="Bullet" instance=ExtResource("1_ejxly")]
 collision_mask = 9
 
 [node name="Sprite" parent="." index="1"]
-material = ExtResource("2_material")
 scale = Vector2(0.65, 1)
+texture = ExtResource("2_texture")
 
 [node name="BulletImpact" parent="." index="3"]
 visible = false

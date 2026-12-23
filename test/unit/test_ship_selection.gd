@@ -30,9 +30,8 @@ func test_a_specialist_gets_the_contour_and_keeps_its_colors():
 		var ship = load(path).instantiate()
 		add_child(ship)
 		_assert_contour_follows_selection(ship, path.get_file())
-		# Its colors are those of its image: neither the contour nor the hull repaints them
+		# Its colors are those of its image: the hull has no material of its own
 		assert_null(ship.get_node("Ship").material, path.get_file())
-		assert_ne(ship.contour_material.get_shader_parameter("use_ramp"), true, path.get_file())
 		ship.free()
 
 func test_the_weapons_of_a_specialist_have_the_colors_of_its_role():

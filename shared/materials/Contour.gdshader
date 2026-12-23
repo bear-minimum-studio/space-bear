@@ -8,12 +8,6 @@ uniform int pattern : hint_range(0, 2) = 0; // diamond, circle, square
 uniform bool inside = false;
 uniform bool add_margins = true; // only useful when inside is false
 
-// Repaints the sprite: its darkest pixels take the left color of the ramp, its brightest the right one
-uniform bool use_ramp = false;
-uniform sampler2D ramp : source_color, repeat_disable;
-// 0 keeps the colors of the sprite, 1 only has those of the ramp
-uniform float ramp_strength : hint_range(0.0, 1.0) = 1.0;
-
 // The node's modulate (e.g. the red hurt flash) comes in through the vertex color.
 // The fragment overwrites COLOR with the raw texture, so it is applied back at the end.
 varying vec4 modulate;
@@ -42,12 +36,6 @@ void fragment() {
 		COLOR = texture(TEXTURE, uv);
 	}
 	
-	if (use_ramp) {
-		// Weighted toward red, which tells the shades of the purple sprites apart better than luminance
-		float shade = dot(COLOR.rgb, vec3(0.65, 0.29, 0.06));
-		COLOR.rgb = mix(COLOR.rgb, texture(ramp, vec2(shade, 0.5)).rgb, ramp_strength);
-	}
-
 	// Neighbour search is inlined here (instead of a helper function taking the
 	// TEXTURE builtin as a sampler2D argument), which Godot 4.7's shader compiler rejects.
 	bool has_contrary_neighbour = false;
