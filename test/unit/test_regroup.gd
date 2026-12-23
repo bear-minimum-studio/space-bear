@@ -147,21 +147,17 @@ func test_the_latecomers_jump_in_once_the_stranded_ships_are_back():
 			"they come out near the pilot, on screen")
 		assert_null(ship.get_node_or_null("UI/SpeechBubble"), "the commander announced them: they say nothing")
 
-func test_the_fleet_sets_off_once_every_ship_is_in_place():
+func test_the_fleet_sets_off_once_every_ship_is_back():
 	var mother_ship = world.mother_ship
 	var latecomers = _latecomers()
 	for ship in _stranded():
 		regroup.rescue(ship)
 	await get_tree().physics_frame
-	assert_false(regroup.is_regrouped(), "the ships are still flying to their place")
+	assert_false(regroup.is_regrouped(), "the latecomers are still to come")
 	await _wait_until(func(): return latecomers.all(func(s): return s.is_in_group("flock")))
-	assert_false(regroup.is_regrouped())
-
-	for ship in world.flock.get_children():
-		if ship != mother_ship:
-			ship.global_position = ship.behavior.target_position
 	await get_tree().physics_frame
-	assert_true(regroup.is_regrouped())
+	await get_tree().physics_frame
+	assert_true(regroup.is_regrouped(), "without waiting for them to be in place")
 	await regroup.fleet_regrouped
 	await next_frame()
 	var to_wormhole = world.wormhole.global_position - mother_ship.global_position

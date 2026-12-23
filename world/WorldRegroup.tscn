@@ -22,6 +22,9 @@ intro_delay = 1.0
 script = ExtResource("6_regroup")
 set_off_message = "Everyone's here. All ships, into the rift! Pilot, you go last."
 
+[node name="Wormhole" parent="." index="0"]
+position = Vector2(1063, -420)
+
 [node name="Civilian1" parent="Flock" instance=ExtResource("2_civilian")]
 position = Vector2(270, 74)
 rotation = -0.684
@@ -146,3 +149,4 @@ rotation = -0.684
 
 [node name="Evacuation" parent="." index="10"]
 message = ""
+speed_boost = 6.0

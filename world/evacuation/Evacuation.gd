@@ -14,6 +14,8 @@ class_name Evacuation
 ## Each wave comes once that share of the civilians is through, its progress from 0 to 1.
 ## The last ones are the safest to make big: few civilians are left to protect by then.
 @export var horde: Array[SectorEvent] = []
+## The fleet rushes during the evacuation, so that it doesn't drag on: its speed is multiplied by that much
+@export_range(1.0, 10.0, 0.5) var speed_boost = 2.5
 @export_multiline var mothership_jump_message = "Everyone is through. Mothership jumping, follow us through, pilot!"
 
 ## Where the mothership waits during the evacuation, from the wormhole:
@@ -29,8 +31,6 @@ const SWALLOW_MIN_SCALE = 0.05
 ## How long the pilot takes to be sucked into the wormhole
 const PILOT_SWALLOW_DURATION = 0.9
 const SWALLOW_MAX_DURATION = 2.5
-## The fleet rushes during the evacuation, so that it doesn't drag on
-const SPEED_BOOST = 2.5
 
 @onready var world: AbstractWorld = get_parent()
 
@@ -89,7 +89,7 @@ func _start():
 		- heading * GUARD_BACK_DISTANCE + heading.orthogonal() * GUARD_SIDE_DISTANCE)
 	for ship in world.civilians():
 		ship.behavior.head_for(world.wormhole.global_position)
-		ship.boost_speed(SPEED_BOOST)
+		ship.boost_speed(speed_boost)
 	_check_done()
 
 func _on_ship_entered_wormhole(ship: Node2D):
@@ -153,7 +153,7 @@ func _check_done():
 	if mothership_jump_message != "":
 		Events.radio_message.emit(mothership_jump_message)
 	world.mother_ship.behavior.head_for(world.wormhole.global_position)
-	world.mother_ship.boost_speed(SPEED_BOOST)
+	world.mother_ship.boost_speed(speed_boost)
 	# Already in the wormhole: it will not enter it again
 	if world.wormhole.overlaps_body(world.mother_ship):
 		_on_ship_entered_wormhole(world.mother_ship)

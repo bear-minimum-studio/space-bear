@@ -6,21 +6,22 @@ class_name FleetRegroup
 ## where they are, out of the fleet, until the pilot flies close to them. Each one then takes
 ## the next free place behind the mothership, which waits (see FleetFormation).
 ## Once they are all back, the latecomers, children of the Latecomers node, jump in near the pilot
-## and join on their own. Then, once the whole fleet is in place, it sets off.
+## and join on their own. The fleet then sets off right away, the last ones catching up on the way:
+## the pilot has nothing left to do, so nobody waits for them to be in place.
 ## Some of them talk, in a bubble above them: calls for help, then thanks.
 
-## The whole fleet is in place: it can set off
+## Every ship is back: the fleet can set off
 signal fleet_regrouped
 
 ## How close the pilot must fly to a stranded ship to bring it back
 @export var rescue_radius = 320.0
 ## Said by the commander when the latecomers jump in
 @export_multiline var latecomers_message = "Wait, more ships are jumping in! It's the rest of the fleet!"
-## Said by the commander once the whole fleet is in place
+## Said by the commander once every ship is back
 @export_multiline var set_off_message = "Everyone's here. All ships, follow me to the rift!"
 
-## Pause once everyone is in place, before setting off
-const SET_OFF_DELAY = 1.5
+## Pause once every ship is back, before setting off
+const SET_OFF_DELAY = 0.5
 ## A ship joining says something now and then. The first one always does, so that the player notices.
 const THANKS_CHANCE = 0.2
 ## Now and then, a stranded ship not too far from the pilot calls for help,
@@ -28,7 +29,7 @@ const THANKS_CHANCE = 0.2
 const CALL_INTERVAL = 5.5
 const CALL_RANGE = 1600.0
 ## Pause between the last stranded ship found and the latecomers jumping in
-const LATECOMERS_DELAY = 2.0
+const LATECOMERS_DELAY = 1.0
 ## Where the latecomers come out: that far from the pilot, so that they show up on screen,
 ## on the side where they are the farthest from the fleet, so that their wormholes don't cover it.
 ## Never below the pilot nor up on the left: the HUD, the radio and the minimap are there.
@@ -148,8 +149,7 @@ func _update_regroup():
 		if not _latecomers_called:
 			_bring_latecomers()
 		return
-	if _world.civilians().all(func(ship): return ship.behavior.is_in_place()):
-		_set_off()
+	_set_off()
 
 ## The latecomers jump in on screen, near the pilot and away from the fleet, then join
 func _bring_latecomers():
