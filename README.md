@@ -40,6 +40,18 @@ Set `GODOT` to the Godot binary if it is not `godot`. The strategies and the bot
 On the web, `?sector=4` at the end of the address starts straight into sector 4, with the fleet and ore of its
 preset (`test/sectors/`): <https://bear-minimum-studio.github.io/space-bear/?sector=4>.
 
+## Sectors made at random
+
+`world/generator/` makes sectors at random. A recipe (`recipes/*.tres`, edited in the inspector) is a kind of sector:
+how much threat, ore, meteors or stranded ships it may hold, and which enemies. The difficulty gives an amount of
+threat, spent on enemies that each have a price (`enemies/*.tres`). `SectorGenerator.plan(recipe, difficulty, seed)`
+decides what is in the sector without loading it: the same seed always gives the same one.
+
+A generated sector is a scene that inherits `GeneratedWorld.tscn`, with its difficulty, put in `Game.worlds` like any other.
+A sector decided during the run goes in `Game.planned_sectors`. The campaign doesn't use them yet: see
+`TestSectorGenerator.tscn` and `TestRandomCampaign.tscn` below. To measure a recipe with the bot:
+`godot --headless --fixed-fps 60 --path . res://test/TestBalance.tscn -- game=res://test/sectors/Sector4.tscn recipe=Ambush difficulty=3`
+
 ## Test scenes
 
 Scenes to look at one part of the game on its own, run them from the editor or with
@@ -48,5 +60,8 @@ Scenes to look at one part of the game on its own, run them from the editor or w
 - `TestLevelChange.tscn`: the between-sectors warp screen (keys 1, 2, 3 for each case).
 - `TestLevelEnd.tscn`: the end screen and its endings (keys 1 to 8 for each case).
 - `TestGameOver.tscn`: the game over, in the real game (keys 1 and 2: the pilot or the mothership dies, 3: start over).
+- `TestSectorGenerator.tscn`: sectors made at random, in the real game (keys 1 to 5: kind of sector, N: another one,
+  R: the same one again, + and -: difficulty).
+- `TestRandomCampaign.tscn`: the whole game, with sectors 4 to 6 made at random.
 - `TestRegroup.tscn`: the first sector, with an autopilot bringing the scattered fleet back
   (A: autopilot on/off, G: gather everyone at once, R: start over).

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyOption" format=3]
+
+[ext_resource type="PackedScene" uid="uid://cgjq1jul4iip3" path="res://ships/enemies/Enemy.tscn" id="1_scene"]
+[ext_resource type="Script" path="res://world/generator/EnemyOption.gd" id="2_option"]
+
+[resource]
+script = ExtResource("2_option")
+scene = ExtResource("1_scene")
+threat = 3.0
+weight = 1.0
+min_difficulty = 2

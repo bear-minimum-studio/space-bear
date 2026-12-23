@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyOption" format=3]
+
+[ext_resource type="PackedScene" uid="uid://483wj65cn18a" path="res://ships/enemies/VultureEnemy.tscn" id="1_scene"]
+[ext_resource type="Script" path="res://world/generator/EnemyOption.gd" id="2_option"]
+
+[resource]
+script = ExtResource("2_option")
+scene = ExtResource("1_scene")
+threat = 3.0
+weight = 0.7
+min_difficulty = 3

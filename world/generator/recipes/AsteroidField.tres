@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SectorRecipe" format=3]
+
+[ext_resource type="Script" path="res://world/generator/SectorRecipe.gd" id="recipe"]
+[ext_resource type="Script" path="res://world/generator/EnemyOption.gd" id="option"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Base.tres" id="Base"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Swarm.tres" id="Swarm"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Heavy.tres" id="Heavy"]
+
+[resource]
+script = ExtResource("recipe")
+title = "Asteroid field"
+mission = "Mine the asteroids"
+intros = Array[String](["These rocks are full of ore. Fill our holds, pilot, but stay sharp: we are not alone.", "An asteroid field. Take what you can, but don't leave the fleet alone for too long."])
+tints = Array[Color]([Color(1.05, 0.75, 0.9, 1), Color(0.8, 1.05, 1.2, 1)])
+threat = 0.5
+enemies = Array[ExtResource("option")]([ExtResource("Base"), ExtResource("Swarm"), ExtResource("Heavy")])
+waves = Vector2i(0, 1)
+asteroid_fields = Vector2i(3, 4)
+asteroids_per_field = Vector2i(3, 4)
+field_distance = Vector2i(100, 800)

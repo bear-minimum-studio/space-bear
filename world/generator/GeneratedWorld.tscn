@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bgenworld8sb1"]
+
+[ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_world"]
+[ext_resource type="Script" path="res://world/generator/GeneratedWorld.gd" id="2_generated"]
+[ext_resource type="Script" path="res://world/generator/SectorRecipe.gd" id="3_recipe"]
+[ext_resource type="Resource" path="res://world/generator/recipes/AsteroidField.tres" id="AsteroidField"]
+[ext_resource type="Resource" path="res://world/generator/recipes/EnemyPatrols.tres" id="EnemyPatrols"]
+[ext_resource type="Resource" path="res://world/generator/recipes/MeteorStorm.tres" id="MeteorStorm"]
+[ext_resource type="Resource" path="res://world/generator/recipes/Ambush.tres" id="Ambush"]
+[ext_resource type="Resource" path="res://world/generator/recipes/DistressCall.tres" id="DistressCall"]
+
+[node name="World" instance=ExtResource("1_world")]
+script = ExtResource("2_generated")
+recipes = Array[ExtResource("3_recipe")]([ExtResource("AsteroidField"), ExtResource("EnemyPatrols"), ExtResource("MeteorStorm"), ExtResource("Ambush"), ExtResource("DistressCall")])

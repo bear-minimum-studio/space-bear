@@ -27,6 +27,9 @@ var world: AbstractWorld
 ## The civilians saved at the end can beat the record. Never when starting from a later sector.
 @export var keep_record = true
 
+## Generated sectors decided during the run, by index in worlds: they are played instead of its scenes
+var planned_sectors: Dictionary[int, SectorPlan] = {}
+
 var current_world = 0
 ## Lost or won: only an end screen is left
 var is_run_over = false
@@ -45,8 +48,7 @@ func _ready():
 		FlockResources.earn_resources(starting_ore)
 
 	# Create a new world
-	var new_world_scene = worlds[current_world]
-	var new_world = new_world_scene.instantiate()
+	var new_world = _new_world(current_world)
 	_add_start_fleet(new_world)
 	self.add_child(new_world)
 	world = new_world
@@ -67,6 +69,11 @@ func _ready():
 		await arrival.play(current_world + 1)
 	_start_sector()
 	Events.game_ready.emit()
+
+func _new_world(index: int) -> AbstractWorld:
+	if planned_sectors.has(index):
+		return GeneratedWorld.from_plan(planned_sectors[index])
+	return worlds[index].instantiate()
 
 func _show_sector_in_hud():
 	sector_label.text = "Sector %d" % (current_world + 1)
@@ -107,8 +114,7 @@ func _level_change():
 	_rescued_in_sector = 0
 
 	# Create a new world
-	var new_world_scene = worlds[current_world]
-	var new_world = new_world_scene.instantiate()
+	var new_world = _new_world(current_world)
 	
 	# The fleet and the pilot go to the new sector, where they replace the ones of its scene
 	world.restore_jumped_ships()

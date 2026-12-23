@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://test/TestSectorGenerator.gd" id="1_test"]
+
+[node name="TestSectorGenerator" type="Node"]
+script = ExtResource("1_test")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="Info" type="Label" parent="CanvasLayer"]
+offset_left = 90.0
+offset_top = 4.0
+theme_override_font_sizes/font_size = 8

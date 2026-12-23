@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SectorRecipe" format=3]
+
+[ext_resource type="Script" path="res://world/generator/SectorRecipe.gd" id="recipe"]
+[ext_resource type="Script" path="res://world/generator/EnemyOption.gd" id="option"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Base.tres" id="Base"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Swarm.tres" id="Swarm"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Vulture.tres" id="Vulture"]
+
+[resource]
+script = ExtResource("recipe")
+title = "Ambush"
+mission = "Watch your back!"
+intros = Array[String](["Nothing on the scanners. I don't like it.", "Too quiet. Keep your guns warm, pilot."])
+tints = Array[Color]([Color(0.8, 0.55, 1.2, 1), Color(0.6, 0.6, 0.9, 1)])
+threat = 0.85
+enemies = Array[ExtResource("option")]([ExtResource("Base"), ExtResource("Swarm"), ExtResource("Vulture")])
+patrols_share = 0.0
+waves_share = 2.0
+waves = Vector2i(2, 3)
+warp_in_chance = 0.8
+asteroid_fields = Vector2i(1, 2)

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SectorRecipe" format=3]
+
+[ext_resource type="Script" path="res://world/generator/SectorRecipe.gd" id="recipe"]
+[ext_resource type="Script" path="res://world/generator/EnemyOption.gd" id="option"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Base.tres" id="Base"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Swarm.tres" id="Swarm"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Heavy.tres" id="Heavy"]
+[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/CivilianShip.tscn" id="Civilian"]
+[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/TransportShip.tscn" id="Transport"]
+[ext_resource type="PackedScene" uid="uid://tems6a6m6bm3" path="res://ships/civilians/TurretShip.tscn" id="Turret"]
+
+[resource]
+script = ExtResource("recipe")
+title = "Distress call"
+mission = "Rescue the lost ships"
+intros = Array[String](["We're picking up a distress call: ships from another convoy. We won't leave them behind.", "Survivors, out there! Bring them back to the fleet, pilot. We'll wait for you."])
+tints = Array[Color]([Color(0.55, 1.35, 1.3, 1), Color(0.9, 1.2, 0.9, 1)])
+threat = 0.8
+enemies = Array[ExtResource("option")]([ExtResource("Base"), ExtResource("Swarm"), ExtResource("Heavy")])
+patrols_share = 2.0
+waves = Vector2i(0, 1)
+asteroid_fields = Vector2i(0, 1)
+stranded_ships = Vector2i(3, 5)
+stranded_scenes = Array[PackedScene]([ExtResource("Civilian"), ExtResource("Civilian"), ExtResource("Civilian"), ExtResource("Transport"), ExtResource("Turret")])

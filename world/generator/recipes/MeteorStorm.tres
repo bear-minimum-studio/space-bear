@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SectorRecipe" format=3]
+
+[ext_resource type="Script" path="res://world/generator/SectorRecipe.gd" id="recipe"]
+[ext_resource type="Script" path="res://world/generator/EnemyOption.gd" id="option"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Base.tres" id="Base"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Heavy.tres" id="Heavy"]
+
+[resource]
+script = ExtResource("recipe")
+title = "Meteor storm"
+mission = "Shoot down the meteors"
+intros = Array[String](["Rocks everywhere, and they're moving. Clear a path for the convoy!", "We're flying through a meteor storm. Every rock you break is ore for us."])
+tints = Array[Color]([Color(0.65, 0.8, 1.3, 1), Color(0.7, 0.7, 1.2, 1)])
+threat = 0.55
+enemies = Array[ExtResource("option")]([ExtResource("Base"), ExtResource("Heavy")])
+waves = Vector2i(0, 1)
+asteroid_fields = Vector2i(0, 1)
+meteor_showers = Vector2i(2, 3)

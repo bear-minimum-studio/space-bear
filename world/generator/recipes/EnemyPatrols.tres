@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SectorRecipe" format=3]
+
+[ext_resource type="Script" path="res://world/generator/SectorRecipe.gd" id="recipe"]
+[ext_resource type="Script" path="res://world/generator/EnemyOption.gd" id="option"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Base.tres" id="Base"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Heavy.tres" id="Heavy"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Vulture.tres" id="Vulture"]
+
+[resource]
+script = ExtResource("recipe")
+title = "Enemy patrols"
+mission = "Survive the enemies"
+intros = Array[String](["This is their territory. Patrols everywhere: stay close to the fleet.", "They know we're here. All hands, brace for a fight."])
+tints = Array[Color]([Color(1.2, 0.8, 0.6, 1), Color(1.25, 0.65, 0.7, 1)])
+threat = 1.0
+enemies = Array[ExtResource("option")]([ExtResource("Base"), ExtResource("Heavy"), ExtResource("Vulture")])
+patrols_share = 2.0
+waves = Vector2i(1, 2)
+asteroid_fields = Vector2i(0, 2)

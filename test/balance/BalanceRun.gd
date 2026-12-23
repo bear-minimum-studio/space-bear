@@ -16,6 +16,8 @@ extends Node
 ##   enemy_hp=1.0  multiplies the enemies' health
 ##   enemy_dps=1.0 multiplies how fast the enemies shoot
 ##   aim=0.08      the pilot's aim error, in radians (0 is perfect)
+##   game=res://test/TestRandomCampaign.tscn   another scene that inherits the game: a preset, the random campaign...
+##   recipe=Ambush difficulty=3   with a preset as the game: plays only that generated sector (see world/generator/)
 ##   verbose=1     prints what is going on every 10 s
 ## Balance runs are driven and compared to targets by test/balance/balance.py.
 
@@ -125,10 +127,18 @@ func _ready():
 	Events.pilot_must_jump.connect(func(): _pilot_must_jump = true)
 	Events.ship_upgraded.connect(func(_ship): _stats.upgrades += 1)
 
-	game = load("res://game/Game.tscn").instantiate()
+	game = load(args.get("game", "res://game/Game.tscn")).instantiate()
+	if args.has("recipe"):
+		_play_only(args.recipe, int(args.get("difficulty", 3)))
 	# The bot must not beat the player's record
 	game.keep_record = false
 	add_child(game)
+
+## Ends the campaign with a single generated sector, in place of the one the game starts from
+func _play_only(recipe: String, difficulty: int):
+	game.worlds.resize(game.first_world + 1)
+	game.planned_sectors[game.first_world] = SectorGenerator.plan(
+		load("res://world/generator/recipes/%s.tres" % recipe), difficulty, randi())
 
 func _parse_args() -> Dictionary:
 	var args = {}
@@ -229,6 +239,9 @@ func _on_game_over(reason):
 	_finish()
 
 func _on_resources_change():
+	# The ore the game starts with, before the first sector
+	if _stats.is_empty():
+		return
 	var amount = FlockResources.get_resources()
 	var difference = amount - _stats.get("_last_ore", _stats.get("ore_start", 0))
 	if difference > 0:
