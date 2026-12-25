@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/generator/GeneratedWorld.tscn" id="1_generated"]
+
+[node name="World" instance=ExtResource("1_generated")]
+difficulty = 6

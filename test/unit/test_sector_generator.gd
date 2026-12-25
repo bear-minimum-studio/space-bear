@@ -112,3 +112,24 @@ func test_the_fleet_goes_from_a_random_sector_to_the_next():
 		var from_mothership = ship.global_position - game.world.mother_ship.global_position
 		assert_true(from_mothership.dot(game.world.route_heading) < 0.0, "behind the mothership")
 	game.free()
+
+## For the fleets full of upgrades: not only more enemies, stronger ones, and after the civilians
+func test_the_late_sectors_have_elite_enemies():
+	assert_eq(SectorGenerator.strength_for(SectorGenerator.ELITE_DIFFICULTY), 1.0)
+	var normal = load("res://ships/enemies/BaseEnemy.tscn").instantiate()
+	for recipe in _recipes():
+		for i in 10:
+			var plan = SectorGenerator.plan(recipe, 8, i + 1)
+			for event in plan.events:
+				assert_true(event.enemies.is_empty() or event.warp_in or event.direction != SectorEvent.Direction.AHEAD, str(plan))
+			for patrol in plan.patrols:
+				assert_true(absf(patrol.position.angle_to(-plan.route)) < PI * 0.75, "%s: a patrol ahead" % plan)
+	var world = GeneratedWorld.from_plan(SectorGenerator.plan(load("res://world/generator/recipes/EnemyPatrols.tres"), 8, 1))
+	assert_eq(world.enemy_strength, SectorGenerator.strength_for(8))
+	var elite = Helpers.find_in_array(world.get_node("Enemies").get_children(), func(enemy):
+		return enemy.scene_file_path == normal.scene_file_path)
+	assert_true(elite.get_node("HealthSystem").max_health > normal.get_node("HealthSystem").max_health)
+	assert_true(elite.get_node("Turrets").get_child(0).shots_per_second > normal.get_node("Turrets").get_child(0).shots_per_second)
+	assert_true(elite.kill_bonus < normal.kill_bonus)
+	normal.free()
+	world.free()

@@ -70,6 +70,7 @@ func _spawn_wave(event: SectorEvent):
 	var side = direction.orthogonal()
 	for i in event.enemies.size():
 		var enemy = event.enemies[i].instantiate()
+		enemy.strengthen(world.enemy_strength)
 		var offset = (i - (event.enemies.size() - 1) / 2.0) * event.spacing
 		var spawn_position = center + side * offset + Vector2.from_angle(randf() * TAU) * randf() * event.scatter
 		if event.warp_in:

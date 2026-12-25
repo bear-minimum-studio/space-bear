@@ -1,16 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://by2at5u64ytxh" path="res://game/Game.tscn" id="1_game"]
-[ext_resource type="PackedScene" path="res://world/WorldRegroup.tscn" id="2_regroup"]
-[ext_resource type="PackedScene" path="res://world/World1.tscn" id="3_mine"]
-[ext_resource type="PackedScene" path="res://world/World2.tscn" id="4_hunted"]
-[ext_resource type="PackedScene" path="res://world/World3.tscn" id="5_world3"]
-[ext_resource type="PackedScene" path="res://world/World4.tscn" id="6_world4"]
-[ext_resource type="PackedScene" path="res://world/World5.tscn" id="7_world5"]
-[ext_resource type="PackedScene" path="res://world/generator/RandomSector1.tscn" id="8_random"]
-[ext_resource type="PackedScene" path="res://world/generator/RandomSector2.tscn" id="9_random"]
-[ext_resource type="PackedScene" path="res://world/generator/RandomSector3.tscn" id="10_random"]
+[ext_resource type="PackedScene" uid="uid://by2at5u64ytxh" path="res://game/Game.tscn" id="game"]
+[ext_resource type="PackedScene" path="res://world/WorldRegroup.tscn" id="sector_1"]
+[ext_resource type="PackedScene" path="res://world/World1.tscn" id="sector_2"]
+[ext_resource type="PackedScene" path="res://world/World2.tscn" id="sector_3"]
+[ext_resource type="PackedScene" path="res://world/World3.tscn" id="sector_4"]
+[ext_resource type="PackedScene" path="res://world/World4.tscn" id="sector_5"]
+[ext_resource type="PackedScene" path="res://world/World5.tscn" id="sector_6"]
+[ext_resource type="PackedScene" path="res://world/generator/RandomSector4.tscn" id="sector_7"]
+[ext_resource type="PackedScene" path="res://world/generator/RandomSector5.tscn" id="sector_8"]
+[ext_resource type="PackedScene" path="res://world/generator/RandomSector6.tscn" id="sector_9"]
+[ext_resource type="PackedScene" path="res://world/generator/RandomSector7.tscn" id="sector_10"]
 
-[node name="TestRandomCampaign" instance=ExtResource("1_game")]
-worlds = Array[PackedScene]([ExtResource("2_regroup"), ExtResource("3_mine"), ExtResource("4_hunted"), ExtResource("8_random"), ExtResource("5_world3"), ExtResource("9_random"), ExtResource("6_world4"), ExtResource("9_random"), ExtResource("10_random"), ExtResource("7_world5")])
+[node name="TestRandomCampaign" instance=ExtResource("game")]
+worlds = Array[PackedScene]([ExtResource("sector_1"), ExtResource("sector_2"), ExtResource("sector_3"), ExtResource("sector_4"), ExtResource("sector_5"), ExtResource("sector_6"), ExtResource("sector_7"), ExtResource("sector_8"), ExtResource("sector_9"), ExtResource("sector_10")])
 keep_record = false

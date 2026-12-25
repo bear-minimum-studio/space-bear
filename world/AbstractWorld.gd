@@ -35,6 +35,9 @@ class_name AbstractWorld
 ## How the fleet lines up behind the mothership when it arrives in the sector
 @export var fleet_formation: FleetFormation = preload("res://world/formation/FleetFormation.tres")
 
+## How strong the enemies of the waves are, compared to normal (see AbstractEnemy.strengthen)
+@export_range(1.0, 5.0, 0.05) var enemy_strength = 1.0
+
 @export_group("Story")
 ## Shown instead of "Sector N"
 @export var title = ""

@@ -8,6 +8,13 @@ class_name SectorGenerator
 const BASE_THREAT = 8.0
 const THREAT_PER_DIFFICULTY = 6.0
 const MAX_ENEMIES_PER_WAVE = 6
+## Past that difficulty, for the fleets full of upgrades: the enemies get stronger instead of only more numerous,
+## which would mostly give more ore, and the waves can be bigger
+const ELITE_DIFFICULTY = 4
+const STRENGTH_PER_DIFFICULTY = 0.1
+## They are after the civilians too, then: none of them comes from ahead, where the mothership is alone.
+## The patrols come from up to that angle on each side of the rear.
+const ELITE_PATROL_ANGLE = PI * 0.6
 
 ## The route goes to the right, up or down by that angle at most
 const MAX_ROUTE_ANGLE = PI / 3.0
@@ -64,6 +71,12 @@ static func plan(recipe: SectorRecipe, difficulty: int, sector_seed: int) -> Sec
 static func threat_for(recipe: SectorRecipe, difficulty: int) -> float:
 	return (BASE_THREAT + THREAT_PER_DIFFICULTY * (difficulty - 1)) * recipe.threat
 
+static func strength_for(difficulty: int) -> float:
+	return 1.0 + STRENGTH_PER_DIFFICULTY * maxi(difficulty - ELITE_DIFFICULTY, 0)
+
+static func max_wave_size(difficulty: int) -> int:
+	return MAX_ENEMIES_PER_WAVE + maxi(difficulty - ELITE_DIFFICULTY, 0)
+
 func _make(recipe: SectorRecipe, difficulty: int, sector_seed: int) -> SectorPlan:
 	_random.seed = sector_seed
 	_plan.recipe = recipe
@@ -102,6 +115,9 @@ func _place_enemies():
 	if shares > 0.0:
 		_plan.evacuation_wave = _wave(threat * recipe.evacuation_share / shares, true)
 
+func _is_elite() -> bool:
+	return _plan.difficulty > ELITE_DIFFICULTY
+
 ## Enemies worth that much threat, at most
 func _buy(threat: float, max_count := 100) -> Array[EnemyOption]:
 	var bought: Array[EnemyOption] = []
@@ -127,14 +143,17 @@ func _place_patrols(options: Array[EnemyOption]):
 	for i in groups.size():
 		var delay = lerpf(PATROL_DELAY.x, PATROL_DELAY.y, (i + _random.randf()) / groups.size())
 		var distance = maxf(delay * PATROL_SPEED, PATROL_MIN_DISTANCE)
-		var center = Vector2.from_angle(_random.randf() * TAU) * distance
+		var angle = _random.randf() * TAU
+		if _is_elite():
+			angle = _plan.route.angle() + PI + remap(angle, 0.0, TAU, -ELITE_PATROL_ANGLE, ELITE_PATROL_ANGLE)
+		var center = Vector2.from_angle(angle) * distance
 		for j in groups[i].size():
 			var side = center.normalized().orthogonal() * (j - (groups[i].size() - 1) / 2.0) * PATROL_SPREAD
 			_plan.patrols.append({"option": groups[i][j], "position": center + side})
 
 ## Null when there is not enough threat for a single enemy
 func _wave(threat: float, evacuation := false) -> SectorEvent:
-	var options = _buy(threat, MAX_ENEMIES_PER_WAVE)
+	var options = _buy(threat, max_wave_size(_plan.difficulty))
 	if options.is_empty():
 		return null
 	var event = SectorEvent.new()
@@ -147,7 +166,10 @@ func _wave(threat: float, evacuation := false) -> SectorEvent:
 		event.warp_in = true
 		event.message = _pick(WARP_IN_MESSAGES)
 	else:
-		event.direction = _pick(WAVE_MESSAGES.keys())
+		var directions = WAVE_MESSAGES.keys()
+		if _is_elite():
+			directions.erase(SectorEvent.Direction.AHEAD)
+		event.direction = _pick(directions)
 		event.message = _pick(WAVE_MESSAGES[event.direction])
 	return event
 
@@ -230,12 +252,14 @@ static func build(plan: SectorPlan, world: AbstractWorld):
 	world.mission = plan.recipe.mission
 	world.intro_message = plan.intro
 	world.events = plan.events
+	world.enemy_strength = strength_for(plan.difficulty)
 	world.get_node("Evacuation").wave = plan.evacuation_wave
 	for place in plan.asteroids:
 		_add(world.get_node("Asteroids"), ASTEROID_SCENE, start + place)
 	for patrol in plan.patrols:
 		var enemy = _add(world.get_node("Enemies"), patrol.option.scene, start + patrol.position)
 		enemy.rotation = (-patrol.position).angle()
+		enemy.strengthen(world.enemy_strength)
 	if not plan.stranded.is_empty():
 		_add_regroup(plan, world, start)
 
