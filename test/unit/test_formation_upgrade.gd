@@ -233,3 +233,13 @@ func test_nobody_goes_back_in_formation_during_the_evacuation():
 	await get_tree().physics_frame
 	assert_false(ship.behavior.is_following())
 	assert_eq(ship.behavior.target_position, world.wormhole.global_position, "it still heads for the wormhole")
+
+## Shot down rather than gone through: nothing enters the wormhole anymore, the sector would never end
+func test_the_mothership_jumps_even_when_the_last_ship_is_destroyed():
+	world.evacuation._start()
+	for ship in world.civilians():
+		ship.get_node("HealthSystem").on_hit(100000)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_true(world.civilians().is_empty())
+	assert_true(world.evacuation._mothership_jumping)

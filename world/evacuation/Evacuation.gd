@@ -55,6 +55,8 @@ func _physics_process(delta):
 	_update_swallowing(delta)
 	if world.started and not is_active and _is_in_reach():
 		_start()
+	# The last ship may be destroyed on its way instead of going through
+	_check_done()
 
 ## The wormhole is open, and the mothership close to it
 func _is_in_reach() -> bool:
@@ -147,7 +149,7 @@ func _trigger_horde():
 		world.event_spawner.trigger(_horde.pop_front())
 
 func _check_done():
-	if not is_active or _mothership_jumping or not world.civilians().is_empty():
+	if not is_active or _mothership_jumping or world.mother_ship == null or not world.civilians().is_empty():
 		return
 	_mothership_jumping = true
 	if mothership_jump_message != "":
