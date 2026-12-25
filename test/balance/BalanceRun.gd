@@ -33,8 +33,10 @@ const STRATEGIES = {
 		[M.CIVILIAN, M.SMALL_TURRET, 4],
 		[M.SMALL_TURRET, M.DOUBLE_TURRET, 2],
 		[M.CIVILIAN, M.SMALL_TURRET, 8],
+		[M.TRANSPORT, M.CRUISER, 1],
 		[M.SMALL_TURRET, M.SUPER_BULLET_TURRET, 3],
 		[M.SMALL_TURRET, M.LASER_TURRET, 3],
+		[M.TRANSPORT, M.CRUISER, 100],
 		[M.CIVILIAN, M.SMALL_TURRET, 100],
 		[M.SMALL_TURRET, M.DOUBLE_TURRET, 100],
 	],
@@ -44,27 +46,25 @@ const STRATEGIES = {
 		[M.SMALL_TURRET, M.DOUBLE_TURRET, 2],
 		[M.CIVILIAN, M.SMALL_SHIELD, 2],
 		[M.CIVILIAN, M.SMALL_TURRET, 6],
+		[M.TRANSPORT, M.SHIELD, 1],
 		[M.SMALL_TURRET, M.LASER_TURRET, 2],
-		[M.SMALL_HEAL, M.HEAL, 1],
+		[M.TRANSPORT, M.HEAL, 1],
 		[M.SMALL_TURRET, M.SUPER_BULLET_TURRET, 2],
-		[M.SMALL_SHIELD, M.SHIELD, 1],
+		[M.TRANSPORT, M.CRUISER, 1],
 		[M.CIVILIAN, M.SMALL_HEAL, 3],
 		[M.CIVILIAN, M.SMALL_TURRET, 100],
+		[M.TRANSPORT, M.SHIELD, 2],
+		[M.TRANSPORT, M.CRUISER, 100],
 		[M.SMALL_TURRET, M.DOUBLE_TURRET, 100],
-		[M.SMALL_HEAL, M.HEAL, 100],
-		[M.CIVILIAN, M.SMALL_SHIELD, 100],
-		[M.SMALL_SHIELD, M.SHIELD, 100],
 	],
 	"support": [
 		[M.CIVILIAN, M.SMALL_SHIELD, 3],
 		[M.CIVILIAN, M.SMALL_HEAL, 2],
 		[M.CIVILIAN, M.SMALL_TURRET, 2],
-		[M.SMALL_SHIELD, M.SHIELD, 2],
-		[M.SMALL_HEAL, M.HEAL, 2],
+		[M.TRANSPORT, M.SHIELD, 2],
+		[M.TRANSPORT, M.HEAL, 100],
 		[M.CIVILIAN, M.SMALL_SHIELD, 100],
 		[M.CIVILIAN, M.SMALL_HEAL, 100],
-		[M.SMALL_SHIELD, M.SHIELD, 100],
-		[M.SMALL_HEAL, M.HEAL, 100],
 	],
 }
 
@@ -279,8 +279,6 @@ func _fleet_composition() -> Dictionary:
 	var composition = {}
 	for ship in _fleet_ships():
 		var model = ShipCatalog.ShipModels.find_key(ship.ship_model)
-		if not ship.is_ship_upgradable and ship.ship_model == M.CIVILIAN:
-			model = "TRANSPORT"
 		composition[model] = composition.get(model, 0) + 1
 	return composition
 

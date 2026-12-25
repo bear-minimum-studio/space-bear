@@ -106,12 +106,13 @@ func _draw_view(world: AbstractWorld, center: Vector2, origin: Vector2, map_scal
 func _ship_look(ship: Node) -> Array:
 	if not ship is AbstractCivilianShip:
 		return [civilian_color, CIVILIAN_RADIUS]
-	if not ship.is_ship_upgradable:
-		return [civilian_color, TRANSPORT_RADIUS]
 	match ship.ship_model:
+		ShipCatalog.ShipModels.TRANSPORT:
+			return [civilian_color, TRANSPORT_RADIUS]
 		ShipCatalog.ShipModels.SMALL_TURRET:
 			return [turret_color, SMALL_SPECIALIST_RADIUS]
-		ShipCatalog.ShipModels.DOUBLE_TURRET, ShipCatalog.ShipModels.LASER_TURRET, ShipCatalog.ShipModels.SUPER_BULLET_TURRET:
+		ShipCatalog.ShipModels.DOUBLE_TURRET, ShipCatalog.ShipModels.LASER_TURRET, ShipCatalog.ShipModels.SUPER_BULLET_TURRET, \
+				ShipCatalog.ShipModels.CRUISER:
 			return [turret_color, SPECIALIST_RADIUS]
 		ShipCatalog.ShipModels.SMALL_SHIELD:
 			return [shield_color, SMALL_SPECIALIST_RADIUS]

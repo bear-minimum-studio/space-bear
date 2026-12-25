@@ -134,7 +134,7 @@ func test_without_roles_nothing_moves():
 func test_the_ships_know_their_role():
 	var roles = {
 		"CivilianShip": CIVILIAN, "TransportShip": CIVILIAN,
-		"TurretShip": MILITARY, "DoubleTurretShip": MILITARY, "LaserShip": MILITARY, "SuperBulletShip": MILITARY,
+		"TurretShip": MILITARY, "DoubleTurretShip": MILITARY, "LaserShip": MILITARY, "SuperBulletShip": MILITARY, "CruiserShip": MILITARY,
 		"SmallShieldShip": SUPPORT, "ShieldShip": SUPPORT, "SmallHealingShip": SUPPORT, "HealingShip": SUPPORT,
 	}
 	for ship_name in roles:

@@ -1,7 +1,7 @@
 extends TestCase
 
 ## Every element of the upgrade tree, depth first
-func _all_elements(elements: Array[ShipCatalogResourceElement] = ShipCatalog.catalog.ships) -> Array[ShipCatalogResourceElement]:
+func _all_elements(elements: Array[ShipCatalogResourceElement] = ShipCatalog.catalog.ships + ShipCatalog.catalog.transport_upgrades) -> Array[ShipCatalogResourceElement]:
 	var all: Array[ShipCatalogResourceElement] = []
 	for element in elements:
 		all.append(element)
@@ -42,14 +42,36 @@ func test_a_plain_civilian_ship_is_not_in_the_tree():
 
 ## Selecting a ship is only for upgrading it
 func test_only_ships_with_upgrades_left_are_upgradable():
-	var civilian = load("res://ships/civilians/CivilianShip.tscn").instantiate()
-	assert_true(ShipCatalog.is_upgradable(civilian))
-	civilian.free()
-	for path in ["res://ships/mother-ship/MotherShip.tscn", "res://ships/civilians/TransportShip.tscn"]:
+	var upgradable = {
+		"res://ships/civilians/CivilianShip.tscn": true,
+		"res://ships/civilians/TransportShip.tscn": true,
+		"res://ships/mother-ship/MotherShip.tscn": false,
+	}
+	for path in upgradable:
 		var ship = load(path).instantiate()
-		assert_false(ShipCatalog.is_upgradable(ship), path)
+		assert_eq(ShipCatalog.is_upgradable(ship), upgradable[path], path)
 		ship.free()
 	for element in _all_elements():
 		var ship = element.scene.instantiate()
 		assert_eq(ShipCatalog.is_upgradable(ship), not element.upgrades.is_empty(), element.display_name)
 		ship.free()
+
+func test_the_big_ships_come_from_the_transports_only():
+	var civilian = load("res://ships/civilians/CivilianShip.tscn").instantiate()
+	var transport = load("res://ships/civilians/TransportShip.tscn").instantiate()
+	assert_eq(ShipCatalog.upgrades_of(civilian), ShipCatalog.catalog.ships)
+	assert_eq(ShipCatalog.upgrades_of(transport), ShipCatalog.catalog.transport_upgrades)
+	for element in _all_elements():
+		var ship = element.scene.instantiate()
+		var is_big = element in _all_elements(ShipCatalog.catalog.transport_upgrades)
+		assert_eq(ship.number_of_passengers, transport.number_of_passengers if is_big else civilian.number_of_passengers,
+			"%s has everyone aboard" % element.display_name)
+		var formation = load("res://world/formation/FleetFormation.tres")
+		add_child(ship)
+		if is_big:
+			assert_eq(formation.cells_for(ship), Vector2i(2, 2), "%s takes the room of a transport" % element.display_name)
+		else:
+			assert_eq(formation.cells_for(ship), Vector2i.ONE, "%s stays small" % element.display_name)
+		ship.free()
+	civilian.free()
+	transport.free()

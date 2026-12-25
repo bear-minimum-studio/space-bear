@@ -93,13 +93,14 @@ func test_a_ship_that_grows_gets_room():
 			assert_false(cells[i].intersects(cells[j]), "%s and %s overlap" % [cells[i], cells[j]])
 	assert_true(await _wait_until_in_place(20.0), "every ship gets to its place")
 
-## So that several of them don't stretch the fleet out of their own shields
-func test_a_big_shield_ship_takes_no_more_room_than_a_small_one():
-	var before = _cells()
-	var shield = _upgrade(_in_the_middle(1), "SmallShieldShip")
-	await next_frame()
-	_upgrade(shield, "ShieldShip")
-	assert_eq(_cells(), before, "nobody moves")
+func test_a_transport_becomes_a_big_ship_without_moving_anyone():
+	var transport = _upgrade(_in_the_middle(1), "TransportShip")
+	for big_ship in ["ShieldShip", "HealingShip", "CruiserShip"]:
+		await next_frame()
+		var before = _cells()
+		var upgraded = _upgrade(transport, big_ship)
+		assert_eq(_cells(), before, "%s: nobody moves" % big_ship)
+		transport = upgraded
 
 func test_the_fleet_keeps_its_shape_on_the_way():
 	Engine.time_scale = 4.0

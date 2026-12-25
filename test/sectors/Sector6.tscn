@@ -28,10 +28,6 @@ start_fleet = NodePath("StartFleet")
 
 [node name="TransportShip1" parent="StartFleet" instance=ExtResource("8_transportship")]
 
-[node name="TransportShip2" parent="StartFleet" instance=ExtResource("8_transportship")]
-
-[node name="TransportShip3" parent="StartFleet" instance=ExtResource("8_transportship")]
-
 [node name="CivilianShip1" parent="StartFleet" instance=ExtResource("2_civilianship")]
 
 [node name="CivilianShip2" parent="StartFleet" instance=ExtResource("2_civilianship")]
@@ -51,3 +47,7 @@ start_fleet = NodePath("StartFleet")
 [node name="CivilianShip9" parent="StartFleet" instance=ExtResource("2_civilianship")]
 
 [node name="CivilianShip10" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip11" parent="StartFleet" instance=ExtResource("2_civilianship")]
+
+[node name="CivilianShip12" parent="StartFleet" instance=ExtResource("2_civilianship")]

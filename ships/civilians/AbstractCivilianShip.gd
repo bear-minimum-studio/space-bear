@@ -102,6 +102,8 @@ func upgrade(ship_upgrade: ShipCatalogResourceElement):
 	new_ship.global_rotation = self.global_rotation
 	new_ship.global_position = self.global_position
 	new_ship.velocity = self.velocity
+	# Everyone stays aboard
+	new_ship.number_of_passengers = number_of_passengers
 	remove_child(self.behavior)
 	new_ship.set_behavior(self.behavior)
 

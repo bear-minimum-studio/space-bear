@@ -60,6 +60,13 @@ func test_upgrade_keeps_a_boosted_ship_boosted():
 	new_ship.reset_speed()
 	assert_almost_eq(new_ship.speed, cruise_speed)
 
+func test_everyone_stays_aboard():
+	var ship = _spawn("res://ships/civilians/TransportShip.tscn")
+	ship.number_of_passengers = 7
+	ship.upgrade(ShipCatalog.catalog.transport_upgrades[0])
+	await next_frame()
+	assert_eq(upgraded[0].number_of_passengers, 7)
+
 ## The wheel uses the scene of the ship to find which upgrades come next
 func test_an_upgraded_ship_is_offered_its_own_upgrades():
 	var ship = _spawn("res://ships/civilians/CivilianShip.tscn")
