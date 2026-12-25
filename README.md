@@ -63,5 +63,6 @@ Scenes to look at one part of the game on its own, run them from the editor or w
 - `TestSectorGenerator.tscn`: sectors made at random, in the real game (keys 1 to 5: kind of sector, N: another one,
   R: the same one again, + and -: difficulty).
 - `TestRandomCampaign.tscn`: a longer game, 10 sectors, where 4, 6, 8 and 9 are made at random.
+- `TestHomecoming.tscn`: the end of the game, the fleet arriving at its new home (R: start over).
 - `TestRegroup.tscn`: the first sector, with an autopilot bringing the scattered fleet back
   (A: autopilot on/off, G: gather everyone at once, R: start over).

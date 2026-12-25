@@ -32,6 +32,12 @@ class_name SectorArrival
 ## The wide shot shows what is around the fleet up to that distance from the mothership
 @export var establishing_range = 1800.0
 
+@export_group("Homecoming", "homecoming")
+@export var homecoming_pull_back_duration = 3.5
+## Time to look at the planet and at the other fleets
+@export var homecoming_hold_duration = 4.0
+@export var homecoming_return_duration = 2.0
+
 var _world: AbstractWorld
 ## Where the pilot ends its flight, and the camera's zoom then
 var _destination = Vector2.ZERO
@@ -61,16 +67,16 @@ func prepare(world: AbstractWorld):
 	camera.reset_smoothing()
 
 ## The warp screen sums up the last sector, then jumps into the new one while the pilot's flight starts
-func reveal(sector_number: int):
+func reveal(sector_name: String):
 	level_change.reveal()
 	await level_change.jumped
 	get_tree().paused = false
-	await play(sector_number)
+	await play(sector_name)
 
-## The pilot streaks along the fleet and brakes at its spot, while the sector's number is announced big.
+## The pilot streaks along the fleet and brakes at its spot, while the sector's name is announced big.
 ## The player gets control back once there.
-func play(sector_number: int):
-	sector_title.announce(sector_number)
+func play(sector_name: String):
+	sector_title.announce(sector_name)
 	await _fly()
 
 ## The prologue ends on the warp screen: finish that warp into the first sector,
@@ -97,6 +103,37 @@ func play_from_prologue(world: AbstractWorld):
 	world.player.controls_enabled = false
 	await _play_establishing_shot(initial_zoom)
 	world.player.controls_enabled = true
+
+## No more HUD until the end: the fleet is safe, it is only about looking around
+func hide_gameplay_ui():
+	for ui in gameplay_ui:
+		ui.modulate.a = 0.0
+
+## Pulls back to the planet and all the fleets flying to it, then back to the pilot, who can fly along
+func show_homecoming(world: Homecoming):
+	await _pull_back(world)
+	await get_tree().create_timer(homecoming_hold_duration, false).timeout
+	await _move_camera(_zoom, Vector2.ZERO, homecoming_return_duration).finished
+	world.player.controls_enabled = true
+
+## The last look at the planet, that fades into the end screen
+func leave_homecoming(world: Homecoming):
+	await _pull_back(world)
+	await world.fade_out()
+
+func _pull_back(world: Homecoming):
+	world.player.controls_enabled = false
+	var shot = world.wide_shot.get_global_rect()
+	var viewport_size = get_viewport().get_visible_rect().size
+	var zoom = minf(viewport_size.x / shot.size.x, viewport_size.y / shot.size.y)
+	await _move_camera(Vector2.ONE * zoom, shot.get_center() - world.player.global_position,
+		homecoming_pull_back_duration).finished
+
+func _move_camera(zoom: Vector2, focus_offset: Vector2, duration: float) -> Tween:
+	var move = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	move.tween_property(_world.camera, "zoom", zoom, duration)
+	move.tween_property(_world.camera, "focus_offset", focus_offset, duration)
+	return move
 
 func _fly():
 	var player: Player = _world.player

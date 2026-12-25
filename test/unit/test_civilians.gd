@@ -71,6 +71,8 @@ func test_the_end_tells_what_became_of_everyone():
 	_kill(victim)
 	await next_frame()
 	game.current_world = game.worlds.size() - 1
+	# Straight to the end screen: see test_homecoming.gd for what comes before it
+	game.homecoming = null
 	await game._level_change()
 	assert_true(game.level_end.visible)
 	assert_eq(game.level_end.saved_label.text,

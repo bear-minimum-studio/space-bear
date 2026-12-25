@@ -7,7 +7,7 @@ extends Control
 @onready var title: Label = %Title
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
-func announce(sector_number: int):
-	title.text = "Sector %d" % sector_number
+func announce(sector_name: String):
+	title.text = sector_name
 	animation_player.stop()
 	animation_player.play(&"announce")

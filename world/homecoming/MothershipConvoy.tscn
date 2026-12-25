@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/homecoming/Convoy.gd" id="convoy"]
+[ext_resource type="PackedScene" path="res://cinematics/prologue/CinematicShip.tscn" id="ship"]
+[ext_resource type="Texture2D" path="res://ships/mother-ship/mothership.png" id="mothership"]
+[ext_resource type="Texture2D" path="res://ships/mother-ship/mothership_flammes1.png" id="mothership_flammes1"]
+[ext_resource type="Texture2D" path="res://ships/mother-ship/mothership_flammes2.png" id="mothership_flammes2"]
+[ext_resource type="Texture2D" path="res://ships/mother-ship/mothership_flammes3.png" id="mothership_flammes3"]
+[ext_resource type="Texture2D" path="res://ships/mother-ship/mothership_flammes4.png" id="mothership_flammes4"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_tourelle_double.png" id="vaisseau_tourelle_double"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_tourelle_double_flammes.png" id="vaisseau_tourelle_double_flammes"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_laser.png" id="vaisseau_laser"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_laser_flammes.png" id="vaisseau_laser_flammes"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_1.png" id="vaisseau_civil_1"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_1_flammes.png" id="vaisseau_civil_1_flammes"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_2.png" id="vaisseau_civil_2"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_2_flammes.png" id="vaisseau_civil_2_flammes"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_3.png" id="vaisseau_civil_3"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_3_flammes.png" id="vaisseau_civil_3_flammes"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_transport.png" id="vaisseau_transport"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_transport_flammes.png" id="vaisseau_transport_flammes"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_soin_grand.png" id="vaisseau_soin_grand"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_soin_grand_flammes.png" id="vaisseau_soin_grand_flammes"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_4.png" id="vaisseau_civil_4"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_4_flammes.png" id="vaisseau_civil_4_flammes"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_5.png" id="vaisseau_civil_5"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_5_flammes.png" id="vaisseau_civil_5_flammes"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_11.png" id="vaisseau_civil_11"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_civil_11_flammes.png" id="vaisseau_civil_11_flammes"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_tourelle.png" id="vaisseau_tourelle"]
+[ext_resource type="Texture2D" path="res://ships/civilians/vaisseau_tourelle_flammes.png" id="vaisseau_tourelle_flammes"]
+
+[node name="MothershipConvoy" type="Node2D"]
+script = ExtResource("convoy")
+
+[node name="Mothership1" parent="." instance=ExtResource("ship")]
+position = Vector2(0, 0)
+texture = ExtResource("mothership")
+flames = Array[Texture2D]([ExtResource("mothership_flammes1"), ExtResource("mothership_flammes2"), ExtResource("mothership_flammes3"), ExtResource("mothership_flammes4")])
+ship_scale = 2.0
+
+[node name="Double2" parent="." instance=ExtResource("ship")]
+position = Vector2(-60, -190)
+texture = ExtResource("vaisseau_tourelle_double")
+flames = Array[Texture2D]([ExtResource("vaisseau_tourelle_double_flammes")])
+ship_scale = 2.0
+
+[node name="Laser3" parent="." instance=ExtResource("ship")]
+position = Vector2(-60, 190)
+texture = ExtResource("vaisseau_laser")
+flames = Array[Texture2D]([ExtResource("vaisseau_laser_flammes")])
+ship_scale = 1.5
+
+[node name="Civil_14" parent="." instance=ExtResource("ship")]
+position = Vector2(-210, -95)
+texture = ExtResource("vaisseau_civil_1")
+flames = Array[Texture2D]([ExtResource("vaisseau_civil_1_flammes")])
+ship_scale = 1.5
+
+[node name="Civil_25" parent="." instance=ExtResource("ship")]
+position = Vector2(-230, -10)
+texture = ExtResource("vaisseau_civil_2")
+flames = Array[Texture2D]([ExtResource("vaisseau_civil_2_flammes")])
+ship_scale = 1.5
+
+[node name="Civil_36" parent="." instance=ExtResource("ship")]
+position = Vector2(-205, 85)
+texture = ExtResource("vaisseau_civil_3")
+flames = Array[Texture2D]([ExtResource("vaisseau_civil_3_flammes")])
+ship_scale = 1.5
+
+[node name="Transport7" parent="." instance=ExtResource("ship")]
+position = Vector2(-330, -60)
+texture = ExtResource("vaisseau_transport")
+flames = Array[Texture2D]([ExtResource("vaisseau_transport_flammes")])
+ship_scale = 2.0
+
+[node name="Heal8" parent="." instance=ExtResource("ship")]
+position = Vector2(-325, 55)
+texture = ExtResource("vaisseau_soin_grand")
+flames = Array[Texture2D]([ExtResource("vaisseau_soin_grand_flammes")])
+ship_scale = 2.0
+
+[node name="Civil_49" parent="." instance=ExtResource("ship")]
+position = Vector2(-345, -160)
+texture = ExtResource("vaisseau_civil_4")
+flames = Array[Texture2D]([ExtResource("vaisseau_civil_4_flammes")])
+ship_scale = 1.5
+
+[node name="Civil_510" parent="." instance=ExtResource("ship")]
+position = Vector2(-340, 150)
+texture = ExtResource("vaisseau_civil_5")
+flames = Array[Texture2D]([ExtResource("vaisseau_civil_5_flammes")])
+ship_scale = 1.5
+
+[node name="Civil_1111" parent="." instance=ExtResource("ship")]
+position = Vector2(-440, 0)
+texture = ExtResource("vaisseau_civil_11")
+flames = Array[Texture2D]([ExtResource("vaisseau_civil_11_flammes")])
+ship_scale = 1.5
+
+[node name="Transport12" parent="." instance=ExtResource("ship")]
+position = Vector2(-460, 95)
+texture = ExtResource("vaisseau_transport")
+flames = Array[Texture2D]([ExtResource("vaisseau_transport_flammes")])
+ship_scale = 2.0
+
+[node name="Civil_213" parent="." instance=ExtResource("ship")]
+position = Vector2(-455, -105)
+texture = ExtResource("vaisseau_civil_2")
+flames = Array[Texture2D]([ExtResource("vaisseau_civil_2_flammes")])
+ship_scale = 1.5
+
+[node name="Turret14" parent="." instance=ExtResource("ship")]
+position = Vector2(-560, -50)
+texture = ExtResource("vaisseau_tourelle")
+flames = Array[Texture2D]([ExtResource("vaisseau_tourelle_flammes")])
+ship_scale = 1.5
+
+[node name="Turret15" parent="." instance=ExtResource("ship")]
+position = Vector2(-565, 45)
+texture = ExtResource("vaisseau_tourelle")
+flames = Array[Texture2D]([ExtResource("vaisseau_tourelle_flammes")])
+ship_scale = 1.5

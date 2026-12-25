@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_world"]
+[ext_resource type="Script" path="res://world/homecoming/Homecoming.gd" id="2_homecoming"]
+[ext_resource type="Texture2D" uid="uid://cfg6s66o2uyi6" path="res://world/background/planete.png" id="3_planet"]
+[ext_resource type="PackedScene" path="res://world/homecoming/MothershipConvoy.tscn" id="4_mothership"]
+[ext_resource type="PackedScene" path="res://world/homecoming/CivilianConvoy.tscn" id="5_civilians"]
+[ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="6_palette"]
+
+[sub_resource type="Animation" id="Animation_fade"]
+resource_name = "fade_out"
+length = 1.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Color:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fade"]
+_data = {
+&"fade_out": SubResource("Animation_fade")
+}
+
+[node name="Homecoming" instance=ExtResource("1_world")]
+script = ExtResource("2_homecoming")
+greetings = Array[String](["You made it!", "Welcome home!", "We thought we had lost you!", "Is that the old mothership?!", "Look, a fighter pilot!", "Save me a spot by the river!", "Dibs on the honey!"])
+title = "Home"
+intro_message = "[Admiral] Mothership? Is that really you? We had given up hope!
+
+We had a good pilot, Admiral. Take us home, everyone."
+
+[node name="Planet" parent="ParallaxBackground" index="7"]
+visible = false
+
+[node name="Planet2" parent="ParallaxBackground" index="8"]
+visible = false
+
+[node name="Planet" type="Sprite2D" parent="." index="1"]
+position = Vector2(4200, 0)
+scale = Vector2(6, 6)
+texture = ExtResource("3_planet")
+
+[node name="Convoys" type="Node2D" parent="." index="2"]
+
+[node name="Mothership1" parent="Convoys" index="0" instance=ExtResource("4_mothership")]
+position = Vector2(350, -620)
+rotation = 0.09
+
+[node name="Mothership2" parent="Convoys" index="1" instance=ExtResource("4_mothership")]
+position = Vector2(1050, 880)
+rotation = -0.2
+speed = 75.0
+
+[node name="Mothership3" parent="Convoys" index="2" instance=ExtResource("4_mothership")]
+position = Vector2(1700, -1050)
+rotation = 0.3
+speed = 70.0
+
+[node name="Civilians1" parent="Convoys" index="3" instance=ExtResource("5_civilians")]
+position = Vector2(-150, 560)
+rotation = -0.08
+speed = 95.0
+
+[node name="Civilians2" parent="Convoys" index="4" instance=ExtResource("5_civilians")]
+position = Vector2(1500, -330)
+rotation = 0.05
+speed = 70.0
+
+[node name="Civilians3" parent="Convoys" index="5" instance=ExtResource("5_civilians")]
+position = Vector2(-350, -1100)
+rotation = 0.2
+speed = 105.0
+
+[node name="Civilians4" parent="Convoys" index="6" instance=ExtResource("5_civilians")]
+position = Vector2(2100, 420)
+rotation = -0.1
+speed = 65.0
+
+[node name="Wormhole" parent="." index="3"]
+position = Vector2(4200, 0)
+
+[node name="MotherShip" parent="Flock" index="0"]
+position = Vector2(0, 0)
+rotation = 0.0
+
+[node name="Player" parent="." index="8"]
+position = Vector2(700, 0)
+
+[node name="WideShot" type="ReferenceRect" parent="."]
+offset_left = -950.0
+offset_top = -1500.0
+offset_right = 4383.0
+offset_bottom = 1500.0
+mouse_filter = 2
+
+[node name="GreetingTimer" type="Timer" parent="."]
+wait_time = 2.5
+autostart = true
+
+[node name="Fade" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Color" type="ColorRect" parent="Fade"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PaletteColors" type="Node" parent="Fade"]
+script = ExtResource("6_palette")
+colors = Dictionary[String, StringName]({
+"Color:color": &"night"
+})
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Fade"]
+libraries = {
+&"": SubResource("AnimationLibrary_fade")
+}
+
+[connection signal="timeout" from="GreetingTimer" to="." method="_on_greeting_timer_timeout"]
+
+[editable path="ParallaxBackground"]

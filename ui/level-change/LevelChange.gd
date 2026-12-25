@@ -49,7 +49,8 @@ func _spin_wormhole():
 	hole.rotation = -WORMHOLE_SPIN_SPEED * 0.6 * seconds
 
 ## Fades the warp screen in. Resolves once the screen is fully covered.
-func cover(cleared_sector: int, civilians_left: int, civilians_lost: int, civilians_rescued: int):
+## destination: where the fleet goes, the next sector by default.
+func cover(cleared_sector: int, civilians_left: int, civilians_lost: int, civilians_rescued: int, destination := ""):
 	var news = []
 	if civilians_rescued > 0:
 		news.append("%d rescued" % civilians_rescued)
@@ -59,7 +60,7 @@ func cover(cleared_sector: int, civilians_left: int, civilians_lost: int, civili
 	var losses_color = LOSS_COLOR if civilians_lost > 0 else NO_LOSS_COLOR
 	await cover_with(
 		"Sector %d cleared" % cleared_sector,
-		"Warping to sector %d" % (cleared_sector + 1),
+		"Warping to %s" % (destination if destination != "" else "sector %d" % (cleared_sector + 1)),
 		civilians_left, losses_text, losses_color)
 
 ## Same as cover, with custom texts. With instant, the screen is covered right away,

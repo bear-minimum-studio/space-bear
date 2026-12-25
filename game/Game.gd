@@ -13,6 +13,8 @@ var world: AbstractWorld
 @onready var arrival: SectorArrival = $Arrival
 
 @export var worlds : Array[PackedScene] = []
+## Where the fleet arrives after the last sector, before the end screen. Without it, the end screen comes right away.
+@export var homecoming: PackedScene
 
 ## To start straight into a later sector with a ready-made fleet (see the presets in test/sectors/)
 @export_group("Testing")
@@ -66,7 +68,7 @@ func _ready():
 		await arrival.play_from_prologue(world)
 	else:
 		arrival.prepare(world)
-		await arrival.play(current_world + 1)
+		await arrival.play(_sector_name())
 	_start_sector()
 	Events.game_ready.emit()
 
@@ -75,10 +77,13 @@ func _new_world(index: int) -> AbstractWorld:
 		return GeneratedWorld.from_plan(planned_sectors[index])
 	return worlds[index].instantiate()
 
+func _sector_name() -> String:
+	return world.title if world.title != "" else "Sector %d" % (current_world + 1)
+
 func _show_sector_in_hud():
-	sector_label.text = "Sector %d" % (current_world + 1)
+	sector_label.text = _sector_name()
 	# Progress toward the wormhole only matters when there is one to reach
-	fleet_progression.visible = not world.rift_appears_on_objectives
+	fleet_progression.visible = world.has_wormhole_ahead()
 
 ## The pilot has arrived, the player has control
 func _start_sector():
@@ -101,20 +106,25 @@ func _on_convoy_reached_wormhole():
 	call_deferred("_level_change")
 
 func _level_change():
+	if world is Homecoming:
+		_show_end()
+		return
 	_civilians_left_behind += _count_left_behind()
 	current_world += 1
 	
-	if current_world == worlds.size():
+	var is_over = current_world >= worlds.size()
+	if is_over and homecoming == null:
 		_show_end()
 		return
 	get_tree().paused = true
 
-	await level_change.cover(current_world, _count_civilians(), _lost_in_sector, _rescued_in_sector)
+	await level_change.cover(current_world, _count_civilians(), _lost_in_sector, _rescued_in_sector,
+		"your new home" if is_over else "")
 	_lost_in_sector = 0
 	_rescued_in_sector = 0
 
 	# Create a new world
-	var new_world = _new_world(current_world)
+	var new_world = homecoming.instantiate() if is_over else _new_world(current_world)
 	
 	# The fleet and the pilot go to the new sector, where they replace the ones of its scene
 	world.restore_jumped_ships()
@@ -136,8 +146,21 @@ func _level_change():
 	arrival.prepare(world)
 	_show_sector_in_hud()
 
-	await arrival.reveal(current_world + 1)
+	if is_over:
+		arrival.hide_gameplay_ui()
+	await arrival.reveal(_sector_name())
 	_start_sector()
+	if is_over:
+		_play_homecoming()
+
+## The fleet flies to its planet among the others, the pilot too, until the mothership is there
+func _play_homecoming():
+	await arrival.show_homecoming(world)
+	if not world.has_arrived:
+		await world.arrived
+	await arrival.leave_homecoming(world)
+	if not is_run_over:
+		_show_end()
 
 func _input(event):
 	if OS.is_debug_build() and event.is_action_pressed("debug1"):

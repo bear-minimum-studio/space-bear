@@ -36,6 +36,8 @@ class_name AbstractWorld
 @export var fleet_formation: FleetFormation = preload("res://world/formation/FleetFormation.tres")
 
 @export_group("Story")
+## Shown instead of "Sector N"
+@export var title = ""
 ## Said by the commander when the sector starts
 @export_multiline var intro_message = ""
 ## A quiet moment once the player has control, before the commander speaks
