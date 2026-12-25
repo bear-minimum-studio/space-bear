@@ -95,7 +95,7 @@ func test_a_ship_that_grows_gets_room():
 
 func test_a_transport_becomes_a_big_ship_without_moving_anyone():
 	var transport = _upgrade(_in_the_middle(1), "TransportShip")
-	for big_ship in ["ShieldShip", "HealingShip", "CruiserShip"]:
+	for big_ship in ["ShieldShip", "ShieldShip2", "HealingShip", "HealingShip2", "CruiserShip", "CruiserShip2"]:
 		await next_frame()
 		var before = _cells()
 		var upgraded = _upgrade(transport, big_ship)

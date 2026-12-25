@@ -11,6 +11,33 @@
 [ext_resource type="PackedScene" uid="uid://p7jl7a2um85x" path="res://ships/civilians/SuperBulletShip.tscn" id="6_07oa1"]
 [ext_resource type="PackedScene" uid="uid://ce70vac86kgms" path="res://ships/civilians/SmallShieldShip.tscn" id="7_ptr1t"]
 [ext_resource type="PackedScene" path="res://ships/civilians/CruiserShip.tscn" id="8_cruiser"]
+[ext_resource type="PackedScene" path="res://ships/civilians/ShieldShip2.tscn" id="9_shield2"]
+[ext_resource type="PackedScene" path="res://ships/civilians/HealingShip2.tscn" id="9_heal2"]
+[ext_resource type="PackedScene" path="res://ships/civilians/CruiserShip2.tscn" id="9_cruiser2"]
+
+[sub_resource type="Resource" id="Resource_shield2"]
+script = ExtResource("3_tdsxw")
+price = 60
+display_name = "Giant shield ship II"
+scene = ExtResource("9_shield2")
+ship_model = 11
+upgrades = Array[ExtResource("3_tdsxw")]([])
+
+[sub_resource type="Resource" id="Resource_heal2"]
+script = ExtResource("3_tdsxw")
+price = 60
+display_name = "Big healing ship II"
+scene = ExtResource("9_heal2")
+ship_model = 12
+upgrades = Array[ExtResource("3_tdsxw")]([])
+
+[sub_resource type="Resource" id="Resource_cruiser2"]
+script = ExtResource("3_tdsxw")
+price = 60
+display_name = "Cruiser II"
+scene = ExtResource("9_cruiser2")
+ship_model = 13
+upgrades = Array[ExtResource("3_tdsxw")]([])
 
 [sub_resource type="Resource" id="Resource_cruiser"]
 script = ExtResource("3_tdsxw")
@@ -18,7 +45,7 @@ price = 40
 display_name = "Cruiser"
 scene = ExtResource("8_cruiser")
 ship_model = 10
-upgrades = Array[ExtResource("3_tdsxw")]([])
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_cruiser2")])
 
 [sub_resource type="Resource" id="Resource_gmxpj"]
 script = ExtResource("3_tdsxw")
@@ -58,7 +85,7 @@ price = 35
 display_name = "Big healing ship"
 scene = ExtResource("5_v6rwg")
 ship_model = 5
-upgrades = Array[ExtResource("3_tdsxw")]([])
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_heal2")])
 
 [sub_resource type="Resource" id="Resource_q0pnn"]
 script = ExtResource("3_tdsxw")
@@ -74,7 +101,7 @@ price = 30
 display_name = "Giant shield ship"
 scene = ExtResource("2_f3vtt")
 ship_model = 4
-upgrades = Array[ExtResource("3_tdsxw")]([])
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_shield2")])
 
 [sub_resource type="Resource" id="Resource_hcmhf"]
 script = ExtResource("3_tdsxw")

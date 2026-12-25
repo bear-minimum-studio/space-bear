@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://1g287f44t86u" path="res://ships/civilians/ShieldShip.tscn" id="1_level1"]
+
+[node name="ShieldShip2" instance=ExtResource("1_level1")]
+ship_model = 11
+
+[node name="Shield" parent="." index="7"]
+max_health = 500
+shield_size = 340.0

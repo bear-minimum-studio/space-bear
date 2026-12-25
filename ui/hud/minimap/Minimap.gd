@@ -112,15 +112,15 @@ func _ship_look(ship: Node) -> Array:
 		ShipCatalog.ShipModels.SMALL_TURRET:
 			return [turret_color, SMALL_SPECIALIST_RADIUS]
 		ShipCatalog.ShipModels.DOUBLE_TURRET, ShipCatalog.ShipModels.LASER_TURRET, ShipCatalog.ShipModels.SUPER_BULLET_TURRET, \
-				ShipCatalog.ShipModels.CRUISER:
+				ShipCatalog.ShipModels.CRUISER, ShipCatalog.ShipModels.CRUISER_2:
 			return [turret_color, SPECIALIST_RADIUS]
 		ShipCatalog.ShipModels.SMALL_SHIELD:
 			return [shield_color, SMALL_SPECIALIST_RADIUS]
-		ShipCatalog.ShipModels.SHIELD:
+		ShipCatalog.ShipModels.SHIELD, ShipCatalog.ShipModels.SHIELD_2:
 			return [shield_color, SPECIALIST_RADIUS]
 		ShipCatalog.ShipModels.SMALL_HEAL:
 			return [heal_color, SMALL_SPECIALIST_RADIUS]
-		ShipCatalog.ShipModels.HEAL:
+		ShipCatalog.ShipModels.HEAL, ShipCatalog.ShipModels.HEAL_2:
 			return [heal_color, SPECIALIST_RADIUS]
 	return [civilian_color, CIVILIAN_RADIUS]
 

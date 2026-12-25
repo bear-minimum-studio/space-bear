@@ -39,6 +39,7 @@ const STRATEGIES = {
 		[M.TRANSPORT, M.CRUISER, 100],
 		[M.CIVILIAN, M.SMALL_TURRET, 100],
 		[M.SMALL_TURRET, M.DOUBLE_TURRET, 100],
+		[M.CRUISER, M.CRUISER_2, 100],
 	],
 	"balanced": [
 		[M.CIVILIAN, M.SMALL_TURRET, 3],
@@ -46,16 +47,20 @@ const STRATEGIES = {
 		[M.SMALL_TURRET, M.DOUBLE_TURRET, 2],
 		[M.CIVILIAN, M.SMALL_SHIELD, 2],
 		[M.CIVILIAN, M.SMALL_TURRET, 6],
-		[M.TRANSPORT, M.SHIELD, 1],
 		[M.SMALL_TURRET, M.LASER_TURRET, 2],
 		[M.TRANSPORT, M.HEAL, 1],
 		[M.SMALL_TURRET, M.SUPER_BULLET_TURRET, 2],
+		[M.TRANSPORT, M.SHIELD, 1],
 		[M.TRANSPORT, M.CRUISER, 1],
 		[M.CIVILIAN, M.SMALL_HEAL, 3],
 		[M.CIVILIAN, M.SMALL_TURRET, 100],
 		[M.TRANSPORT, M.SHIELD, 2],
 		[M.TRANSPORT, M.CRUISER, 100],
+		[M.SHIELD, M.SHIELD_2, 1],
 		[M.SMALL_TURRET, M.DOUBLE_TURRET, 100],
+		[M.CRUISER, M.CRUISER_2, 100],
+		[M.HEAL, M.HEAL_2, 100],
+		[M.SHIELD, M.SHIELD_2, 100],
 	],
 	"support": [
 		[M.CIVILIAN, M.SMALL_SHIELD, 3],
@@ -65,6 +70,8 @@ const STRATEGIES = {
 		[M.TRANSPORT, M.HEAL, 100],
 		[M.CIVILIAN, M.SMALL_SHIELD, 100],
 		[M.CIVILIAN, M.SMALL_HEAL, 100],
+		[M.SHIELD, M.SHIELD_2, 100],
+		[M.HEAL, M.HEAL_2, 100],
 	],
 }
 
@@ -396,7 +403,7 @@ func _fly_pilot(delta: float):
 ## Next to a healing ship, or behind the mothership if there is none
 func _healing_spot(world: AbstractWorld) -> Vector2:
 	var healers = get_tree().get_nodes_in_group(Groups.FLOCK).filter(
-		func(ship): return ship.get("ship_model") in [M.SMALL_HEAL, M.HEAL])
+		func(ship): return ship.get("ship_model") in [M.SMALL_HEAL, M.HEAL, M.HEAL_2])
 	if not healers.is_empty():
 		return Helpers.find_nearest_node(world.player, healers).global_position + Vector2(0, 60)
 	return world.mother_ship.global_position - Vector2.from_angle(world.mother_ship.rotation) * 250.0
