@@ -41,7 +41,7 @@ offset_bottom = 78.0
 [node name="Turrets" type="Node2D" parent="." index="7"]
 
 [node name="Turret1" parent="Turrets" index="0" instance=ExtResource("4_turret")]
-position = Vector2(6, -47)
+position = Vector2(17, -47)
 turret_range = 500.0
 bullet_spread = 4.0
 bullet_damage = 2
@@ -54,8 +54,11 @@ position = Vector2(14, 0)
 scale = Vector2(2, 2)
 texture = ExtResource("turret_icon")
 
+[node name="Nozzle" parent="Turrets/Turret1" index="2"]
+position = Vector2(34, 0)
+
 [node name="Turret2" parent="Turrets" index="1" instance=ExtResource("4_turret")]
-position = Vector2(6, 47)
+position = Vector2(17, 47)
 turret_range = 500.0
 bullet_spread = 4.0
 bullet_damage = 2
@@ -68,8 +71,11 @@ position = Vector2(14, 0)
 scale = Vector2(2, 2)
 texture = ExtResource("turret_icon")
 
+[node name="Nozzle" parent="Turrets/Turret2" index="2"]
+position = Vector2(34, 0)
+
 [node name="Turret3" parent="Turrets" index="2" instance=ExtResource("4_turret")]
-position = Vector2(18, 0)
+position = Vector2(43, -29)
 turret_range = 500.0
 bullet_spread = 4.0
 bullet_damage = 2
@@ -82,8 +88,11 @@ position = Vector2(14, 0)
 scale = Vector2(2, 2)
 texture = ExtResource("turret_icon")
 
+[node name="Nozzle" parent="Turrets/Turret3" index="2"]
+position = Vector2(34, 0)
+
 [node name="Turret4" parent="Turrets" index="3" instance=ExtResource("4_turret")]
-position = Vector2(-18, 0)
+position = Vector2(43, 29)
 turret_range = 500.0
 bullet_spread = 4.0
 bullet_damage = 2
@@ -95,6 +104,9 @@ shots_per_second = 5.0
 position = Vector2(14, 0)
 scale = Vector2(2, 2)
 texture = ExtResource("turret_icon")
+
+[node name="Nozzle" parent="Turrets/Turret4" index="2"]
+position = Vector2(34, 0)
 
 [editable path="Turrets/Turret1"]
 [editable path="Turrets/Turret2"]

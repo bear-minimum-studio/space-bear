@@ -8,44 +8,32 @@
 ship_model = 13
 
 [node name="Turret1" parent="Turrets" index="0"]
-shots_per_second = 6.0
+shots_per_second = 7.0
 
 [node name="Turret2" parent="Turrets" index="1"]
-shots_per_second = 6.0
+shots_per_second = 7.0
 
 [node name="Turret3" parent="Turrets" index="2"]
-shots_per_second = 6.0
+shots_per_second = 7.0
 
 [node name="Turret4" parent="Turrets" index="3"]
-shots_per_second = 6.0
+shots_per_second = 7.0
 
 [node name="Turret5" parent="Turrets" index="4" instance=ExtResource("2_turret")]
-position = Vector2(36, -29)
+position = Vector2(52, 0)
 turret_range = 500.0
 bullet_spread = 4.0
 bullet_damage = 2
 bullet_size = 1.3
 turret_allegiance = 1
-shots_per_second = 6.0
+shots_per_second = 7.0
 
 [node name="Icon" parent="Turrets/Turret5" index="1"]
 position = Vector2(14, 0)
 scale = Vector2(2, 2)
 texture = ExtResource("turret_icon")
 
-[node name="Turret6" parent="Turrets" index="5" instance=ExtResource("2_turret")]
-position = Vector2(36, 29)
-turret_range = 500.0
-bullet_spread = 4.0
-bullet_damage = 2
-bullet_size = 1.3
-turret_allegiance = 1
-shots_per_second = 6.0
-
-[node name="Icon" parent="Turrets/Turret6" index="1"]
-position = Vector2(14, 0)
-scale = Vector2(2, 2)
-texture = ExtResource("turret_icon")
+[node name="Nozzle" parent="Turrets/Turret5" index="2"]
+position = Vector2(34, 0)
 
 [editable path="Turrets/Turret5"]
-[editable path="Turrets/Turret6"]
