@@ -32,8 +32,8 @@ offset_bottom = 43.0
 
 [node name="AutoLaserTurret" parent="Turrets" index="0" instance=ExtResource("4_k6707")]
 position = Vector2(15, 0)
-turret_range = 500.0
-laser_range = 500.0
+turret_range = 650.0
+laser_range = 650.0
 damage_or_heal = 25
 turret_allegiance = 1
 shots_per_second = 1.0
