@@ -62,6 +62,6 @@ Scenes to look at one part of the game on its own, run them from the editor or w
 - `TestGameOver.tscn`: the game over, in the real game (keys 1 and 2: the pilot or the mothership dies, 3: start over).
 - `TestSectorGenerator.tscn`: sectors made at random, in the real game (keys 1 to 5: kind of sector, N: another one,
   R: the same one again, + and -: difficulty).
-- `TestRandomCampaign.tscn`: the whole game, with sectors 4 to 6 made at random.
+- `TestRandomCampaign.tscn`: a longer game, 10 sectors, where 4, 6, 8 and 9 are made at random.
 - `TestRegroup.tscn`: the first sector, with an autopilot bringing the scattered fleet back
   (A: autopilot on/off, G: gather everyone at once, R: start over).
