@@ -88,7 +88,7 @@ text = "Teddy"
 [node name="Description" type="Label" parent="Content/Texts"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
-text = "A small shield for its neighbors"
+text = "Small shield for neighbors"
 
 [node name="Price" type="HBoxContainer" parent="Content/Texts"]
 layout_mode = 2

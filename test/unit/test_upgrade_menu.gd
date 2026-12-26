@@ -237,3 +237,17 @@ func test_the_hole_of_the_shade_is_where_the_camera_puts_the_ship():
 	assert_eq(shade.get_rect().get_center().round(), (camera.upgrade_screen_place * menu.size).round())
 	assert_eq(shade.size.x, shade.size.y, "a round hole")
 	camera.free()
+
+func test_every_name_and_description_fits_in_its_line():
+	var elements = ShipCatalog.catalog.ships + ShipCatalog.catalog.transport_upgrades + ShipCatalog.catalog.mother_ship_upgrades
+	while not elements.is_empty():
+		var element = elements.pop_back()
+		elements.append_array(element.upgrades)
+		var option: UpgradeOption = menu.option_scene.instantiate()
+		menu.options.add_child(option)
+		option.setup(element, false)
+		await next_frame()
+		# Its margins
+		var room = option.custom_minimum_size.x - 12.0
+		assert_true(option.content.get_combined_minimum_size().x <= room, element.display_name)
+		option.free()
