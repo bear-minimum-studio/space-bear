@@ -7,6 +7,8 @@ const TOUCH = 2
 
 ## Phones and tablets have the on-screen controls right away, without waiting for the first touch
 func _ready():
+	# Also during the pause: its menu shows the buttons of the device in use
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	if OS.has_feature("web_android") or OS.has_feature("web_ios"):
 		use_touch()
 

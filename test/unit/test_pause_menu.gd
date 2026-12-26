@@ -43,7 +43,11 @@ func test_pauses_then_resumes():
 func test_shows_the_controls_of_the_device_in_use():
 	await _press_pause()
 	var controls = game.pause_menu.get_node("MainMenu/Columns/Controls")
-	InputMode.use_controller()
+	# Picked up during the pause
+	var event = InputEventJoypadButton.new()
+	event.button_index = JOY_BUTTON_X
+	event.pressed = true
+	Input.parse_input_event(event)
 	await next_frame()
 	await next_frame()
 	assert_true(controls.get_node("Controller").is_visible_in_tree())
