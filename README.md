@@ -68,3 +68,10 @@ Scenes to look at one part of the game on its own, run them from the editor or w
 - `TestHomecoming.tscn`: the end of the game, the fleet arriving at its new home (R: start over).
 - `TestRegroup.tscn`: the first sector, with an autopilot bringing the scattered fleet back
   (A: autopilot on/off, G: gather everyone at once, R: start over).
+- `TestInputPrompts.tscn`: the controls of the game with their button images (`ui/input-prompts/`), and the other images available.
+
+## Button images
+
+`ui/input-prompts/` has the images of the Xbox buttons, the mouse and the keys (16 px high), from
+[Input Prompts Pixel 16×](https://kenney.nl/assets/input-prompts-pixel-16) by Kenney (CC0), recolored with the palette of the game.
+An `InputPrompt` node (`InputPrompt.gd`) shows its child named `Mouse`, `Controller` or `Touch`, for what the player is using.

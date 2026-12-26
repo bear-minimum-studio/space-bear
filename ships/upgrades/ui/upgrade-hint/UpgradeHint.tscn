@@ -1,18 +1,77 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://ships/upgrades/ui/upgrade-hint/UpgradeHint.gd" id="1_hint"]
 [ext_resource type="Theme" path="res://ui/hud/theme/HudTheme.tres" id="2_theme"]
 [ext_resource type="StyleBox" path="res://ui/hud/theme/HudCornerPanelStyle.tres" id="3_panel"]
+[ext_resource type="Script" path="res://ui/input-prompts/InputPrompt.gd" id="4_prompt"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/mouse/right_click.png" id="5_right_click"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/rb.png" id="6_rb"]
 
-[node name="UpgradeHint" type="Label"]
+[node name="UpgradeHint" type="VBoxContainer"]
 z_index = 100
 grow_horizontal = 2
 scale = Vector2(3.33, 3.33)
 pivot_offset_ratio = Vector2(0.5, 0)
 mouse_filter = 2
 theme = ExtResource("2_theme")
-theme_override_font_sizes/font_size = 8
-theme_override_styles/normal = ExtResource("3_panel")
-text = "Hold right-click to upgrade"
-horizontal_alignment = 1
 script = ExtResource("1_hint")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("3_panel")
+
+[node name="Prompt" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_prompt")
+
+[node name="Mouse" type="HBoxContainer" parent="Panel/Prompt"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Hold" type="Label" parent="Panel/Prompt/Mouse"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Hold"
+
+[node name="RightClick" type="TextureRect" parent="Panel/Prompt/Mouse"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("5_right_click")
+stretch_mode = 3
+
+[node name="ToUpgrade" type="Label" parent="Panel/Prompt/Mouse"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "to upgrade"
+
+[node name="Controller" type="HBoxContainer" parent="Panel/Prompt"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Hold" type="Label" parent="Panel/Prompt/Controller"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Hold"
+
+[node name="Rb" type="TextureRect" parent="Panel/Prompt/Controller"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("6_rb")
+stretch_mode = 3
+
+[node name="ToUpgrade" type="Label" parent="Panel/Prompt/Controller"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "to upgrade"
+
+[node name="Touch" type="Label" parent="Panel/Prompt"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Tap the upgrade button"

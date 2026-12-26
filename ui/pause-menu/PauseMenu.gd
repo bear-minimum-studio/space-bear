@@ -1,6 +1,6 @@
 extends Control
 
-@onready var resume_button = $MainMenu/VBoxContainer/Resume
+@onready var resume_button = $MainMenu/Columns/VBoxContainer/Resume
 
 func _unhandled_input(event):
 	if not event.is_action_pressed("pause"):

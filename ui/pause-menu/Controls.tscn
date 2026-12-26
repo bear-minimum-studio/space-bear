@@ -1,0 +1,247 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/input-prompts/InputPrompt.gd" id="prompt"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/w.png" id="keyboard_w"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/a.png" id="keyboard_a"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/s.png" id="keyboard_s"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/d.png" id="keyboard_d"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/left_stick_move.png" id="xbox_left_stick_move"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/mouse/mouse.png" id="mouse_mouse"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/right_stick_move.png" id="xbox_right_stick_move"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/mouse/left_click.png" id="mouse_left_click"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/rt.png" id="xbox_rt"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/space.png" id="keyboard_space"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/lt.png" id="xbox_lt"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/mouse/right_click.png" id="mouse_right_click"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/rb.png" id="xbox_rb"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/esc.png" id="keyboard_esc"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/menu.png" id="xbox_menu"]
+
+[node name="Controls" type="MarginContainer"]
+mouse_filter = 2
+script = ExtResource("prompt")
+
+[node name="Mouse" type="GridContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="Move" type="HBoxContainer" parent="Mouse"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="W" type="TextureRect" parent="Mouse/Move"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("keyboard_w")
+stretch_mode = 3
+
+[node name="A" type="TextureRect" parent="Mouse/Move"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("keyboard_a")
+stretch_mode = 3
+
+[node name="S" type="TextureRect" parent="Mouse/Move"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("keyboard_s")
+stretch_mode = 3
+
+[node name="D" type="TextureRect" parent="Mouse/Move"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("keyboard_d")
+stretch_mode = 3
+
+[node name="MoveLabel" type="Label" parent="Mouse"]
+layout_mode = 2
+text = "Move"
+
+[node name="Aim" type="HBoxContainer" parent="Mouse"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Mouse" type="TextureRect" parent="Mouse/Aim"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("mouse_mouse")
+stretch_mode = 3
+
+[node name="AimLabel" type="Label" parent="Mouse"]
+layout_mode = 2
+text = "Aim"
+
+[node name="Fire" type="HBoxContainer" parent="Mouse"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="LeftClick" type="TextureRect" parent="Mouse/Fire"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("mouse_left_click")
+stretch_mode = 3
+
+[node name="FireLabel" type="Label" parent="Mouse"]
+layout_mode = 2
+text = "Fire"
+
+[node name="Brake" type="HBoxContainer" parent="Mouse"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Space" type="TextureRect" parent="Mouse/Brake"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("keyboard_space")
+stretch_mode = 3
+
+[node name="BrakeLabel" type="Label" parent="Mouse"]
+layout_mode = 2
+text = "Brake"
+
+[node name="Upgrade" type="HBoxContainer" parent="Mouse"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="RightClick" type="TextureRect" parent="Mouse/Upgrade"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("mouse_right_click")
+stretch_mode = 3
+
+[node name="UpgradeLabel" type="Label" parent="Mouse"]
+layout_mode = 2
+text = "Upgrade a ship (hold)"
+
+[node name="Pause" type="HBoxContainer" parent="Mouse"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Esc" type="TextureRect" parent="Mouse/Pause"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("keyboard_esc")
+stretch_mode = 3
+
+[node name="PauseLabel" type="Label" parent="Mouse"]
+layout_mode = 2
+text = "Pause"
+
+[node name="Controller" type="GridContainer" parent="."]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="Move" type="HBoxContainer" parent="Controller"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="LeftStickMove" type="TextureRect" parent="Controller/Move"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("xbox_left_stick_move")
+stretch_mode = 3
+
+[node name="MoveLabel" type="Label" parent="Controller"]
+layout_mode = 2
+text = "Move"
+
+[node name="Aim" type="HBoxContainer" parent="Controller"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="RightStickMove" type="TextureRect" parent="Controller/Aim"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("xbox_right_stick_move")
+stretch_mode = 3
+
+[node name="AimLabel" type="Label" parent="Controller"]
+layout_mode = 2
+text = "Aim"
+
+[node name="Fire" type="HBoxContainer" parent="Controller"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Rt" type="TextureRect" parent="Controller/Fire"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("xbox_rt")
+stretch_mode = 3
+
+[node name="FireLabel" type="Label" parent="Controller"]
+layout_mode = 2
+text = "Fire"
+
+[node name="Brake" type="HBoxContainer" parent="Controller"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Lt" type="TextureRect" parent="Controller/Brake"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("xbox_lt")
+stretch_mode = 3
+
+[node name="BrakeLabel" type="Label" parent="Controller"]
+layout_mode = 2
+text = "Brake"
+
+[node name="Upgrade" type="HBoxContainer" parent="Controller"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Rb" type="TextureRect" parent="Controller/Upgrade"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("xbox_rb")
+stretch_mode = 3
+
+[node name="UpgradeLabel" type="Label" parent="Controller"]
+layout_mode = 2
+text = "Upgrade a ship (hold)"
+
+[node name="Pause" type="HBoxContainer" parent="Controller"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Menu" type="TextureRect" parent="Controller/Pause"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("xbox_menu")
+stretch_mode = 3
+
+[node name="PauseLabel" type="Label" parent="Controller"]
+layout_mode = 2
+text = "Pause"

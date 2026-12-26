@@ -1,0 +1,319 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" uid="uid://bewsyshgup2l6" path="res://ui/theme/DefaultTheme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/w.png" id="img_0"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/a.png" id="img_1"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/s.png" id="img_2"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/d.png" id="img_3"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/left_stick_move.png" id="img_4"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/dpad.png" id="img_5"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/mouse/mouse.png" id="img_6"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/right_stick_move.png" id="img_7"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/mouse/left_click.png" id="img_8"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/rt.png" id="img_9"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/space.png" id="img_10"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/shift.png" id="img_11"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/ctrl.png" id="img_12"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/lt.png" id="img_13"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/mouse/right_click.png" id="img_14"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/f.png" id="img_15"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/rb.png" id="img_16"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/esc.png" id="img_17"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/menu.png" id="img_18"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/a.png" id="img_19"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/b.png" id="img_20"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/x.png" id="img_21"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/y.png" id="img_22"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/lb.png" id="img_23"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/view.png" id="img_24"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/left_stick.png" id="img_25"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/left_stick_press.png" id="img_26"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/right_stick.png" id="img_27"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/right_stick_press.png" id="img_28"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/mouse/middle_click.png" id="img_29"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/mouse/wheel.png" id="img_30"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/z.png" id="img_31"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/q.png" id="img_32"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/e.png" id="img_33"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/r.png" id="img_34"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/up.png" id="img_35"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/down.png" id="img_36"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/left.png" id="img_37"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/right.png" id="img_38"]
+
+[node name="TestInputPrompts" type="CanvasLayer"]
+
+[node name="Table" type="GridContainer" parent="."]
+offset_left = 60.0
+offset_top = 12.0
+offset_right = 420.0
+offset_bottom = 200.0
+theme = ExtResource("theme")
+columns = 3
+theme_override_constants/h_separation = 36
+theme_override_constants/v_separation = 6
+
+[node name="Action" type="Label" parent="Table"]
+text = "Action"
+theme_type_variation = &"AccentLabel"
+
+[node name="Keyboard" type="Label" parent="Table"]
+text = "Keyboard and mouse"
+theme_type_variation = &"AccentLabel"
+
+[node name="Controller" type="Label" parent="Table"]
+text = "Xbox controller"
+theme_type_variation = &"AccentLabel"
+
+[node name="Move" type="Label" parent="Table"]
+text = "Move"
+
+[node name="MoveKeyboard" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="W" type="TextureRect" parent="Table/MoveKeyboard"]
+texture = ExtResource("img_0")
+stretch_mode = 3
+
+[node name="A" type="TextureRect" parent="Table/MoveKeyboard"]
+texture = ExtResource("img_1")
+stretch_mode = 3
+
+[node name="S" type="TextureRect" parent="Table/MoveKeyboard"]
+texture = ExtResource("img_2")
+stretch_mode = 3
+
+[node name="D" type="TextureRect" parent="Table/MoveKeyboard"]
+texture = ExtResource("img_3")
+stretch_mode = 3
+
+[node name="MoveController" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="LeftStickMove" type="TextureRect" parent="Table/MoveController"]
+texture = ExtResource("img_4")
+stretch_mode = 3
+
+[node name="Dpad" type="TextureRect" parent="Table/MoveController"]
+texture = ExtResource("img_5")
+stretch_mode = 3
+
+[node name="Aim" type="Label" parent="Table"]
+text = "Aim"
+
+[node name="AimKeyboard" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="Mouse" type="TextureRect" parent="Table/AimKeyboard"]
+texture = ExtResource("img_6")
+stretch_mode = 3
+
+[node name="AimController" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="RightStickMove" type="TextureRect" parent="Table/AimController"]
+texture = ExtResource("img_7")
+stretch_mode = 3
+
+[node name="Fire" type="Label" parent="Table"]
+text = "Fire"
+
+[node name="FireKeyboard" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="LeftClick" type="TextureRect" parent="Table/FireKeyboard"]
+texture = ExtResource("img_8")
+stretch_mode = 3
+
+[node name="FireController" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="Rt" type="TextureRect" parent="Table/FireController"]
+texture = ExtResource("img_9")
+stretch_mode = 3
+
+[node name="Brake" type="Label" parent="Table"]
+text = "Brake"
+
+[node name="BrakeKeyboard" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="Space" type="TextureRect" parent="Table/BrakeKeyboard"]
+texture = ExtResource("img_10")
+stretch_mode = 3
+
+[node name="Shift" type="TextureRect" parent="Table/BrakeKeyboard"]
+texture = ExtResource("img_11")
+stretch_mode = 3
+
+[node name="Ctrl" type="TextureRect" parent="Table/BrakeKeyboard"]
+texture = ExtResource("img_12")
+stretch_mode = 3
+
+[node name="BrakeController" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="Lt" type="TextureRect" parent="Table/BrakeController"]
+texture = ExtResource("img_13")
+stretch_mode = 3
+
+[node name="Upgrade" type="Label" parent="Table"]
+text = "Upgrade (hold)"
+
+[node name="UpgradeKeyboard" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="RightClick" type="TextureRect" parent="Table/UpgradeKeyboard"]
+texture = ExtResource("img_14")
+stretch_mode = 3
+
+[node name="F" type="TextureRect" parent="Table/UpgradeKeyboard"]
+texture = ExtResource("img_15")
+stretch_mode = 3
+
+[node name="UpgradeController" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="Rb" type="TextureRect" parent="Table/UpgradeController"]
+texture = ExtResource("img_16")
+stretch_mode = 3
+
+[node name="Pause" type="Label" parent="Table"]
+text = "Pause"
+
+[node name="PauseKeyboard" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="Esc" type="TextureRect" parent="Table/PauseKeyboard"]
+texture = ExtResource("img_17")
+stretch_mode = 3
+
+[node name="PauseController" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="Menu" type="TextureRect" parent="Table/PauseController"]
+texture = ExtResource("img_18")
+stretch_mode = 3
+
+[node name="Restart" type="Label" parent="Table"]
+text = "Restart"
+
+[node name="RestartKeyboard" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="Space" type="TextureRect" parent="Table/RestartKeyboard"]
+texture = ExtResource("img_10")
+stretch_mode = 3
+
+[node name="LeftClick" type="TextureRect" parent="Table/RestartKeyboard"]
+texture = ExtResource("img_8")
+stretch_mode = 3
+
+[node name="RestartController" type="HBoxContainer" parent="Table"]
+theme_override_constants/separation = 2
+
+[node name="A" type="TextureRect" parent="Table/RestartController"]
+texture = ExtResource("img_19")
+stretch_mode = 3
+
+[node name="Rb" type="TextureRect" parent="Table/RestartController"]
+texture = ExtResource("img_16")
+stretch_mode = 3
+
+[node name="Rt" type="TextureRect" parent="Table/RestartController"]
+texture = ExtResource("img_9")
+stretch_mode = 3
+
+[node name="Others" type="VBoxContainer" parent="."]
+offset_left = 60.0
+offset_top = 212.0
+offset_right = 420.0
+offset_bottom = 256.0
+theme = ExtResource("theme")
+
+[node name="Title" type="Label" parent="Others"]
+text = "Also available"
+theme_type_variation = &"AccentLabel"
+
+[node name="Icons" type="HBoxContainer" parent="Others"]
+theme_override_constants/separation = 2
+
+[node name="A" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_19")
+stretch_mode = 3
+
+[node name="B" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_20")
+stretch_mode = 3
+
+[node name="X" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_21")
+stretch_mode = 3
+
+[node name="Y" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_22")
+stretch_mode = 3
+
+[node name="Lb" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_23")
+stretch_mode = 3
+
+[node name="View" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_24")
+stretch_mode = 3
+
+[node name="LeftStick" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_25")
+stretch_mode = 3
+
+[node name="LeftStickPress" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_26")
+stretch_mode = 3
+
+[node name="RightStick" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_27")
+stretch_mode = 3
+
+[node name="RightStickPress" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_28")
+stretch_mode = 3
+
+[node name="MiddleClick" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_29")
+stretch_mode = 3
+
+[node name="Wheel" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_30")
+stretch_mode = 3
+
+[node name="Z" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_31")
+stretch_mode = 3
+
+[node name="Q" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_32")
+stretch_mode = 3
+
+[node name="E" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_33")
+stretch_mode = 3
+
+[node name="R" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_34")
+stretch_mode = 3
+
+[node name="Up" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_35")
+stretch_mode = 3
+
+[node name="Down" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_36")
+stretch_mode = 3
+
+[node name="Left" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_37")
+stretch_mode = 3
+
+[node name="Right" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_38")
+stretch_mode = 3

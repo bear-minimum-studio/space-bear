@@ -13,6 +13,7 @@ func before_each():
 	await Events.game_ready
 
 func after_each():
+	InputMode.use_mouse()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	game.free()
@@ -38,6 +39,19 @@ func test_pauses_then_resumes():
 	await _press_pause()
 	assert_false(game.pause_menu.visible)
 	assert_false(get_tree().paused)
+
+func test_shows_the_controls_of_the_device_in_use():
+	await _press_pause()
+	var controls = game.pause_menu.get_node("MainMenu/Columns/Controls")
+	InputMode.use_controller()
+	await next_frame()
+	await next_frame()
+	assert_true(controls.get_node("Controller").is_visible_in_tree())
+	assert_false(controls.get_node("Mouse").visible)
+	InputMode.use_touch()
+	await next_frame()
+	await next_frame()
+	assert_false(controls.visible, "the touch controls are already on screen")
 
 func test_does_not_open_over_the_upgrade_wheel():
 	var ship = game.world.civilians().filter(ShipCatalog.is_upgradable)[0]

@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://dsln0u30vj1sa"]
+[gd_scene format=3 uid="uid://dsln0u30vj1sa"]
 
 [ext_resource type="Theme" uid="uid://bewsyshgup2l6" path="res://ui/theme/DefaultTheme.tres" id="1_qfegd"]
 [ext_resource type="Script" path="res://ui/pause-menu/PauseMenu.gd" id="2_4brpd"]
+[ext_resource type="PackedScene" path="res://ui/pause-menu/Controls.tscn" id="3_controls"]
 
 [node name="PauseMenu" type="Control"]
 process_mode = 3
@@ -31,21 +32,26 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MainMenu"]
+[node name="Columns" type="HBoxContainer" parent="MainMenu"]
 layout_mode = 2
+theme_override_constants/separation = 50
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainMenu/Columns"]
+layout_mode = 2
+size_flags_vertical = 4
 theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="MainMenu/VBoxContainer"]
+[node name="Label" type="Label" parent="MainMenu/Columns/VBoxContainer"]
 layout_mode = 2
 text = "Game Paused"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Control" type="Control" parent="MainMenu/VBoxContainer"]
+[node name="Control" type="Control" parent="MainMenu/Columns/VBoxContainer"]
 custom_minimum_size = Vector2(0, 15)
 layout_mode = 2
 
-[node name="Resume" type="Button" parent="MainMenu/VBoxContainer"]
+[node name="Resume" type="Button" parent="MainMenu/Columns/VBoxContainer"]
 custom_minimum_size = Vector2(95, 0)
 layout_mode = 2
 focus_neighbor_bottom = NodePath("../Quit")
@@ -53,11 +59,15 @@ shortcut_feedback = false
 shortcut_in_tooltip = false
 text = "Resume Game "
 
-[node name="Quit" type="Button" parent="MainMenu/VBoxContainer"]
+[node name="Quit" type="Button" parent="MainMenu/Columns/VBoxContainer"]
 layout_mode = 2
 focus_neighbor_top = NodePath("../Resume")
 text = "Quit"
 
+[node name="Controls" parent="MainMenu/Columns" instance=ExtResource("3_controls")]
+layout_mode = 2
+size_flags_vertical = 4
+
 [connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]
-[connection signal="pressed" from="MainMenu/VBoxContainer/Resume" to="." method="_on_resume_pressed"]
-[connection signal="pressed" from="MainMenu/VBoxContainer/Quit" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="MainMenu/Columns/VBoxContainer/Resume" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="MainMenu/Columns/VBoxContainer/Quit" to="." method="_on_quit_pressed"]
