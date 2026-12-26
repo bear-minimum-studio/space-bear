@@ -1,12 +1,14 @@
 extends Node
 
 ## Runs every test case of test/unit/ and quits with 0 if they all pass, 1 otherwise.
-##   godot --headless --path . res://test/TestRunner.tscn
+##   godot --headless --fixed-fps 60 --path . res://test/TestRunner.tscn
+## --fixed-fps 60 runs the game as fast as possible instead of in real time.
 ## Only the files whose path contains a word given after "--" are run:
-##   godot --headless --path . res://test/TestRunner.tscn -- health catalog
+##   godot --headless --fixed-fps 60 --path . res://test/TestRunner.tscn -- health catalog
 
 const TESTS_DIR = "res://test/unit/"
-## A script error does not stop Godot: quit instead of hanging forever
+## A script error does not stop Godot: quit instead of hanging forever.
+## In real seconds, as the time of the game runs faster with --fixed-fps
 const MAX_DURATION = 300.0
 
 ## Collects the script errors, so that a test that crashes fails instead of passing
@@ -33,7 +35,7 @@ var _errors = ErrorCatcher.new()
 
 func _ready():
 	OS.add_logger(_errors)
-	get_tree().create_timer(MAX_DURATION, true, false, true).timeout.connect(_on_timeout)
+	get_tree().process_frame.connect(_check_duration)
 
 	var filters = OS.get_cmdline_user_args()
 	var passed = 0
@@ -84,7 +86,9 @@ func _matches(path: String, filters: PackedStringArray) -> bool:
 			return true
 	return false
 
-func _on_timeout():
+func _check_duration():
+	if Time.get_ticks_msec() < MAX_DURATION * 1000.0:
+		return
 	printerr("Tests still running after %d s: stopped" % MAX_DURATION)
 	get_tree().quit(1)
 

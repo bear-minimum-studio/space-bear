@@ -25,4 +25,4 @@ jobs:
       run: godot --headless --path . --import
 
     - name: Run the tests
-      run: godot --headless --path . res://test/TestRunner.tscn
+      run: godot --headless --fixed-fps 60 --path . res://test/TestRunner.tscn

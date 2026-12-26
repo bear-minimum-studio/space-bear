@@ -8,11 +8,12 @@ Automated tests live in `test/unit/`: every `test_*.gd` file extends `TestCase`
 and every `test_*` method in it is a test. Run them headless with Godot 4.8:
 
 ```sh
-godot --headless --path . res://test/TestRunner.tscn
+godot --headless --fixed-fps 60 --path . res://test/TestRunner.tscn
 # only the files whose path contains one of these words
-godot --headless --path . res://test/TestRunner.tscn -- health catalog
+godot --headless --fixed-fps 60 --path . res://test/TestRunner.tscn -- health catalog
 ```
 
+`--fixed-fps 60` runs the game as fast as possible instead of in real time.
 On a fresh clone, run `godot --headless --path . --import` once first.
 They also run on GitHub Actions on every push to `main` and every pull request.
 

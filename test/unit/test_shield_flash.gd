@@ -23,9 +23,10 @@ func test_a_single_hit_makes_the_shield_pop():
 	shield.health_system.on_hit(1)
 	var peak_intensity = 0.0
 	var peak_brightness = 0.0
-	var end = Time.get_ticks_msec() + int((Shield.HIT_FLASH_RISE + Shield.HIT_FLASH_FALL) * 1000)
-	while Time.get_ticks_msec() < end:
+	var elapsed = 0.0
+	while elapsed < Shield.HIT_FLASH_RISE + Shield.HIT_FLASH_FALL:
 		await next_frame()
+		elapsed += get_process_delta_time()
 		peak_intensity = maxf(peak_intensity, _hit_intensity())
 		peak_brightness = maxf(peak_brightness, shield.sprite_2d.modulate.r)
 	assert_true(peak_intensity > Shield.HIT_FLASH_MIN_INTENSITY * 0.8, "glows at %s" % peak_intensity)
