@@ -9,6 +9,8 @@ const SPRITE_SCALE_PER_SIZE = 0.00837607
 @onready var collision_shape_2d = $CollisionShape2D
 @onready var health_system: HealthSystem = $HealthSystem
 @onready var old_collision_layer = collision_layer
+## Seconds between the first hit and the recharge: the next hits don't put it off.
+## A broken shield stays down that long too.
 @export_range(1.0, 30.0) var recharge_delay_seconds = 5.0
 @onready var sprite_2d = $Sprite2D
 ## Breaking, coming back online and filling up are keyed in it
@@ -32,8 +34,9 @@ const SPRITE_SCALE_PER_SIZE = 0.00837607
 		_update_shield_size()
 
 
-## Time for an empty shield to fill up again, once it starts recharging
-const RECHARGE_DURATION = 1.5
+## Time for an empty shield to fill up again, once it starts recharging. Hits take health away
+## in the meantime, but don't stop it: it goes on until the shield is full, or broken.
+const RECHARGE_DURATION = 1.0
 ## Each hit makes the shield pop: at least this glow, more when hits keep coming
 const HIT_FLASH_MIN_INTENSITY = 0.6
 const HIT_FLASH_STEP = 0.17
@@ -49,7 +52,8 @@ const REBOOT_DURATION = 0.45
 
 signal shield_hp_changed(health: int, max_health: int, difference: int)
 
-## Seconds left before the shield starts recharging
+var _recharging = false
+## Seconds left before the shield starts recharging, once hit
 var _recharge_wait = 0.0
 ## Health recharged but not given yet, health being whole points
 var _recharge_progress = 0.0
@@ -77,8 +81,9 @@ func _on_hit(health, max_health, difference):
 
 	if difference >= 0:
 		return
-	_recharge_wait = recharge_delay_seconds
-	_recharge_progress = 0.0
+	# Only the first hit starts the countdown
+	if not _recharging and _recharge_wait <= 0.0:
+		_recharge_wait = recharge_delay_seconds
 
 	var current_intensity = sprite_2d.material.get_shader_parameter('hit_intensity')
 	var intensity = clampf(current_intensity + HIT_FLASH_STEP, HIT_FLASH_MIN_INTENSITY, 1.0)
@@ -87,19 +92,29 @@ func _on_hit(health, max_health, difference):
 func _process(delta):
 	if Engine.is_editor_hint() or _broken:
 		return
-	if health_system.health >= health_system.max_health:
+	if health_system.is_full_hp():
+		_recharging = false
+		_recharge_wait = 0.0
 		return
-	if _recharge_wait > 0.0:
+	if not _recharging:
 		_recharge_wait -= delta
-		return
+		if _recharge_wait > 0.0:
+			return
+		_start_recharging()
 
 	_recharge_progress += delta * health_system.max_health / RECHARGE_DURATION
 	var points = floori(_recharge_progress)
 	if points > 0:
 		_recharge_progress -= points
 		health_system.heal(points)
-		if health_system.health >= health_system.max_health:
+		if health_system.is_full_hp():
+			_recharging = false
 			_on_fully_recharged()
+
+func _start_recharging():
+	_recharging = true
+	_recharge_wait = 0.0
+	_recharge_progress = 0.0
 
 ## Glows for a moment
 func _flash(intensity: float, rise: float, fall: float):
@@ -141,8 +156,7 @@ func _on_dead():
 	_flash(0.8, 0.05, REBOOT_DURATION)
 	# Back online with a sliver of energy, then fills up
 	_broken = false
-	_recharge_wait = 0.0
-	_recharge_progress = 0.0
+	_start_recharging()
 	health_system.revive(1)
 
 func _toggle_shield(is_enabled: bool):
