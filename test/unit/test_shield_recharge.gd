@@ -60,6 +60,12 @@ func test_enough_fire_breaks_it_then_it_comes_back():
 	assert_eq(_health(), 100)
 	assert_ne(shield.collision_layer, 0)
 
+func test_a_broken_one_holds_when_it_comes_back_under_fire():
+	shield.health_system.on_hit(100)
+	await get_tree().create_timer(Shield.BREAK_DURATION + DELAY).timeout
+	await _under_fire(Shield.RECHARGE_DURATION + 0.3, 30)
+	assert_true(_health() > 60, "it filled up: %s" % _health())
+
 func test_each_recharge_needs_a_new_countdown():
 	shield.health_system.on_hit(10)
 	await get_tree().create_timer(DELAY + Shield.RECHARGE_DURATION).timeout

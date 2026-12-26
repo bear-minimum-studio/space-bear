@@ -84,6 +84,9 @@ func init(new_shooter: PhysicsBody2D) -> void:
 func shoot():
 	if _reloading:
 		return
+	# It may have changed target since the last physics frame
+	if instant_rotation:
+		rotation = rotation_target
 
 	_on_shoot()
 
