@@ -9,7 +9,7 @@ extends Node
 ##   godot --headless --fixed-fps 60 --path . res://test/TestBalance.tscn -- strategy=balanced seed=1
 ## To watch it play: godot --path . res://test/TestBalance.tscn -- strategy=balanced
 ## Arguments after "--", all optional:
-##   strategy=balanced|turrets|support|minimal   how the ore is spent (see STRATEGIES)
+##   strategy=balanced   how the ore is spent (see STRATEGIES)
 ##   seed=1        random seed, for the waves' and rocks' spread
 ##   price=1.0     multiplies every upgrade's price
 ##   ore=1.0       multiplies the ore given by enemies and asteroids
@@ -84,6 +84,47 @@ const STRATEGIES = {
 		[M.SMALL_SHIELD, M.SMALL_SHIELD_2, 100],
 		[M.SMALL_HEAL, M.SMALL_HEAL_2, 100],
 	],
+	# All the ore in one kind of ship, with a healer for the pilot: none of them must beat a mixed fleet
+	"shields": [
+		[M.CIVILIAN, M.SMALL_HEAL, 1],
+		[M.TRANSPORT, M.SHIELD, 100],
+		[M.CIVILIAN, M.SMALL_SHIELD, 100],
+		[M.SHIELD, M.SHIELD_2, 100],
+		[M.SMALL_SHIELD, M.SMALL_SHIELD_2, 100],
+	],
+	"healers": [
+		[M.CIVILIAN, M.SMALL_HEAL, 4],
+		[M.TRANSPORT, M.HEAL, 100],
+		[M.CIVILIAN, M.SMALL_HEAL, 100],
+		[M.HEAL, M.HEAL_2, 100],
+		[M.SMALL_HEAL, M.SMALL_HEAL_2, 100],
+	],
+	"black_bears": [
+		[M.CIVILIAN, M.SMALL_HEAL, 1],
+		[M.SMALL_TURRET, M.DOUBLE_TURRET, 100],
+		[M.CIVILIAN, M.SMALL_TURRET, 100],
+		[M.DOUBLE_TURRET, M.DOUBLE_TURRET_2, 100],
+	],
+	"lasers": [
+		[M.CIVILIAN, M.SMALL_HEAL, 1],
+		[M.SMALL_TURRET, M.LASER_TURRET, 100],
+		[M.CIVILIAN, M.SMALL_TURRET, 100],
+		[M.LASER_TURRET, M.LASER_TURRET_2, 100],
+	],
+	"kodiaks": [
+		[M.CIVILIAN, M.SMALL_HEAL, 1],
+		[M.SMALL_TURRET, M.SUPER_BULLET_TURRET, 100],
+		[M.CIVILIAN, M.SMALL_TURRET, 100],
+		[M.SUPER_BULLET_TURRET, M.SUPER_BULLET_TURRET_2, 100],
+	],
+	"grizzlies": [
+		[M.CIVILIAN, M.SMALL_HEAL, 1],
+		[M.TRANSPORT, M.CRUISER, 100],
+		[M.CRUISER, M.CRUISER_2, 100],
+		[M.CIVILIAN, M.SMALL_TURRET, 100],
+	],
+	# The mothership first: use it with mothership=both
+	"mothership": [[M.CIVILIAN, M.SMALL_TURRET, 4]],
 }
 
 ## The pilot flies at the player ship's top speed, turns at this rate
@@ -106,7 +147,7 @@ const ESCORT_OFFSET = Vector2(250, -200)
 ## How often the bot tries to buy an upgrade
 const SHOPPING_PERIOD = 1.0
 ## A sector taking longer than this, in seconds, is stuck: the run stops
-const SECTOR_TIMEOUT = 900.0
+const SECTOR_TIMEOUT = 400.0
 
 var game: Node2D
 var strategy: Array = []
@@ -139,12 +180,14 @@ func _ready():
 		_multipliers[key] = float(args.get(key, 1.0))
 	seed(int(args.get("seed", 1)))
 	_scale_prices(ShipCatalog.catalog.ships, _multipliers.price)
+	_scale_prices(ShipCatalog.catalog.transport_upgrades, _multipliers.price)
 	_scale_prices(ShipCatalog.catalog.mother_ship_upgrades, _multipliers.price)
 
 	get_tree().node_added.connect(_on_node_added)
 	FlockResources.reset()
 	FlockResources.resources_change.connect(_on_resources_change)
 	Events.dead_ship.connect(_on_dead_ship)
+	Events.mothership_hp_changed.connect(func(_health, _max, difference): _count_damage("mothership_damage", difference))
 	Events.game_over.connect(_on_game_over)
 	Events.pilot_must_jump.connect(func(): _pilot_must_jump = true)
 	Events.ship_upgraded.connect(func(_ship): _stats.upgrades += 1)
@@ -188,6 +231,11 @@ func _on_node_added(node: Node):
 		node.kill_bonus = maxi(1, roundi(node.kill_bonus * _multipliers.ore))
 	elif node is RigidBody2D and node.has_method("resize"):
 		node.kill_bonus = maxi(1, roundi(node.kill_bonus * _multipliers.ore))
+	elif node is HealthSystem and node.get_parent() is AbstractCivilianShip and not node.get_parent() is MotherShip:
+		var count = func(_health, _max, difference): _count_damage("fleet_damage", difference)
+		if not node.has_meta("counted"):
+			node.set_meta("counted", true)
+			node.hp_changed.connect(count)
 	elif node is HealthSystem and node.get_parent().is_in_group(Groups.ENEMY):
 		node.max_health = maxi(1, roundi(node.max_health * _multipliers.enemy_hp))
 	elif "shots_per_second" in node and node.get_parent() != null and node.get_parent().get_parent() != null \
@@ -241,6 +289,8 @@ func _start_sector(index: int):
 		"ships_lost": 0,
 		"passengers_lost": 0,
 		"enemies_killed": 0,
+		"fleet_damage": 0,
+		"mothership_damage": 0,
 		"mothership_min_hp": 1.0,
 		"pilot_min_hp": 1.0,
 	}
@@ -276,6 +326,11 @@ func _on_resources_change():
 	if difference > 0:
 		_stats.ore_earned += difference
 	_stats._last_ore = amount
+
+## What the hulls of the fleet take: finer than the lost ships
+func _count_damage(stat: String, difference: int):
+	if difference < 0 and not _stats.is_empty():
+		_stats[stat] -= difference
 
 func _on_dead_ship(ship: Node):
 	if _stats.is_empty():
@@ -347,7 +402,7 @@ func _shop():
 ## Ships that are of that kind, or became something from it
 func _count_line(ships: Array, model: int) -> int:
 	var line = [model]
-	var element = _find_element(ShipCatalog.catalog.ships, model)
+	var element = _find_element(ShipCatalog.catalog.ships + ShipCatalog.catalog.transport_upgrades, model)
 	if element != null:
 		line += _descendants(element)
 	return ships.filter(func(ship): return ship.ship_model in line).size()

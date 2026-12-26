@@ -38,6 +38,6 @@ offset_right = 46.0
 offset_bottom = 74.0
 
 [node name="Shield" parent="." index="7" instance=ExtResource("4_mj3k5")]
-recharge_delay_seconds = 3.0
-max_health = 300
+recharge_delay_seconds = 8.0
+max_health = 140
 shield_size = 300.0

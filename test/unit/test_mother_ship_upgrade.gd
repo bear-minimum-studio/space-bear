@@ -65,7 +65,7 @@ func test_the_branches_go_up_side_by_side():
 	assert_eq(_models(ShipCatalog.upgrades_of(mother_ship)), [M.RAMPART_2, M.ARTILLERY_2])
 	await _upgrade_to(M.ARTILLERY_2)
 	assert_eq(_modules().size(), 2, "one module per branch: the second level replaces the first one")
-	assert_eq(_shield().max_health, 250, "the shield stays")
+	assert_eq(_shield().max_health, _strength(M.RAMPART), "the shield stays")
 	await _upgrade_to(M.ARTILLERY_3)
 	assert_eq(_models(ShipCatalog.upgrades_of(mother_ship)), [M.RAMPART_2], "nothing left for the guns")
 	await _upgrade_to(M.RAMPART_2)
@@ -73,15 +73,25 @@ func test_the_branches_go_up_side_by_side():
 	assert_false(ShipCatalog.is_upgradable(mother_ship))
 	assert_eq(_modules().size(), 2)
 
+## The health of the shield that a module gives
+func _strength(model: int) -> int:
+	for entry in ShipBench.all_upgrades():
+		if entry[0].ship_model == model:
+			var module: MotherShipModule = entry[0].scene.instantiate()
+			var strength = module.shield_max_health
+			module.free()
+			return strength
+	return 0
+
 func test_the_rampart_strengthens_the_shield_and_the_hud_knows():
 	var shown = []
 	var listener = func(health, max_health, _difference): shown.assign([health, max_health])
 	Events.mothership_shield_hp_changed.connect(listener)
 	await _upgrade_to(M.RAMPART)
-	assert_eq(shown, [250, 250], "a full shield stays full")
+	assert_eq(shown, [_strength(M.RAMPART), _strength(M.RAMPART)], "a full shield stays full")
 	_shield().health_system.on_hit(100)
 	await _upgrade_to(M.RAMPART_2)
-	assert_eq(shown, [450, 450], "a damaged one is filled up")
+	assert_eq(shown, [_strength(M.RAMPART_2), _strength(M.RAMPART_2)], "a damaged one is filled up")
 	Events.mothership_shield_hp_changed.disconnect(listener)
 	# Up to the first rows of the fleet
 	assert_true(_shield().shield_size > load("res://world/formation/FleetFormation.tres").start_distance * 1.5)

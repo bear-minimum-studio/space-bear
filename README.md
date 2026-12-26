@@ -36,6 +36,17 @@ Set `GODOT` to the Godot binary if it is not `godot`. The strategies and the bot
 `test/balance/BalanceRun.gd`, the targets in `balance.py`. To watch the bot play one game:
 `godot --path . res://test/TestBalance.tscn -- strategy=balanced`.
 
+A single upgrade is measured by `test/balance/ShipBench.gd`, in a little fight without a pilot: how much damage its guns
+do, how much of an attack its shield or its beams make up for, and what it is worth for its ore. The same command always
+gives the same numbers. `test/unit/test_balance.gd` fails when an upgrade becomes useless or far too strong; to print the table:
+
+```sh
+godot --headless --fixed-fps 60 --path . res://test/balance/ShipBench.tscn
+godot --headless --fixed-fps 60 --path . res://test/balance/ShipBench.tscn -- teddy polaris   # only some of them
+# do the players who put all their ore in one kind of ship win too easily?
+python3 test/balance/balance.py --strategies balanced,mono
+```
+
 ## Links to a sector
 
 On the web, `?sector=4` at the end of the address starts straight into sector 4, with the fleet and ore of its

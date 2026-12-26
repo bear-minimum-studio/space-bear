@@ -7,14 +7,17 @@
 ship_model = 12
 
 [node name="AutoHealingTurret" parent="Turrets" index="0"]
-damage_or_heal = 5
+damage_or_heal = 4
+shots_per_second = 3.0
 
 [node name="AutoHealingTurret2" parent="Turrets" index="1"]
-damage_or_heal = 5
+damage_or_heal = 4
+shots_per_second = 3.0
 
 [node name="AutoHealingTurret3" parent="Turrets" index="2" instance=ExtResource("2_turret")]
 position = Vector2(4, 0)
-damage_or_heal = 5
+damage_or_heal = 4
+shots_per_second = 3.0
 
 [node name="Icon" parent="Turrets/AutoHealingTurret3" index="0"]
 scale = Vector2(2, 2)

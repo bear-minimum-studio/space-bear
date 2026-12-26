@@ -22,6 +22,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SECTORS = 6
 STRATEGIES = ["balanced", "turrets", "support", "minimal"]
+# All the ore in one kind of ship: with --strategies mono
+MONO = ["shields", "healers", "black_bears", "lasers", "kodiaks", "grizzlies"]
 
 # What a balanced game looks like, for a bot that plays well ("balanced")
 # or does not upgrade beyond what the first sector asks ("minimal").
@@ -89,10 +91,15 @@ def aggregate(runs):
             "upgrades": mean("upgrades"),
             "mothership_min_hp": mean("mothership_min_hp"),
             "pilot_min_hp": mean("pilot_min_hp"),
+            "fleet_damage": mean("fleet_damage"),
+            "mothership_damage": mean("mothership_damage"),
             "duration": mean("duration"),
             "civilians_left": mean_civilians(played),
             "deaths": sorted({p["outcome"] for p in played if p["outcome"] != "through"}),
         }
+    # Over the whole run, the sectors not reached counting for nothing: read it with the win rate
+    result["passengers_lost_total"] = statistics.mean(sum(s["passengers_lost"] for s in r) for r in runs)
+    result["damage_total"] = sum(s["fleet_damage"] + s["mothership_damage"] for s in result["sectors"].values())
     result["ships_lost_total"] = sum(s["ships_lost"] for s in result["sectors"].values())
     return result
 
@@ -146,7 +153,7 @@ def main():
     args = parser.parse_args()
 
     godot = os.environ.get("GODOT", "godot")
-    strategies = args.strategies.split(",")
+    strategies = [s for name in args.strategies.split(",") for s in (MONO if name == "mono" else [name])]
     settings = dict(item.split("=", 1) for item in args.set)
     series = [settings]
     if args.sweep:
@@ -164,6 +171,12 @@ def main():
         print("\nTargets:")
         missed += check_targets(results)
         everything.append({"settings": current, "results": results})
+        print("\nSummary:         won  ships lost  civilians lost  hull damage  runs lost in sector")
+        for strategy, r in sorted(results.items(), key=lambda item: item[1]["passengers_lost_total"]):
+            print(f"  {strategy:<12} {r['win_rate']:>5.0%}  {r['ships_lost_total']:>10.1f}  {r['passengers_lost_total']:>14.1f}  "
+                  f"{r['damage_total']:>11.0f}  "
+                  + ", ".join(f"{i + 1}: {(1 - s['survived']) * s['played']:.0f} ({'/'.join(s['deaths'])})"
+                              for i, s in sorted(r["sectors"].items()) if s["survived"] < 1))
     if args.json:
         with open(args.json, "w") as f:
             json.dump(everything, f, indent=1)

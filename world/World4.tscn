@@ -1,10 +1,20 @@
-[gd_scene load_steps=6 format=3 uid="uid://d2r8gk2at0gdw"]
+[gd_scene format=3 uid="uid://d2r8gk2at0gdw"]
 
 [ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_x28o6"]
 [ext_resource type="PackedScene" uid="uid://dhhcyl4sosjuq" path="res://world/asteroids/Asteroid.tscn" id="2_2by15"]
 [ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://ships/enemies/BaseEnemy.tscn" id="3_8fx1y"]
 
 [ext_resource type="Script" path="res://world/SectorEvent.gd" id="90_event"]
+[ext_resource type="PackedScene" uid="uid://b5wrmenemy8sq" path="res://ships/enemies/SwarmEnemy.tscn" id="swarm"]
+
+[sub_resource type="Resource" id="SectorEvent_swarm"]
+script = ExtResource("90_event")
+at_progress = 0.45
+message = "Small contacts to starboard, a lot of them! They want our ore!"
+enemies = Array[PackedScene]([ExtResource("swarm"), ExtResource("swarm"), ExtResource("swarm"), ExtResource("swarm"), ExtResource("swarm"), ExtResource("swarm")])
+direction = 3
+spacing = 80.0
+scatter = 80.0
 
 [sub_resource type="Resource" id="SectorEvent_evacuation"]
 script = ExtResource("90_event")
@@ -14,6 +24,7 @@ direction = 2
 distance = 1300.0
 
 [node name="World" instance=ExtResource("1_x28o6")]
+events = Array[ExtResource("90_event")]([SubResource("SectorEvent_swarm")])
 mission = "Mine the asteroids for resources
 Upgrade your ships"
 

@@ -8,8 +8,9 @@ ship_model = 22
 
 [node name="AutoHealingTurret" parent="Turrets" index="0"]
 position = Vector2(2, -9)
+shots_per_second = 2.0
 
 [node name="AutoHealingTurret2" parent="Turrets" index="1" instance=ExtResource("2_turret")]
 position = Vector2(2, 9)
 damage_or_heal = 4
-shots_per_second = 1.0
+shots_per_second = 2.0

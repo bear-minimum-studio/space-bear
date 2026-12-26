@@ -6,7 +6,7 @@
 ship_model = 25
 
 [node name="AutoBulltetTurret" parent="Turrets" index="0"]
-bullet_speed = 400.0
+bullet_speed = 450.0
 bullet_damage = 11
 bullet_size = 3.0
 

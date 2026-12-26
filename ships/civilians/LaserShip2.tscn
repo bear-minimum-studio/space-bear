@@ -12,9 +12,9 @@ position = Vector2(12, -10)
 
 [node name="AutoLaserTurret2" parent="Turrets" index="1" instance=ExtResource("2_turret")]
 position = Vector2(12, 10)
-turret_range = 650.0
-laser_range = 650.0
-damage_or_heal = 25
+turret_range = 580.0
+laser_range = 580.0
+damage_or_heal = 22
 turret_allegiance = 1
 shots_per_second = 1.0
 

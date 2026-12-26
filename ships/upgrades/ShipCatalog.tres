@@ -64,7 +64,7 @@ upgrades = Array[ExtResource("3_tdsxw")]([])
 
 [sub_resource type="Resource" id="Resource_double2"]
 script = ExtResource("3_tdsxw")
-price = 25
+price = 20
 display_name = "Black Bear II"
 description = "A third turret"
 scene = ExtResource("12_DoubleTurretShip2")
@@ -183,7 +183,7 @@ upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_small_heal2")])
 script = ExtResource("3_tdsxw")
 price = 30
 display_name = "Bear Hug"
-description = "A big shield for a whole group"
+description = "Big shield for a group"
 scene = ExtResource("2_f3vtt")
 ship_model = 4
 upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_shield2")])
@@ -192,7 +192,7 @@ upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_shield2")])
 script = ExtResource("3_tdsxw")
 price = 8
 display_name = "Teddy"
-description = "A small shield for its neighbors"
+description = "Small shield for neighbors"
 scene = ExtResource("7_ptr1t")
 ship_model = 2
 upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_small_shield2")])

@@ -6,5 +6,6 @@
 ship_model = 11
 
 [node name="Shield" parent="." index="7"]
-max_health = 500
+max_health = 260
 shield_size = 380.0
+recharge_delay_seconds = 8.0

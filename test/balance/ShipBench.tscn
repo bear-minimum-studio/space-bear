@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://test/balance/ShipBenchTable.gd" id="1_table"]
+
+[node name="ShipBench" type="Node"]
+script = ExtResource("1_table")

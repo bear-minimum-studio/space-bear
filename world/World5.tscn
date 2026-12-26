@@ -7,6 +7,23 @@
 
 [ext_resource type="Script" path="res://world/SectorEvent.gd" id="90_event"]
 
+[sub_resource type="Resource" id="SectorEvent_rear"]
+script = ExtResource("90_event")
+at_progress = 0.3
+message = "They're after the stragglers! Bandits on our six!"
+enemies = Array[PackedScene]([ExtResource("2_gvp05"), ExtResource("4_xgq5p"), ExtResource("2_gvp05")])
+direction = 1
+
+[sub_resource type="Resource" id="SectorEvent_ambush"]
+script = ExtResource("90_event")
+at_progress = 0.6
+message = "Rifts opening to port! It's an ambush!"
+enemies = Array[PackedScene]([ExtResource("2_gvp05"), ExtResource("3_06oy0"), ExtResource("2_gvp05")])
+direction = 2
+distance = 650.0
+spacing = 200.0
+warp_in = true
+
 [sub_resource type="Resource" id="SectorEvent_evacuation"]
 script = ExtResource("90_event")
 message = "A whole squadron behind us! Protect the civilians!"
@@ -15,6 +32,7 @@ direction = 1
 distance = 1300.0
 
 [node name="World" instance=ExtResource("1_fj8i6")]
+events = Array[ExtResource("90_event")]([SubResource("SectorEvent_rear"), SubResource("SectorEvent_ambush")])
 mission = "Watch your back!"
 
 [node name="ParallaxBackground" parent="." index="0"]
