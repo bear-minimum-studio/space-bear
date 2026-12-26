@@ -18,6 +18,7 @@ extends Node
 ##   aim=0.08      the pilot's aim error, in radians (0 is perfect)
 ##   game=res://test/TestRandomCampaign.tscn   another scene that inherits the game: a preset, the random campaign...
 ##   recipe=Ambush difficulty=3   with a preset as the game: plays only that generated sector (see world/generator/)
+##   mothership=rampart|artillery|workshop   also buys that upgrade of the mothership, both levels
 ##   verbose=1     prints what is going on every 10 s
 ## Balance runs are driven and compared to targets by test/balance/balance.py.
 
@@ -119,12 +120,15 @@ func _ready():
 	process_physics_priority = -2
 	var args = _parse_args()
 	strategy_name = args.get("strategy", "balanced")
-	strategy = STRATEGIES[strategy_name]
+	strategy = STRATEGIES[strategy_name].duplicate()
+	if args.has("mothership"):
+		_add_mothership_rules(args.mothership.to_upper())
 	aim_error = float(args.get("aim", aim_error))
 	for key in _multipliers:
 		_multipliers[key] = float(args.get(key, 1.0))
 	seed(int(args.get("seed", 1)))
 	_scale_prices(ShipCatalog.catalog.ships, _multipliers.price)
+	_scale_prices(ShipCatalog.catalog.mother_ship_upgrades, _multipliers.price)
 
 	get_tree().node_added.connect(_on_node_added)
 	FlockResources.reset()
@@ -140,6 +144,11 @@ func _ready():
 	# The bot must not beat the player's record
 	game.keep_record = false
 	add_child(game)
+
+## The first level once the fleet has its first few ships, the second one after the first big ships
+func _add_mothership_rules(branch: String):
+	strategy.insert(mini(10, strategy.size()), [M[branch], M[branch + "_2"], 1])
+	strategy.insert(mini(4, strategy.size()), [M.MOTHER_SHIP, M[branch], 1])
 
 ## Ends the campaign with a single generated sector, in place of the one the game starts from
 func _play_only(recipe: String, difficulty: int):
@@ -294,7 +303,7 @@ func _fleet_composition() -> Dictionary:
 func _shop():
 	var ships = get_tree().get_nodes_in_group(Groups.FLOCK).filter(
 		func(ship): return ship is AbstractCivilianShip and ship.can_be_upgraded() and not ship.is_queued_for_deletion())
-	var upgradable_count = ships.size()
+	var upgradable_count = ships.filter(func(ship): return not ship is MotherShip).size()
 	for rule in strategy:
 		var from = rule[0]
 		var to = rule[1]

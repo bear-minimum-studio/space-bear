@@ -18,6 +18,8 @@ var affordable = true
 
 ## How see-through the line gets without the ore for it
 @export_range(0.0, 1.0, 0.05) var unaffordable_opacity = 0.55
+## How much a shield alone lights up: that small, it would hardly be seen
+@export_range(0.0, 1.0, 0.05) var shield_icon_glow = 0.6
 
 func setup(new_upgrade: ShipCatalogResourceElement, is_affordable: bool):
 	upgrade = new_upgrade
@@ -26,7 +28,10 @@ func setup(new_upgrade: ShipCatalogResourceElement, is_affordable: bool):
 	price.amount = upgrade.price
 	not_enough.visible = not affordable
 	content.modulate.a = 1.0 if affordable else unaffordable_opacity
-	_draw_icon(ShipLook.of_scene(upgrade.scene))
+	if upgrade.icon != null:
+		default_icon.texture = upgrade.icon
+	else:
+		_draw_icon(ShipLook.of_scene(upgrade.scene))
 
 ## The new ship, or the part to mount on it, nose up and as large as the place for it
 func _draw_icon(look: ShipLook):
@@ -44,6 +49,9 @@ func _draw_icon(look: ShipLook):
 		# Around the ship, it would cover the whole line
 		for shield in look.shields:
 			shield.hide()
+	else:
+		for shield in look.shields:
+			shield.material.set_shader_parameter(&"hit_intensity", shield_icon_glow)
 
 ## Not enough ore
 func refuse():

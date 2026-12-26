@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ships/mother-ship/modules/ArtilleryModule.tscn" id="1_level1"]
+
+[node name="ArtilleryModule2" instance=ExtResource("1_level1")]
+
+[node name="Turret1" parent="Turrets" index="0"]
+bullet_damage = 9
+bullet_size = 2.0
+shots_per_second = 3.5
+
+[node name="Icon" parent="Turrets/Turret1" index="1"]
+scale = Vector2(2.6, 2.6)
+
+[node name="Nozzle" parent="Turrets/Turret1" index="2"]
+position = Vector2(40, 0)
+
+[node name="Turret2" parent="Turrets" index="1"]
+bullet_damage = 9
+bullet_size = 2.0
+shots_per_second = 3.5
+
+[node name="Icon" parent="Turrets/Turret2" index="1"]
+scale = Vector2(2.6, 2.6)
+
+[node name="Nozzle" parent="Turrets/Turret2" index="2"]
+position = Vector2(40, 0)
+
+[editable path="Turrets/Turret1"]
+[editable path="Turrets/Turret2"]

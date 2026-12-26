@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ships/upgrades/ui/upgrade-preview/UpgradePreview.gd" id="1_preview"]
 [ext_resource type="Material" path="res://shared/materials/ContourMaterial.tres" id="2_contour"]
+[ext_resource type="Texture2D" path="res://ships/civilians/hammer.png" id="3_hammer"]
 
 [sub_resource type="Animation" id="Animation_pulse"]
 resource_name = "pulse"
@@ -31,6 +32,12 @@ material = ExtResource("2_contour")
 top_level = true
 z_index = 101
 script = ExtResource("1_preview")
+
+[node name="Default" type="Sprite2D" parent="."]
+visible = false
+use_parent_material = true
+scale = Vector2(2, 2)
+texture = ExtResource("3_hammer")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {

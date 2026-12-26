@@ -45,7 +45,7 @@ func test_only_ships_with_upgrades_left_are_upgradable():
 	var upgradable = {
 		"res://ships/civilians/CivilianShip.tscn": true,
 		"res://ships/civilians/TransportShip.tscn": true,
-		"res://ships/mother-ship/MotherShip.tscn": false,
+		"res://ships/mother-ship/MotherShip.tscn": true,
 	}
 	for path in upgradable:
 		var ship = load(path).instantiate()

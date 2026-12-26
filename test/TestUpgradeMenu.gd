@@ -3,7 +3,7 @@ extends Node
 ## Test scene for the upgrade menu, in the real game, with plenty of ore. Keys, each one opens the menu on a ship:
 ## 1 = a civilian ship, 2 = a turret ship, 3 = a transport: the hull changes with the upgrade.
 ## 4 = a cruiser, 5 = a giant shield ship: only turrets or a larger shield are added.
-## 6 = a civilian ship without enough ore for everything. R = start over.
+## 6 = a civilian ship without enough ore for everything. 7 = the mothership, which gets modules. R = start over.
 ## Then as in the game: arrows, stick or mouse to choose, space, A or click to upgrade, escape or B to leave.
 ## With "-- 3 Down" on the command line, these keys are pressed on their own. "Controller" and "Touch" change
 ## the device in use.
@@ -54,6 +54,7 @@ func _unhandled_input(event):
 			FlockResources.resources = NOT_MUCH
 			FlockResources.resources_change.emit()
 			_open_on(M.CIVILIAN)
+		KEY_7: _open_menu(game.world.mother_ship)
 		KEY_R: Events.restart.emit()
 
 func _open_on(model: ShipCatalog.ShipModels):
@@ -65,6 +66,9 @@ func _open_on(model: ShipCatalog.ShipModels):
 		_find(M.TRANSPORT).upgrade(Helpers.find_in_array(ShipCatalog.catalog.transport_upgrades,
 			func(upgrade): return upgrade.ship_model == model))
 		ship = _find(model)
+	_open_menu(ship)
+
+func _open_menu(ship: AbstractCivilianShip):
 	ship.select()
 	Events.selected_ship_changed.emit(ship)
 	var event = InputEventAction.new()

@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ships/mother-ship/modules/MotherShipModule.gd" id="1_module"]
+[ext_resource type="PackedScene" uid="uid://cd5agnegfannm" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.tscn" id="2_turret"]
+[ext_resource type="Texture2D" uid="uid://nwasyxfctj80" path="res://weapons/turrets/tourelle_defense.png" id="3_icon"]
+
+[node name="ArtilleryModule" type="Node2D"]
+script = ExtResource("1_module")
+
+[node name="Turrets" type="Node2D" parent="."]
+
+[node name="Turret1" parent="Turrets" index="0" instance=ExtResource("2_turret")]
+position = Vector2(70, -28)
+turret_range = 700.0
+bullet_spread = 2.0
+bullet_speed = 900.0
+bullet_damage = 5
+bullet_size = 1.6
+turret_allegiance = 1
+rotation_speed = 10.0
+shots_per_second = 3.0
+
+[node name="Icon" parent="Turrets/Turret1" index="1"]
+position = Vector2(14, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("3_icon")
+
+[node name="Nozzle" parent="Turrets/Turret1" index="2"]
+position = Vector2(34, 0)
+
+[node name="Turret2" parent="Turrets" index="1" instance=ExtResource("2_turret")]
+position = Vector2(70, 28)
+turret_range = 700.0
+bullet_spread = 2.0
+bullet_speed = 900.0
+bullet_damage = 5
+bullet_size = 1.6
+turret_allegiance = 1
+rotation_speed = 10.0
+shots_per_second = 3.0
+
+[node name="Icon" parent="Turrets/Turret2" index="1"]
+position = Vector2(14, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("3_icon")
+
+[node name="Nozzle" parent="Turrets/Turret2" index="2"]
+position = Vector2(34, 0)
+
+[editable path="Turrets/Turret1"]
+[editable path="Turrets/Turret2"]

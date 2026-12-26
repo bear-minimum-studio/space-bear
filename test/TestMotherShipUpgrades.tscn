@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://test/TestMotherShipUpgrades.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://test/sectors/Sector4.tscn" id="2_game"]
+
+[node name="TestMotherShipUpgrades" type="Node"]
+script = ExtResource("1_test")
+
+[node name="Game" parent="." instance=ExtResource("2_game")]
+process_mode = 1

@@ -4,6 +4,8 @@ extends Node2D
 ## A drawing of a ship, without the ship: its hull, its flames, its turrets and its shield, as plain sprites.
 ## Made from a ship, or from the scene of an upgrade that nothing needs to put in the game.
 
+const SHIELD_SCENE = preload("res://shared/shield/Shield.tscn")
+
 var hull: Sprite2D
 var flames: Sprite2D
 var turrets: Array[Sprite2D] = []
@@ -22,6 +24,12 @@ static func of(source: Node2D) -> ShipLook:
 	if source is AbstractShip:
 		look.hull = look._copy(source.get_node("Ship"), Transform2D.IDENTITY)
 		look.flames = look._copy(source.get_node("Flammes"), Transform2D.IDENTITY)
+	elif source is MotherShipModule and source.shield_max_health > 0:
+		# It has no shield of its own: it enlarges the one of the mothership
+		var shield: Shield = SHIELD_SCENE.instantiate()
+		shield.shield_size = source.shield_size
+		look._add_shield(shield, Transform2D.IDENTITY)
+		shield.free()
 	look._add_equipment_of(source, Transform2D.IDENTITY)
 	return look
 
@@ -62,14 +70,17 @@ func _add_equipment_of(node: Node, from_ship: Transform2D):
 			if icon != null:
 				turrets.append(_copy(icon, from_ship * Transform2D(rest, child.scale, 0.0, child.position)))
 		elif child is Shield:
-			var bubble = _copy(child.get_node("Sprite2D"), from_ship * child.transform)
-			bubble.scale = Vector2.ONE * child.shield_size * Shield.SPRITE_SCALE_PER_SIZE
-			bubble.use_parent_material = false
-			bubble.material = child.get_node("Sprite2D").material
-			bubble.z_index = child.z_index
-			shields.append(bubble)
+			_add_shield(child, from_ship * child.transform)
 		else:
 			_add_equipment_of(child, from_ship * child.transform)
+
+func _add_shield(shield: Shield, from_ship: Transform2D):
+	var bubble = _copy(shield.get_node("Sprite2D"), from_ship)
+	bubble.scale = Vector2.ONE * shield.shield_size * Shield.SPRITE_SCALE_PER_SIZE
+	bubble.use_parent_material = false
+	bubble.material = shield.get_node("Sprite2D").material
+	bubble.z_index = shield.z_index
+	shields.append(bubble)
 
 func _copy(sprite: Sprite2D, from_ship: Transform2D) -> Sprite2D:
 	var copy = Sprite2D.new()

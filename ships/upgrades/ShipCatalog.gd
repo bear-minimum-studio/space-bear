@@ -17,6 +17,13 @@ enum ShipModels {
 	SHIELD_2,
 	HEAL_2,
 	CRUISER_2,
+	MOTHER_SHIP,
+	RAMPART,
+	RAMPART_2,
+	ARTILLERY,
+	ARTILLERY_2,
+	WORKSHOP,
+	WORKSHOP_2,
 }
 
 func _find_ship_in_tree_recursive(ship: AbstractCivilianShip, upgrades_array: Array[ShipCatalogResourceElement]):
@@ -34,17 +41,19 @@ func _find_ship_in_tree_recursive(ship: AbstractCivilianShip, upgrades_array: Ar
 	return null
 
 func find_ship_in_tree(ship: AbstractCivilianShip):
-	return _find_ship_in_tree_recursive(ship, catalog.ships + catalog.transport_upgrades)
+	return _find_ship_in_tree_recursive(ship, catalog.ships + catalog.transport_upgrades + catalog.mother_ship_upgrades)
 
 ## What the ship can become next: a plain civilian ship can become any of the first small ships,
-## a transport any of the first big ones
+## a transport any of the first big ones, the mothership can get any of the first modules
 func upgrades_of(ship: AbstractCivilianShip) -> Array[ShipCatalogResourceElement]:
 	if ship.ship_model == ShipModels.TRANSPORT:
 		return catalog.transport_upgrades
+	if ship.ship_model == ShipModels.MOTHER_SHIP:
+		return catalog.mother_ship_upgrades
 	var in_catalog = find_ship_in_tree(ship)
 	return catalog.ships if in_catalog == null else in_catalog.upgrades
 
-## The ship can still become something else: not the mothership or a fully upgraded ship
+## The ship can still become something else: not a fully upgraded ship
 func is_upgradable(ship: Node) -> bool:
 	return ship is AbstractCivilianShip and ship.can_be_upgraded() \
 		and not upgrades_of(ship).is_empty()

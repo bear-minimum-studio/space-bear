@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ships/mother-ship/modules/RampartModule.tscn" id="1_level1"]
+
+[node name="RampartModule2" instance=ExtResource("1_level1")]
+shield_max_health = 450
+shield_size = 320.0
+shield_recharge_delay = 3.0

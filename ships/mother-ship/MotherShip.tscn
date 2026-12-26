@@ -18,16 +18,18 @@ height = 198.0
 [node name="MotherShip" instance=ExtResource("1_0bdkf")]
 script = ExtResource("2_0k21p")
 number_of_passengers = 0
-is_ship_upgradable = false
+ship_model = 14
 explosion_scale = 3.0
 hit_punch = 0.03
 
 [node name="Ship" parent="." index="0"]
 scale = Vector2(2, 2)
+offset = Vector2(0, 8)
 texture = ExtResource("3_kencp")
 
 [node name="Flammes" parent="." index="1"]
 scale = Vector2(2, 2)
+offset = Vector2(0, 8)
 texture = ExtResource("4_l0wre")
 script = ExtResource("flipbook_script")
 frames = Array[Texture2D]([ExtResource("4_l0wre"), ExtResource("5_0wri5"), ExtResource("6_hklbc"), ExtResource("7_6n25w")])

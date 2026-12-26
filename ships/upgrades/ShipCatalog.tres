@@ -14,6 +14,13 @@
 [ext_resource type="PackedScene" path="res://ships/civilians/ShieldShip2.tscn" id="9_shield2"]
 [ext_resource type="PackedScene" path="res://ships/civilians/HealingShip2.tscn" id="9_heal2"]
 [ext_resource type="PackedScene" path="res://ships/civilians/CruiserShip2.tscn" id="9_cruiser2"]
+[ext_resource type="PackedScene" path="res://ships/mother-ship/modules/RampartModule.tscn" id="10_rampart"]
+[ext_resource type="PackedScene" path="res://ships/mother-ship/modules/RampartModule2.tscn" id="10_rampart2"]
+[ext_resource type="PackedScene" path="res://ships/mother-ship/modules/ArtilleryModule.tscn" id="10_artillery"]
+[ext_resource type="PackedScene" path="res://ships/mother-ship/modules/ArtilleryModule2.tscn" id="10_artillery2"]
+[ext_resource type="PackedScene" path="res://ships/mother-ship/modules/WorkshopModule.tscn" id="10_workshop"]
+[ext_resource type="PackedScene" path="res://ships/mother-ship/modules/WorkshopModule2.tscn" id="10_workshop2"]
+[ext_resource type="Texture2D" path="res://ships/civilians/hammer.png" id="11_hammer"]
 
 [sub_resource type="Resource" id="Resource_shield2"]
 script = ExtResource("3_tdsxw")
@@ -111,7 +118,58 @@ scene = ExtResource("7_ptr1t")
 ship_model = 2
 upgrades = Array[ExtResource("3_tdsxw")]([])
 
+[sub_resource type="Resource" id="Resource_rampart2"]
+script = ExtResource("3_tdsxw")
+price = 60
+display_name = "Rampart shield II"
+scene = ExtResource("10_rampart2")
+ship_model = 16
+upgrades = Array[ExtResource("3_tdsxw")]([])
+
+[sub_resource type="Resource" id="Resource_rampart"]
+script = ExtResource("3_tdsxw")
+price = 30
+display_name = "Rampart shield"
+scene = ExtResource("10_rampart")
+ship_model = 15
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_rampart2")])
+
+[sub_resource type="Resource" id="Resource_artillery2"]
+script = ExtResource("3_tdsxw")
+price = 60
+display_name = "Long-range guns II"
+scene = ExtResource("10_artillery2")
+ship_model = 18
+upgrades = Array[ExtResource("3_tdsxw")]([])
+
+[sub_resource type="Resource" id="Resource_artillery"]
+script = ExtResource("3_tdsxw")
+price = 30
+display_name = "Long-range guns"
+scene = ExtResource("10_artillery")
+ship_model = 17
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_artillery2")])
+
+[sub_resource type="Resource" id="Resource_workshop2"]
+script = ExtResource("3_tdsxw")
+price = 60
+display_name = "Repair bay II"
+scene = ExtResource("10_workshop2")
+icon = ExtResource("11_hammer")
+ship_model = 20
+upgrades = Array[ExtResource("3_tdsxw")]([])
+
+[sub_resource type="Resource" id="Resource_workshop"]
+script = ExtResource("3_tdsxw")
+price = 30
+display_name = "Repair bay"
+scene = ExtResource("10_workshop")
+icon = ExtResource("11_hammer")
+ship_model = 19
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_workshop2")])
+
 [resource]
 script = ExtResource("1_slayw")
 ships = Array[ExtResource("3_tdsxw")]([SubResource("Resource_7h2th"), SubResource("Resource_q0pnn"), SubResource("Resource_hcmhf")])
 transport_upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_cruiser"), SubResource("Resource_acwjv"), SubResource("Resource_1go78")])
+mother_ship_upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_rampart"), SubResource("Resource_artillery"), SubResource("Resource_workshop")])

@@ -9,6 +9,8 @@ extends Node2D
 
 var ship: AbstractCivilianShip
 
+## For the upgrades with nothing to draw
+@onready var default_icon: Sprite2D = $Default
 @onready var _ship_opacity = ship.modulate.a
 var _look: ShipLook
 
@@ -21,6 +23,7 @@ func show_upgrade(upgrade: ShipCatalogResourceElement):
 	_look = ShipLook.of_upgrade(ship, upgrade)
 	_look.use_parent_material = true
 	add_child(_look)
+	default_icon.visible = _look.is_empty()
 	if _look.has_new_hull():
 		ship.modulate.a = _ship_opacity * replaced_ship_opacity
 
