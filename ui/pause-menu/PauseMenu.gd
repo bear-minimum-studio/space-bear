@@ -8,7 +8,7 @@ func _unhandled_input(event):
 	if is_paused:
 		is_paused = false
 	elif not get_tree().paused:
-		# Already paused by something else (the upgrade wheel, the warp screen): it is the one
+		# Already paused by something else (the upgrade menu, the warp screen): it is the one
 		# that unpauses, a menu over it would resume the game too early
 		is_paused = true
 

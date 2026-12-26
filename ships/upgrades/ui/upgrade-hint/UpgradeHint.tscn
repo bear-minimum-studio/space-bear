@@ -32,10 +32,10 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 3
 
-[node name="Hold" type="Label" parent="Panel/Prompt/Mouse"]
+[node name="Press" type="Label" parent="Panel/Prompt/Mouse"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
-text = "Hold"
+text = "Press"
 
 [node name="RightClick" type="TextureRect" parent="Panel/Prompt/Mouse"]
 layout_mode = 2
@@ -54,10 +54,10 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 3
 
-[node name="Hold" type="Label" parent="Panel/Prompt/Controller"]
+[node name="Press" type="Label" parent="Panel/Prompt/Controller"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
-text = "Hold"
+text = "Press"
 
 [node name="Rb" type="TextureRect" parent="Panel/Prompt/Controller"]
 layout_mode = 2

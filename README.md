@@ -66,6 +66,8 @@ Scenes to look at one part of the game on its own, run them from the editor or w
   R: the same one again, + and -: difficulty).
 - `TestRandomCampaign.tscn`: a longer game, 10 sectors: the 6 of the campaign, then 4 harder and harder ones made at random.
 - `TestHomecoming.tscn`: the end of the game, the fleet arriving at its new home (R: start over).
+- `TestUpgradeMenu.tscn`: the upgrade menu, in the real game (keys 1 to 5: a civilian ship, a turret ship, a transport,
+  a cruiser, a giant shield ship, 6: without enough ore, R: start over).
 - `TestRegroup.tscn`: the first sector, with an autopilot bringing the scattered fleet back
   (A: autopilot on/off, G: gather everyone at once, R: start over).
 - `TestInputPrompts.tscn`: the controls of the game with their button images (`ui/input-prompts/`), and the other images available.

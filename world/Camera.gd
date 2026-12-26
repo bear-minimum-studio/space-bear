@@ -8,6 +8,15 @@ class_name GameCamera
 @onready var focus_zoom_animation_relative_value = initial_zoom * focus_zoom_animation_value
 @onready var focus_zoom_animation_vector = focus_zoom_animation_relative_value * Vector2.ONE
 
+## Where the ship being upgraded goes on the screen, from its top left corner (0) to the bottom right one (1):
+## on the left, the menu is on the right
+@export var upgrade_screen_place = Vector2(0.27, 0.5)
+## How much of the height of the screen it takes, as far as the zoom allows: the small ships get closer
+@export_range(0.05, 1.0, 0.05) var upgrade_ship_height = 0.3
+## The closest zoom on it. The widest is focus_zoom_animation_value.
+@export var upgrade_max_zoom_value = 3.0
+const SCREEN_CENTER = Vector2(0.5, 0.5)
+
 ## Screen shake, in screen pixels. It fades out quickly.
 const MAX_SHAKE = 22.0
 const SHAKE_FADE = 7.0
@@ -25,6 +34,8 @@ func _ready():
 
 var do_focus_on_node_animation = false
 var selected_focused_node = null
+var _focus_screen_place = SCREEN_CENTER
+var _focus_zoom: Vector2
 var _return_tween: Tween
 
 ## Shakes the screen, adding up with the shakes already going on
@@ -55,12 +66,18 @@ func _update_focus(delta: float):
 		return
 
 	var target_offset = selected_focused_node.global_position - (self.get_screen_center_position() - self.offset)
+	target_offset += (SCREEN_CENTER - _focus_screen_place) * get_viewport_rect().size / _focus_zoom
 	var weight = 1.0 - exp(-delta / focus_zoom_animation_speed)
 	focus_offset = focus_offset.lerp(target_offset, weight)
-	zoom = zoom.lerp(focus_zoom_animation_vector, weight)
+	zoom = zoom.lerp(_focus_zoom, weight)
 
-func _on_opening_ship_upgrades(ship: Node2D):
-	do_focus_animation(ship)
+func _on_opening_ship_upgrades(ship: AbstractShip):
+	do_focus_animation(ship, upgrade_screen_place, _zoom_to_see(ship))
+
+func _zoom_to_see(ship: AbstractShip) -> Vector2:
+	var ship_size = ship.ship.get_rect().size * ship.ship.scale
+	var fitting_zoom = get_viewport_rect().size.y * upgrade_ship_height / maxf(ship_size.x, ship_size.y)
+	return Vector2.ONE * clampf(fitting_zoom, focus_zoom_animation_vector.x, initial_zoom.x * upgrade_max_zoom_value)
 
 func _on_closing_ship_upgrades():
 	do_focus_on_node_animation = false
@@ -70,11 +87,13 @@ func _on_closing_ship_upgrades():
 	_return_tween.tween_property(self, "focus_offset", Vector2.ZERO, focus_zoom_animation_speed)
 	_return_tween.tween_property(self, "zoom", initial_zoom, focus_zoom_animation_speed)
 
-func do_focus_animation(node: Node2D):
+func do_focus_animation(node: Node2D, screen_place := SCREEN_CENTER, focus_zoom: Vector2 = focus_zoom_animation_vector):
 	# The focus takes over a camera still going back from the previous one
 	_kill_return_tween()
 	do_focus_on_node_animation = true
 	selected_focused_node = node
+	_focus_screen_place = screen_place
+	_focus_zoom = focus_zoom
 
 func _kill_return_tween():
 	if _return_tween != null:

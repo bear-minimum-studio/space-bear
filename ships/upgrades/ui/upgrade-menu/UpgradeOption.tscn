@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ships/upgrades/ui/upgrade-menu/UpgradeOption.gd" id="1_option"]
+[ext_resource type="Texture2D" uid="uid://bmh4mpwalfow7" path="res://ships/civilians/hammer.png" id="2_hammer"]
+[ext_resource type="PackedScene" uid="uid://ced170t4hoxad" path="res://ui/hud/resources/ResourcesCount.tscn" id="3_count"]
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Content:position:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [6.0]
+}
+
+[sub_resource type="Animation" id="Animation_refused"]
+resource_name = "refused"
+length = 0.25
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Content:position:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.1, 0.15, 0.2, 0.25),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [6.0, 10.0, 2.0, 9.0, 4.0, 6.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_option"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"refused": SubResource("Animation_refused")
+}
+
+[node name="UpgradeOption" type="Button"]
+custom_minimum_size = Vector2(180, 42)
+focus_mode = 0
+theme_type_variation = &"UpgradeOption"
+toggle_mode = true
+script = ExtResource("1_option")
+
+[node name="Content" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_right = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="Control" parent="Content"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Default" type="TextureRect" parent="Content/Icon"]
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+texture = ExtResource("2_hammer")
+stretch_mode = 3
+
+[node name="Texts" type="VBoxContainer" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Content/Texts"]
+layout_mode = 2
+text = "Shield ship"
+
+[node name="Price" type="HBoxContainer" parent="Content/Texts"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ResourcesCount" parent="Content/Texts/Price" instance=ExtResource("3_count")]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NotEnough" type="Label" parent="Content/Texts/Price"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Not enough ore"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_option")
+}

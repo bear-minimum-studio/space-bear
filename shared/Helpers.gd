@@ -18,13 +18,6 @@ static func find_nearest_node(reference: Node2D, other_nodes: Array):
 
 	return nearest
 
-static func set_parent_material_to_children(parent: Control, value :bool):
-	for child in parent.get_children(true):
-		if not(child is Control):
-			continue
-		child.use_parent_material = value
-		Helpers.set_parent_material_to_children(child, value)
-
 static func get_velocity(node: PhysicsBody2D) -> Vector2:
 	if node is RigidBody2D:
 		return node.linear_velocity
@@ -37,12 +30,6 @@ static func get_velocity(node: PhysicsBody2D) -> Vector2:
 
 static func angle_to_trigonometry_range(angle: float):
 	return fposmod(angle - PI, 2 * PI) - PI
-
-static func get_screen_center(any_node: Node):
-	return any_node.get_viewport_rect().size / 2
-
-static func set_mouse_position(any_node: Node, mouse_position: Vector2):
-	any_node.get_viewport().warp_mouse(mouse_position)
 
 static func find_in_array(arr: Array, find_method: Callable):
 	for elem in arr:

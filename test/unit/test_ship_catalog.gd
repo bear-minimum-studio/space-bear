@@ -20,7 +20,7 @@ func test_every_ship_model_appears_once_in_the_tree():
 		assert_false(seen.has(element.ship_model), "%s appears twice" % element.display_name)
 		seen[element.ship_model] = true
 
-## Otherwise an upgraded ship is not found in the tree, and the wheel offers
+## Otherwise an upgraded ship is not found in the tree, and the menu offers
 ## the first-level upgrades again
 func test_every_upgrade_scene_has_the_ship_model_of_its_catalog_entry():
 	for element in _all_elements():

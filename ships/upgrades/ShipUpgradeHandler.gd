@@ -1,56 +1,52 @@
 extends Control
 
-@onready var wheel_displayer = $WheelDisplayer
+## Opens the upgrade menu for the selected ship: the game stops, the camera goes to the ship (see GameCamera),
+## which shows a preview of the selected upgrade. Then buys the upgrade the player picks.
+
+@export var preview_scene: PackedScene
+
+@onready var menu: UpgradeMenu = $UpgradeMenu
 
 var selected_ship
+var _preview: UpgradePreview
+var _initial_z_index: int
 
 func _ready():
 	Events.selected_ship_changed.connect(_on_selected_ship_changed)
-	wheel_displayer.upgrade_selected.connect(_on_upgrade_selected)
-	wheel_displayer.elements_provider = _wheel_elements
-
-func _upgrade_selected_ship(selected_upgrade):
-	if selected_upgrade == null:
-		return
-	if not is_instance_valid(selected_ship) or not selected_ship.can_be_upgraded():
-		return
-	
-	var price = selected_upgrade.price
-	if FlockResources.get_resources() < price:
-		return
-	FlockResources.spend_resource(price)
-	
-	if selected_ship.has_method("upgrade"):
-		selected_ship.upgrade(selected_upgrade)
-
-func _on_upgrade_selected(selected_upgrade_element):
-	_upgrade_selected_ship(selected_upgrade_element.catalog_element)
 
 func _on_selected_ship_changed(new_ship):
 	selected_ship = new_ship
 
-## What the wheel offers for the selected ship, with the ore the fleet has right now. Empty: nothing to open.
-func _wheel_elements() -> Array:
-	if not is_instance_valid(selected_ship) or not ShipCatalog.is_upgradable(selected_ship):
-		return []
-	return ShipCatalog.upgrades_of(selected_ship).map(func(upgrade):
-		return {
-			"parameters": {
-				"cost": upgrade.price,
-				"ship_name": upgrade.display_name
-			},
-			"is_selectable": upgrade.price <= FlockResources.get_resources(),
-			"catalog_element": upgrade,
-		}
-	)
+## Once open, the menu takes the inputs. Nothing opens over another pause.
+func _input(event):
+	if event.is_action_pressed("upgrade") and not get_tree().paused:
+		_open()
 
-var _initial_z_index
-func _on_wheel_displayer_opening_upgrades():
+func _open():
+	if not is_instance_valid(selected_ship) or not ShipCatalog.is_upgradable(selected_ship):
+		return
+	get_viewport().set_input_as_handled()
+	get_tree().paused = true
 	_initial_z_index = selected_ship.z_index
 	selected_ship.z_index = 100
+	_preview = preview_scene.instantiate()
+	_preview.ship = selected_ship
+	selected_ship.add_child(_preview)
+	menu.open(ShipCatalog.upgrades_of(selected_ship), FlockResources.get_resources())
 	Events.opening_ship_upgrades.emit(selected_ship)
 
-func _on_wheel_displayer_closing_upgrades():
+func _close():
+	menu.close()
+	_preview.remove()
 	selected_ship.z_index = _initial_z_index
-	_initial_z_index = null
+	get_tree().paused = false
 	Events.closing_ship_upgrades.emit()
+
+func _on_upgrade_selected(upgrade: ShipCatalogResourceElement):
+	_preview.show_upgrade(upgrade)
+
+func _on_upgrade_picked(upgrade: ShipCatalogResourceElement):
+	var ship = selected_ship
+	_close()
+	FlockResources.spend_resource(upgrade.price)
+	ship.upgrade(upgrade)

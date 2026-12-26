@@ -62,6 +62,30 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_option"]
+bg_color = Color(0.278431, 0.027451, 0.207843, 0.7)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.0901961, 0.305882, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_option_selected"]
+bg_color = Color(0.509804, 0.133333, 0.396078, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.592157, 0.831373, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [resource]
 default_font = ExtResource("1_kkjrk")
 default_font_size = 10
@@ -91,3 +115,8 @@ ShieldBar/styles/background = SubResource("StyleBoxEmpty_shield_background")
 ShieldBar/styles/fill = SubResource("StyleBoxFlat_shield_fill")
 SpeechBubblePanel/base_type = &"PanelContainer"
 SpeechBubblePanel/styles/panel = SubResource("StyleBoxFlat_speech_bubble")
+UpgradeOption/base_type = &"Button"
+UpgradeOption/styles/hover = SubResource("StyleBoxFlat_option")
+UpgradeOption/styles/hover_pressed = SubResource("StyleBoxFlat_option_selected")
+UpgradeOption/styles/normal = SubResource("StyleBoxFlat_option")
+UpgradeOption/styles/pressed = SubResource("StyleBoxFlat_option_selected")

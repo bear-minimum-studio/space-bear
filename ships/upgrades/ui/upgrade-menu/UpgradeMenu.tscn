@@ -1,0 +1,231 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ships/upgrades/ui/upgrade-menu/UpgradeMenu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://ships/upgrades/ui/upgrade-menu/UpgradeOption.tscn" id="2_option"]
+[ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="palette_colors"]
+[ext_resource type="Script" path="res://ui/input-prompts/InputPrompt.gd" id="prompt"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/up.png" id="up"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/down.png" id="down"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/space.png" id="space"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/esc.png" id="esc"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/dpad.png" id="dpad"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/a.png" id="a"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/b.png" id="b"]
+
+[sub_resource type="Gradient" id="Gradient_shade"]
+offsets = PackedFloat32Array(0, 0.14, 0.17, 0.6)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0.75, 1, 1, 1, 0.95)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_shade"]
+gradient = SubResource("Gradient_shade")
+width = 1024
+height = 1024
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Animation" id="Animation_open"]
+resource_name = "open"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:modulate:a")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Content:position:x")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(0.4, 1),
+"update": 0,
+"values": [310.0, 280.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_menu"]
+_data = {
+&"open": SubResource("Animation_open")
+}
+
+[node name="UpgradeMenu" type="Control"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+option_scene = ExtResource("2_option")
+
+[node name="Shade" type="TextureRect" parent="."]
+editor_description = "The hole is where the camera puts the ship: upgrade_screen_place of GameCamera. A square larger than the screen, to stay round on every screen."
+texture_filter = 2
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.27
+anchor_top = 0.5
+anchor_right = 0.27
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = -600.0
+offset_right = 600.0
+offset_bottom = 600.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_shade")
+expand_mode = 1
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_right = -20.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Content"]
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+text = "Upgrade this ship"
+
+[node name="Options" type="VBoxContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Prompt" type="MarginContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("prompt")
+
+[node name="Mouse" type="HBoxContainer" parent="Content/Prompt"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Up" type="TextureRect" parent="Content/Prompt/Mouse"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("up")
+stretch_mode = 3
+
+[node name="Down" type="TextureRect" parent="Content/Prompt/Mouse"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("down")
+stretch_mode = 3
+
+[node name="Choose" type="Label" parent="Content/Prompt/Mouse"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Choose"
+
+[node name="Space" type="TextureRect" parent="Content/Prompt/Mouse"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("space")
+stretch_mode = 3
+
+[node name="Ok" type="Label" parent="Content/Prompt/Mouse"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "OK"
+
+[node name="Esc" type="TextureRect" parent="Content/Prompt/Mouse"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("esc")
+stretch_mode = 3
+
+[node name="Back" type="Label" parent="Content/Prompt/Mouse"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Back"
+
+[node name="Controller" type="HBoxContainer" parent="Content/Prompt"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Dpad" type="TextureRect" parent="Content/Prompt/Controller"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("dpad")
+stretch_mode = 3
+
+[node name="Choose" type="Label" parent="Content/Prompt/Controller"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Choose"
+
+[node name="A" type="TextureRect" parent="Content/Prompt/Controller"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("a")
+stretch_mode = 3
+
+[node name="Ok" type="Label" parent="Content/Prompt/Controller"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "OK"
+
+[node name="B" type="TextureRect" parent="Content/Prompt/Controller"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("b")
+stretch_mode = 3
+
+[node name="Back" type="Label" parent="Content/Prompt/Controller"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Back"
+
+[node name="Touch" type="HBoxContainer" parent="Content/Prompt"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Back" type="Button" parent="Content/Prompt/Touch"]
+custom_minimum_size = Vector2(60, 24)
+layout_mode = 2
+focus_mode = 0
+text = "Back"
+
+[node name="Help" type="Label" parent="Content/Prompt/Touch"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Tap twice to upgrade"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_menu")
+}
+
+[node name="PaletteColors" type="Node" parent="."]
+script = ExtResource("palette_colors")
+colors = Dictionary[String, StringName]({
+"Shade:modulate": &"night"
+})
+
+[connection signal="pressed" from="Content/Prompt/Touch/Back" to="." method="_on_back_pressed"]

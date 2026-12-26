@@ -52,13 +52,12 @@ func test_the_right_stick_fires_when_pushed_far_enough():
 	assert_false(Input.is_action_pressed("fire"))
 	assert_true(TouchControls.move_stick.is_held())
 
-func test_the_button_holds_the_upgrade_action():
+func test_the_button_sends_the_upgrade_action():
 	var at = TouchControls.button.position + Vector2(20, 0)
 	_touch(0, at, true)
 	Input.flush_buffered_events()
 	assert_true(Input.is_action_pressed("upgrade"))
 	assert_false(TouchControls.aim_stick.is_held(), "the button is not the stick")
-	TouchControls._button_press_msec -= 1000
 	_touch(0, at, false)
 	Input.flush_buffered_events()
 	assert_false(Input.is_action_pressed("upgrade"))

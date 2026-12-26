@@ -1,7 +1,7 @@
 extends VBoxContainer
 
-## Under its ship, shows how to open the upgrade wheel while the ship is selected, with its outline on,
-## until the player has opened it once. Even without the ore: the wheel shows the prices.
+## Under its ship, shows how to open the upgrade menu while the ship is selected, with its outline on,
+## until the player has opened it once. Even without the ore: the menu shows the prices.
 ## Every upgradable ship has its own: when the selection jumps between nearby ships,
 ## one hint fades out while the other fades in, instead of a single one sliding around.
 

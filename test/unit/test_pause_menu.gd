@@ -57,16 +57,18 @@ func test_shows_the_controls_of_the_device_in_use():
 	await next_frame()
 	assert_false(controls.visible, "the touch controls are already on screen")
 
-func test_does_not_open_over_the_upgrade_wheel():
+func test_does_not_open_over_the_upgrade_menu():
 	var ship = game.world.civilians().filter(ShipCatalog.is_upgradable)[0]
 	Events.selected_ship_changed.emit(ship)
 	await _send("upgrade", true)
-	assert_true(get_tree().paused, "the wheel pauses the game")
+	assert_true(get_tree().paused, "the upgrade menu pauses the game")
+	assert_eq(TouchControls._layout_for_scene(), TouchControls.Layout.NONE, "its buttons get the touches")
 	await _press_pause()
-	assert_false(game.pause_menu.visible)
-	await _send("upgrade", false)
-	assert_false(game.pause_menu.visible)
-	assert_false(get_tree().paused, "the game goes on once the wheel is closed")
+	assert_false(game.pause_menu.visible, "it only closes the upgrade menu")
+	assert_false(get_tree().paused, "the game goes on")
+	assert_eq(TouchControls._layout_for_scene(), TouchControls.Layout.GAME)
+	await _press_pause()
+	assert_true(game.pause_menu.visible)
 
 func test_does_not_resume_the_game_during_the_warp():
 	_press_pause_during_the_warp()

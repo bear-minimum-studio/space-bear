@@ -1,9 +1,8 @@
-[gd_scene load_steps=5 format=3 uid="uid://xho5akt8v5eo"]
+[gd_scene format=3 uid="uid://xho5akt8v5eo"]
 
 [ext_resource type="Script" path="res://ships/upgrades/ShipUpgradeHandler.gd" id="1_8spgx"]
-[ext_resource type="Script" path="res://ships/upgrades/WheelDisplayer.gd" id="2_1wquj"]
-[ext_resource type="PackedScene" uid="uid://b0qu062bkvryf" path="res://ships/upgrades/ui/selection-wheel/SelectionWheel.tscn" id="2_t8nse"]
-[ext_resource type="PackedScene" uid="uid://0mc4xyqgy3yf" path="res://ships/upgrades/ui/upgrade-selection/UpgradeSelection.tscn" id="4_tq83o"]
+[ext_resource type="PackedScene" path="res://ships/upgrades/ui/upgrade-menu/UpgradeMenu.tscn" id="2_menu"]
+[ext_resource type="PackedScene" path="res://ships/upgrades/ui/upgrade-preview/UpgradePreview.tscn" id="3_preview"]
 
 [node name="ShipUpgradeHandler" type="Control"]
 layout_mode = 3
@@ -12,23 +11,13 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_8spgx")
+preview_scene = ExtResource("3_preview")
 
-[node name="WheelDisplayer" type="Control" parent="."]
+[node name="UpgradeMenu" parent="." instance=ExtResource("2_menu")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("2_1wquj")
 
-[node name="SelectionWheel" parent="WheelDisplayer" instance=ExtResource("2_t8nse")]
-layout_mode = 1
-color_hover_not_selectable = Color(0.368627, 0.368627, 0.368627, 0.835294)
-background_color = Color(0.2, 0.0588235, 0.168627, 0.67451)
-button_scene = ExtResource("4_tq83o")
-
-[connection signal="closing_upgrades" from="WheelDisplayer" to="." method="_on_wheel_displayer_closing_upgrades"]
-[connection signal="opening_upgrades" from="WheelDisplayer" to="." method="_on_wheel_displayer_opening_upgrades"]
-[connection signal="visibility_changed" from="WheelDisplayer/SelectionWheel" to="WheelDisplayer" method="_on_visibility_changed"]
+[connection signal="cancelled" from="UpgradeMenu" to="." method="_close"]
+[connection signal="upgrade_picked" from="UpgradeMenu" to="." method="_on_upgrade_picked"]
+[connection signal="upgrade_selected" from="UpgradeMenu" to="." method="_on_upgrade_selected"]

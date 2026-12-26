@@ -67,7 +67,7 @@ func test_everyone_stays_aboard():
 	await next_frame()
 	assert_eq(upgraded[0].number_of_passengers, 7)
 
-## The wheel uses the scene of the ship to find which upgrades come next
+## The menu uses the scene of the ship to find which upgrades come next
 func test_an_upgraded_ship_is_offered_its_own_upgrades():
 	var ship = _spawn("res://ships/civilians/CivilianShip.tscn")
 	var turret = _first_upgrade(ShipCatalog.ShipModels.SMALL_TURRET)
