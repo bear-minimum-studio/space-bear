@@ -28,15 +28,24 @@ func _hull() -> HealthSystem:
 func _shield() -> Shield:
 	return mother_ship.get_node("Shield")
 
+func _models(elements: Array) -> Array:
+	return elements.map(func(e): return e.ship_model)
+
+func _modules() -> Array:
+	return mother_ship.get_children().filter(func(node): return node is MotherShipModule)
+
 func test_every_module_is_well_defined():
 	var elements = []
 	for branch in ShipCatalog.catalog.mother_ship_upgrades:
-		assert_eq(branch.upgrades.size(), 1, branch.display_name)
-		elements += [branch] + branch.upgrades
-	assert_eq(elements.map(func(e): return e.ship_model),
-		[M.RAMPART, M.RAMPART_2, M.ARTILLERY, M.ARTILLERY_2, M.WORKSHOP, M.WORKSHOP_2])
+		var level = branch
+		while level != null:
+			elements.append(level)
+			level = null if level.upgrades.is_empty() else level.upgrades[0]
+	assert_eq(_models(elements),
+		[M.RAMPART, M.RAMPART_2, M.RAMPART_3, M.ARTILLERY, M.ARTILLERY_2, M.ARTILLERY_3])
 	for element in elements:
 		assert_true(element.price > 0, element.display_name)
+		assert_ne(element.description, "", element.display_name)
 		var module = element.scene.instantiate()
 		assert_true(module is MotherShipModule, element.display_name)
 		module.free()
@@ -48,14 +57,21 @@ func test_the_mothership_stays_with_its_damage():
 	assert_eq(fleet.get_children(), [mother_ship])
 	assert_eq(_hull().health, 300)
 
-func test_the_first_module_closes_the_other_branches():
-	assert_eq(ShipCatalog.upgrades_of(mother_ship).size(), 3)
+func test_the_branches_go_up_side_by_side():
+	assert_eq(_models(ShipCatalog.upgrades_of(mother_ship)), [M.RAMPART, M.ARTILLERY])
 	await _upgrade_to(M.ARTILLERY)
-	assert_eq(ShipCatalog.upgrades_of(mother_ship).map(func(e): return e.ship_model), [M.ARTILLERY_2])
+	assert_eq(_models(ShipCatalog.upgrades_of(mother_ship)), [M.RAMPART, M.ARTILLERY_2])
+	await _upgrade_to(M.RAMPART)
+	assert_eq(_models(ShipCatalog.upgrades_of(mother_ship)), [M.RAMPART_2, M.ARTILLERY_2])
 	await _upgrade_to(M.ARTILLERY_2)
+	assert_eq(_modules().size(), 2, "one module per branch: the second level replaces the first one")
+	assert_eq(_shield().max_health, 250, "the shield stays")
+	await _upgrade_to(M.ARTILLERY_3)
+	assert_eq(_models(ShipCatalog.upgrades_of(mother_ship)), [M.RAMPART_2], "nothing left for the guns")
+	await _upgrade_to(M.RAMPART_2)
+	await _upgrade_to(M.RAMPART_3)
 	assert_false(ShipCatalog.is_upgradable(mother_ship))
-	assert_eq(mother_ship.get_children().filter(func(node): return node is MotherShipModule), [mother_ship.module],
-		"the second level replaces the first one")
+	assert_eq(_modules().size(), 2)
 
 func test_the_rampart_strengthens_the_shield_and_the_hud_knows():
 	var shown = []
@@ -72,61 +88,46 @@ func test_the_rampart_strengthens_the_shield_and_the_hud_knows():
 
 func test_the_guns_shoot_for_the_mothership():
 	await _upgrade_to(M.ARTILLERY)
-	for turret in mother_ship.module.turrets.get_children():
+	for turret in _modules()[0].turrets.get_children():
 		assert_eq(turret.shooter, mother_ship)
 		assert_eq(turret.turret_allegiance, AbstractTurret.Allegiance.ALLY)
 		assert_true(turret.turret_range > mother_ship.get_node("Turrets/Turret").turret_range)
 
-func test_the_workshop_repairs_the_hull_out_of_the_fights():
-	await _upgrade_to(M.WORKSHOP)
-	var module = mother_ship.module
-	_hull().on_hit(100)
-	assert_almost_eq(module.repair_timer.time_left, module.repair_delay, 0.1, "a hit makes it wait")
-	module.repair_timer.timeout.emit()
-	assert_eq(_hull().health, 405)
-	assert_almost_eq(module.repair_timer.time_left, 1.0, 0.1, "then it goes on every second")
-	_shield().health_system.on_hit(1)
-	assert_almost_eq(module.repair_timer.time_left, module.repair_delay, 0.1, "a hit on the shield counts too")
-
 ## The fleet moves from one sector to the next
-func test_the_workshop_goes_on_in_the_next_sector():
-	await _upgrade_to(M.WORKSHOP)
-	_hull().on_hit(100)
-	mother_ship.module.repair_timer.start(0.2)
+func test_the_modules_follow_in_the_next_sector():
+	await _upgrade_to(M.RAMPART)
 	fleet.remove_child(mother_ship)
 	fleet.add_child(mother_ship)
-	await get_tree().create_timer(0.4).timeout
-	assert_eq(_hull().health, 405)
-	assert_eq(mother_ship.ship_model, M.WORKSHOP)
+	assert_eq(_models(ShipCatalog.upgrades_of(mother_ship)), [M.RAMPART_2, M.ARTILLERY])
+	assert_eq(_modules().size(), 1)
 
-## The upgrade menu shows what each module changes, as the player goes through the branches
+## The upgrade menu shows what each level adds, whatever the other branch is at
 func test_the_menu_previews_every_level():
-	for branch in ShipCatalog.catalog.mother_ship_upgrades:
-		var look = ShipLook.of_upgrade(mother_ship, branch)
-		match branch.ship_model:
-			M.RAMPART: assert_eq([look.shields.size(), look.turrets.size()], [1, 0])
-			M.ARTILLERY: assert_eq([look.shields.size(), look.turrets.size()], [0, 2])
-			M.WORKSHOP: assert_true(look.is_empty(), "the hammer is shown instead")
-		assert_false(look.has_new_hull(), branch.display_name)
+	var added = {
+		M.RAMPART: [1, 0], M.RAMPART_2: [1, 0], M.RAMPART_3: [1, 0],
+		M.ARTILLERY: [0, 2], M.ARTILLERY_2: [0, 2], M.ARTILLERY_3: [0, 2],
+	}
+	for model in [M.RAMPART, M.ARTILLERY, M.ARTILLERY_2, M.RAMPART_2, M.RAMPART_3, M.ARTILLERY_3]:
+		var element = Helpers.find_in_array(ShipCatalog.upgrades_of(mother_ship), func(e): return e.ship_model == model)
+		var look = ShipLook.of_upgrade(mother_ship, element)
+		assert_eq([look.shields.size(), look.turrets.size()], added[model], element.display_name)
+		assert_false(look.has_new_hull(), element.display_name)
 		look.free()
-
-func test_the_menu_previews_the_second_levels():
-	for first in [M.RAMPART, M.ARTILLERY, M.WORKSHOP]:
-		after_each()
-		before_each()
-		await _upgrade_to(first)
-		var second = ShipCatalog.upgrades_of(mother_ship)[0]
-		var look = ShipLook.of_upgrade(mother_ship, second)
-		assert_false(look.is_empty(), second.display_name)
-		look.free()
+		await _upgrade_to(model)
 
 func test_an_upgrade_with_nothing_to_draw_shows_the_hammer():
 	var preview: UpgradePreview = load("res://ships/upgrades/ui/upgrade-preview/UpgradePreview.tscn").instantiate()
 	preview.ship = mother_ship
 	mother_ship.add_child(preview)
-	for branch in ShipCatalog.catalog.mother_ship_upgrades:
-		preview.show_upgrade(branch)
-		assert_eq(preview.default_icon.visible, branch.ship_model == M.WORKSHOP, branch.display_name)
+	var nothing = ShipCatalogResourceElement.new()
+	nothing.scene = PackedScene.new()
+	var module = MotherShipModule.new()
+	nothing.scene.pack(module)
+	module.free()
+	preview.show_upgrade(nothing)
+	assert_true(preview.default_icon.visible)
+	preview.show_upgrade(ShipCatalog.upgrades_of(mother_ship)[0])
+	assert_false(preview.default_icon.visible)
 	preview.remove()
 
 ## The drawing is not in the middle of its image: the offset of the sprite makes up for it, so that the camera,

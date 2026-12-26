@@ -12,6 +12,7 @@ func test_every_upgrade_has_a_scene_a_name_and_a_price():
 	for element in _all_elements():
 		assert_not_null(element.scene, element.display_name)
 		assert_ne(element.display_name, "default name", "upgrade without a name")
+		assert_ne(element.description, "", "%s does not say what it does" % element.display_name)
 		assert_true(element.price > 0, "%s is free" % element.display_name)
 
 func test_every_ship_model_appears_once_in_the_tree():
@@ -55,6 +56,24 @@ func test_only_ships_with_upgrades_left_are_upgradable():
 		var ship = element.scene.instantiate()
 		assert_eq(ShipCatalog.is_upgradable(ship), not element.upgrades.is_empty(), element.display_name)
 		ship.free()
+
+## The ships that shoot are at their second level once their weapon is chosen
+func test_every_ship_can_be_improved_once_specialized():
+	for element in ShipCatalog.catalog.ships + ShipCatalog.catalog.transport_upgrades:
+		assert_false(element.upgrades.is_empty(), element.display_name)
+	for turret_ship in ShipCatalog.catalog.ships[0].upgrades:
+		assert_eq(turret_ship.upgrades.size(), 1, turret_ship.display_name)
+
+## The hull stays the same: something else must tell the levels apart
+func test_every_second_level_shows_on_the_ship():
+	for element in _all_elements():
+		for upgrade in element.upgrades:
+			var ship = element.scene.instantiate()
+			add_child(ship)
+			var look = ShipLook.of_upgrade(ship, upgrade)
+			assert_false(look.is_empty(), upgrade.display_name)
+			look.free()
+			ship.free()
 
 func test_the_big_ships_come_from_the_transports_only():
 	var civilian = load("res://ships/civilians/CivilianShip.tscn").instantiate()

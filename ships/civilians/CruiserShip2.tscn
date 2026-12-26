@@ -20,20 +20,20 @@ shots_per_second = 7.0
 shots_per_second = 7.0
 
 [node name="Turret5" parent="Turrets" index="4" instance=ExtResource("2_turret")]
-position = Vector2(52, 0)
-turret_range = 500.0
-bullet_spread = 4.0
-bullet_damage = 2
-bullet_size = 1.3
+position = Vector2(0, 0)
+turret_range = 650.0
+bullet_spread = 2.0
+bullet_damage = 12
+bullet_size = 2.6
 turret_allegiance = 1
-shots_per_second = 7.0
+shots_per_second = 2.0
 
 [node name="Icon" parent="Turrets/Turret5" index="1"]
 position = Vector2(14, 0)
-scale = Vector2(2, 2)
+scale = Vector2(3, 3)
 texture = ExtResource("turret_icon")
 
 [node name="Nozzle" parent="Turrets/Turret5" index="2"]
-position = Vector2(34, 0)
+position = Vector2(44, 0)
 
 [editable path="Turrets/Turret5"]

@@ -22,8 +22,13 @@ enum ShipModels {
 	RAMPART_2,
 	ARTILLERY,
 	ARTILLERY_2,
-	WORKSHOP,
-	WORKSHOP_2,
+	RAMPART_3,
+	ARTILLERY_3,
+	SMALL_SHIELD_2,
+	SMALL_HEAL_2,
+	DOUBLE_TURRET_2,
+	LASER_TURRET_2,
+	SUPER_BULLET_TURRET_2,
 }
 
 func _find_ship_in_tree_recursive(ship: AbstractCivilianShip, upgrades_array: Array[ShipCatalogResourceElement]):
@@ -41,15 +46,15 @@ func _find_ship_in_tree_recursive(ship: AbstractCivilianShip, upgrades_array: Ar
 	return null
 
 func find_ship_in_tree(ship: AbstractCivilianShip):
-	return _find_ship_in_tree_recursive(ship, catalog.ships + catalog.transport_upgrades + catalog.mother_ship_upgrades)
+	return _find_ship_in_tree_recursive(ship, catalog.ships + catalog.transport_upgrades)
 
 ## What the ship can become next: a plain civilian ship can become any of the first small ships,
-## a transport any of the first big ones, the mothership can get any of the first modules
+## a transport any of the first big ones, the mothership can get the next level of each of its branches
 func upgrades_of(ship: AbstractCivilianShip) -> Array[ShipCatalogResourceElement]:
 	if ship.ship_model == ShipModels.TRANSPORT:
 		return catalog.transport_upgrades
-	if ship.ship_model == ShipModels.MOTHER_SHIP:
-		return catalog.mother_ship_upgrades
+	if ship is MotherShip:
+		return ship.next_upgrades()
 	var in_catalog = find_ship_in_tree(ship)
 	return catalog.ships if in_catalog == null else in_catalog.upgrades
 

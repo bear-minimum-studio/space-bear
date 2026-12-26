@@ -18,7 +18,7 @@ extends Node
 ##   aim=0.08      the pilot's aim error, in radians (0 is perfect)
 ##   game=res://test/TestRandomCampaign.tscn   another scene that inherits the game: a preset, the random campaign...
 ##   recipe=Ambush difficulty=3   with a preset as the game: plays only that generated sector (see world/generator/)
-##   mothership=rampart|artillery|workshop   also buys that upgrade of the mothership, both levels
+##   mothership=rampart|artillery|both   also buys these upgrades of the mothership, every level
 ##   verbose=1     prints what is going on every 10 s
 ## Balance runs are driven and compared to targets by test/balance/balance.py.
 
@@ -41,6 +41,9 @@ const STRATEGIES = {
 		[M.CIVILIAN, M.SMALL_TURRET, 100],
 		[M.SMALL_TURRET, M.DOUBLE_TURRET, 100],
 		[M.CRUISER, M.CRUISER_2, 100],
+		[M.DOUBLE_TURRET, M.DOUBLE_TURRET_2, 100],
+		[M.LASER_TURRET, M.LASER_TURRET_2, 100],
+		[M.SUPER_BULLET_TURRET, M.SUPER_BULLET_TURRET_2, 100],
 	],
 	"balanced": [
 		[M.CIVILIAN, M.SMALL_TURRET, 3],
@@ -62,6 +65,11 @@ const STRATEGIES = {
 		[M.CRUISER, M.CRUISER_2, 100],
 		[M.HEAL, M.HEAL_2, 100],
 		[M.SHIELD, M.SHIELD_2, 100],
+		[M.SMALL_SHIELD, M.SMALL_SHIELD_2, 100],
+		[M.SMALL_HEAL, M.SMALL_HEAL_2, 100],
+		[M.DOUBLE_TURRET, M.DOUBLE_TURRET_2, 100],
+		[M.LASER_TURRET, M.LASER_TURRET_2, 100],
+		[M.SUPER_BULLET_TURRET, M.SUPER_BULLET_TURRET_2, 100],
 	],
 	"support": [
 		[M.CIVILIAN, M.SMALL_SHIELD, 3],
@@ -73,6 +81,8 @@ const STRATEGIES = {
 		[M.CIVILIAN, M.SMALL_HEAL, 100],
 		[M.SHIELD, M.SHIELD_2, 100],
 		[M.HEAL, M.HEAL_2, 100],
+		[M.SMALL_SHIELD, M.SMALL_SHIELD_2, 100],
+		[M.SMALL_HEAL, M.SMALL_HEAL_2, 100],
 	],
 }
 
@@ -122,7 +132,8 @@ func _ready():
 	strategy_name = args.get("strategy", "balanced")
 	strategy = STRATEGIES[strategy_name].duplicate()
 	if args.has("mothership"):
-		_add_mothership_rules(args.mothership.to_upper())
+		for branch in (["ARTILLERY", "RAMPART"] if args.mothership == "both" else [args.mothership.to_upper()]):
+			_add_mothership_rules(branch)
 	aim_error = float(args.get("aim", aim_error))
 	for key in _multipliers:
 		_multipliers[key] = float(args.get(key, 1.0))
@@ -145,9 +156,11 @@ func _ready():
 	game.keep_record = false
 	add_child(game)
 
-## The first level once the fleet has its first few ships, the second one after the first big ships
+## The first level once the fleet has its first few ships, the second one after the first big ships, the last one at the end.
+## The levels come one after the other: a rule applies once the catalog offers its level.
 func _add_mothership_rules(branch: String):
-	strategy.insert(mini(10, strategy.size()), [M[branch], M[branch + "_2"], 1])
+	strategy.append([M.MOTHER_SHIP, M[branch + "_3"], 1])
+	strategy.insert(mini(10, strategy.size()), [M.MOTHER_SHIP, M[branch + "_2"], 1])
 	strategy.insert(mini(4, strategy.size()), [M.MOTHER_SHIP, M[branch], 1])
 
 ## Ends the campaign with a single generated sector, in place of the one the game starts from
@@ -412,7 +425,7 @@ func _fly_pilot(delta: float):
 ## Next to a healing ship, or behind the mothership if there is none
 func _healing_spot(world: AbstractWorld) -> Vector2:
 	var healers = get_tree().get_nodes_in_group(Groups.FLOCK).filter(
-		func(ship): return ship.get("ship_model") in [M.SMALL_HEAL, M.HEAL, M.HEAL_2])
+		func(ship): return ship.get("ship_model") in [M.SMALL_HEAL, M.SMALL_HEAL_2, M.HEAL, M.HEAL_2])
 	if not healers.is_empty():
 		return Helpers.find_nearest_node(world.player, healers).global_position + Vector2(0, 60)
 	return world.mother_ship.global_position - Vector2.from_angle(world.mother_ship.rotation) * 250.0

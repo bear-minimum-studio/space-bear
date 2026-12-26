@@ -1,10 +1,12 @@
 extends Node
 
 ## Test scene for the upgrades of the mothership, in the real game. Keys, for free:
-## 1 = shield, 2 = guns, 3 = repair bay: the first level, then the second one. The first choice closes the others.
+## 1 = shield, 2 = guns: the next level of it, up to the third one.
+## 3 = the ships of the fleet that can be upgraded go up one level, a random one.
 ## 4 = a wave from ahead, 5 = damages the hull of every ship of the fleet, R = start over.
 ## With "-- 1 1 4" on the command line, these keys are pressed on their own.
 
+const M = ShipCatalog.ShipModels
 const WAVE = [preload("res://ships/enemies/Enemy.tscn"), preload("res://ships/enemies/BaseEnemy.tscn")]
 const WAVE_SIZE = 4
 const HULL_DAMAGE = 0.5
@@ -28,19 +30,22 @@ func _do(key: Key):
 	if game.is_run_over or game.world == null or not game.world.started:
 		return
 	match key:
-		KEY_1: _upgrade(ShipCatalog.ShipModels.RAMPART)
-		KEY_2: _upgrade(ShipCatalog.ShipModels.ARTILLERY)
-		KEY_3: _upgrade(ShipCatalog.ShipModels.WORKSHOP)
+		KEY_1: _upgrade([M.RAMPART, M.RAMPART_2, M.RAMPART_3])
+		KEY_2: _upgrade([M.ARTILLERY, M.ARTILLERY_2, M.ARTILLERY_3])
+		KEY_3: _upgrade_fleet()
 		KEY_4: _send_wave()
 		KEY_5: _damage_fleet()
 
-func _upgrade(branch: ShipCatalog.ShipModels):
+func _upgrade(branch: Array):
 	var mother_ship: MotherShip = game.world.mother_ship
 	for element in ShipCatalog.upgrades_of(mother_ship):
-		# The second level comes right after the first one in ShipModels
-		if element.ship_model in [branch, branch + 1]:
+		if element.ship_model in branch:
 			mother_ship.upgrade(element)
-			return
+
+func _upgrade_fleet():
+	for ship in game.world.civilians():
+		if ShipCatalog.is_upgradable(ship) and not ship.is_queued_for_deletion():
+			ship.upgrade(ShipCatalog.upgrades_of(ship).pick_random())
 
 func _send_wave():
 	var event = SectorEvent.new()

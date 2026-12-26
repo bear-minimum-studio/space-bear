@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ships/civilians/SmallHealingShip.tscn" id="1_level1"]
+[ext_resource type="PackedScene" uid="uid://pdwe57bo3bq7" path="res://weapons/turrets/healing-turrets/AutoHealingTurret.tscn" id="2_turret"]
+
+[node name="SmallHealingShip2" instance=ExtResource("1_level1")]
+ship_model = 22
+
+[node name="AutoHealingTurret" parent="Turrets" index="0"]
+position = Vector2(2, -9)
+
+[node name="AutoHealingTurret2" parent="Turrets" index="1" instance=ExtResource("2_turret")]
+position = Vector2(2, 9)
+damage_or_heal = 4
+shots_per_second = 1.0

@@ -2,16 +2,34 @@ extends AbstractCivilianShip
 
 class_name MotherShip
 
-## Its upgrade, null until it has one. The first one decides the branch for the rest of the run:
-## only the next level of the same branch is offered after it (see ShipCatalog.upgrades_of).
-var module: MotherShipModule = null
+## Its upgrades: the module of the level it has reached in each branch of the catalog (the shield, the guns).
+## The branches are independent: it can go to the end of all of them.
+var modules: Dictionary[ShipCatalogResourceElement, MotherShipModule] = {}
 
-## The other ships are replaced by their upgrade. This one leads the fleet: it stays, and gets a module.
+## The next level of each branch
+func next_upgrades() -> Array[ShipCatalogResourceElement]:
+	var next: Array[ShipCatalogResourceElement] = []
+	for first_level in ShipCatalog.catalog.mother_ship_upgrades:
+		next.append_array(_next_levels(first_level))
+	return next
+
+func _next_levels(first_level: ShipCatalogResourceElement) -> Array[ShipCatalogResourceElement]:
+	var level = first_level
+	while level != null:
+		if level in modules:
+			return level.upgrades
+		level = null if level.upgrades.is_empty() else level.upgrades[0]
+	return [first_level]
+
+## The other ships are replaced by their upgrade. This one leads the fleet: it stays, and gets a module,
+## in place of the one of the level before.
 func upgrade(ship_upgrade: ShipCatalogResourceElement):
-	if module != null:
-		module.queue_free()
-	module = ship_upgrade.scene.instantiate()
-	ship_model = ship_upgrade.ship_model
+	for level in modules.keys():
+		if ship_upgrade in level.upgrades:
+			modules[level].queue_free()
+			modules.erase(level)
+	var module: MotherShipModule = ship_upgrade.scene.instantiate()
+	modules[ship_upgrade] = module
 	add_child(module)
 	module.install(self)
 	animate_construction()
@@ -25,7 +43,7 @@ func _on_dead():
 	super._on_dead()
 	ship.visible = false
 	flammes.visible = false
-	if module != null:
+	for module in modules.values():
 		module.visible = false
 
 

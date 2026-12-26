@@ -11,6 +11,7 @@ var affordable = true
 ## For the upgrades with nothing to draw
 @onready var default_icon: TextureRect = $Content/Icon/Default
 @onready var name_label: Label = $Content/Texts/Name
+@onready var description_label: Label = $Content/Texts/Description
 @onready var price: Control = $Content/Texts/Price/ResourcesCount
 @onready var not_enough: Label = $Content/Texts/Price/NotEnough
 @onready var content: Control = $Content
@@ -25,6 +26,7 @@ func setup(new_upgrade: ShipCatalogResourceElement, is_affordable: bool):
 	upgrade = new_upgrade
 	affordable = is_affordable
 	name_label.text = upgrade.display_name
+	description_label.text = upgrade.description
 	price.amount = upgrade.price
 	not_enough.visible = not affordable
 	content.modulate.a = 1.0 if affordable else unaffordable_opacity

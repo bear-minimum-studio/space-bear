@@ -7,4 +7,4 @@ ship_model = 11
 
 [node name="Shield" parent="." index="7"]
 max_health = 500
-shield_size = 340.0
+shield_size = 380.0

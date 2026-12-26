@@ -18,14 +18,82 @@
 [ext_resource type="PackedScene" path="res://ships/mother-ship/modules/RampartModule2.tscn" id="10_rampart2"]
 [ext_resource type="PackedScene" path="res://ships/mother-ship/modules/ArtilleryModule.tscn" id="10_artillery"]
 [ext_resource type="PackedScene" path="res://ships/mother-ship/modules/ArtilleryModule2.tscn" id="10_artillery2"]
-[ext_resource type="PackedScene" path="res://ships/mother-ship/modules/WorkshopModule.tscn" id="10_workshop"]
-[ext_resource type="PackedScene" path="res://ships/mother-ship/modules/WorkshopModule2.tscn" id="10_workshop2"]
-[ext_resource type="Texture2D" path="res://ships/civilians/hammer.png" id="11_hammer"]
+[ext_resource type="PackedScene" path="res://ships/mother-ship/modules/RampartModule3.tscn" id="10_rampart3"]
+[ext_resource type="PackedScene" path="res://ships/mother-ship/modules/ArtilleryModule3.tscn" id="10_artillery3"]
+[ext_resource type="PackedScene" path="res://ships/civilians/SmallShieldShip2.tscn" id="12_SmallShieldShip2"]
+[ext_resource type="PackedScene" path="res://ships/civilians/SmallHealingShip2.tscn" id="12_SmallHealingShip2"]
+[ext_resource type="PackedScene" path="res://ships/civilians/DoubleTurretShip2.tscn" id="12_DoubleTurretShip2"]
+[ext_resource type="PackedScene" path="res://ships/civilians/LaserShip2.tscn" id="12_LaserShip2"]
+[ext_resource type="PackedScene" path="res://ships/civilians/SuperBulletShip2.tscn" id="12_SuperBulletShip2"]
+
+[sub_resource type="Resource" id="Resource_rampart3"]
+script = ExtResource("3_tdsxw")
+price = 90
+display_name = "Shield III"
+description = "Covers half the fleet"
+scene = ExtResource("10_rampart3")
+ship_model = 19
+upgrades = Array[ExtResource("3_tdsxw")]([])
+
+[sub_resource type="Resource" id="Resource_artillery3"]
+script = ExtResource("3_tdsxw")
+price = 90
+display_name = "Guns III"
+description = "Two more guns"
+scene = ExtResource("10_artillery3")
+ship_model = 20
+upgrades = Array[ExtResource("3_tdsxw")]([])
+
+[sub_resource type="Resource" id="Resource_small_shield2"]
+script = ExtResource("3_tdsxw")
+price = 16
+display_name = "Small shield ship II"
+description = "A larger, tougher shield"
+scene = ExtResource("12_SmallShieldShip2")
+ship_model = 21
+upgrades = Array[ExtResource("3_tdsxw")]([])
+
+[sub_resource type="Resource" id="Resource_small_heal2"]
+script = ExtResource("3_tdsxw")
+price = 20
+display_name = "Small healing ship II"
+description = "A second repair beam"
+scene = ExtResource("12_SmallHealingShip2")
+ship_model = 22
+upgrades = Array[ExtResource("3_tdsxw")]([])
+
+[sub_resource type="Resource" id="Resource_double2"]
+script = ExtResource("3_tdsxw")
+price = 25
+display_name = "Double Turret ship II"
+description = "A third turret"
+scene = ExtResource("12_DoubleTurretShip2")
+ship_model = 23
+upgrades = Array[ExtResource("3_tdsxw")]([])
+
+[sub_resource type="Resource" id="Resource_laser2"]
+script = ExtResource("3_tdsxw")
+price = 35
+display_name = "Laser ship II"
+description = "A second laser"
+scene = ExtResource("12_LaserShip2")
+ship_model = 24
+upgrades = Array[ExtResource("3_tdsxw")]([])
+
+[sub_resource type="Resource" id="Resource_super2"]
+script = ExtResource("3_tdsxw")
+price = 30
+display_name = "Super Bullet ship II"
+description = "Even heavier bullets"
+scene = ExtResource("12_SuperBulletShip2")
+ship_model = 25
+upgrades = Array[ExtResource("3_tdsxw")]([])
 
 [sub_resource type="Resource" id="Resource_shield2"]
 script = ExtResource("3_tdsxw")
 price = 60
 display_name = "Giant shield ship II"
+description = "A larger, tougher shield"
 scene = ExtResource("9_shield2")
 ship_model = 11
 upgrades = Array[ExtResource("3_tdsxw")]([])
@@ -34,6 +102,7 @@ upgrades = Array[ExtResource("3_tdsxw")]([])
 script = ExtResource("3_tdsxw")
 price = 60
 display_name = "Big healing ship II"
+description = "A third repair beam"
 scene = ExtResource("9_heal2")
 ship_model = 12
 upgrades = Array[ExtResource("3_tdsxw")]([])
@@ -42,6 +111,7 @@ upgrades = Array[ExtResource("3_tdsxw")]([])
 script = ExtResource("3_tdsxw")
 price = 60
 display_name = "Cruiser II"
+description = "Adds a heavy cannon"
 scene = ExtResource("9_cruiser2")
 ship_model = 13
 upgrades = Array[ExtResource("3_tdsxw")]([])
@@ -50,6 +120,7 @@ upgrades = Array[ExtResource("3_tdsxw")]([])
 script = ExtResource("3_tdsxw")
 price = 40
 display_name = "Cruiser"
+description = "Four turrets"
 scene = ExtResource("8_cruiser")
 ship_model = 10
 upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_cruiser2")])
@@ -58,30 +129,34 @@ upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_cruiser2")])
 script = ExtResource("3_tdsxw")
 price = 15
 display_name = "Double Turret ship"
+description = "Twice the bullets"
 scene = ExtResource("4_dfv8g")
 ship_model = 6
-upgrades = Array[ExtResource("3_tdsxw")]([])
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_double2")])
 
 [sub_resource type="Resource" id="Resource_u44jx"]
 script = ExtResource("3_tdsxw")
 price = 22
 display_name = "Laser ship"
+description = "Strong shots, long range"
 scene = ExtResource("5_m5eyr")
 ship_model = 7
-upgrades = Array[ExtResource("3_tdsxw")]([])
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_laser2")])
 
 [sub_resource type="Resource" id="Resource_yd3y6"]
 script = ExtResource("3_tdsxw")
 price = 18
 display_name = "Super Bullet ship"
+description = "Slow and heavy bullets"
 scene = ExtResource("6_07oa1")
 ship_model = 8
-upgrades = Array[ExtResource("3_tdsxw")]([])
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_super2")])
 
 [sub_resource type="Resource" id="Resource_7h2th"]
 script = ExtResource("3_tdsxw")
 price = 8
 display_name = "Turret ship"
+description = "Shoots the enemies"
 scene = ExtResource("4_ivmn8")
 ship_model = 1
 upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_gmxpj"), SubResource("Resource_u44jx"), SubResource("Resource_yd3y6")])
@@ -90,6 +165,7 @@ upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_gmxpj"), SubReso
 script = ExtResource("3_tdsxw")
 price = 35
 display_name = "Big healing ship"
+description = "Two repair beams"
 scene = ExtResource("5_v6rwg")
 ship_model = 5
 upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_heal2")])
@@ -98,14 +174,16 @@ upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_heal2")])
 script = ExtResource("3_tdsxw")
 price = 12
 display_name = "Small healing ship"
+description = "Repairs its neighbors"
 scene = ExtResource("6_3w7tw")
 ship_model = 3
-upgrades = Array[ExtResource("3_tdsxw")]([])
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_small_heal2")])
 
 [sub_resource type="Resource" id="Resource_1go78"]
 script = ExtResource("3_tdsxw")
 price = 30
 display_name = "Giant shield ship"
+description = "Shields a whole group"
 scene = ExtResource("2_f3vtt")
 ship_model = 4
 upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_shield2")])
@@ -114,22 +192,25 @@ upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_shield2")])
 script = ExtResource("3_tdsxw")
 price = 8
 display_name = "Small shield ship"
+description = "Shields its neighbors"
 scene = ExtResource("7_ptr1t")
 ship_model = 2
-upgrades = Array[ExtResource("3_tdsxw")]([])
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_small_shield2")])
 
 [sub_resource type="Resource" id="Resource_rampart2"]
 script = ExtResource("3_tdsxw")
 price = 60
-display_name = "Rampart shield II"
+display_name = "Shield II"
+description = "Covers the first ships"
 scene = ExtResource("10_rampart2")
 ship_model = 16
-upgrades = Array[ExtResource("3_tdsxw")]([])
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_rampart3")])
 
 [sub_resource type="Resource" id="Resource_rampart"]
 script = ExtResource("3_tdsxw")
 price = 30
-display_name = "Rampart shield"
+display_name = "Shield I"
+description = "A much tougher shield"
 scene = ExtResource("10_rampart")
 ship_model = 15
 upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_rampart2")])
@@ -137,39 +218,23 @@ upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_rampart2")])
 [sub_resource type="Resource" id="Resource_artillery2"]
 script = ExtResource("3_tdsxw")
 price = 60
-display_name = "Long-range guns II"
+display_name = "Guns II"
+description = "Bigger bullets, more damage"
 scene = ExtResource("10_artillery2")
 ship_model = 18
-upgrades = Array[ExtResource("3_tdsxw")]([])
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_artillery3")])
 
 [sub_resource type="Resource" id="Resource_artillery"]
 script = ExtResource("3_tdsxw")
 price = 30
-display_name = "Long-range guns"
+display_name = "Guns I"
+description = "Two long-range guns"
 scene = ExtResource("10_artillery")
 ship_model = 17
 upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_artillery2")])
-
-[sub_resource type="Resource" id="Resource_workshop2"]
-script = ExtResource("3_tdsxw")
-price = 60
-display_name = "Repair bay II"
-scene = ExtResource("10_workshop2")
-icon = ExtResource("11_hammer")
-ship_model = 20
-upgrades = Array[ExtResource("3_tdsxw")]([])
-
-[sub_resource type="Resource" id="Resource_workshop"]
-script = ExtResource("3_tdsxw")
-price = 30
-display_name = "Repair bay"
-scene = ExtResource("10_workshop")
-icon = ExtResource("11_hammer")
-ship_model = 19
-upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_workshop2")])
 
 [resource]
 script = ExtResource("1_slayw")
 ships = Array[ExtResource("3_tdsxw")]([SubResource("Resource_7h2th"), SubResource("Resource_q0pnn"), SubResource("Resource_hcmhf")])
 transport_upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_cruiser"), SubResource("Resource_acwjv"), SubResource("Resource_1go78")])
-mother_ship_upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_rampart"), SubResource("Resource_artillery"), SubResource("Resource_workshop")])
+mother_ship_upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_rampart"), SubResource("Resource_artillery")])
