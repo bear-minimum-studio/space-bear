@@ -71,12 +71,12 @@ text = "Move"
 [node name="MoveKeyboard" type="HBoxContainer" parent="Table"]
 theme_override_constants/separation = 2
 
-[node name="W" type="TextureRect" parent="Table/MoveKeyboard"]
-texture = ExtResource("img_0")
+[node name="Z" type="TextureRect" parent="Table/MoveKeyboard"]
+texture = ExtResource("img_31")
 stretch_mode = 3
 
-[node name="A" type="TextureRect" parent="Table/MoveKeyboard"]
-texture = ExtResource("img_1")
+[node name="Q" type="TextureRect" parent="Table/MoveKeyboard"]
+texture = ExtResource("img_32")
 stretch_mode = 3
 
 [node name="S" type="TextureRect" parent="Table/MoveKeyboard"]
@@ -138,16 +138,8 @@ text = "Brake"
 [node name="BrakeKeyboard" type="HBoxContainer" parent="Table"]
 theme_override_constants/separation = 2
 
-[node name="Space" type="TextureRect" parent="Table/BrakeKeyboard"]
-texture = ExtResource("img_10")
-stretch_mode = 3
-
 [node name="Shift" type="TextureRect" parent="Table/BrakeKeyboard"]
 texture = ExtResource("img_11")
-stretch_mode = 3
-
-[node name="Ctrl" type="TextureRect" parent="Table/BrakeKeyboard"]
-texture = ExtResource("img_12")
 stretch_mode = 3
 
 [node name="BrakeController" type="HBoxContainer" parent="Table"]
@@ -158,17 +150,13 @@ texture = ExtResource("img_13")
 stretch_mode = 3
 
 [node name="Upgrade" type="Label" parent="Table"]
-text = "Upgrade (hold)"
+text = "Upgrade"
 
 [node name="UpgradeKeyboard" type="HBoxContainer" parent="Table"]
 theme_override_constants/separation = 2
 
-[node name="RightClick" type="TextureRect" parent="Table/UpgradeKeyboard"]
-texture = ExtResource("img_14")
-stretch_mode = 3
-
-[node name="F" type="TextureRect" parent="Table/UpgradeKeyboard"]
-texture = ExtResource("img_15")
+[node name="Space" type="TextureRect" parent="Table/UpgradeKeyboard"]
+texture = ExtResource("img_10")
 stretch_mode = 3
 
 [node name="UpgradeController" type="HBoxContainer" parent="Table"]
@@ -286,12 +274,12 @@ stretch_mode = 3
 texture = ExtResource("img_30")
 stretch_mode = 3
 
-[node name="Z" type="TextureRect" parent="Others/Icons"]
-texture = ExtResource("img_31")
+[node name="W" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_0")
 stretch_mode = 3
 
-[node name="Q" type="TextureRect" parent="Others/Icons"]
-texture = ExtResource("img_32")
+[node name="KeyA" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_1")
 stretch_mode = 3
 
 [node name="E" type="TextureRect" parent="Others/Icons"]
@@ -316,4 +304,16 @@ stretch_mode = 3
 
 [node name="Right" type="TextureRect" parent="Others/Icons"]
 texture = ExtResource("img_38")
+stretch_mode = 3
+
+[node name="Ctrl" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_12")
+stretch_mode = 3
+
+[node name="F" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_15")
+stretch_mode = 3
+
+[node name="RightClick" type="TextureRect" parent="Others/Icons"]
+texture = ExtResource("img_14")
 stretch_mode = 3

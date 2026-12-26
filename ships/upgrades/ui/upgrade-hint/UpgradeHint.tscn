@@ -4,7 +4,7 @@
 [ext_resource type="Theme" path="res://ui/hud/theme/HudTheme.tres" id="2_theme"]
 [ext_resource type="StyleBox" path="res://ui/hud/theme/HudCornerPanelStyle.tres" id="3_panel"]
 [ext_resource type="Script" path="res://ui/input-prompts/InputPrompt.gd" id="4_prompt"]
-[ext_resource type="Texture2D" path="res://ui/input-prompts/mouse/right_click.png" id="5_right_click"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/space.png" id="5_space"]
 [ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/rb.png" id="6_rb"]
 
 [node name="UpgradeHint" type="VBoxContainer"]
@@ -37,10 +37,10 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "Press"
 
-[node name="RightClick" type="TextureRect" parent="Panel/Prompt/Mouse"]
+[node name="Space" type="TextureRect" parent="Panel/Prompt/Mouse"]
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("5_right_click")
+texture = ExtResource("5_space")
 stretch_mode = 3
 
 [node name="ToUpgrade" type="Label" parent="Panel/Prompt/Mouse"]

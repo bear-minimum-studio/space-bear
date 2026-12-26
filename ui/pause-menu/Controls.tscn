@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/input-prompts/InputPrompt.gd" id="prompt"]
-[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/w.png" id="keyboard_w"]
-[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/a.png" id="keyboard_a"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/z.png" id="keyboard_z"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/q.png" id="keyboard_q"]
 [ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/s.png" id="keyboard_s"]
 [ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/d.png" id="keyboard_d"]
 [ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/left_stick_move.png" id="xbox_left_stick_move"]
@@ -12,7 +12,7 @@
 [ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/rt.png" id="xbox_rt"]
 [ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/space.png" id="keyboard_space"]
 [ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/lt.png" id="xbox_lt"]
-[ext_resource type="Texture2D" path="res://ui/input-prompts/mouse/right_click.png" id="mouse_right_click"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/shift.png" id="keyboard_shift"]
 [ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/rb.png" id="xbox_rb"]
 [ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/esc.png" id="keyboard_esc"]
 [ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/menu.png" id="xbox_menu"]
@@ -34,16 +34,16 @@ size_flags_horizontal = 8
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="W" type="TextureRect" parent="Mouse/Move"]
+[node name="Z" type="TextureRect" parent="Mouse/Move"]
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("keyboard_w")
+texture = ExtResource("keyboard_z")
 stretch_mode = 3
 
-[node name="A" type="TextureRect" parent="Mouse/Move"]
+[node name="Q" type="TextureRect" parent="Mouse/Move"]
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("keyboard_a")
+texture = ExtResource("keyboard_q")
 stretch_mode = 3
 
 [node name="S" type="TextureRect" parent="Mouse/Move"]
@@ -100,10 +100,10 @@ size_flags_horizontal = 8
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="Space" type="TextureRect" parent="Mouse/Brake"]
+[node name="Shift" type="TextureRect" parent="Mouse/Brake"]
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("keyboard_space")
+texture = ExtResource("keyboard_shift")
 stretch_mode = 3
 
 [node name="BrakeLabel" type="Label" parent="Mouse"]
@@ -116,10 +116,10 @@ size_flags_horizontal = 8
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="RightClick" type="TextureRect" parent="Mouse/Upgrade"]
+[node name="Space" type="TextureRect" parent="Mouse/Upgrade"]
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("mouse_right_click")
+texture = ExtResource("keyboard_space")
 stretch_mode = 3
 
 [node name="UpgradeLabel" type="Label" parent="Mouse"]

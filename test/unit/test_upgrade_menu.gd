@@ -198,6 +198,39 @@ func test_the_buttons_of_the_controller():
 		event.pressed = true
 		assert_true(event.is_action_pressed(expected[1]), expected[1])
 
+func _press_space():
+	for pressed in [true, false]:
+		var event = InputEventKey.new()
+		event.keycode = KEY_SPACE
+		event.physical_keycode = KEY_SPACE
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await next_frame()
+		await next_frame()
+
+## The same key opens the menu and is its OK
+func test_space_opens_the_menu_then_buys():
+	FlockResources.earn_resources(100)
+	Events.selected_ship_changed.emit(ship)
+	await _press_space()
+	assert_true(menu.visible, "the press that opens it does not pick")
+	assert_true(upgraded.is_empty())
+	await _press_space()
+	assert_false(menu.visible, "the press that picks does not open it again")
+	assert_eq(upgraded.size(), 1)
+
+func test_the_keys_of_the_keyboard_and_mouse():
+	for expected in [[KEY_SPACE, "upgrade"], [KEY_SHIFT, "brake"]]:
+		var event = InputEventKey.new()
+		event.physical_keycode = expected[0]
+		event.pressed = true
+		for action in ["upgrade", "brake"]:
+			assert_eq(event.is_action_pressed(action), action == expected[1], action)
+	var click = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	assert_true(click.is_action_pressed("fire"))
+
 func test_the_hole_of_the_shade_is_where_the_camera_puts_the_ship():
 	var camera = GameCamera.new()
 	var shade: Control = menu.get_node("Shade")
