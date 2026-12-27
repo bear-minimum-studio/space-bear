@@ -6,6 +6,13 @@ class_name SectorEventSpawner
 
 ## Enemy waves never show up closer to the wormhole than this, along the route
 const MIN_SPAWN_DISTANCE_BEFORE_WORMHOLE = 400.0
+## Enemies flying in show up out of sight: that far out of the screen, in screen proportion,
+## and that far from every ship of the fleet, which the player may be about to look at
+const SPAWN_SCREEN_MARGIN = 0.08
+const SPAWN_FLEET_DISTANCE = 700.0
+## Where they would be seen, they show up further away, by steps of this, this many times at most
+const SPAWN_STEP = 100.0
+const SPAWN_MAX_STEPS = 40
 const ASTEROID_SCENE = preload("res://world/asteroids/Asteroid.tscn")
 ## Enemies jumping in come out one after the other
 const WARP_IN_STAGGER = 0.5
@@ -66,19 +73,42 @@ func _spawn_wave(event: SectorEvent):
 		return
 
 	var direction = _event_direction(event)
-	var center = _before_wormhole(world.mother_ship.global_position + direction * event.distance)
-	var side = direction.orthogonal()
+	var places = _places_out_of_sight(event, direction) if not event.warp_in else []
 	for i in event.enemies.size():
 		var enemy = event.enemies[i].instantiate()
 		enemy.strengthen(world.enemy_strength)
-		var offset = (i - (event.enemies.size() - 1) / 2.0) * event.spacing
-		var spawn_position = center + side * offset + Vector2.from_angle(randf() * TAU) * randf() * event.scatter
-		if event.warp_in:
+		if places.is_empty():
 			_warp_in_enemy(enemy, _warp_in_angle(direction, i, event.enemies.size()), i * WARP_IN_STAGGER)
 			continue
 		world.enemies.add_child(enemy)
-		enemy.global_position = spawn_position
+		enemy.global_position = places[i]
 		enemy.rotation = (-direction).angle()
+
+## Where the enemies of the wave show up, side by side: at the event's distance, or further away
+## if the player would see them appear out of nowhere there. The mothership may be away from its fleet.
+## Empty when there is no such place, right in front of the wormhole: they have to jump in.
+func _places_out_of_sight(event: SectorEvent, direction: Vector2) -> Array[Vector2]:
+	var center = _before_wormhole(world.mother_ship.global_position + direction * event.distance)
+	var places: Array[Vector2] = []
+	for i in event.enemies.size():
+		var offset = (i - (event.enemies.size() - 1) / 2.0) * event.spacing
+		places.append(center + direction.orthogonal() * offset + Vector2.from_angle(randf() * TAU) * randf() * event.scatter)
+	for step in SPAWN_MAX_STEPS:
+		if places.all(_is_out_of_sight):
+			return places
+		center += direction * SPAWN_STEP
+		if _before_wormhole(center).distance_to(center) > 1.0:
+			break
+		for i in places.size():
+			places[i] += direction * SPAWN_STEP
+	return []
+
+func _is_out_of_sight(place: Vector2) -> bool:
+	var from_center = (place - world.camera.get_screen_center_position()).abs()
+	var half_size = _half_screen(-SPAWN_SCREEN_MARGIN)
+	return (from_center.x > half_size.x or from_center.y > half_size.y) \
+		and ([world.mother_ship] + world.civilians()).all(func(ship):
+			return ship.global_position.distance_to(place) >= SPAWN_FLEET_DISTANCE)
 
 ## Enemies jumping in come out spread around the screen, so that their wormholes don't pile up:
 ## the first ones on the event's side, the others all around
