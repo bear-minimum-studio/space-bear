@@ -128,14 +128,13 @@ func _physics_process(delta):
 		_call_for_help(pilot)
 
 ## The ship joins the fleet and flies to the next free place behind the mothership.
-## It may say one of the lines, if any.
-func rescue(ship: AbstractCivilianShip, lines: Array = THANKS):
+## It may say one of the lines, if any. The others may have to move to guard the rear, unless `guarded` is false.
+func rescue(ship: AbstractCivilianShip, lines: Array = THANKS, guarded := true):
 	ship.remove_from_group(Groups.STRANDED)
 	ship.join_fleet()
 	ship.reparent(_world.flock)
 
-	_world.fleet_formation.add_ship(ship, _world.flock)
-	# The others too: some may have to guard the rear
+	_world.fleet_formation.add_ship(ship, _world.flock, guarded)
 	_world.follow_mother_ship()
 
 	_rescued += 1
@@ -203,8 +202,9 @@ func _jump_in(ship: AbstractCivilianShip, destination: Vector2, heading: Vector2
 	ui.visible = true
 	ship.process_mode = Node.PROCESS_MODE_INHERIT
 	_latecomers.erase(ship)
-	# The commander announced them: they say nothing on top of it
-	rescue(ship, [])
+	# The commander announced them: they say nothing on top of it. The fleet is about to set off:
+	# nobody goes back to guard the rear, a ship sent there would be left alone behind.
+	rescue(ship, [], false)
 
 func _set_off():
 	_regrouped = true

@@ -60,14 +60,17 @@ func adapt_to_upgrade(ship: AbstractCivilianShip, flock: Node2D):
 	_set_places(ships, places)
 
 ## Gives the ship that joins later the next free place, whatever its role.
-## Behind the last transport, a few others may have to go and guard it: their places change too.
-func add_ship(ship: AbstractCivilianShip, flock: Node2D):
+## Behind the last transport, a few others may have to go and guard it: their places change too,
+## unless `guarded` is false. The guard is then back in the next sector (see line_up).
+func add_ship(ship: AbstractCivilianShip, flock: Node2D, guarded := true):
 	var others = _in_order(flock).filter(func(other): return other != ship and has_place(other))
 	var grid = new_grid()
 	for place in _places_of(others):
 		grid.occupy(place)
 	ship.formation_rank = 0 if others.is_empty() else others[-1].formation_rank + 1
 	ship.formation_cells = grid.take(cells_for(ship))
+	if not guarded:
+		return
 	var ships = others + [ship]
 	var places = _places_of(ships)
 	grid.guard_rear(places, _roles_of(ships), rear_guard)

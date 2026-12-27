@@ -91,9 +91,21 @@ func test_no_transport_is_last_in_the_fleet():
 	for ship in _stranded():
 		regroup.rescue(ship)
 		_assert_rear_guard()
-	for ship in _latecomers():
+	world.line_up_fleet()
+	_assert_rear_guard()
+
+## The fleet sets off as soon as they join: a ship sent to guard the rear then would be left alone behind.
+## The guard is back in the next sector.
+func test_the_latecomers_do_not_send_anyone_back():
+	for ship in _stranded():
 		regroup.rescue(ship)
-		_assert_rear_guard()
+	var latecomers = _latecomers()
+	var cells = {}
+	for ship in world.civilians():
+		cells[ship] = ship.formation_cells
+	await _wait_until(func(): return latecomers.all(func(s): return s.is_in_group("flock")))
+	for ship in cells:
+		assert_eq(ship.formation_cells, cells[ship], "%s stays in its place" % ship.name)
 	world.line_up_fleet()
 	_assert_rear_guard()
 
