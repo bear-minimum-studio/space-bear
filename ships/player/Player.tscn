@@ -64,7 +64,7 @@ radius = 60.0
 
 [node name="FlammesUp" type="Sprite2D" parent="Sprites" unique_id=1306596581]
 texture_filter = 3
-position = Vector2(0, -9.09495e-13)
+position = Vector2(-7.5, 0)
 rotation = 1.57079
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_7f437")
@@ -74,6 +74,7 @@ fps = 6.0
 
 [node name="FlammesRight" type="Sprite2D" parent="Sprites" unique_id=603735]
 texture_filter = 3
+position = Vector2(-7.5, 0)
 rotation = 1.5708
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("5_062d7")
@@ -83,6 +84,7 @@ fps = 6.0
 
 [node name="FlammesLeft" type="Sprite2D" parent="Sprites" unique_id=1395994381]
 texture_filter = 3
+position = Vector2(-7.5, 0)
 rotation = 1.5708
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("3_ff32p")
@@ -92,6 +94,7 @@ fps = 6.0
 
 [node name="FlammesDown" type="Sprite2D" parent="Sprites" unique_id=942873771]
 texture_filter = 3
+position = Vector2(-7.5, 0)
 rotation = 1.5708
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("6_ydsah")
@@ -101,11 +104,13 @@ fps = 6.0
 
 [node name="Player" type="Sprite2D" parent="Sprites" unique_id=319939813]
 texture_filter = 3
+position = Vector2(-7.5, 0)
 rotation = 1.5708
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_yo8sm")
 
 [node name="DamageSprites" type="Node2D" parent="Sprites" unique_id=1106807089]
+position = Vector2(-7.5, 0)
 rotation = 1.5708
 scale = Vector2(1.5, 1.5)
 script = ExtResource("15_yty34")
@@ -132,7 +137,6 @@ frames = Array[Texture2D]([ExtResource("17_0ci7u"), ExtResource("16_d77lt"), Ext
 fps = 6.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1543345189]
-position = Vector2(2, 7.10543e-15)
 rotation = 1.5708
 scale = Vector2(0.348005, 0.348005)
 shape = SubResource("CapsuleShape2D_nobpd")
@@ -159,6 +163,7 @@ should_free_on_death = false
 [node name="SelectionZone" parent="." unique_id=2002817335 instance=ExtResource("13_n8rio")]
 
 [node name="Turrets" type="Node2D" parent="Sprites" unique_id=894002578]
+position = Vector2(-7.5, 0)
 
 [node name="Turret" parent="Sprites/Turrets" unique_id=366336442 instance=ExtResource("14_0m4ls")]
 position = Vector2(33, 0)
