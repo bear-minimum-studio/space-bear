@@ -1,6 +1,6 @@
 extends TestCase
 
-## A shield under fire recharges all the same: a burst weakens it, but does not keep it down
+## A shield recharges once nothing hits it for a while, or once it broke. Then, hits don't stop it anymore.
 
 const DELAY = 1.0
 
@@ -37,11 +37,19 @@ func test_it_waits_before_recharging():
 	await get_tree().create_timer(DELAY * 0.2 + Shield.RECHARGE_DURATION).timeout
 	assert_eq(_health(), 100)
 
-func test_hits_do_not_put_the_recharge_off():
-	await _under_fire(DELAY * 0.9, 50)
-	assert_almost_eq(_health(), 55, 2, "the hits count")
-	await _under_fire(DELAY * 0.1 + Shield.RECHARGE_DURATION, 50)
-	assert_true(_health() >= 90, "it filled up under fire: %s" % _health())
+func test_it_does_not_recharge_under_fire():
+	await _under_fire(DELAY * 2.5, 20)
+	assert_almost_eq(_health(), 50, 2, "only the hits count")
+	await get_tree().create_timer(DELAY * 0.8).timeout
+	assert_almost_eq(_health(), 50, 2, "nor right after")
+	await get_tree().create_timer(DELAY * 0.2 + Shield.RECHARGE_DURATION).timeout
+	assert_eq(_health(), 100, "but once it is left alone")
+
+func test_a_recharge_goes_on_under_fire():
+	shield.health_system.on_hit(80)
+	await get_tree().create_timer(DELAY + 0.05).timeout
+	await _under_fire(Shield.RECHARGE_DURATION, 20)
+	assert_true(_health() >= 80, "it filled up under fire: %s" % _health())
 
 func test_hits_during_the_recharge_take_health_away():
 	shield.health_system.on_hit(80)

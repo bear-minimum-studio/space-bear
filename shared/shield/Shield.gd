@@ -9,7 +9,7 @@ const SPRITE_SCALE_PER_SIZE = 0.00837607
 @onready var collision_shape_2d = $CollisionShape2D
 @onready var health_system: HealthSystem = $HealthSystem
 @onready var old_collision_layer = collision_layer
-## Seconds between the first hit and the recharge: the next hits don't put it off.
+## Seconds without any hit before the recharge: each hit puts it off, until it has started.
 ## A broken shield stays down that long too.
 @export_range(1.0, 30.0) var recharge_delay_seconds = 5.0
 @onready var sprite_2d = $Sprite2D
@@ -55,7 +55,7 @@ const REBOOT_DURATION = 0.45
 signal shield_hp_changed(health: int, max_health: int, difference: int)
 
 var _recharging = false
-## Seconds left before the shield starts recharging, once hit
+## Seconds left before the shield starts recharging, if nothing hits it
 var _recharge_wait = 0.0
 ## Health recharged but not given yet, health being whole points
 var _recharge_progress = 0.0
@@ -83,8 +83,8 @@ func _on_hit(health, max_health, difference):
 
 	if difference >= 0:
 		return
-	# Only the first hit starts the countdown
-	if not _recharging and _recharge_wait <= 0.0:
+	# Out of the fight for a while, or broken: otherwise it does not recharge. Once it does, nothing stops it.
+	if not _recharging:
 		_recharge_wait = recharge_delay_seconds
 
 	var current_intensity = sprite_2d.material.get_shader_parameter('hit_intensity')
