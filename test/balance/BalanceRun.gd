@@ -28,8 +28,8 @@ extends Node
 ## "share" in place of a count: at most that share of the upgradable ships.
 const M = ShipCatalog.ShipModels
 const STRATEGIES = {
-	# Only the upgrade the first sector asks for
-	"minimal": [[M.CIVILIAN, M.SMALL_TURRET, 4]],
+	# Only the upgrade the second sector asks for, after the one that the ore of the first sector allows
+	"minimal": [[M.CIVILIAN, M.SMALL_TURRET, 5]],
 	"turrets": [
 		[M.CIVILIAN, M.SMALL_TURRET, 4],
 		[M.SMALL_TURRET, M.DOUBLE_TURRET, 2],
