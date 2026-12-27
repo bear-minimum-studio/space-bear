@@ -227,6 +227,27 @@ func test_the_fleet_closes_ranks_before_an_evacuation_under_attack():
 	assert_true(alert.on_alert)
 	assert_false(world.evacuation.is_active, "before it starts")
 
+func test_the_fleet_closes_ranks_before_a_quiet_evacuation():
+	var evacuation = world.evacuation
+	# Without its opening animation
+	world.wormhole.is_open = true
+	evacuation.wave = null
+	evacuation.horde = [] as Array[SectorEvent]
+	var place_at = func(seconds: float):
+		world.wormhole.global_position = world.mother_ship.global_position \
+			+ world.route_heading * (evacuation.start_distance + world.mother_ship.speed * seconds)
+	place_at.call(evacuation.close_ranks_time + 5.0)
+	await _let_the_alert_see()
+	assert_false(evacuation.is_closing_ranks, "not that early")
+	place_at.call(evacuation.close_ranks_time - 0.5)
+	await _let_the_alert_see()
+	assert_true(evacuation.is_closing_ranks)
+	assert_false(world.fleet_alert.on_alert, "no enemy is coming")
+	assert_true(await _wait_until_in_place(evacuation.close_ranks_time - 1.5), "the fleet is ready")
+	for ship in world.civilians():
+		var place = world.fleet_formation.place_of(ship, world.route_heading, false)
+		assert_true((ship.global_position - world.mother_ship.global_position).distance_to(place) < 25.0, "in tight formation")
+
 func test_nobody_goes_back_in_formation_during_the_evacuation():
 	world.evacuation._start()
 	var ship = _upgrade(_in_the_middle(1), "TurretShip")

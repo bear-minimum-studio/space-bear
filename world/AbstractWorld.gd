@@ -118,9 +118,13 @@ func follow_mother_ship():
 ## The ship flies to its place in the formation, loose or tight, and keeps it
 func send_to_place(ship: AbstractCivilianShip):
 	# Put in the scene by hand, without a place: it stays where it is from the mothership
-	var place = fleet_formation.place_of(ship, route_heading, not fleet_alert.on_alert) if fleet_formation.has_place(ship) \
+	var place = fleet_formation.place_of(ship, route_heading, not _in_tight_formation()) if fleet_formation.has_place(ship) \
 		else ship.global_position - mother_ship.global_position
 	ship.behavior.follow(mother_ship, place, route_heading)
+
+## Under attack, or about to go through the wormhole
+func _in_tight_formation() -> bool:
+	return fleet_alert.on_alert or evacuation.is_closing_ranks
 
 ## Enemies are coming: the ships close ranks. No more of them: the ships spread out.
 ## Not once the fleet is going through the wormhole: nobody is in formation anymore.
@@ -137,9 +141,9 @@ func _announce_alert():
 	if started and fleet_alert.on_alert and mother_ship != null and fleet_alert.announcement != "":
 		SpeechBubble.say(mother_ship, fleet_alert.announcement, true)
 
-## The mothership tells the ships that they can spread out again
+## The mothership tells the ships that they can spread out again. Not when they stay close for the wormhole.
 func _announce_all_clear():
-	if started and mother_ship != null and fleet_alert.all_clear_announcement != "":
+	if started and not _in_tight_formation() and mother_ship != null and fleet_alert.all_clear_announcement != "":
 		SpeechBubble.say(mother_ship, fleet_alert.all_clear_announcement, true)
 
 ## An upgraded ship may take another place, and others make room for it.
