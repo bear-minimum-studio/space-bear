@@ -31,8 +31,17 @@ enemies = Array[PackedScene]([ExtResource("2_gvp05"), ExtResource("4_xgq5p"), Ex
 direction = 1
 distance = 1300.0
 
+[sub_resource type="Resource" id="SectorEvent_last"]
+script = ExtResource("90_event")
+at_progress = 0.2
+message = "More of them, going for the last ones!"
+enemies = Array[PackedScene]([ExtResource("2_gvp05"), ExtResource("4_xgq5p"), ExtResource("2_gvp05")])
+direction = 1
+distance = 1100.0
+
 [node name="World" instance=ExtResource("1_fj8i6")]
 events = Array[ExtResource("90_event")]([SubResource("SectorEvent_rear"), SubResource("SectorEvent_ambush")])
+enemy_strength = 1.25
 mission = "Watch your back!"
 
 [node name="ParallaxBackground" parent="." index="0"]
@@ -71,3 +80,4 @@ position = Vector2(-1900, 1500)
 
 [node name="Evacuation" parent="." index="9"]
 wave = SubResource("SectorEvent_evacuation")
+horde = Array[ExtResource("90_event")]([SubResource("SectorEvent_last")])

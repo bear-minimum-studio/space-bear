@@ -23,8 +23,17 @@ enemies = Array[PackedScene]([ExtResource("3_8fx1y"), ExtResource("3_8fx1y"), Ex
 direction = 2
 distance = 1300.0
 
+[sub_resource type="Resource" id="SectorEvent_last"]
+script = ExtResource("90_event")
+at_progress = 0.2
+message = "Two more on our six! They're after the last ones!"
+enemies = Array[PackedScene]([ExtResource("3_8fx1y"), ExtResource("3_8fx1y")])
+direction = 1
+distance = 1100.0
+
 [node name="World" instance=ExtResource("1_x28o6")]
 events = Array[ExtResource("90_event")]([SubResource("SectorEvent_swarm")])
+enemy_strength = 1.25
 mission = "Mine the asteroids for resources
 Upgrade your ships"
 
@@ -73,3 +82,4 @@ position = Vector2(2053, -51)
 
 [node name="Evacuation" parent="." index="9"]
 wave = SubResource("SectorEvent_evacuation")
+horde = Array[ExtResource("90_event")]([SubResource("SectorEvent_last")])
