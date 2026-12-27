@@ -6,6 +6,8 @@ var world: AbstractWorld
 var center: Vector2
 var heading: Vector2
 var across: Vector2
+## Speed of the fleet, before the mothership hurries
+var cruise_speed: float
 
 func before_each():
 	FlockResources.reset()
@@ -35,6 +37,7 @@ func before_each():
 	world.wormhole.monitoring = true
 	center = world.mother_ship.global_position + heading * (evacuation.start_distance - 10.0)
 	world.wormhole.global_position = center
+	cruise_speed = world.mother_ship.speed
 	world.evacuation._start()
 
 func after_each():
@@ -61,26 +64,33 @@ func test_the_ships_go_straight_at_cruise_speed_until_the_wormhole():
 				lanes.erase(ship)
 				continue
 			assert_almost_eq((ship.global_position - center).dot(across), lanes[ship], 6.0, "it stays on its line")
-			assert_almost_eq(ship.velocity.length(), 30.0, 3.0, "at the pace of the fleet")
+			assert_almost_eq(ship.velocity.length(), cruise_speed, 3.0, "at the pace of the fleet")
 		if not _failures.is_empty():
 			return
 	assert_true(world.civilians().is_empty(), "everyone is through")
 
-func test_the_mothership_stands_aside_across_the_route_then_rushes_in():
+func test_the_mothership_waits_next_to_the_wormhole_across_the_route_then_rushes_in():
 	var mother_ship = world.mother_ship
-	var start = mother_ship.global_position
 	assert_not_null(mother_ship.get_node_or_null("UI/SpeechBubble"), "it says so")
-	await _wait(10.0)
-	var move = mother_ship.global_position - start
-	assert_almost_eq(move.dot(heading), 0.0, 20.0, "not toward the wormhole")
-	assert_almost_eq(absf(Vector2.from_angle(mother_ship.rotation).dot(heading)), 0.0, 0.05, "across the route")
+	# Not faster than the real game: the time step changes how the ships brake
+	Engine.time_scale = 1.0
+	await _wait(8.0)
+	var place = mother_ship.global_position
+	assert_almost_eq((center - place).dot(heading), world.evacuation.guard_distance, 10.0, "just before the wormhole")
+	# It stops there, instead of going round and round
+	for i in 120:
+		await get_tree().physics_frame
+		assert_true(mother_ship.global_position.distance_to(place) < 2.0, "it stays there")
+		assert_true(absf(Vector2.from_angle(mother_ship.rotation).dot(heading)) < 0.05, "across the route")
+		if not _failures.is_empty():
+			return
 	for ship in world.civilians():
 		var gap = absf((ship.global_position - mother_ship.global_position).dot(across))
 		assert_true(gap > world.evacuation.guard_margin - 10.0, "out of the way: %d" % gap)
 	for ship in world.civilians():
 		ship.get_node("HealthSystem").on_hit(100000)
 	await _wait(2.0)
-	assert_almost_eq(mother_ship.velocity.length(), 30.0 * world.evacuation.speed_boost, 2.0, "full throttle")
+	assert_almost_eq(mother_ship.velocity.length(), cruise_speed * world.evacuation.speed_boost, 2.0, "full throttle")
 	assert_true(mother_ship.velocity.normalized().dot((center - mother_ship.global_position).normalized()) > 0.99, "to the wormhole")
 	await _wait(15.0)
 	assert_false(mother_ship.visible, "it is through")
@@ -88,7 +98,7 @@ func test_the_mothership_stands_aside_across_the_route_then_rushes_in():
 func test_a_ship_far_off_its_line_still_goes_through():
 	var ship = world.civilians()[0]
 	ship.global_position = center + across * 900.0 + heading * 50.0
-	ship.behavior.go_straight(heading, 30.0)
+	ship.behavior.go_straight(heading, cruise_speed)
 	await _wait(1.0)
 	assert_eq(ship.behavior.target_position, center)
 	await _wait(35.0)

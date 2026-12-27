@@ -12,6 +12,8 @@ class_name AbstractCivilianShip
 enum FormationRole { CIVILIAN, MILITARY, SUPPORT }
 @export var formation_role = FormationRole.CIVILIAN
 
+## Speed of a ship that gets to its target, for each pixel left
+const ARRIVAL_PACE = 3.0
 const CRUISE_SPEED_META = "cruise_speed"
 ## Its turn to take a place in the formation, kept from one sector to the next (see FleetFormation).
 ## -1 until it has one.
@@ -88,9 +90,10 @@ func unpark():
 	$HealthSystem.invulnerable = false
 	$UI.visible = true
 
-## In the formation, as fast as it takes to be at its place
+## In the formation, as fast as it takes to be at its place. Out of it, it slows down when it gets to its target:
+## at full speed, it would go past it, turn back, and go round and round.
 func _wanted_speed() -> float:
-	return behavior.formation_speed if behavior.is_in_formation() else speed
+	return behavior.formation_speed if behavior.is_in_formation() else minf(speed, _distance_to_target() * ARRIVAL_PACE)
 
 func animate_construction():
 	construction_particles.emitting = true

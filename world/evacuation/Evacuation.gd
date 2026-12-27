@@ -8,9 +8,6 @@ class_name Evacuation
 ## Once the mothership is this close to the open wormhole, it moves aside
 ## and the civilians go through, one after the other
 @export var start_distance = 650.0
-## The fleet closes ranks that many seconds before, even when no enemy is coming: the line is shorter,
-## and goes through sooner. The ships need about 5 to do it.
-@export_range(0.0, 30.0, 0.5) var close_ranks_time = 8.0
 @export_multiline var message = "All civilians, through the rift! Pilot, cover them until the last one is through."
 ## Enemies attacking while the civilians go through. Its progress is not used.
 @export var wave: SectorEvent
@@ -26,7 +23,9 @@ class_name Evacuation
 ## Said by the mothership, in a bubble above it, when it steps aside
 @export var guard_announcement = "Go on ahead! We'll hold the line!"
 ## From the outermost ship of the fleet to the mothership standing aside, across the route
-@export_range(0.0, 500.0, 10.0) var guard_margin = 150.0
+@export_range(0.0, 500.0, 10.0) var guard_margin = 120.0
+## From there to the wormhole, along the route
+@export_range(0.0, 600.0, 10.0) var guard_distance = 120.0
 
 ## A ship passing by the wormhole, too far aside to touch it, is sucked in from that far at most.
 ## Farther, it turns back to it.
@@ -45,8 +44,6 @@ const SWALLOW_MAX_DURATION = 2.5
 
 ## The fleet is going through
 var is_active = false
-## The fleet is about to go through: it flies in tight formation, whatever the alert says
-var is_closing_ranks = false
 ## Where the mothership faces while it guards the way: across the route
 var _guard_facing = Vector2.ZERO
 ## Civilians when the evacuation started
@@ -66,9 +63,6 @@ func _ready():
 ## Before the ships move, thanks to its physics priority in the scene
 func _physics_process(delta):
 	_update_swallowing(delta)
-	if not is_closing_ranks and seconds_to_start() < close_ranks_time:
-		is_closing_ranks = true
-		world.follow_mother_ship()
 	if world.started and not is_active and _is_in_reach():
 		_start()
 	if is_active and not _mothership_jumping:
@@ -85,11 +79,7 @@ func _is_in_reach() -> bool:
 ## Before the evacuation starts under attack: the ships leave the formation right then,
 ## so the time its enemies take to come doesn't count. INF if it is not coming.
 func seconds_to_attack() -> float:
-	return INF if wave == null and horde.is_empty() else seconds_to_start()
-
-## Before the fleet goes through. INF if it is not on its way to an open wormhole, or already going through.
-func seconds_to_start() -> float:
-	if is_active or not world.wormhole.is_open or world.mother_ship == null:
+	if is_active or not world.wormhole.is_open or world.mother_ship == null or (wave == null and horde.is_empty()):
 		return INF
 	# Still waiting for the rest of the fleet
 	if world.regroup != null and not world.regroup.is_regrouped():
@@ -115,7 +105,7 @@ func _start():
 	world.mother_ship.boost_speed(speed_boost)
 	_check_done()
 
-## The mothership leaves the way free, on the side where it has the least to move
+## The mothership leaves the way free: it goes and waits next to the wormhole, on the side where it has the least to move
 func _step_aside():
 	var mother_ship: MotherShip = world.mother_ship
 	var across = world.route_heading.orthogonal()
@@ -124,7 +114,8 @@ func _step_aside():
 		for side in reach:
 			reach[side] = maxf(reach[side], (ship.behavior.target_position - mother_ship.global_position).dot(side))
 	_guard_facing = across if reach[across] <= reach[-across] else -across
-	mother_ship.behavior.head_for(mother_ship.global_position + _guard_facing * (reach[_guard_facing] + guard_margin))
+	mother_ship.behavior.head_for(world.wormhole.global_position - world.route_heading * guard_distance
+		+ _guard_facing * (reach[_guard_facing] + guard_margin))
 	if guard_announcement != "":
 		SpeechBubble.say(mother_ship, guard_announcement, true)
 
