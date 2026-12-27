@@ -35,6 +35,8 @@ enum Direction { AHEAD, BEHIND, LEFT, RIGHT }
 @export var asteroid_spread = 500.0
 ## Size of the rocks: small ones make a rain, with less ore and lighter impacts
 @export_range(0.2, 1.5, 0.05) var asteroid_scale = 1.0
+## Ore in each of them. 0: as much as their size gives
+@export_range(0, 20) var asteroid_ore = 0
 ## Where along the convoy the asteroids are aimed, from its head (0) to its tail (1):
 ## the middle rather than the head, where the turret ships of the rearguard can help
 @export_range(0.0, 1.0, 0.05) var asteroid_aim_along_fleet = 0.75

@@ -3,12 +3,13 @@
 [ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_world"]
 [ext_resource type="Script" uid="uid://cf8tccabdttce" path="res://world/objectives/Objective.gd" id="4_objective"]
 [ext_resource type="PackedScene" uid="uid://dhhcyl4sosjuq" path="res://world/asteroids/Asteroid.tscn" id="6_asteroid"]
+[ext_resource type="Script" uid="uid://dvnb6b32id4xe" path="res://world/SectorEvent.gd" id="90_event"]
 
 [sub_resource type="Resource" id="Objective_mine"]
 script = ExtResource("4_objective")
 text = "Mine the asteroid"
 type = 3
-message = "Our holds are empty, pilot. Break that asteroid open for its ore."
+message = "Our holds are almost empty, pilot. Break that asteroid open for its ore."
 
 [sub_resource type="Resource" id="Objective_upgrade"]
 script = ExtResource("4_objective")
@@ -16,12 +17,75 @@ text = "Upgrade a ship"
 type = 1
 message = "Good haul! Use it to refit one of our civilian ships, so it can fight back."
 
+[sub_resource type="Resource" id="SectorEvent_meteors1"]
+script = ExtResource("90_event")
+at_progress = 0.0
+message = "Meteors coming in from starboard! Keep them off the convoy until everyone is through!"
+direction = 3
+drifting_asteroids = 3
+asteroid_speed = 130.0
+asteroid_spread = 450.0
+asteroid_scale = 0.5
+asteroid_ore = 1
+asteroid_aim_along_fleet = 0.6
+asteroid_distance = 1300.0
+
+[sub_resource type="Resource" id="SectorEvent_meteors2"]
+script = ExtResource("90_event")
+at_progress = 0.03
+message = "More of them, port side!"
+direction = 2
+drifting_asteroids = 3
+asteroid_speed = 130.0
+asteroid_spread = 450.0
+asteroid_scale = 0.5
+asteroid_ore = 1
+asteroid_aim_along_fleet = 0.6
+asteroid_distance = 1300.0
+
+[sub_resource type="Resource" id="SectorEvent_meteors3"]
+script = ExtResource("90_event")
+at_progress = 0.2
+direction = 3
+drifting_asteroids = 3
+asteroid_speed = 130.0
+asteroid_spread = 450.0
+asteroid_scale = 0.5
+asteroid_ore = 1
+asteroid_aim_along_fleet = 0.6
+asteroid_distance = 1300.0
+
+[sub_resource type="Resource" id="SectorEvent_meteors4"]
+script = ExtResource("90_event")
+at_progress = 0.4
+direction = 2
+drifting_asteroids = 3
+asteroid_speed = 130.0
+asteroid_spread = 450.0
+asteroid_scale = 0.5
+asteroid_ore = 1
+asteroid_aim_along_fleet = 0.6
+asteroid_distance = 1300.0
+
+[sub_resource type="Resource" id="SectorEvent_meteors5"]
+script = ExtResource("90_event")
+at_progress = 0.6
+direction = 3
+drifting_asteroids = 3
+asteroid_speed = 130.0
+asteroid_spread = 450.0
+asteroid_scale = 0.5
+asteroid_ore = 1
+asteroid_aim_along_fleet = 0.6
+asteroid_distance = 1300.0
+
 [node name="World" instance=ExtResource("1_world")]
 objectives = Array[ExtResource("4_objective")]([SubResource("Objective_mine"), SubResource("Objective_upgrade")])
 keep_mission_visible = true
 objectives_in_steps = true
 intro_delay = 3.0
 rift_appears_on_objectives = true
+rift_distance = 800.0
 rift_open_message = "Our scouts found a way out: a rift is opening right ahead! All ships, go!"
 
 [node name="ParallaxBackground" parent="." index="0"]
@@ -43,3 +107,4 @@ position = Vector2(2080, -880)
 
 [node name="Evacuation" parent="." index="9"]
 message = "All civilians, through the rift! Pilot, you go last."
+horde = Array[ExtResource("90_event")]([SubResource("SectorEvent_meteors1"), SubResource("SectorEvent_meteors2"), SubResource("SectorEvent_meteors3"), SubResource("SectorEvent_meteors4"), SubResource("SectorEvent_meteors5")])

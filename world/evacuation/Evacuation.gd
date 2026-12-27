@@ -11,7 +11,8 @@ class_name Evacuation
 @export_multiline var message = "All civilians, through the rift! Pilot, cover them until the last one is through."
 ## Enemies attacking while the civilians go through. Its progress is not used.
 @export var wave: SectorEvent
-## More waves while the civilians go through: a horde of small enemies coming from everywhere.
+## More waves while the civilians go through: a horde of small enemies coming from everywhere,
+## or meteors, so that the pilot has something to do.
 ## Each wave comes once that share of the civilians is through, its progress from 0 to 1.
 ## The last ones are the safest to make big: few civilians are left to protect by then.
 @export var horde: Array[SectorEvent] = []
@@ -79,13 +80,17 @@ func _is_in_reach() -> bool:
 ## Before the evacuation starts under attack: the ships leave the formation right then,
 ## so the time its enemies take to come doesn't count. INF if it is not coming.
 func seconds_to_attack() -> float:
-	if is_active or not world.wormhole.is_open or world.mother_ship == null or (wave == null and horde.is_empty()):
+	if is_active or not world.wormhole.is_open or world.mother_ship == null or not _is_attacked():
 		return INF
 	# Still waiting for the rest of the fleet
 	if world.regroup != null and not world.regroup.is_regrouped():
 		return INF
 	var distance = world.mother_ship.global_position.distance_to(world.wormhole.global_position) - start_distance
 	return maxf(distance, 0.0) / world.mother_ship.speed
+
+## Meteors alone are no attack: the fleet keeps its cruise formation
+func _is_attacked() -> bool:
+	return ([wave] + horde).any(func(event): return event != null and not event.enemies.is_empty())
 
 ## The mothership steps aside, the civilians go straight on without it
 func _start():

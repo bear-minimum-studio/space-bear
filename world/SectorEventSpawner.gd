@@ -103,10 +103,13 @@ func _places_out_of_sight(event: SectorEvent, direction: Vector2) -> Array[Vecto
 			places[i] += direction * SPAWN_STEP
 	return []
 
-func _is_out_of_sight(place: Vector2) -> bool:
+func _is_on_screen(place: Vector2) -> bool:
 	var from_center = (place - world.camera.get_screen_center_position()).abs()
 	var half_size = _half_screen(-SPAWN_SCREEN_MARGIN)
-	return (from_center.x > half_size.x or from_center.y > half_size.y) \
+	return from_center.x < half_size.x and from_center.y < half_size.y
+
+func _is_out_of_sight(place: Vector2) -> bool:
+	return not _is_on_screen(place) \
 		and ([world.mother_ship] + world.civilians()).all(func(ship):
 			return ship.global_position.distance_to(place) >= SPAWN_FLEET_DISTANCE)
 
@@ -179,8 +182,7 @@ func _spawn_drifting_asteroids(event: SectorEvent):
 
 	var direction = _event_direction(event)
 	var travel_time = event.asteroid_distance / event.asteroid_speed
-	var meeting_point = _before_wormhole(world.mother_ship.global_position + world.route_heading * world.mother_ship.speed * travel_time) \
-		- world.route_heading * _convoy_length() * event.asteroid_aim_along_fleet
+	var meeting_point = _fleet_place(event.asteroid_aim_along_fleet, travel_time)
 	var center = meeting_point + direction * event.asteroid_distance
 	for i in event.drifting_asteroids:
 		var asteroid = ASTEROID_SCENE.instantiate()
@@ -189,8 +191,26 @@ func _spawn_drifting_asteroids(event: SectorEvent):
 		# Staggered, so that they don't arrive as a wall
 		var behind = randf_range(0.0, event.asteroid_distance * 0.35)
 		world.asteroids.add_child(asteroid)
+		if event.asteroid_ore > 0:
+			asteroid.kill_bonus = event.asteroid_ore
 		asteroid.global_position = center + world.route_heading * along_route + direction * behind
+		for step in SPAWN_MAX_STEPS:
+			if not _is_on_screen(asteroid.global_position):
+				break
+			asteroid.global_position += direction * SPAWN_STEP
 		asteroid.drift(-direction * event.asteroid_speed * randf_range(0.85, 1.15))
+
+## Where that part of the convoy will be by then, from its head (0) to its tail (1)
+func _fleet_place(along_fleet: float, seconds: float) -> Vector2:
+	var heading = world.route_heading
+	if not world.evacuation.is_active or world.civilians().is_empty():
+		return _before_wormhole(world.mother_ship.global_position + heading * world.mother_ship.speed * seconds) \
+			- heading * _convoy_length() * along_fleet
+	# The mothership is not at its head anymore: only the civilians count
+	var ships = world.civilians()
+	ships.sort_custom(func(a, b): return a.global_position.dot(heading) > b.global_position.dot(heading))
+	var ship = ships[roundi((ships.size() - 1) * along_fleet)]
+	return _before_wormhole(ship.global_position + heading * ship.speed * seconds)
 
 ## How far the last civilian trails behind the mothership, along the route
 func _convoy_length() -> float:
