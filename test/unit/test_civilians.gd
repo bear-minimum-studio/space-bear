@@ -149,3 +149,11 @@ func test_the_losses_show_even_in_a_crowd():
 		var lit = bears.filter(func(seat): return seat.modulate == Color.WHITE).size()
 		assert_true(lit < bears.size(), "%d saved: someone is missing" % saved)
 		assert_eq(lit > 0, saved > 0, "%d saved: someone is left" % saved)
+
+func test_the_end_screen_starts_covered():
+	var level_end = game.level_end
+	level_end.show_result(38, 5, 3, 0)
+	# Right away: a frame can be drawn before the animation is processed
+	assert_almost_eq(level_end.get_node("Fade").color.a, 1.0, 0.01, "nothing shows before the fade in")
+	assert_almost_eq(level_end.title.modulate.a, 0.0, 0.01, "the title comes later")
+	assert_false(level_end.get_node("RestartHint").visible)

@@ -251,3 +251,10 @@ func test_every_name_and_description_fits_in_its_line():
 		var room = option.custom_minimum_size.x - 12.0
 		assert_true(option.content.get_combined_minimum_size().x <= room, element.display_name)
 		option.free()
+
+func test_the_menu_opens_without_showing_its_end_first():
+	Events.selected_ship_changed.emit(ship)
+	handler._open()
+	assert_true(menu.visible)
+	# Right away: a frame can be drawn before the animation is processed
+	assert_almost_eq(menu.modulate.a, 0.0, 0.01, "transparent at first")

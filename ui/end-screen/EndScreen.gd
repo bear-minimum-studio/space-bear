@@ -34,3 +34,6 @@ func _on_visibility_changed():
 func _play(player: AnimationPlayer, animation: StringName):
 	player.stop()
 	player.play(animation, -1, 1.0 / Engine.time_scale)
+	# play() alone only applies the first keys at the next frame: until then,
+	# the screen would be drawn as it is at the end of its intro
+	player.advance(0)
