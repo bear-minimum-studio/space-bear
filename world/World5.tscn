@@ -67,10 +67,7 @@ position = Vector2(-1500, -900)
 position = Vector2(3616, -705)
 
 [node name="Enemy2" parent="Enemies" index="8" instance=ExtResource("4_xgq5p")]
-position = Vector2(3611, -547)
-
-[node name="Enemy3" parent="Enemies" index="9" instance=ExtResource("4_xgq5p")]
-position = Vector2(3611, -359)
+position = Vector2(-1900, 1500)
 
 [node name="Evacuation" parent="." index="9"]
 wave = SubResource("SectorEvent_evacuation")

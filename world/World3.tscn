@@ -84,9 +84,5 @@ position = Vector2(3215, 266)
 position = Vector2(4675, -114)
 speed = 70.0
 
-[node name="Enemy2" parent="Enemies" index="11" instance=ExtResource("6_m2i0p")]
-position = Vector2(4680, -997)
-speed = 70.0
-
 [node name="Evacuation" parent="." index="9"]
 wave = SubResource("SectorEvent_evacuation")

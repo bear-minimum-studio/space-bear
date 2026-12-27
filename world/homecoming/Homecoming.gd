@@ -11,7 +11,7 @@ signal arrived
 ## How close to the center of the planet
 @export var arrival_distance = 1900.0
 ## The fleet flies that much faster than in a sector: nothing to wait for anymore
-@export var speed_boost = 3.0
+@export var speed_boost = 2.0
 ## Said by the ships of the other fleets that are on screen, one at a time
 @export var greetings: Array[String] = []
 

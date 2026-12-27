@@ -12,7 +12,7 @@ class_name SectorRecipe
 @export_multiline var intros: Array[String] = []
 ## Colors of the background: one of them, at random
 @export var tints: Array[Color] = [Color.WHITE]
-## From the mothership to the wormhole. The fleet covers 30 a second.
+## From the mothership to the wormhole. The fleet covers 45 a second (the speed of AbstractCivilianShip.tscn).
 @export var route_length = Vector2i(2100, 2700)
 
 @export_group("Threat")
