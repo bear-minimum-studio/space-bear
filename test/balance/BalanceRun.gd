@@ -164,6 +164,8 @@ var _finished = false
 var _stats = {}
 var _aim_offset = 0.0
 var _retreating = false
+## Since when the pilot has nothing to do
+var _idle_time = 0.0
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -293,7 +295,12 @@ func _start_sector(index: int):
 		"mothership_damage": 0,
 		"mothership_min_hp": 1.0,
 		"pilot_min_hp": 1.0,
+		# Seconds with nothing to shoot, mine nor rescue: before the fleet goes through the wormhole, then while it does
+		"idle_route": 0.0,
+		"idle_evacuation": 0.0,
+		"longest_idle": 0.0,
 	}
+	_idle_time = 0.0
 
 func _end_sector(outcome: String):
 	_stats.outcome = outcome
@@ -304,6 +311,8 @@ func _end_sector(outcome: String):
 	_stats.fleet = _fleet_composition()
 	_stats.mothership_min_hp = snappedf(_stats.mothership_min_hp, 0.01)
 	_stats.pilot_min_hp = snappedf(_stats.pilot_min_hp, 0.01)
+	for stat in ["idle_route", "idle_evacuation", "longest_idle"]:
+		_stats[stat] = snappedf(_stats[stat], 0.1)
 	print("BALANCE ", JSON.stringify(_stats))
 
 func _finish():
@@ -462,6 +471,8 @@ func _fly_pilot(delta: float):
 				away = Vector2.RIGHT
 			destination = target.global_position + away * STANDOFF
 
+	_count_idle_time(delta, target == null and not _retreating and not _pilot_must_jump
+		and (world.regroup == null or world.regroup.stranded().is_empty()))
 	player.freeze_mode = RigidBody2D.FREEZE_MODE_KINEMATIC
 	player.freeze = true
 	player.global_position = player.global_position.move_toward(destination, player.max_speed * delta)
@@ -476,6 +487,13 @@ func _fly_pilot(delta: float):
 		player._shoot()
 		# A new aim error for every shot, like a hand that shakes
 		_aim_offset = randfn(0.0, aim_error)
+
+## The player gets bored when it lasts
+func _count_idle_time(delta: float, idle: bool):
+	_idle_time = _idle_time + delta if idle else 0.0
+	if idle:
+		_stats["idle_evacuation" if game.world.evacuation.is_active else "idle_route"] += delta
+		_stats.longest_idle = maxf(_stats.longest_idle, _idle_time)
 
 ## Next to a healing ship, or behind the mothership if there is none
 func _healing_spot(world: AbstractWorld) -> Vector2:

@@ -94,6 +94,9 @@ def aggregate(runs):
             "fleet_damage": mean("fleet_damage"),
             "mothership_damage": mean("mothership_damage"),
             "duration": mean("duration"),
+            "idle_route": mean("idle_route"),
+            "idle_evacuation": mean("idle_evacuation"),
+            "longest_idle": mean("longest_idle"),
             "civilians_left": mean_civilians(played),
             "deaths": sorted({p["outcome"] for p in played if p["outcome"] != "through"}),
         }
@@ -111,11 +114,12 @@ def mean_civilians(played):
 def print_table(strategy, result):
     print(f"\n== {strategy}: won {result['win_rate']:.0%} of {result['runs']} runs, "
           f"{result['ships_lost_total']:.1f} ships lost on average")
-    print("sector  survived  lost  ore+   ore-  ore_end  upgr  civ_left  mother  pilot  time  deaths")
+    print("sector  survived  lost  ore+   ore-  ore_end  upgr  civ_left  mother  pilot  time  idle: route  passage  longest  deaths")
     for index, s in sorted(result["sectors"].items()):
         print(f"{index + 1:>6}  {s['survived']:>8.0%}  {s['ships_lost']:>4.1f}  {s['ore_earned']:>4.0f}  "
               f"{s['ore_spent']:>5.0f}  {s['ore_end']:>7.0f}  {s['upgrades']:>4.1f}  {s['civilians_left']:>8.1f}  "
               f"{s['mothership_min_hp']:>6.0%}  {s['pilot_min_hp']:>5.0%}  {s['duration']:>4.0f}  "
+              f"{s['idle_route']:>11.0f}  {s['idle_evacuation']:>7.0f}  {s['longest_idle']:>7.0f}  "
               f"{','.join(s['deaths'])}")
 
 
