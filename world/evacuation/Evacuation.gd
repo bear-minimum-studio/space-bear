@@ -1,10 +1,11 @@
 extends Node
 class_name Evacuation
 
-## The end of a sector: once the mothership is close to the open wormhole, it moves aside to guard it
-## while the civilians go through, under attack. Then the mothership jumps, and the pilot goes last.
+## The end of a sector: once the mothership is close to the open wormhole, it moves aside and stands
+## across the route, as a barrier, while the civilians go straight on into the wormhole, under attack.
+## Then the mothership rushes in, and the pilot goes last.
 
-## Once the mothership is this close to the open wormhole, it moves aside to guard it
+## Once the mothership is this close to the open wormhole, it moves aside
 ## and the civilians go through, one after the other
 @export var start_distance = 650.0
 @export_multiline var message = "All civilians, through the rift! Pilot, cover them until the last one is through."
@@ -14,14 +15,19 @@ class_name Evacuation
 ## Each wave comes once that share of the civilians is through, its progress from 0 to 1.
 ## The last ones are the safest to make big: few civilians are left to protect by then.
 @export var horde: Array[SectorEvent] = []
-## The fleet rushes during the evacuation, so that it doesn't drag on: its speed is multiplied by that much
+## The mothership hurries to step aside, then to jump: its speed is multiplied by that much.
+## The civilians keep the pace of the fleet.
 @export_range(1.0, 10.0, 0.5) var speed_boost = 2.5
 @export_multiline var mothership_jump_message = "Everyone is through. Mothership jumping, follow us through, pilot!"
 
-## Where the mothership waits during the evacuation, from the wormhole:
-## back along the way it came, and to its side
-const GUARD_BACK_DISTANCE = 80.0
-const GUARD_SIDE_DISTANCE = 280.0
+## Said by the mothership, in a bubble above it, when it steps aside
+@export var guard_announcement = "Go on ahead! We'll hold the line!"
+## From the outermost ship of the fleet to the mothership standing aside, across the route
+@export_range(0.0, 500.0, 10.0) var guard_margin = 150.0
+
+## A ship passing by the wormhole, too far aside to touch it, is sucked in from that far at most.
+## Farther, it turns back to it.
+const PASSING_REACH = 250.0
 ## Ships keep their momentum when entering the wormhole, then curve toward its center
 ## and speed up, shrinking as they get closer
 const SWALLOW_ACCELERATION = 350.0
@@ -36,6 +42,8 @@ const SWALLOW_MAX_DURATION = 2.5
 
 ## The fleet is going through
 var is_active = false
+## Where the mothership faces while it guards the way: across the route
+var _guard_facing = Vector2.ZERO
 ## Civilians when the evacuation started
 var _civilians_at_start = 0
 ## Waves of the evacuation horde still to come, in order
@@ -55,6 +63,9 @@ func _physics_process(delta):
 	_update_swallowing(delta)
 	if world.started and not is_active and _is_in_reach():
 		_start()
+	if is_active and not _mothership_jumping:
+		_hold_the_line()
+		_catch_passing_ships()
 	# The last ship may be destroyed on its way instead of going through
 	_check_done()
 
@@ -74,7 +85,7 @@ func seconds_to_attack() -> float:
 	var distance = world.mother_ship.global_position.distance_to(world.wormhole.global_position) - start_distance
 	return maxf(distance, 0.0) / world.mother_ship.speed
 
-## The mothership moves aside to guard the wormhole, the civilians head straight into it
+## The mothership steps aside, the civilians go straight on without it
 func _start():
 	is_active = true
 	if message != "":
@@ -86,13 +97,41 @@ func _start():
 	_horde.sort_custom(func(a, b): return a.at_progress < b.at_progress)
 	_trigger_horde()
 
-	var heading = (world.wormhole.global_position - world.mother_ship.global_position).normalized()
-	world.mother_ship.behavior.head_for(world.wormhole.global_position \
-		- heading * GUARD_BACK_DISTANCE + heading.orthogonal() * GUARD_SIDE_DISTANCE)
+	_step_aside()
 	for ship in world.civilians():
-		ship.behavior.head_for(world.wormhole.global_position)
-		ship.boost_speed(speed_boost)
+		ship.behavior.go_straight(world.route_heading, world.mother_ship.speed)
+	world.mother_ship.boost_speed(speed_boost)
 	_check_done()
+
+## The mothership leaves the way free, on the side where it has the least to move
+func _step_aside():
+	var mother_ship: MotherShip = world.mother_ship
+	var across = world.route_heading.orthogonal()
+	var reach = {across: 0.0, -across: 0.0}
+	for ship in world.civilians():
+		for side in reach:
+			reach[side] = maxf(reach[side], (ship.behavior.target_position - mother_ship.global_position).dot(side))
+	_guard_facing = across if reach[across] <= reach[-across] else -across
+	mother_ship.behavior.head_for(mother_ship.global_position + _guard_facing * (reach[_guard_facing] + guard_margin))
+	if guard_announcement != "":
+		SpeechBubble.say(mother_ship, guard_announcement, true)
+
+## Once aside, the mothership stands right across the route
+func _hold_the_line():
+	if world.mother_ship != null and world.mother_ship._movement_target_reached():
+		world.mother_ship.rotation_target = _guard_facing.angle()
+
+## The ships on the sides of the formation may go past the wormhole without touching it:
+## it sucks them in when they are level with it
+func _catch_passing_ships():
+	var center = world.wormhole.global_position
+	for ship in world.civilians():
+		if not ship.behavior.is_going_straight() or (center - ship.global_position).dot(world.route_heading) > 0.0:
+			continue
+		if ship.global_position.distance_to(center) <= PASSING_REACH:
+			_on_ship_entered_wormhole(ship)
+		else:
+			ship.behavior.head_for(center)
 
 func _on_ship_entered_wormhole(ship: Node2D):
 	# Already being swallowed
@@ -155,7 +194,6 @@ func _check_done():
 	if mothership_jump_message != "":
 		Events.radio_message.emit(mothership_jump_message)
 	world.mother_ship.behavior.head_for(world.wormhole.global_position)
-	world.mother_ship.boost_speed(speed_boost)
 	# Already in the wormhole: it will not enter it again
 	if world.wormhole.overlaps_body(world.mother_ship):
 		_on_ship_entered_wormhole(world.mother_ship)

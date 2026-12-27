@@ -90,7 +90,7 @@ func unpark():
 
 ## In the formation, as fast as it takes to be at its place
 func _wanted_speed() -> float:
-	return behavior.formation_speed if behavior.is_following() else speed
+	return behavior.formation_speed if behavior.is_in_formation() else speed
 
 func animate_construction():
 	construction_particles.emitting = true

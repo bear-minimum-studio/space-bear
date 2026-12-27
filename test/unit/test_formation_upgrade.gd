@@ -232,7 +232,7 @@ func test_nobody_goes_back_in_formation_during_the_evacuation():
 	var ship = _upgrade(_in_the_middle(1), "TurretShip")
 	await get_tree().physics_frame
 	assert_false(ship.behavior.is_following())
-	assert_eq(ship.behavior.target_position, world.wormhole.global_position, "it still heads for the wormhole")
+	assert_true(ship.behavior.is_going_straight(), "it still goes straight on to the wormhole")
 
 ## Shot down rather than gone through: nothing enters the wormhole anymore, the sector would never end
 func test_the_mothership_jumps_even_when_the_last_ship_is_destroyed():

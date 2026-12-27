@@ -1,0 +1,95 @@
+extends TestCase
+
+## The fleet goes through the wormhole: straight on at its cruise speed, the mothership standing aside
+
+var world: AbstractWorld
+var center: Vector2
+var heading: Vector2
+var across: Vector2
+
+func before_each():
+	FlockResources.reset()
+	world = load("res://world/World2.tscn").instantiate()
+	var flock = world.get_node("Flock")
+	for i in 14:
+		var ship = load("res://ships/civilians/CivilianShip.tscn").instantiate()
+		# As in the game, the ships are ready before the sector is
+		add_child(ship)
+		remove_child(ship)
+		flock.add_child(ship)
+	world.line_up_fleet()
+	# Nobody to fight on the way
+	var evacuation = world.get_node("Evacuation")
+	evacuation.wave = null
+	evacuation.horde = [] as Array[SectorEvent]
+	add_child(world)
+	for enemy in world.enemies.get_children():
+		enemy.free()
+	Engine.time_scale = 4.0
+	heading = world.route_heading
+	across = heading.orthogonal()
+	# At cruise speed, and the wormhole detects the ships
+	await _wait(3.0)
+	world.wormhole.is_open = true
+	world.wormhole.scale = Vector2.ONE
+	world.wormhole.monitoring = true
+	center = world.mother_ship.global_position + heading * (evacuation.start_distance - 10.0)
+	world.wormhole.global_position = center
+	world.evacuation._start()
+
+func after_each():
+	Engine.time_scale = 1.0
+	world.free()
+	WorldReference.current_world = null
+	FlockResources.reset()
+
+func _wait(seconds: float):
+	for i in int(seconds * Engine.physics_ticks_per_second / Engine.time_scale):
+		await get_tree().physics_frame
+
+func test_the_ships_go_straight_at_cruise_speed_until_the_wormhole():
+	var lanes = {}
+	for ship in world.civilians():
+		lanes[ship] = (ship.global_position - center).dot(across)
+	var frames = 0
+	while not world.civilians().is_empty() and frames < 2000:
+		frames += 1
+		await get_tree().physics_frame
+		for ship in lanes.keys():
+			if ship.process_mode == Node.PROCESS_MODE_DISABLED:
+				# Sucked in from its edge, or when level with it
+				lanes.erase(ship)
+				continue
+			assert_almost_eq((ship.global_position - center).dot(across), lanes[ship], 6.0, "it stays on its line")
+			assert_almost_eq(ship.velocity.length(), 30.0, 3.0, "at the pace of the fleet")
+		if not _failures.is_empty():
+			return
+	assert_true(world.civilians().is_empty(), "everyone is through")
+
+func test_the_mothership_stands_aside_across_the_route_then_rushes_in():
+	var mother_ship = world.mother_ship
+	var start = mother_ship.global_position
+	assert_not_null(mother_ship.get_node_or_null("UI/SpeechBubble"), "it says so")
+	await _wait(10.0)
+	var move = mother_ship.global_position - start
+	assert_almost_eq(move.dot(heading), 0.0, 20.0, "not toward the wormhole")
+	assert_almost_eq(absf(Vector2.from_angle(mother_ship.rotation).dot(heading)), 0.0, 0.05, "across the route")
+	for ship in world.civilians():
+		var gap = absf((ship.global_position - mother_ship.global_position).dot(across))
+		assert_true(gap > world.evacuation.guard_margin - 10.0, "out of the way: %d" % gap)
+	for ship in world.civilians():
+		ship.get_node("HealthSystem").on_hit(100000)
+	await _wait(2.0)
+	assert_almost_eq(mother_ship.velocity.length(), 30.0 * world.evacuation.speed_boost, 2.0, "full throttle")
+	assert_true(mother_ship.velocity.normalized().dot((center - mother_ship.global_position).normalized()) > 0.99, "to the wormhole")
+	await _wait(15.0)
+	assert_false(mother_ship.visible, "it is through")
+
+func test_a_ship_far_off_its_line_still_goes_through():
+	var ship = world.civilians()[0]
+	ship.global_position = center + across * 900.0 + heading * 50.0
+	ship.behavior.go_straight(heading, 30.0)
+	await _wait(1.0)
+	assert_eq(ship.behavior.target_position, center)
+	await _wait(35.0)
+	assert_true(ship.is_in_group(Groups.JUMPED))
