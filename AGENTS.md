@@ -21,6 +21,30 @@ to building or wiring things up from scripts.
 
 Within reason: when the pure-nodes version would be too complex or brittle, stay with code.
 
+## The nodes each scene can count on
+
+What a base scene promises is written at the top of its script, and nobody goes around it:
+
+- **A sector** inherits `world/AbstractWorld.tscn`. Its nodes (`player`, `camera`, `flock`, `mother_ship`, `wormhole`,
+  `asteroids`, `enemies`, `background`, `event_spawner`, `evacuation`, `fleet_alert`) are the exported properties of the
+  "Nodes" group, set once in that scene and usable before the sector enters the tree: `world.wormhole`,
+  never `world.get_node("Wormhole")`. A `FleetRegroup` and any number of `Castaways` can be added as children of its root.
+- **A ship** inherits `ships/AbstractShip.tscn`: `Ship`, `Flammes`, `Turrets`, `HealthSystem`, `HurtAnimation`, `UI`.
+  To arm it, drop turrets in its `Turrets` node: the guns of the fleet are `Fleet*Turret.tscn`, in `weapons/turrets/`,
+  and a ship only overrides what makes its own different. To take a ship out of the fight for a while (wormhole, jump),
+  use `take_out_of_play()` and `put_in_play()`.
+- **What gets hurt** has a `HealthSystem` and a `HurtAnimation`, linked together in the inspector.
+- **A node far down in its own scene** is found with a unique name (`%SectorLabel`), and one of another part
+  of the game with an exported property, never with a long path.
+
+What someone may want to tune is an `@export` with a range and a comment, not a constant.
+Constants are for what only makes sense together with the code.
+
+## Animations start on their first frame
+
+To start an animation of the UI from a script, use `Helpers.restart_animation(player, &"name")`: after `play()` alone,
+one frame can still show the screen as it was before.
+
 ## Colors come from the palette
 
 The colors of the sprites' master palette are in `ui/theme/DefaultTheme.tres`, type `Palette`
@@ -29,6 +53,9 @@ The colors of the sprites' master palette are in `ui/theme/DefaultTheme.tres`, t
 - in a scene, where the theme cannot reach (`Node2D`, `modulate`, shaders), add a `PaletteColors` node,
   which gives the colors to the properties of the other nodes;
 - in a script, use `Palette.color(&"pink")`.
+
+The colors that tell the player how it goes (`gain`, `good`, `bad`) are not in the palette of the sprites: they are in the same theme,
+type `Feedback`. In a script, use `Palette.feedback(&"gain")`.
 
 A few resources can only hold a copy (the styles and the label colors of the theme, the styles of the HUD panels):
 `test/unit/test_palette.gd` lists them, and fails when they no longer follow the palette.
