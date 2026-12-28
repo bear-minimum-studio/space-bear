@@ -89,7 +89,8 @@ func test_the_mothership_waits_next_to_the_wormhole_across_the_route_then_rushes
 		assert_true(gap > world.evacuation.guard_margin - 10.0, "out of the way: %d" % gap)
 	for ship in world.civilians():
 		ship.get_node("HealthSystem").on_hit(100000)
-	await _wait(2.0)
+	# On its way: it is through 2 s later
+	await _wait(1.0)
 	assert_almost_eq(mother_ship.velocity.length(), cruise_speed * world.evacuation.speed_boost, 2.0, "full throttle")
 	assert_true(mother_ship.velocity.normalized().dot((center - mother_ship.global_position).normalized()) > 0.99, "to the wormhole")
 	await _wait(15.0)

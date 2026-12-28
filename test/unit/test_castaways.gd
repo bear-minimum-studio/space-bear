@@ -178,7 +178,7 @@ func test_the_pilot_brings_them_back_to_the_moving_fleet():
 func test_a_ship_brought_back_during_the_evacuation_goes_through_too():
 	_start()
 	var mother_ship = world.mother_ship
-	mother_ship.global_position = world.wormhole.global_position - world.route_heading * 600.0
+	mother_ship.global_position = world.wormhole.global_position - world.route_heading * (world.evacuation.start_distance - 50.0)
 	world.wormhole.is_open = true
 	world.wormhole.scale = Vector2.ONE
 	world.wormhole.monitoring = true

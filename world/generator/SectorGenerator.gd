@@ -40,7 +40,7 @@ const START_CLEARANCE = 450.0
 const WORMHOLE_CLEARANCE = 350.0
 const PLACING_TRIES = 30
 ## The fleet is that far from the wormhole when the evacuation starts: Evacuation.start_distance
-const EVACUATION_DISTANCE = 650.0
+const EVACUATION_DISTANCE = 400.0
 
 const STRANDED_SPACING = 80.0
 const STRANDED_RADIUS = 220.0

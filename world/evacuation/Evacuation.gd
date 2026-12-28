@@ -5,9 +5,9 @@ class_name Evacuation
 ## across the route, as a barrier, while the civilians go straight on into the wormhole, under attack.
 ## Then the mothership rushes in, and the pilot goes last.
 
-## Once the mothership is this close to the open wormhole, it moves aside
+## Once the mothership is this close to the open wormhole, it moves aside: not too early, or it leaves its fleet far behind
 ## and the civilians go through, one after the other
-@export var start_distance = 650.0
+@export var start_distance = 400.0
 ## Enemies attacking while the civilians go through. Its progress is not used.
 @export var wave: SectorEvent
 ## More waves while the civilians go through: a horde of small enemies coming from everywhere,
@@ -18,7 +18,7 @@ class_name Evacuation
 ## Then more enemies like the ones of the wave keep coming, without end, until the pilot jumps: going back
 ## for ships to save is a race. Nobody comes if the sector has no wave.
 ## The first ones come that many seconds after the wave: right after a fleet that nobody delays is through
-@export_range(5.0, 120.0, 1.0) var reinforcements_delay = 40.0
+@export_range(5.0, 120.0, 1.0) var reinforcements_delay = 36.0
 ## Seconds between the next ones
 @export_range(5.0, 60.0, 1.0) var reinforcements_interval = 14.0
 ## Each time, they are that many more than the time before
