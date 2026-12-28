@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/castaways/Castaways.gd" id="castaways"]
+[ext_resource type="Resource" path="res://world/castaways/DriftingIntros.tres" id="intros"]
+
+[node name="Castaways" type="Node2D"]
+script = ExtResource("castaways")
+intros = ExtResource("intros")
+calls_for_help = Array[String](["Help! Over here!", "Is anyone out there?", "Our engines are cold, we're keeping quiet...", "Don't leave us behind!", "Are they gone?"])
+thanks = Array[String](["Thank the stars!", "A fleet! We're coming with you!", "We thought we were the last ones!", "Right behind you, pilot!"])

@@ -24,6 +24,11 @@ var events: Array[SectorEvent] = []
 var evacuation_wave: SectorEvent
 ## {scene, position, rotation}
 var stranded: Array[Dictionary] = []
+## The scene of the ships to save off the route, null if there are none, and where it is
+var castaway_group: PackedScene
+var castaways_place = Vector2.ZERO
+## {scene, position, rotation}, around that place
+var castaways: Array[Dictionary] = []
 ## Threat of every enemy of the sector, together
 var threat = 0.0
 
@@ -37,5 +42,5 @@ func meteor_count() -> int:
 	return events.reduce(func(total, event): return total + event.drifting_asteroids, 0)
 
 func _to_string() -> String:
-	return "%s, difficulty %d, seed %d: threat %.0f, %d enemies, %d asteroids, %d meteors, %d stranded ships" % [
-		recipe.title, difficulty, sector_seed, threat, enemy_count(), asteroids.size(), meteor_count(), stranded.size()]
+	return "%s, difficulty %d, seed %d: threat %.0f, %d enemies, %d asteroids, %d meteors, %d stranded ships, %d castaways" % [
+		recipe.title, difficulty, sector_seed, threat, enemy_count(), asteroids.size(), meteor_count(), stranded.size(), castaways.size()]

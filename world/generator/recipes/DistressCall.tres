@@ -22,3 +22,4 @@ waves = Vector2i(0, 1)
 asteroid_fields = Vector2i(0, 1)
 stranded_ships = Vector2i(3, 5)
 stranded_scenes = Array[PackedScene]([ExtResource("Civilian"), ExtResource("Civilian"), ExtResource("Civilian"), ExtResource("Transport"), ExtResource("Turret")])
+castaways_chance = 0.0

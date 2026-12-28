@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/castaways/Castaways.gd" id="castaways"]
+[ext_resource type="Resource" path="res://world/castaways/PlanetIntros.tres" id="intros"]
+[ext_resource type="PackedScene" path="res://world/castaways/DeadPlanet.tscn" id="dead_planet"]
+
+[node name="Castaways" type="Node2D"]
+script = ExtResource("castaways")
+orbit_speed = 40.0
+intros = ExtResource("intros")
+calls_for_help = Array[String](["We can't land, there's nothing left down there!", "This world is dead...", "We were going to settle here...", "The air down there is poison!", "Going round in circles here!", "Is anyone out there?"])
+thanks = Array[String](["Nothing left for us here. Lead the way!", "Goodbye, dead rock!", "A fleet! We're coming with you!", "We thought we were the last ones!"])
+
+[node name="DeadPlanet" parent="." instance=ExtResource("dead_planet")]

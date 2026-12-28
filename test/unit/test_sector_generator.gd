@@ -32,7 +32,9 @@ func _content(plan: SectorPlan) -> String:
 		plan.patrols.map(func(patrol): return [patrol.option.resource_path, patrol.position]),
 		plan.events.map(event_content),
 		event_content.call(plan.evacuation_wave) if plan.evacuation_wave != null else null,
-		plan.stranded.map(func(ship): return [ship.scene.resource_path, ship.position, ship.rotation])])
+		plan.stranded.map(func(ship): return [ship.scene.resource_path, ship.position, ship.rotation]),
+		plan.castaway_group.resource_path if plan.castaway_group != null else "", plan.castaways_place,
+		plan.castaways.map(func(ship): return [ship.scene.resource_path, ship.position, ship.rotation])])
 
 func test_a_seed_always_gives_the_same_sector():
 	for recipe in _recipes():
@@ -85,6 +87,35 @@ func test_the_sector_is_built_as_planned():
 		assert_true(route.is_equal_approx(plan.route), recipe.title)
 		assert_eq(world.has_node("Regroup"), not plan.stranded.is_empty(), recipe.title)
 		world.free()
+
+## Now and then, around a planet or adrift, and introduced by their dialogue
+func test_some_sectors_have_castaways():
+	var groups = {}
+	var counts = {"with": 0, "all": 0}
+	_for_each_plan(func(plan):
+		if plan.recipe.stranded_ships != Vector2i.ZERO:
+			assert_null(plan.castaway_group, "%s: already a rescue" % plan)
+			return
+		counts.all += 1
+		assert_eq(plan.castaway_group != null, not plan.castaways.is_empty(), str(plan))
+		if plan.castaway_group != null:
+			counts.with += 1
+			groups[plan.castaway_group.resource_path] = plan)
+	var share = counts.with / float(counts.all)
+	assert_true(share > 0.15 and share < 0.45, "%d%% of them" % (share * 100.0))
+	assert_eq(groups.size(), 2, "a planet, or adrift")
+	for plan in groups.values():
+		var world = GeneratedWorld.from_plan(plan)
+		add_child(world)
+		var castaways: Castaways = world.get_node("Castaways")
+		assert_eq(castaways.stranded().size(), plan.castaways.size())
+		assert_ne(castaways.intro(), "")
+		world.free()
+
+func test_the_evacuation_starts_where_the_generator_thinks():
+	var world = load("res://world/generator/GeneratedWorld.tscn").instantiate()
+	assert_eq(world.get_node("Evacuation").start_distance, SectorGenerator.EVACUATION_DISTANCE)
+	world.free()
 
 func test_random_sectors_are_never_twice_the_same_kind_in_a_row():
 	var last = null

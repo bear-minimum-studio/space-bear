@@ -43,3 +43,23 @@ class_name SectorRecipe
 ## Which ones: picked at random, put one several times to see it more often
 @export var stranded_scenes: Array[PackedScene] = []
 @export var stranded_distance = Vector2i(900, 1500)
+
+@export_group("Castaways")
+## How often there are ships off the route, that the fleet doesn't wait for. Each time, a dialogue introduces them:
+## keep it rare. Not with stranded ships: that sector is already about a rescue.
+@export_range(0.0, 1.0, 0.05) var castaways_chance = 0.35
+@export var castaway_ships = Vector2i(2, 4)
+## Which ones: picked at random, put one several times to see it more often
+@export var castaway_scenes: Array[PackedScene] = [
+	preload("res://ships/civilians/CivilianShip.tscn"),
+	preload("res://ships/civilians/CivilianShip.tscn"),
+	preload("res://ships/civilians/CivilianShip.tscn"),
+	preload("res://ships/civilians/TransportShip.tscn"),
+]
+## What they are doing there, with their dialogues: a scene of Castaways without ships, one of them at random
+@export var castaway_groups: Array[PackedScene] = [
+	preload("res://world/castaways/PlanetCastaways.tscn"),
+	preload("res://world/castaways/DriftingCastaways.tscn"),
+]
+## How far from the route they are
+@export var castaway_distance = Vector2i(1100, 1500)

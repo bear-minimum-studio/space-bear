@@ -55,7 +55,7 @@ preset (`test/sectors/`): <https://bear-minimum-studio.github.io/space-bear/?sec
 ## Sectors made at random
 
 `world/generator/` makes sectors at random. A recipe (`recipes/*.tres`, edited in the inspector) is a kind of sector:
-how much threat, ore, meteors or stranded ships it may hold, and which enemies. The difficulty gives an amount of
+how much threat, ore, meteors or stranded ships it may hold, how often there are ships to save off the route, and which enemies. The difficulty gives an amount of
 threat, spent on enemies that each have a price (`enemies/*.tres`). `SectorGenerator.plan(recipe, difficulty, seed)`
 decides what is in the sector without loading it: the same seed always gives the same one.
 Past difficulty 4, the enemies are also stronger, give less ore, and come for the civilians from behind and from the sides.

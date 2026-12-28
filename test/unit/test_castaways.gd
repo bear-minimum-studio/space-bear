@@ -63,29 +63,42 @@ func test_some_sectors_have_castaways_and_some_circle_a_planet():
 
 func test_the_enemies_never_show_up_near_the_castaways():
 	for path in _worlds_with_castaways():
-		world = load(path).instantiate()
-		add_child(world)
-		var file = path.get_file()
-		var site: Vector2 = world.get_node("Castaways").global_position
-		var start: Vector2 = world.mother_ship.global_position
-		var heading = world.route_heading
-		assert_true(absf((site - start).dot(heading.orthogonal())) >= ROUTE_CLEARANCE, "%s: too close to the route" % file)
-		var places = {}
-		for enemy in world.enemies.get_children():
-			places[enemy.name] = enemy.global_position
-		var speed: float = world.mother_ship.speed
-		for event in world.events:
-			var travelled = event.delay * speed if event.after_step >= 0 \
-				else event.at_progress * (world.initial_distance_to_wormhole - world.wormhole.get_collision_size())
-			_add_wave(places, event, start + heading * travelled)
-		if world.has_wormhole_ahead():
-			var last_stand = world.wormhole.global_position - heading * world.evacuation.start_distance
-			for event in [world.evacuation.wave] + world.evacuation.horde:
-				_add_wave(places, event, last_stand)
-		for place in places:
-			var distance = places[place].distance_to(site)
-			assert_true(distance >= ENEMY_CLEARANCE, "%s: %s shows up %d away" % [file, place, distance])
-		world.free()
+		_check_clearance(load(path).instantiate(), path.get_file())
+
+## The sectors made at random too
+func test_the_enemies_never_show_up_near_the_castaways_of_a_random_sector():
+	var checked = {}
+	for recipe in ["AsteroidField", "EnemyPatrols", "MeteorStorm", "Ambush"]:
+		for i in 30:
+			var plan = SectorGenerator.plan(load("res://world/generator/recipes/%s.tres" % recipe), [1, 3, 6][i % 3], i + 1)
+			if plan.castaway_group != null and checked.get(recipe, 0) < 3:
+				checked[recipe] = checked.get(recipe, 0) + 1
+				_check_clearance(GeneratedWorld.from_plan(plan), str(plan))
+	assert_eq(checked.size(), 4, "every kind of sector may have some: %s" % checked)
+
+func _check_clearance(sector: AbstractWorld, file: String):
+	world = sector
+	add_child(world)
+	var site: Vector2 = world.get_node("Castaways").global_position
+	var start: Vector2 = world.mother_ship.global_position
+	var heading = world.route_heading
+	assert_true(absf((site - start).dot(heading.orthogonal())) >= ROUTE_CLEARANCE, "%s: too close to the route" % file)
+	var places = {}
+	for enemy in world.enemies.get_children():
+		places[enemy.name] = enemy.global_position
+	var speed: float = world.mother_ship.speed
+	for event in world.events:
+		var travelled = event.delay * speed if event.after_step >= 0 \
+			else event.at_progress * (world.initial_distance_to_wormhole - world.wormhole.get_collision_size())
+		_add_wave(places, event, start + heading * travelled)
+	if world.has_wormhole_ahead():
+		var last_stand = world.wormhole.global_position - heading * world.evacuation.start_distance
+		for event in [world.evacuation.wave] + world.evacuation.horde:
+			_add_wave(places, event, last_stand)
+	for place in places:
+		var distance = places[place].distance_to(site)
+		assert_true(distance >= ENEMY_CLEARANCE, "%s: %s shows up %d away" % [file, place, distance])
+	world.free()
 	world = null
 
 ## The ones jumping in come out on screen, around the pilot: their place is not known in advance

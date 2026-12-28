@@ -50,13 +50,15 @@ func flight_time(event: SectorEvent) -> float:
 	return _flight_times[event]
 
 func _event_direction(event: SectorEvent) -> Vector2:
-	var heading = world.route_heading
+	return direction_vector(event.direction, world.route_heading)
+
+static func direction_vector(direction: SectorEvent.Direction, heading: Vector2) -> Vector2:
 	return {
 		SectorEvent.Direction.AHEAD: heading,
 		SectorEvent.Direction.BEHIND: -heading,
 		SectorEvent.Direction.LEFT: heading.orthogonal(),
 		SectorEvent.Direction.RIGHT: -heading.orthogonal(),
-	}[event.direction]
+	}[direction]
 
 ## Nothing comes out from beyond the wormhole
 func _before_wormhole(point: Vector2) -> Vector2:

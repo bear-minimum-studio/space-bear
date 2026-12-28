@@ -39,9 +39,20 @@ const FIELD_RADIUS = 260.0
 const START_CLEARANCE = 450.0
 const WORMHOLE_CLEARANCE = 350.0
 const PLACING_TRIES = 30
+## The fleet is that far from the wormhole when the evacuation starts: Evacuation.start_distance
+const EVACUATION_DISTANCE = 650.0
 
 const STRANDED_SPACING = 80.0
 const STRANDED_RADIUS = 220.0
+
+## The castaways are somewhere along that part of the route
+const CASTAWAYS_ALONG = Vector2(0.15, 0.85)
+## No enemy shows up closer to them, nor any asteroid
+const CASTAWAYS_ENEMY_CLEARANCE = 1000.0
+const CASTAWAYS_ASTEROID_CLEARANCE = 450.0
+## The ships are around the center, out of the way of a planet and its debris, within reach of each other
+const CASTAWAYS_RADIUS = Vector2(330.0, 390.0)
+const CASTAWAYS_DRIFTING_RADIUS = Vector2(70.0, 160.0)
 
 ## How far the background may be moved: the nebulae and planets are elsewhere
 const BACKGROUND_RANGE = 25000.0
@@ -90,6 +101,8 @@ func _make(recipe: SectorRecipe, difficulty: int, sector_seed: int) -> SectorPla
 	_place_asteroids()
 	_place_stranded_ships()
 	_place_enemies()
+	# Last: away from all the rest
+	_place_castaways()
 	return _plan
 
 # --- Enemies ---
@@ -220,6 +233,54 @@ func _place_stranded_ships():
 		places.append(place)
 		_plan.stranded.append({"scene": _pick(recipe.stranded_scenes), "position": place, "rotation": _random.randf() * TAU})
 
+## Off the route, where no enemy shows up. None if there is no such place.
+func _place_castaways():
+	var recipe = _plan.recipe
+	if _random.randf() >= recipe.castaways_chance or recipe.castaway_scenes.is_empty() or recipe.castaway_groups.is_empty():
+		return
+	var enemies = _enemy_places()
+	var aside = _plan.route.normalized().orthogonal()
+	for i in PLACING_TRIES:
+		var place = _plan.route * _random.randf_range(CASTAWAYS_ALONG.x, CASTAWAYS_ALONG.y) \
+			+ aside * _range(recipe.castaway_distance) * _pick([-1, 1])
+		if enemies.all(func(enemy): return enemy.distance_to(place) >= CASTAWAYS_ENEMY_CLEARANCE) \
+				and _plan.asteroids.all(func(asteroid): return asteroid.distance_to(place) >= CASTAWAYS_ASTEROID_CLEARANCE):
+			_plan.castaways_place = place
+			_plan.castaway_group = _pick(recipe.castaway_groups)
+			break
+	if _plan.castaway_group == null:
+		return
+	var radius = CASTAWAYS_RADIUS if _circles(_plan.castaway_group) else CASTAWAYS_DRIFTING_RADIUS
+	var count = _range(recipe.castaway_ships)
+	var first_angle = _random.randf() * TAU
+	for i in count:
+		var angle = first_angle + (i + _random.randf_range(-0.2, 0.2)) * TAU / count
+		_plan.castaways.append({
+			"scene": _pick(recipe.castaway_scenes),
+			"position": Vector2.from_angle(angle) * _random.randf_range(radius.x, radius.y),
+			# Along its orbit
+			"rotation": angle + PI / 2.0,
+		})
+
+func _circles(group: PackedScene) -> bool:
+	var castaways: Castaways = group.instantiate()
+	var circles = castaways.orbit_speed != 0.0
+	castaways.free()
+	return circles
+
+## Where the enemies show up. Not the ones jumping in, next to the pilot.
+func _enemy_places() -> Array[Vector2]:
+	var places: Array[Vector2] = []
+	places.assign(_plan.patrols.map(func(patrol): return patrol.position))
+	for event in _plan.events + [_plan.evacuation_wave]:
+		if event == null or event.enemies.is_empty() or event.warp_in:
+			continue
+		var fleet = _plan.route * event.at_progress
+		if event == _plan.evacuation_wave:
+			fleet = _plan.route - _plan.route.normalized() * EVACUATION_DISTANCE
+		places.append(fleet + SectorEventSpawner.direction_vector(event.direction, _plan.route.normalized()) * event.distance)
+	return places
+
 ## Somewhere around the center, away from the others, from the fleet and from the wormhole. INF if there is no room.
 func _free_place(center: Vector2, radius: float, spacing: float, others: Array[Vector2]) -> Vector2:
 	for i in PLACING_TRIES:
@@ -262,6 +323,13 @@ static func build(plan: SectorPlan, world: AbstractWorld):
 		enemy.strengthen(world.enemy_strength)
 	if not plan.stranded.is_empty():
 		_add_regroup(plan, world, start)
+	if plan.castaway_group != null:
+		var castaways = plan.castaway_group.instantiate()
+		castaways.name = "Castaways"
+		castaways.position = start + plan.castaways_place
+		world.add_child(castaways)
+		for ship in plan.castaways:
+			_add(castaways, ship.scene, ship.position).rotation = ship.rotation
 
 static func _add(parent: Node, scene: PackedScene, place: Vector2) -> Node2D:
 	var node: Node2D = scene.instantiate()

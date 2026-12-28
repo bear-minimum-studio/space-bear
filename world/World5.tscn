@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://cgjq1jul4iip3" path="res://ships/enemies/Enemy.tscn" id="4_xgq5p"]
 
 [ext_resource type="Script" path="res://world/SectorEvent.gd" id="90_event"]
-[ext_resource type="Script" path="res://world/castaways/Castaways.gd" id="castaways"]
+[ext_resource type="PackedScene" path="res://world/castaways/DriftingCastaways.tscn" id="castaways"]
 [ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/CivilianShip.tscn" id="civilian"]
 [ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/TransportShip.tscn" id="transport"]
 
@@ -85,11 +85,8 @@ position = Vector2(-1900, 1500)
 wave = SubResource("SectorEvent_evacuation")
 horde = Array[ExtResource("90_event")]([SubResource("SectorEvent_last")])
 
-[node name="Castaways" type="Node2D" parent="."]
+[node name="Castaways" parent="." instance=ExtResource("castaways")]
 position = Vector2(2135, 519)
-script = ExtResource("castaways")
-calls_for_help = Array[String](["Help! Over here!", "Is anyone out there?", "Our engines are cold, we're keeping quiet...", "Don't leave us behind!", "Are they gone?"])
-thanks = Array[String](["Thank the stars!", "A fleet! We're coming with you!", "We thought we were the last ones!", "Right behind you, pilot!"])
 
 [node name="Civilian1" parent="Castaways" instance=ExtResource("civilian")]
 position = Vector2(-85, -30)
