@@ -51,14 +51,22 @@ func strand():
 	add_to_group(Groups.STRANDED)
 	_layer_in_fleet = collision_layer
 	collision_layer = 0
+	_set_shields_hittable(false)
 
 ## Part of the fleet: it counts among its civilians, and the enemies chase it
 func join_fleet():
 	if is_in_group(Groups.STRANDED):
 		remove_from_group(Groups.STRANDED)
 		collision_layer = _layer_in_fleet
+		_set_shields_hittable(true)
 	add_to_group(Groups.ALLY)
 	add_to_group(Groups.FLOCK)
+
+## A shield is hit on its own, apart from the hull
+func _set_shields_hittable(hittable: bool):
+	for child in get_children():
+		if child is Shield:
+			child.hittable = hittable
 
 ## Out of the fleet: lost somewhere, or already through the wormhole
 func leave_fleet():

@@ -156,3 +156,34 @@ func test_a_drifting_asteroid_does_not_stop_the_enemy_bullets():
 	assert_false(await _is_stopped(_shoot_at_origin("Enemy")))
 	HealthSystem.hit_health_system(asteroid, 100000)
 	assert_false(await _is_stopped(_shoot_at_origin("Player")), "broken apart, nothing is left of it")
+
+## The ships waiting for the pilot are out of the fight: a meteor goes through them, and through their shield
+func test_a_drifting_asteroid_goes_through_the_ships_waiting_for_the_pilot():
+	for path in ["CivilianShip", "TransportShip", "TurretShip", "SmallShieldShip", "ShieldShip"]:
+		var ship = load("res://ships/civilians/%s.tscn" % path).instantiate()
+		var stranded = StrandedShips.new()
+		stranded.add_child(ship)
+		_world.add_child(stranded)
+		var asteroid = ASTEROID_SCENE.instantiate()
+		asteroid.position = Vector2(300, 0)
+		_world.add_child(asteroid)
+		asteroid.drift(Vector2.LEFT * 400.0)
+		for i in 60 * 1.5:
+			await get_tree().physics_frame
+		assert_true(asteroid.has_resources, "%s: it goes on its way" % path)
+		assert_true(ship.get_node("HealthSystem").is_full_hp(), path)
+		var shield = ship.get_node_or_null("Shield")
+		if shield != null:
+			assert_true(shield.health_system.is_full_hp(), "%s: nor its shield" % path)
+		# Once in the fleet, it is hit like the others
+		ship.join_fleet()
+		var second = ASTEROID_SCENE.instantiate()
+		second.position = Vector2(300, 0)
+		_world.add_child(second)
+		second.drift(Vector2.LEFT * 400.0)
+		for i in 60 * 1.5:
+			await get_tree().physics_frame
+			if not second.has_resources:
+				break
+		assert_false(second.has_resources, "%s: back in the fleet" % path)
+		stranded.free()

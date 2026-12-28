@@ -54,6 +54,12 @@ const REBOOT_DURATION = 0.45
 
 signal shield_hp_changed(health: int, max_health: int, difference: int)
 
+## False: everything goes through it, though it still shows
+var hittable = true:
+	set(new_hittable):
+		hittable = new_hittable
+		collision_layer = old_collision_layer if hittable and not _broken else 0
+
 var _recharging = false
 ## Seconds left before the shield starts recharging, if nothing hits it
 var _recharge_wait = 0.0
@@ -164,7 +170,7 @@ func _on_dead():
 func _toggle_shield(is_enabled: bool):
 	if is_enabled:
 		self.visible = true
-		self.collision_layer = old_collision_layer
+		self.collision_layer = old_collision_layer if hittable else 0
 	else:
 		self.visible = false
 		self.collision_layer = 0
