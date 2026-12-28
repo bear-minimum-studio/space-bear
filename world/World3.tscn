@@ -6,18 +6,14 @@
 
 [ext_resource type="Script" path="res://world/SectorEvent.gd" id="90_event"]
 [ext_resource type="Script" path="res://world/castaways/Castaways.gd" id="castaways"]
+[ext_resource type="Resource" path="res://world/castaways/PlanetIntros.tres" id="castaway_intros"]
 [ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/CivilianShip.tscn" id="civilian"]
 [ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/TransportShip.tscn" id="transport"]
 [ext_resource type="PackedScene" path="res://world/castaways/DeadPlanet.tscn" id="dead_planet"]
 
-[sub_resource type="Resource" id="SectorEvent_castaways"]
-script = ExtResource("90_event")
-at_progress = 0.02
-message = "Ships circling a dead world, off to port. They wanted to settle there, but nothing lives on it. Go and get them, pilot!"
-
 [sub_resource type="Resource" id="SectorEvent_evacuation"]
 script = ExtResource("90_event")
-message = "Hostiles closing in from behind! Hold the line, pilot!"
+message = "Hostiles behind us! Hold the line!"
 enemies = Array[PackedScene]([ExtResource("6_q52vq"), ExtResource("6_m2i0p"), ExtResource("6_q52vq")])
 direction = 1
 distance = 1300.0
@@ -25,7 +21,7 @@ distance = 1300.0
 [sub_resource type="Resource" id="SectorEvent_shower"]
 script = ExtResource("90_event")
 at_progress = 0.2
-message = "Meteor shower coming in from starboard! Break up those rocks before they hit the convoy, they're full of ore."
+message = "Meteors to starboard! They're full of ore!"
 direction = 3
 drifting_asteroids = 10
 asteroid_speed = 90.0
@@ -35,7 +31,7 @@ asteroid_scale = 0.55
 [sub_resource type="Resource" id="SectorEvent_shower2"]
 script = ExtResource("90_event")
 at_progress = 0.55
-message = "Another shower, port side this time!"
+message = "More meteors, to port!"
 direction = 2
 drifting_asteroids = 12
 asteroid_speed = 90.0
@@ -43,7 +39,7 @@ asteroid_spread = 1100.0
 asteroid_scale = 0.5
 
 [node name="World" instance=ExtResource("1_tdmob")]
-events = Array[ExtResource("90_event")]([SubResource("SectorEvent_castaways"), SubResource("SectorEvent_shower"), SubResource("SectorEvent_shower2")])
+events = Array[ExtResource("90_event")]([SubResource("SectorEvent_shower"), SubResource("SectorEvent_shower2")])
 mission = "Survive the enemies"
 
 [node name="ParallaxBackground" parent="." index="0"]
@@ -99,6 +95,7 @@ wave = SubResource("SectorEvent_evacuation")
 [node name="Castaways" type="Node2D" parent="."]
 position = Vector2(621, -1879)
 script = ExtResource("castaways")
+intros = ExtResource("castaway_intros")
 orbit_speed = 40.0
 calls_for_help = Array[String](["We can't land, there's nothing left down there!", "This world is dead...", "We were going to settle here...", "The air down there is poison!", "Going round in circles here!", "Is anyone out there?"])
 thanks = Array[String](["Nothing left for us here. Lead the way!", "Goodbye, dead rock!", "A fleet! We're coming with you!", "We thought we were the last ones!"])

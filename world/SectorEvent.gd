@@ -12,7 +12,8 @@ enum Direction { AHEAD, BEHIND, LEFT, RIGHT }
 @export var after_step = -1
 ## Seconds between the step showing up and the event
 @export var delay = 0.0
-@export_multiline var message = ""
+## Said in a bubble while the game goes on: keep it short
+@export var message = ""
 @export var enemies: Array[PackedScene] = []
 ## Where the enemies come from, relative to the fleet's heading
 @export var direction: Direction = Direction.AHEAD

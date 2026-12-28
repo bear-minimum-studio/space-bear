@@ -59,6 +59,9 @@ func _layout_for_scene() -> Layout:
 		return Layout.NONE
 	if _upgrade_menu_open:
 		return Layout.NONE
+	# Tap anywhere: next line. Button: skip.
+	if Events.dialogue_open:
+		return Layout.CINEMATIC
 	return Layout.END if game.is_run_over else Layout.GAME
 
 func _set_layout(layout: Layout):

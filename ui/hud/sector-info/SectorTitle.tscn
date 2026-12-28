@@ -113,6 +113,7 @@ _data = {
 }
 
 [node name="SectorTitle" type="Control"]
+process_mode = 3
 visible = false
 modulate = Color(1, 1, 1, 0)
 layout_mode = 3

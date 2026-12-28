@@ -46,6 +46,9 @@ func _physics_process(_delta):
 		has_arrived = true
 		arrived.emit()
 
+func speaker(speaker_name: String) -> Node2D:
+	return $Convoys/Mothership1 if speaker_name == "Admiral" else super(speaker_name)
+
 func fade_out():
 	fade_animation.play(&"fade_out")
 	await fade_animation.animation_finished

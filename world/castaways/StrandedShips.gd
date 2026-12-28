@@ -73,7 +73,7 @@ func _look_for_pilot(delta: float):
 		if ship.global_position.distance_to(pilot.global_position) < rescue_radius:
 			rescue(ship)
 	# Nobody calls while the commander speaks
-	if _world.intro_pending or Events.radio_playing:
+	if _world.intro_pending or _world.is_barking():
 		_call_timer = 0.0
 		return
 	_call_timer += delta
@@ -99,7 +99,7 @@ func _call_for_help(pilot: Node2D):
 
 ## The ship says the line, unless the commander is speaking or too many ships already talk
 func _say(ship: Node2D, line: String) -> bool:
-	if Events.radio_playing:
+	if _world.is_barking():
 		return false
 	var talking = get_tree().get_nodes_in_group(SpeechBubble.GROUP).size()
 	if talking < MAX_BUBBLES or ship.get_node_or_null("UI/SpeechBubble") != null:

@@ -8,7 +8,6 @@ class_name Evacuation
 ## Once the mothership is this close to the open wormhole, it moves aside
 ## and the civilians go through, one after the other
 @export var start_distance = 650.0
-@export_multiline var message = "All civilians, through the rift! Pilot, cover them until the last one is through."
 ## Enemies attacking while the civilians go through. Its progress is not used.
 @export var wave: SectorEvent
 ## More waves while the civilians go through: a horde of small enemies coming from everywhere,
@@ -21,7 +20,7 @@ class_name Evacuation
 @export_range(1.0, 10.0, 0.5) var speed_boost = 2.5
 ## A ship brought back while the fleet is going through rushes to the wormhole: its speed is multiplied by that much
 @export_range(1.0, 10.0, 0.5) var late_speed_boost = 5.0
-@export_multiline var mothership_jump_message = "Everyone is through. Mothership jumping, follow us through, pilot!"
+@export_multiline var mothership_jump_message = "We're jumping! Follow us, pilot!"
 
 ## Said by the mothership, in a bubble above it, when it steps aside
 @export var guard_announcement = "Go on ahead! We'll hold the line!"
@@ -97,8 +96,8 @@ func _is_attacked() -> bool:
 ## The mothership steps aside, the civilians go straight on without it
 func _start():
 	is_active = true
-	if message != "":
-		Events.radio_message.emit(message)
+	if guard_announcement != "":
+		world.bark(guard_announcement)
 	if wave != null:
 		world.event_spawner.trigger(wave)
 	_civilians_at_start = world.civilians().size()
@@ -128,8 +127,6 @@ func _step_aside():
 	_guard_facing = across if reach[across] <= reach[-across] else -across
 	mother_ship.behavior.head_for(world.wormhole.global_position - world.route_heading * guard_distance
 		+ _guard_facing * (reach[_guard_facing] + guard_margin))
-	if guard_announcement != "":
-		SpeechBubble.say(mother_ship, guard_announcement, true)
 
 ## Once aside, the mothership stands right across the route
 func _hold_the_line():
@@ -207,7 +204,7 @@ func _check_done():
 		return
 	_mothership_jumping = true
 	if mothership_jump_message != "":
-		Events.radio_message.emit(mothership_jump_message)
+		world.bark(mothership_jump_message)
 	world.mother_ship.behavior.head_for(world.wormhole.global_position)
 	# Already in the wormhole: it will not enter it again
 	if world.wormhole.overlaps_body(world.mother_ship):

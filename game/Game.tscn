@@ -30,7 +30,7 @@
 
 [ext_resource type="PackedScene" path="res://cinematics/title-card/TitleCard.tscn" id="23_titlecard"]
 [ext_resource type="PackedScene" path="res://ui/hud/sector-info/SectorTitle.tscn" id="26_sectortitle"]
-[ext_resource type="PackedScene" path="res://ui/hud/radio-message/RadioMessage.tscn" id="24_radio"]
+[ext_resource type="PackedScene" path="res://ui/hud/dialogue/Dialogue.tscn" id="24_dialogue"]
 [ext_resource type="PackedScene" path="res://ui/hud/wormhole-prompt/WormholePrompt.tscn" id="25_wormholeprompt"]
 [ext_resource type="Script" path="res://world/arrival/SectorArrival.gd" id="29_arrival"]
 
@@ -187,7 +187,8 @@ max_proximity_scale = 1.6
 ring_radius = 76.0
 arrow_color = Color(1, 0.2, 0.25, 1)
 
-[node name="RadioMessage" parent="CanvasLayer" instance=ExtResource("24_radio")]
+[node name="Dialogue" parent="CanvasLayer" node_paths=PackedStringArray("hidden_ui") instance=ExtResource("24_dialogue")]
+hidden_ui = [NodePath("../HUD"), NodePath("../ObjectiveIndicator"), NodePath("../AttackedShipsIndicator"), NodePath("../AsteroidWarningIndicator"), NodePath("../EnemyWarningIndicator")]
 
 [node name="WormholePrompt" parent="CanvasLayer" instance=ExtResource("25_wormholeprompt")]
 

@@ -21,10 +21,10 @@ signal restart
 signal mothership_advance(progress: float)
 ## Every tracked objective of the sector is done
 signal sector_objectives_completed
-## A message from the fleet's commander, shown by the HUD
-signal radio_message(text: String)
-## Every queued commander message has been shown and faded out
-signal radio_messages_done
+## The characters talk, the game stops meanwhile (see Dialogue)
+signal dialogue(text: String)
+## Every line of the dialogue was read, the game goes on
+signal dialogue_done
 ## An objective step of the sector shows up, counted from 0
 signal objective_step_shown(step: int)
 
@@ -40,6 +40,5 @@ signal ship_upgraded(new_ship: AbstractCivilianShip)
 signal opening_ship_upgrades(ship: AbstractCivilianShip)
 signal closing_ship_upgrades
 
-## A commander message is on screen, or waiting for its turn. Ships keep quiet meanwhile:
-## one voice at a time.
-var radio_playing = false
+## The characters are talking, or about to
+var dialogue_open = false

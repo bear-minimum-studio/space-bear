@@ -7,26 +7,22 @@
 
 [ext_resource type="Script" path="res://world/SectorEvent.gd" id="90_event"]
 [ext_resource type="Script" path="res://world/castaways/Castaways.gd" id="castaways"]
+[ext_resource type="Resource" path="res://world/castaways/PlanetIntros.tres" id="castaway_intros"]
 [ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/CivilianShip.tscn" id="civilian"]
 [ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/TransportShip.tscn" id="transport"]
 [ext_resource type="PackedScene" path="res://world/castaways/DeadPlanet.tscn" id="dead_planet"]
 
-[sub_resource type="Resource" id="SectorEvent_castaways"]
-script = ExtResource("90_event")
-at_progress = 0.02
-message = "More survivors to starboard, stuck around a dead planet. We can't wait for them, pilot: be quick!"
-
 [sub_resource type="Resource" id="SectorEvent_rear"]
 script = ExtResource("90_event")
 at_progress = 0.3
-message = "They're after the stragglers! Bandits on our six!"
+message = "Bandits on our six!"
 enemies = Array[PackedScene]([ExtResource("2_gvp05"), ExtResource("4_xgq5p"), ExtResource("2_gvp05")])
 direction = 1
 
 [sub_resource type="Resource" id="SectorEvent_ambush"]
 script = ExtResource("90_event")
 at_progress = 0.6
-message = "Rifts opening to port! It's an ambush!"
+message = "Rifts to port! It's an ambush!"
 enemies = Array[PackedScene]([ExtResource("2_gvp05"), ExtResource("3_06oy0"), ExtResource("2_gvp05")])
 direction = 2
 distance = 650.0
@@ -35,7 +31,7 @@ warp_in = true
 
 [sub_resource type="Resource" id="SectorEvent_evacuation"]
 script = ExtResource("90_event")
-message = "A whole squadron behind us! Protect the civilians!"
+message = "A whole squadron behind us!"
 enemies = Array[PackedScene]([ExtResource("2_gvp05"), ExtResource("4_xgq5p"), ExtResource("4_xgq5p"), ExtResource("2_gvp05")])
 direction = 1
 distance = 1300.0
@@ -43,13 +39,13 @@ distance = 1300.0
 [sub_resource type="Resource" id="SectorEvent_last"]
 script = ExtResource("90_event")
 at_progress = 0.2
-message = "More of them, going for the last ones!"
+message = "They're going for the last ones!"
 enemies = Array[PackedScene]([ExtResource("2_gvp05"), ExtResource("4_xgq5p"), ExtResource("2_gvp05")])
 direction = 1
 distance = 1100.0
 
 [node name="World" instance=ExtResource("1_fj8i6")]
-events = Array[ExtResource("90_event")]([SubResource("SectorEvent_castaways"), SubResource("SectorEvent_rear"), SubResource("SectorEvent_ambush")])
+events = Array[ExtResource("90_event")]([SubResource("SectorEvent_rear"), SubResource("SectorEvent_ambush")])
 enemy_strength = 1.25
 mission = "Watch your back!"
 
@@ -94,6 +90,7 @@ horde = Array[ExtResource("90_event")]([SubResource("SectorEvent_last")])
 [node name="Castaways" type="Node2D" parent="."]
 position = Vector2(2135, 519)
 script = ExtResource("castaways")
+intros = ExtResource("castaway_intros")
 orbit_speed = 40.0
 calls_for_help = Array[String](["We can't land, there's nothing left down there!", "This world is dead...", "We were going to settle here...", "The air down there is poison!", "Going round in circles here!", "Is anyone out there?"])
 thanks = Array[String](["Nothing left for us here. Lead the way!", "Goodbye, dead rock!", "A fleet! We're coming with you!", "We thought we were the last ones!"])

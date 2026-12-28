@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DialoguePool" format=3]
+
+[ext_resource type="Script" path="res://world/castaways/DialoguePool.gd" id="1_pool"]
+
+[resource]
+script = ExtResource("1_pool")
+dialogues = Array[String](["[Survivor] We wanted to settle here. But nothing lives down there...
+
+Then come with us! Pilot, they are to {side}.", "A planet, to {side}! Could it be...?
+
+[Survivor] Don't bother. It's dead. We've been circling it for weeks.
+
+Pilot, get them out of there!", "[Survivor] No water, no air, no honey. We can't stay here!
+
+No honey?! Pilot, to {side}, quick!"])

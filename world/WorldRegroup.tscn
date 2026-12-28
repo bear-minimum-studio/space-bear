@@ -16,7 +16,7 @@ type = 4
 [sub_resource type="Resource" id="SectorEvent_debris1"]
 script = ExtResource("90_event")
 at_progress = 0.0
-message = "Debris from the jump, drifting our way! Shoot it down before it hits the convoy, pilot!"
+message = "Debris to port! Shoot it down!"
 direction = 2
 drifting_asteroids = 3
 asteroid_speed = 130.0
@@ -77,12 +77,16 @@ asteroid_distance = 1300.0
 [node name="World" instance=ExtResource("1_world")]
 objectives = Array[ExtResource("5_objective")]([SubResource("Objective_rescue")])
 keep_mission_visible = true
-intro_message = "The jump scattered our fleet. Pilot, bring every ship back!"
+intro_message = "The jump scattered our fleet!
+
+[Survivor] Mayday! Our engines are dead!
+
+Pilot, bring every ship back."
 intro_delay = 1.0
 
 [node name="Regroup" type="Node2D" parent="." index="4"]
 script = ExtResource("6_regroup")
-set_off_message = "Everyone's here. All ships, into the rift! Pilot, you go last."
+set_off_message = "Everyone's here! Into the rift! Pilot, you go last."
 
 [node name="Wormhole" parent="." index="0"]
 position = Vector2(1063, -420)
@@ -210,6 +214,5 @@ position = Vector2(32, -143)
 rotation = -0.684
 
 [node name="Evacuation" parent="." index="10"]
-message = ""
 horde = Array[ExtResource("90_event")]([SubResource("SectorEvent_debris1"), SubResource("SectorEvent_debris2"), SubResource("SectorEvent_debris3"), SubResource("SectorEvent_debris4"), SubResource("SectorEvent_debris5")])
 speed_boost = 4.0

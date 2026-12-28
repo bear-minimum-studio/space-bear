@@ -99,7 +99,7 @@ func _reveal_next_step(generation: int, world: AbstractWorld = null):
 			_spare_upgrades -= 1
 			row.advance()
 		if row.objective.message != "":
-			Events.radio_message.emit(row.objective.message)
+			Events.dialogue.emit(row.objective.message)
 	Events.objective_step_shown.emit(_current_step)
 
 	_cancel_fade()

@@ -10,6 +10,10 @@ class_name Castaways
 ## Never faster than the ships themselves. Negative: counterclockwise.
 @export_range(-45.0, 45.0, 1.0) var orbit_speed = 0.0
 
+## Dialogues that introduce them at the start of the sector: one is picked at random.
+## "{side}" is where they are from the route, "port" or "starboard".
+@export var intros: DialoguePool
+
 ## Distance of each orbiting ship to the center
 var _orbits: Dictionary[Node2D, float] = {}
 
@@ -19,6 +23,13 @@ func begin(world: AbstractWorld, heading: Vector2):
 		for ship in stranded():
 			_orbits[ship] = ship.position.length()
 		_follow_orbits()
+
+## The dialogue that introduces them, "" if there is none
+func intro() -> String:
+	if intros == null or stranded().is_empty():
+		return ""
+	var across = _world.route_heading.cross(global_position - _world.mother_ship.global_position)
+	return intros.pick().format({"side": "starboard" if across > 0.0 else "port"})
 
 func _physics_process(delta):
 	if _world == null:

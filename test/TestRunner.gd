@@ -34,6 +34,8 @@ class ErrorCatcher extends Logger:
 var _errors = ErrorCatcher.new()
 
 func _ready():
+	# Nobody to read them (see test_dialogue.gd, which turns them back on)
+	Dialogue.enabled = false
 	OS.add_logger(_errors)
 	get_tree().process_frame.connect(_check_duration)
 

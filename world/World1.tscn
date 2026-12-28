@@ -9,18 +9,18 @@
 script = ExtResource("4_objective")
 text = "Mine the asteroid"
 type = 3
-message = "Our holds are almost empty, pilot. Break that asteroid open for its ore."
+message = "Our holds are empty, pilot. Break that asteroid open for its ore!"
 
 [sub_resource type="Resource" id="Objective_upgrade"]
 script = ExtResource("4_objective")
 text = "Upgrade a ship"
 type = 1
-message = "Good haul! Use it to refit one of our civilian ships, so it can fight back."
+message = "Good haul! Now fly close to a ship and refit it, so it can fight back."
 
 [sub_resource type="Resource" id="SectorEvent_meteors1"]
 script = ExtResource("90_event")
 at_progress = 0.0
-message = "Meteors coming in from starboard! Keep them off the convoy until everyone is through!"
+message = "Meteors to starboard! Cover us!"
 direction = 3
 drifting_asteroids = 3
 asteroid_speed = 130.0
@@ -33,7 +33,7 @@ asteroid_distance = 1300.0
 [sub_resource type="Resource" id="SectorEvent_meteors2"]
 script = ExtResource("90_event")
 at_progress = 0.03
-message = "More of them, port side!"
+message = "More of them, to port!"
 direction = 2
 drifting_asteroids = 3
 asteroid_speed = 130.0
@@ -86,7 +86,7 @@ objectives_in_steps = true
 intro_delay = 3.0
 rift_appears_on_objectives = true
 rift_distance = 800.0
-rift_open_message = "Our scouts found a way out: a rift is opening right ahead! All ships, go!"
+rift_open_message = "A rift, right ahead! All ships, go!"
 
 [node name="ParallaxBackground" parent="." index="0"]
 tint = Color(0.8, 1.05, 1.2, 1)
@@ -106,5 +106,4 @@ position = Vector2(2016, -759)
 position = Vector2(2080, -880)
 
 [node name="Evacuation" parent="." index="9"]
-message = "All civilians, through the rift! Pilot, you go last."
 horde = Array[ExtResource("90_event")]([SubResource("SectorEvent_meteors1"), SubResource("SectorEvent_meteors2"), SubResource("SectorEvent_meteors3"), SubResource("SectorEvent_meteors4"), SubResource("SectorEvent_meteors5")])

@@ -15,6 +15,9 @@ class_name GameCamera
 @export_range(0.05, 1.0, 0.05) var upgrade_ship_height = 0.3
 ## The closest zoom on it. The widest is focus_zoom_animation_value.
 @export var upgrade_max_zoom_value = 3.0
+## Where the one who speaks in a dialogue goes on the screen, above the text, and how close the camera gets
+@export var speaker_screen_place = Vector2(0.5, 0.42)
+@export var speaker_zoom_value = 1.8
 const SCREEN_CENTER = Vector2(0.5, 0.5)
 
 ## Screen shake, in screen pixels. It fades out quickly.
@@ -80,12 +83,21 @@ func _zoom_to_see(ship: AbstractShip) -> Vector2:
 	return Vector2.ONE * clampf(fitting_zoom, focus_zoom_animation_vector.x, initial_zoom.x * upgrade_max_zoom_value)
 
 func _on_closing_ship_upgrades():
+	release_focus()
+
+## In a dialogue, the camera rushes to the one who speaks
+func focus_on_speaker(speaker: Node2D):
+	do_focus_animation(speaker, speaker_screen_place, initial_zoom * speaker_zoom_value)
+
+## Back to the pilot. Waits until it is there.
+func release_focus():
 	do_focus_on_node_animation = false
 
 	_kill_return_tween()
 	_return_tween = create_tween().set_parallel().set_ease(Tween.EASE_IN_OUT)
 	_return_tween.tween_property(self, "focus_offset", Vector2.ZERO, focus_zoom_animation_speed)
 	_return_tween.tween_property(self, "zoom", initial_zoom, focus_zoom_animation_speed)
+	await _return_tween.finished
 
 func do_focus_animation(node: Node2D, screen_place := SCREEN_CENTER, focus_zoom: Vector2 = focus_zoom_animation_vector):
 	# The focus takes over a camera still going back from the previous one

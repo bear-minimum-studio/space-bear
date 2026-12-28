@@ -176,6 +176,7 @@ var _idle_time = 0.0
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Dialogue.enabled = false
 	# Plays before anything else moves, the evacuation included
 	process_physics_priority = -2
 	var args = _parse_args()

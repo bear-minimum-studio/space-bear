@@ -32,7 +32,7 @@ var _flight_times = {}
 ## Everything the event holds, at once
 func trigger(event: SectorEvent):
 	if event.message != "":
-		Events.radio_message.emit(event.message)
+		world.bark(event.message)
 	_spawn_wave(event)
 	_spawn_drifting_asteroids(event)
 

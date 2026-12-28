@@ -1,0 +1,178 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hud/dialogue/Dialogue.gd" id="1_script"]
+[ext_resource type="Theme" path="res://ui/hud/theme/HudTheme.tres" id="2_theme"]
+[ext_resource type="StyleBox" path="res://ui/hud/theme/HudCornerPanelStyle.tres" id="3_panel"]
+[ext_resource type="Texture2D" path="res://ui/portraits/bear.png" id="4_bear"]
+[ext_resource type="Script" path="res://ui/input-prompts/InputPrompt.gd" id="prompt"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/space.png" id="space"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/mouse/left_click.png" id="left_click"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/rb.png" id="rb"]
+[ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/rt.png" id="rt"]
+
+[sub_resource type="Animation" id="Animation_open"]
+resource_name = "open"
+length = 0.15
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:modulate:a")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.15),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="Animation" id="Animation_close"]
+resource_name = "close"
+length = 0.15
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.15),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:modulate:a")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.15),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_dialogue"]
+_data = {
+&"close": SubResource("Animation_close"),
+&"open": SubResource("Animation_open")
+}
+
+[node name="Dialogue" type="PanelContainer"]
+process_mode = 3
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -20.0
+offset_right = 150.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+theme_override_styles/panel = ExtResource("3_panel")
+script = ExtResource("1_script")
+
+[node name="HBox" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Portrait" type="TextureRect" parent="HBox"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_bear")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Speaker" type="Label" parent="HBox/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 8
+text = "Commander"
+uppercase = true
+
+[node name="Line" type="Label" parent="HBox/Text"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "..."
+autowrap_mode = 3
+
+[node name="NextPrompt" type="MarginContainer" parent="HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+script = ExtResource("prompt")
+
+[node name="Mouse" type="HBoxContainer" parent="HBox/NextPrompt"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="LeftClick" type="TextureRect" parent="HBox/NextPrompt/Mouse"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("left_click")
+stretch_mode = 3
+
+[node name="Space" type="TextureRect" parent="HBox/NextPrompt/Mouse"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("space")
+stretch_mode = 3
+
+[node name="Controller" type="HBoxContainer" parent="HBox/NextPrompt"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="RT" type="TextureRect" parent="HBox/NextPrompt/Controller"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("rt")
+stretch_mode = 3
+
+[node name="RB" type="TextureRect" parent="HBox/NextPrompt/Controller"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("rb")
+stretch_mode = 3
+
+[node name="Touch" type="Label" parent="HBox/NextPrompt"]
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 8
+text = "Tap"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_dialogue")
+}

@@ -13,9 +13,9 @@ class_name FleetRegroup
 signal fleet_regrouped
 
 ## Said by the commander when the latecomers jump in
-@export_multiline var latecomers_message = "Wait, more ships are jumping in! It's the rest of the fleet!"
+@export_multiline var latecomers_message = "More ships, jumping in!"
 ## Said by the commander once every ship is back
-@export_multiline var set_off_message = "Everyone's here. All ships, follow me to the rift!"
+@export_multiline var set_off_message = "Everyone's here! To the rift!"
 
 ## Pause once every ship is back, before setting off
 const SET_OFF_DELAY = 0.5
@@ -81,7 +81,7 @@ func _bring_latecomers():
 	if not is_inside_tree() or _world.mother_ship == null:
 		return
 	if latecomers_message != "":
-		Events.radio_message.emit(latecomers_message)
+		_world.bark(latecomers_message)
 	var arrival = _latecomers_arrival()
 	var toward_fleet = (_world.mother_ship.global_position - arrival).normalized()
 	# They keep their places from the scene, spread around where they come out
@@ -135,5 +135,5 @@ func _set_off():
 	if not is_inside_tree():
 		return
 	if set_off_message != "":
-		Events.radio_message.emit(set_off_message)
+		_world.bark(set_off_message)
 	fleet_regrouped.emit()

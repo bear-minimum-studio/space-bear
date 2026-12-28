@@ -41,7 +41,7 @@ class_name AbstractWorld
 @export_group("Story")
 ## Shown instead of "Sector N"
 @export var title = ""
-## Said by the commander when the sector starts
+## The dialogue at the start of the sector (see Dialogue)
 @export_multiline var intro_message = ""
 ## A quiet moment once the player has control, before the commander speaks
 ## and the objectives show up
@@ -51,13 +51,15 @@ class_name AbstractWorld
 @export var rift_appears_on_objectives = false
 ## How far ahead of the mothership the rift opens
 @export var rift_distance = 1100.0
-@export_multiline var rift_open_message = "A rift is opening right ahead! All ships, head for it!"
+@export_multiline var rift_open_message = "A rift, right ahead! All ships, go!"
 ## Messages, enemy waves and drifting asteroids, triggered by the fleet's progress
 ## or by the objective steps showing up
 @export var events: Array[SectorEvent] = []
 
 ## Until the rift opens, the fleet heads for a point that far along its route, that it never reaches
 const CRUISE_DISTANCE = 100000.0
+
+const MAX_WAITING_BARKS = 2
 
 ## The intro is done: the commander has spoken, the objectives can show up
 signal intro_done
@@ -75,6 +77,9 @@ var _progress_events: Array[SectorEvent] = []
 ## too easy to stay behind and farm the horde
 var kills_pay = true
 var _rift_appeared = false
+## Waiting for the previous one to be over: MAX_WAITING_BARKS at most, an old alert is of no use
+var _barks: Array[String] = []
+var _bark_bubble = null
 ## Direction of the sector's route, from the mothership's start to the wormhole.
 ## Waves come from directions relative to it, so they make sense even when
 ## the mothership sits right next to the wormhole.
@@ -149,12 +154,12 @@ func _on_fleet_alert_changed(_on_alert: bool):
 
 ## The mothership calls the ships to battle formation, once the player is there to see it
 func _announce_alert():
-	if started and fleet_alert.on_alert and mother_ship != null and fleet_alert.announcement != "":
+	if started and fleet_alert.on_alert and mother_ship != null and not is_barking() and fleet_alert.announcement != "":
 		SpeechBubble.say(mother_ship, fleet_alert.announcement, true)
 
 ## The mothership tells the ships that they can spread out again
 func _announce_all_clear():
-	if started and mother_ship != null and fleet_alert.all_clear_announcement != "":
+	if started and mother_ship != null and not is_barking() and fleet_alert.all_clear_announcement != "":
 		SpeechBubble.say(mother_ship, fleet_alert.all_clear_announcement, true)
 
 ## An upgraded ship may take another place, and others make room for it.
@@ -166,23 +171,62 @@ func _on_ship_upgraded(ship: AbstractCivilianShip):
 	fleet_formation.adapt_to_upgrade(ship, flock)
 	follow_mother_ship()
 
+## Something short said in the middle of the action, in a bubble that stays on screen: the game goes on.
+## Said by the mothership, or by someone else as in a dialogue. One at a time, the next ones wait for their turn.
+func bark(text: String):
+	_barks.append(text)
+	if _barks.size() > MAX_WAITING_BARKS:
+		_barks.pop_front()
+	_say_next_bark()
+
+func is_barking() -> bool:
+	return is_instance_valid(_bark_bubble) or not _barks.is_empty()
+
+func _say_next_bark():
+	if _barks.is_empty() or is_instance_valid(_bark_bubble):
+		return
+	var parsed = Dialogue.parse_line(_barks.pop_front())
+	var ship = speaker(parsed[0])
+	if ship != null:
+		_bark_bubble = SpeechBubble.say(ship, parsed[1], true)
+
+## Who has that name in the dialogues. null if nobody does right now.
+func speaker(speaker_name: String) -> Node2D:
+	if mother_ship == null:
+		return null
+	match speaker_name:
+		"Pilot":
+			return player
+		"Civilian":
+			return Helpers.find_nearest_node(player, civilians())
+		"Survivor":
+			return Helpers.find_nearest_node(mother_ship, get_tree().get_nodes_in_group(Groups.STRANDED))
+	return mother_ship
+
 ## Called by Game once the sector is on screen and the player has control
 func start_sector():
 	started = true
-	# Enemies were already coming during the arrival
-	_announce_alert()
 	intro_pending = true
 	_play_intro()
 
-## The quiet moment, then the commander's intro, until it has been said
+## The quiet moment, then the intro, with the ships to save in the sector if any, until it has been read
 func _play_intro():
 	if intro_delay > 0.0:
 		await get_tree().create_timer(intro_delay, false).timeout
+	var dialogues = []
 	if intro_message != "":
-		Events.radio_message.emit(intro_message)
-		if Events.radio_playing:
-			await Events.radio_messages_done
+		dialogues.append(intro_message)
+	for node in get_children():
+		if node is Castaways:
+			dialogues.append(node.intro())
+	dialogues = dialogues.filter(func(text): return text != "")
+	if not dialogues.is_empty():
+		Events.dialogue.emit("\n\n".join(dialogues))
+	if Events.dialogue_open:
+		await Events.dialogue_done
 	intro_pending = false
+	# Enemies were already coming during the arrival
+	_announce_alert()
 	intro_done.emit()
 
 ## The whole fleet is in line: it heads for the wormhole, each ship keeping its place
@@ -197,7 +241,7 @@ func _on_objectives_completed():
 		return
 	_rift_appeared = true
 	if rift_open_message != "":
-		Events.radio_message.emit(rift_open_message)
+		bark(rift_open_message)
 	wormhole.global_position = mother_ship.global_position + route_heading * rift_distance
 	initial_distance_to_wormhole = rift_distance
 	_set_course(wormhole.global_position)
@@ -247,6 +291,7 @@ func _get_wormhole_percentage():
 	return  1 - (distance_to_wormhole_exterior / initial_distance_to_wormhole_exterior)
 
 func _physics_process(_delta):
+	_say_next_bark()
 	# No progress to show when the rift opens on objectives: the HUD hides it
 	if not rift_appears_on_objectives:
 		Events.mothership_advance.emit(_get_wormhole_percentage())

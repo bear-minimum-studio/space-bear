@@ -110,10 +110,9 @@ func test_the_first_step_waits_for_the_intro_but_counts_from_the_start():
 	assert_true(_rows()[0].visible)
 	assert_eq(_rows()[0].progress, 1)
 
-func test_a_radio_line_can_name_its_speaker():
-	var radio = load("res://ui/hud/radio-message/RadioMessage.gd")
-	assert_eq(radio.parse_line("[Civilian] Help!"), ["Civilian", "Help!"])
-	assert_eq(radio.parse_line("All ships, report in."), ["Commander", "All ships, report in."])
+func test_a_dialogue_line_can_name_its_speaker():
+	assert_eq(Dialogue.parse_line("[Civilian] Help!"), ["Civilian", "Help!"])
+	assert_eq(Dialogue.parse_line("All ships, report in."), ["Commander", "All ships, report in."])
 
 ## Short of ore with ore left to get, the upgrade objective waits for the player
 func test_an_upgrade_objective_waits_while_an_upgrade_is_possible():

@@ -7,14 +7,9 @@
 [ext_resource type="PackedScene" uid="uid://dhhcyl4sosjuq" path="res://world/asteroids/Asteroid.tscn" id="6_asteroid"]
 [ext_resource type="PackedScene" uid="uid://b5wrmenemy8sq" path="res://ships/enemies/SwarmEnemy.tscn" id="7_swarm"]
 [ext_resource type="Script" path="res://world/castaways/Castaways.gd" id="castaways"]
+[ext_resource type="Resource" path="res://world/castaways/DriftingIntros.tres" id="castaway_intros"]
 [ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/CivilianShip.tscn" id="civilian"]
 [ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/TransportShip.tscn" id="transport"]
-
-[sub_resource type="Resource" id="SectorEvent_castaways"]
-script = ExtResource("5_event")
-after_step = 0
-delay = 5.0
-message = "Faint distress calls to starboard, pilot. They cut their engines, so nobody else can see them. Bring them in if you can."
 
 [sub_resource type="Resource" id="Objective_mine"]
 script = ExtResource("4_objective")
@@ -28,15 +23,13 @@ script = ExtResource("4_objective")
 text = "Destroy the enemies"
 type = 2
 target_count = 5
-message = "No time to rest: they followed us. Hostiles inbound!
-
-Pilot, take them all down while our scouts look for a way out. And grab whatever ore you find."
+message = "They followed us! Hold them off, pilot, while our scouts look for a way out."
 
 [sub_resource type="Resource" id="SectorEvent_scout"]
 script = ExtResource("5_event")
 after_step = 0
 delay = 1.0
-message = "Hostile scout ahead! Take it down before it reaches the convoy."
+message = "Hostile scout ahead!"
 enemies = Array[PackedScene]([ExtResource("3_pwdcx")])
 distance = 1400.0
 
@@ -44,7 +37,7 @@ distance = 1400.0
 script = ExtResource("5_event")
 after_step = 0
 delay = 12.0
-message = "Two more closing in on our left flank. Keep them off the civilians!"
+message = "Two more, to port!"
 enemies = Array[PackedScene]([ExtResource("3_pwdcx"), ExtResource("3_pwdcx")])
 direction = 2
 
@@ -52,7 +45,7 @@ direction = 2
 script = ExtResource("5_event")
 after_step = 0
 delay = 32.0
-message = "Ships jumping in right on top of us! Pilot, take them out!"
+message = "They're jumping in right on top of us!"
 enemies = Array[PackedScene]([ExtResource("3_pwdcx"), ExtResource("3_pwdcx")])
 direction = 3
 distance = 550.0
@@ -61,14 +54,14 @@ warp_in = true
 
 [sub_resource type="Resource" id="SectorEvent_evacuation"]
 script = ExtResource("5_event")
-message = "Bandits on our six! Keep them off the stragglers!"
+message = "Bandits on our six!"
 enemies = Array[PackedScene]([ExtResource("3_pwdcx"), ExtResource("3_pwdcx")])
 direction = 1
 
 [sub_resource type="Resource" id="SectorEvent_horde1"]
 script = ExtResource("5_event")
 at_progress = 0.0
-message = "A swarm closing in from starboard!"
+message = "A swarm, to starboard!"
 enemies = Array[PackedScene]([ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm"), ExtResource("7_swarm")])
 direction = 3
 distance = 1100.0
@@ -127,11 +120,9 @@ scatter = 80.0
 objectives = Array[ExtResource("4_objective")]([SubResource("Objective_enemy"), SubResource("Objective_mine")])
 keep_mission_visible = true
 objectives_in_steps = true
-intro_message = "The whole fleet is together again. Let's hope we lost them back at Ursa Prime. All ships, report in.
-
-[Civilian] All ships accounted for, Commander. Engines steady."
+intro_message = "Everyone made it. Let's hope we lost them back at Ursa Prime."
 rift_appears_on_objectives = true
-events = Array[ExtResource("5_event")]([SubResource("SectorEvent_castaways"), SubResource("SectorEvent_scout"), SubResource("SectorEvent_flank"), SubResource("SectorEvent_ambush")])
+events = Array[ExtResource("5_event")]([SubResource("SectorEvent_scout"), SubResource("SectorEvent_flank"), SubResource("SectorEvent_ambush")])
 
 [node name="ParallaxBackground" parent="." index="0"]
 tint = Color(0.55, 1.35, 1.3, 1)
@@ -171,6 +162,7 @@ horde = Array[ExtResource("5_event")]([SubResource("SectorEvent_horde1"), SubRes
 [node name="Castaways" type="Node2D" parent="."]
 position = Vector2(2064, 559)
 script = ExtResource("castaways")
+intros = ExtResource("castaway_intros")
 calls_for_help = Array[String](["Help! Over here!", "Is anyone out there?", "Our engines are cold, we're keeping quiet...", "Don't leave us behind!", "Are they gone?"])
 thanks = Array[String](["Thank the stars!", "A fleet! We're coming with you!", "We thought we were the last ones!", "Right behind you, pilot!"])
 

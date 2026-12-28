@@ -51,15 +51,15 @@ const ASTEROID_SCENE = preload("res://world/asteroids/Asteroid.tscn")
 const WAVE_MESSAGES = {
 	SectorEvent.Direction.AHEAD: ["Hostiles dead ahead!", "They're cutting off our route!"],
 	SectorEvent.Direction.BEHIND: ["Bandits on our six!", "Hostiles closing in from behind!"],
-	SectorEvent.Direction.LEFT: ["Hostiles on our left flank!", "Contacts to port! Keep them off the civilians!"],
-	SectorEvent.Direction.RIGHT: ["Hostiles on our right flank!", "Contacts to starboard! Keep them off the civilians!"],
+	SectorEvent.Direction.LEFT: ["Hostiles on our left flank!", "Contacts to port!"],
+	SectorEvent.Direction.RIGHT: ["Hostiles on our right flank!", "Contacts to starboard!"],
 }
 const WARP_IN_MESSAGES = ["Ships jumping in right on top of us!", "Rifts opening all around! It's an ambush!"]
 const SHOWER_MESSAGES = {
-	SectorEvent.Direction.LEFT: ["Meteor shower, port side! Break up those rocks before they hit the convoy!"],
-	SectorEvent.Direction.RIGHT: ["Meteor shower, starboard! Break up those rocks before they hit the convoy!"],
+	SectorEvent.Direction.LEFT: ["Meteor shower, port side!"],
+	SectorEvent.Direction.RIGHT: ["Meteor shower, starboard!"],
 }
-const EVACUATION_MESSAGES = ["Here they come! Hold the line until everyone is through!", "They won't let us go! Protect the civilians!"]
+const EVACUATION_MESSAGES = ["Here they come! Hold the line!", "They won't let us go!"]
 
 var _random = RandomNumberGenerator.new()
 var _plan = SectorPlan.new()
