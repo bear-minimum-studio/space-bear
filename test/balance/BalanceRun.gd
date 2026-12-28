@@ -155,6 +155,10 @@ const ESCORT_OFFSET = Vector2(250, -200)
 const SHOPPING_PERIOD = 1.0
 ## A sector taking longer than this, in seconds, is stuck: the run stops
 const SECTOR_TIMEOUT = 400.0
+## The physics layer of the asteroids
+const ASTEROID_MASK = 4
+## How far around its target the bot goes when an empty rock is in the way, in radians
+const WALL_SIDESTEP = 0.6
 
 var game: Node2D
 var strategy: Array = []
@@ -469,7 +473,7 @@ func _fly_pilot(delta: float):
 		destination = world.wormhole.global_position
 	elif world.regroup != null and not world.regroup.stranded().is_empty():
 		destination = Helpers.find_nearest_node(player, world.regroup.stranded()).global_position
-	elif _retreating:
+	elif _retreating and _is_worth_retreating(world, player):
 		destination = _healing_spot(world)
 	else:
 		target = _pick_target(world, player)
@@ -485,6 +489,9 @@ func _fly_pilot(delta: float):
 			var away = (player.global_position - target.global_position).normalized()
 			if away == Vector2.ZERO:
 				away = Vector2.RIGHT
+			if _is_behind_a_wall(player, target):
+				# Around the rock, as a player would, until the way is clear
+				away = away.rotated(WALL_SIDESTEP)
 			destination = target.global_position + away * STANDOFF
 
 	_count_idle_time(delta, target == null and not rescuing and not _retreating and not _pilot_must_jump
@@ -504,6 +511,12 @@ func _fly_pilot(delta: float):
 		# A new aim error for every shot, like a hand that shakes
 		_aim_offset = randfn(0.0, aim_error)
 
+## An empty rock stops the bullets on their way. One with ore is worth shooting anyway.
+func _is_behind_a_wall(player: Node2D, target: Node2D) -> bool:
+	var ray = PhysicsRayQueryParameters2D.create(player.global_position, target.global_position, ASTEROID_MASK)
+	var hit = player.get_world_2d().direct_space_state.intersect_ray(ray)
+	return not hit.is_empty() and hit.collider != target and not hit.collider.is_in_group(Groups.RESOURCES_DEPOSIT)
+
 ## The player gets bored when it lasts
 func _count_idle_time(delta: float, idle: bool):
 	_idle_time = _idle_time + delta if idle else 0.0
@@ -511,10 +524,20 @@ func _count_idle_time(delta: float, idle: bool):
 		_stats["idle_evacuation" if game.world.evacuation.is_active else "idle_route"] += delta
 		_stats.longest_idle = maxf(_stats.longest_idle, _idle_time)
 
+## With nobody to heal it nor to run from, the pilot would hide forever: back to the objectives
+func _is_worth_retreating(world: AbstractWorld, player: Node2D) -> bool:
+	if not _healers().is_empty():
+		return true
+	var target = _pick_target(world, player)
+	return target != null and target.is_in_group(Groups.ENEMY)
+
+func _healers() -> Array:
+	return get_tree().get_nodes_in_group(Groups.FLOCK).filter(
+		func(ship): return ship.get("ship_model") in [M.SMALL_HEAL, M.SMALL_HEAL_2, M.HEAL, M.HEAL_2])
+
 ## Next to a healing ship, or behind the mothership if there is none
 func _healing_spot(world: AbstractWorld) -> Vector2:
-	var healers = get_tree().get_nodes_in_group(Groups.FLOCK).filter(
-		func(ship): return ship.get("ship_model") in [M.SMALL_HEAL, M.SMALL_HEAL_2, M.HEAL, M.HEAL_2])
+	var healers = _healers()
 	if not healers.is_empty():
 		return Helpers.find_nearest_node(world.player, healers).global_position + Vector2(0, 60)
 	return world.mother_ship.global_position - Vector2.from_angle(world.mother_ship.rotation) * 250.0
