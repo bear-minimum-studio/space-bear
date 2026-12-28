@@ -13,31 +13,33 @@ extends RigidBody2D
 ## Once it drifted that far without being mined, it is gone
 @export var drift_range = 6000.0
 
+@export_group("Look")
+## Once mined, rock chunks fly off, the ore bursts out in a bluish flash
+@export_range(0, 20) var chunk_count = 6
+@export var mined_flash_color = Color(0.6, 0.8, 1.0)
+@export var mined_ring_color = Color(0.45, 0.6, 1.0)
+@export_range(0.1, 5.0, 0.1) var mined_burst_size = 1.3
+## Screen shake when mined, in screen pixels
+@export_range(0.0, 20.0, 0.5) var mined_shake = 3.0
+## A drifting asteroid crashing into a ship bursts in fire
+@export var impact_flash_color = Color(1.0, 0.75, 0.45)
+@export var impact_ring_color = Color(1.0, 0.45, 0.2)
+## Drifting asteroids are tinted, so that they stand out from the harmless ones
+@export var drifting_tint = Color(1.0, 0.78, 0.72)
+
 const BURST_SCENE = preload("res://shared/explosion/ExplosionBurst.tscn")
 
 ## Each hit shakes the rock a little
 const HIT_SHAKE = 6.0
 const HIT_SHAKE_DURATION = 0.15
-## Once mined, rock chunks fly off, the ore bursts out in a bluish flash
-const CHUNK_COUNT = 6
 const CHUNK_SIZE_MIN = 10
 const CHUNK_SIZE_MAX = 20
 const CHUNK_SPEED_MIN = 90.0
 const CHUNK_SPEED_MAX = 220.0
 const CHUNK_LIFETIME = 0.9
-const MINED_FLASH_COLOR = Color(0.6, 0.8, 1.0)
-const MINED_RING_COLOR = Color(0.45, 0.6, 1.0)
-const MINED_BURST_SIZE = 1.3
 const MINED_PUNCH_SCALE = 1.15
 ## In seconds
 const PARTICLES_DURATION = 2.0
-## Screen shake when mined, in screen pixels
-const MINED_SHAKE = 3.0
-## A drifting asteroid crashing into a ship bursts in fire
-const IMPACT_FLASH_COLOR = Color(1.0, 0.75, 0.45)
-const IMPACT_RING_COLOR = Color(1.0, 0.45, 0.2)
-## Drifting asteroids are tinted, so that they stand out from the harmless ones
-const DRIFTING_TINT = Color(1.0, 0.78, 0.72)
 
 ## The rocks that stay in place stop the bullets of both sides, with or without ore: a wall to hide behind
 const WALL_LAYER = 7
@@ -94,7 +96,7 @@ func drift(velocity: Vector2):
 	set_collision_layer_value(WALL_LAYER, false)
 	add_to_group(Groups.DRIFTING_ASTEROIDS)
 	meteor_effect.ignite()
-	sprite.modulate = DRIFTING_TINT
+	sprite.modulate = drifting_tint
 	linear_damp_mode = RigidBody2D.DAMP_MODE_REPLACE
 	linear_damp = 0.0
 	linear_velocity = velocity
@@ -112,10 +114,10 @@ func _on_impact(victim: Node2D):
 	HealthSystem.hit_health_system(victim, roundi(impact_damage * (shield_damage_factor if victim is Shield else 1.0)))
 	# Shattered on the hull: the ore is lost
 	_remove_resources()
-	_burst(IMPACT_FLASH_COLOR, IMPACT_RING_COLOR)
+	_burst(impact_flash_color, impact_ring_color)
 	_throw_chunks()
 	_throw_chunks()
-	GameCamera.shake_from(self, MINED_SHAKE * 2.0 * _size_scale)
+	GameCamera.shake_from(self, mined_shake * 2.0 * _size_scale)
 	mineral_particles.emitting = true
 	_vanish()
 
@@ -139,9 +141,9 @@ func _on_health_system_dead():
 	Events.asteroid_mined.emit()
 	Effects.show_ore_gain(global_position, kill_bonus)
 	mineral_particles.emitting = true
-	_burst(MINED_FLASH_COLOR, MINED_RING_COLOR)
+	_burst(mined_flash_color, mined_ring_color)
 	_throw_chunks()
-	GameCamera.shake_from(self, MINED_SHAKE * _size_scale)
+	GameCamera.shake_from(self, mined_shake * _size_scale)
 
 	# A drifting rock breaks apart for good
 	if _drifting:
@@ -163,7 +165,7 @@ func _burst(flash_color: Color, ring_color: Color):
 	var burst = BURST_SCENE.instantiate()
 	burst.flash_color = flash_color
 	burst.ring_color = ring_color
-	burst.size = MINED_BURST_SIZE * _size_scale
+	burst.size = mined_burst_size * _size_scale
 	get_parent().add_child(burst)
 	burst.global_position = global_position
 
@@ -171,7 +173,7 @@ func _burst(flash_color: Color, ring_color: Color):
 func _throw_chunks():
 	var texture: Texture2D = sprite.texture
 	var texture_size = texture.get_size()
-	for i in CHUNK_COUNT:
+	for i in chunk_count:
 		var radius = randf_range(CHUNK_SIZE_MIN, CHUNK_SIZE_MAX) / 2.0 * sqrt(_size_scale)
 		# Taken around the middle of the texture, where the rock is
 		var uv_center = Vector2(randf_range(0.3, 0.7), randf_range(0.3, 0.7)) * texture_size
@@ -190,7 +192,7 @@ func _throw_chunks():
 		chunk.scale = sprite.scale * _size_scale
 		chunk.rotation = randf() * TAU
 		get_parent().add_child(chunk)
-		var direction = Vector2.from_angle((i + randf_range(-0.3, 0.3)) * TAU / CHUNK_COUNT)
+		var direction = Vector2.from_angle((i + randf_range(-0.3, 0.3)) * TAU / chunk_count)
 		chunk.global_position = global_position + direction * 20.0 * _size_scale
 		var travel = direction * randf_range(CHUNK_SPEED_MIN, CHUNK_SPEED_MAX) * CHUNK_LIFETIME
 		var tween = chunk.create_tween().set_parallel()

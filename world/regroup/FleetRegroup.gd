@@ -17,20 +17,21 @@ signal fleet_regrouped
 ## Said by the commander once every ship is back
 @export_multiline var set_off_message = "Everyone's here! To the rift!"
 
+@export_group("Pace")
 ## Pause once every ship is back, before setting off
-const SET_OFF_DELAY = 0.5
+@export_range(0.0, 10.0, 0.05, "or_greater", "suffix:s") var set_off_delay = 0.5
 ## Pause between the last stranded ship found and the latecomers jumping in
-const LATECOMERS_DELAY = 1.0
+@export_range(0.0, 10.0, 0.05, "or_greater", "suffix:s") var latecomers_delay = 1.0
 ## Where the latecomers come out: that far from the pilot, so that they show up on screen,
 ## on the side where they are the farthest from the fleet, so that their wormholes don't cover it.
 ## Never below the pilot nor up on the left: the HUD, the radio and the minimap are there.
-const LATECOMERS_DISTANCE = 340.0
+@export_range(100.0, 1000.0, 10.0) var latecomers_distance = 340.0
 ## Far enough from the fleet: past that, the first side in order wins (right, then up)
 const LATECOMERS_ROOM = 500.0
 ## Their places from the scene are spread by that much, so that their wormholes don't pile up
-const LATECOMERS_SPREAD = 1.8
+@export_range(0.5, 5.0, 0.1) var latecomers_spread = 1.8
 ## They come out one after the other
-const LATECOMERS_STAGGER = 0.5
+@export_range(0.0, 10.0, 0.05, "or_greater", "suffix:s") var latecomers_stagger = 0.5
 
 var _regrouped = false
 ## Latecomers still to jump in and join, once the stranded ships are all back
@@ -77,7 +78,7 @@ func _update_regroup():
 ## The latecomers jump in on screen, near the pilot and away from the fleet, then join
 func _bring_latecomers():
 	_latecomers_called = true
-	await get_tree().create_timer(LATECOMERS_DELAY, false).timeout
+	await get_tree().create_timer(latecomers_delay, false).timeout
 	if not is_inside_tree() or _world.mother_ship == null:
 		return
 	_world.bark(latecomers_message)
@@ -88,8 +89,8 @@ func _bring_latecomers():
 	for ship in _latecomers:
 		cluster_center += ship.position / _latecomers.size()
 	for i in _latecomers.size():
-		var destination = arrival + (_latecomers[i].position - cluster_center) * LATECOMERS_SPREAD
-		_jump_in(_latecomers[i], destination, toward_fleet, i * LATECOMERS_STAGGER)
+		var destination = arrival + (_latecomers[i].position - cluster_center) * latecomers_spread
+		_jump_in(_latecomers[i], destination, toward_fleet, i * latecomers_stagger)
 
 ## On the right of the pilot or above it, a point clear of the fleet
 func _latecomers_arrival() -> Vector2:
@@ -99,7 +100,7 @@ func _latecomers_arrival() -> Vector2:
 	var best_distance = -1.0
 	for i in 7:
 		# From the right to the top-left
-		var point = pilot + Vector2.from_angle(-i * PI / 8) * LATECOMERS_DISTANCE
+		var point = pilot + Vector2.from_angle(-i * PI / 8) * latecomers_distance
 		var closest = LATECOMERS_ROOM
 		for ship in fleet:
 			closest = minf(closest, ship.global_position.distance_to(point))
@@ -124,7 +125,7 @@ func _jump_in(ship: AbstractCivilianShip, destination: Vector2, heading: Vector2
 
 func _set_off():
 	_regrouped = true
-	await get_tree().create_timer(SET_OFF_DELAY, false).timeout
+	await get_tree().create_timer(set_off_delay, false).timeout
 	if not is_inside_tree():
 		return
 	_world.bark(set_off_message)

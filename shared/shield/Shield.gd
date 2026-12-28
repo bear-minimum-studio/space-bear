@@ -34,11 +34,12 @@ const SPRITE_SCALE_PER_SIZE = 0.00837607
 		_update_shield_size()
 
 
+@export_group("Recharge")
 ## Time for an empty shield to fill up again, once it starts recharging. Hits take health away
 ## in the meantime, but don't stop it: it goes on until the shield is full, or broken.
-const RECHARGE_DURATION = 1.0
+@export_range(0.1, 30.0, 0.1, "suffix:s") var recharge_duration = 1.0
 ## Part of its health that a broken shield has as soon as it is back
-const REBOOT_HEALTH = 0.4
+@export_range(0.0, 1.0, 0.05) var reboot_health = 0.4
 ## Each hit makes the shield pop: at least this glow, more when hits keep coming
 const HIT_FLASH_MIN_INTENSITY = 0.6
 const HIT_FLASH_STEP = 0.17
@@ -110,7 +111,7 @@ func _process(delta):
 			return
 		_start_recharging()
 
-	_recharge_progress += delta * health_system.max_health / RECHARGE_DURATION
+	_recharge_progress += delta * health_system.max_health / recharge_duration
 	var points = floori(_recharge_progress)
 	if points > 0:
 		_recharge_progress -= points
@@ -165,7 +166,7 @@ func _on_dead():
 	# Back online with some energy, then fills up. Not a sliver: the first bullet would break it again.
 	_broken = false
 	_start_recharging()
-	health_system.revive(ceili(max_health * REBOOT_HEALTH))
+	health_system.revive(ceili(max_health * reboot_health))
 
 func _toggle_shield(is_enabled: bool):
 	if is_enabled:

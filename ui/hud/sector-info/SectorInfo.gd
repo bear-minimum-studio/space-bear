@@ -1,12 +1,13 @@
 extends VBoxContainer
 
+@export_group("Pace")
 ## How long the objectives stay on screen at the start of a sector
-const MISSION_DISPLAY_DURATION = 8.0
+@export_range(0.0, 10.0, 0.05, "or_greater", "suffix:s") var mission_display_duration = 8.0
 const MISSION_FADE_DURATION = 1.0
 ## Once every tracked objective is done, how long they stay before fading out
-const COMPLETED_DISPLAY_DURATION = 3.0
+@export_range(0.0, 10.0, 0.05, "or_greater", "suffix:s") var completed_display_duration = 3.0
 ## Pause between a step being done and the next one being announced
-const STEP_DELAY = 1.5
+@export_range(0.0, 10.0, 0.05, "or_greater", "suffix:s") var step_delay = 1.5
 
 const OBJECTIVE_ROW_SCENE = preload("res://ui/hud/sector-info/ObjectiveRow.tscn")
 
@@ -83,7 +84,7 @@ func _reveal_next_step(generation: int, world: AbstractWorld = null):
 	_current_step += 1
 	var step: Array = _steps[_current_step]
 	if _current_step > 0:
-		await get_tree().create_timer(STEP_DELAY, false).timeout
+		await get_tree().create_timer(step_delay, false).timeout
 		if generation != _generation:
 			return
 	for row in step:
@@ -113,7 +114,7 @@ func _reveal_next_step(generation: int, world: AbstractWorld = null):
 		_mission_tween = create_tween()
 		_mission_tween.tween_property(mission_panel, "modulate:a", 1.0, MISSION_FADE_DURATION)
 	if has_rows_to_show and not _keep_visible:
-		_fade_out_after(MISSION_DISPLAY_DURATION)
+		_fade_out_after(mission_display_duration)
 	_revealing = false
 	_check_upgrade_objectives()
 	# A step with nothing to track is done right away
@@ -158,7 +159,7 @@ func _on_objective_completed():
 	var tracked_rows = _rows.filter(func(row): return row.objective.type != Objective.Type.NONE)
 	if tracked_rows.is_empty():
 		return
-	_fade_out_after(COMPLETED_DISPLAY_DURATION)
+	_fade_out_after(completed_display_duration)
 	Events.sector_objectives_completed.emit()
 
 func _cancel_fade():

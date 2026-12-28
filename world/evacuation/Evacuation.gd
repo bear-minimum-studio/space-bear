@@ -43,18 +43,19 @@ class_name Evacuation
 ## A ship passing by the wormhole, too far aside to touch it, is sucked in from that far at most.
 ## Farther, it turns back to it.
 const PASSING_REACH = 250.0
+@export_group("Into the wormhole")
 ## Ships keep their momentum when entering the wormhole, then curve toward its center
 ## and speed up, shrinking as they get closer
-const SWALLOW_ACCELERATION = 350.0
-const SWALLOW_MAX_SPEED = 900.0
-const SWALLOW_TURN_RATE = 6.0
+@export_range(0.0, 2000.0, 10.0) var swallow_acceleration = 350.0
+@export_range(100.0, 3000.0, 10.0) var swallow_max_speed = 900.0
+@export_range(0.5, 20.0, 0.5) var swallow_turn_rate = 6.0
 const SWALLOW_MIN_SCALE = 0.05
 ## The reinforcements show up at least that far from the ships waiting for the pilot, if they can
 const STRANDED_CLEARANCE = 850.0
 ## How long the pilot takes to aim at the center of the wormhole, when it faces away from it. Less when it has less to turn.
-const PILOT_AIM_DURATION = 0.4
+@export_range(0.0, 10.0, 0.05, "or_greater", "suffix:s") var pilot_aim_duration = 0.4
 ## How long the pilot takes to be sucked into the wormhole
-const PILOT_SWALLOW_DURATION = 0.9
+@export_range(0.0, 10.0, 0.05, "or_greater", "suffix:s") var pilot_swallow_duration = 0.9
 const SWALLOW_MAX_DURATION = 2.5
 
 @onready var world: AbstractWorld = get_parent()
@@ -209,13 +210,13 @@ func _swallow_pilot():
 	# Right in the middle already: nowhere to aim at
 	var turn = 0.0 if to_center.length() < 1.0 else angle_difference(world.player.rotation, to_center.angle())
 	var tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tween.tween_property(world.player, "rotation", world.player.rotation + turn, PILOT_AIM_DURATION * absf(turn) / PI) \
+	tween.tween_property(world.player, "rotation", world.player.rotation + turn, pilot_aim_duration * absf(turn) / PI) \
 		.set_ease(Tween.EASE_IN_OUT)
-	tween.chain().tween_property(world.player, "global_position", center, PILOT_SWALLOW_DURATION)
-	tween.tween_property(world.player.sprites, "scale", Vector2.ONE * SWALLOW_MIN_SCALE, PILOT_SWALLOW_DURATION)
+	tween.chain().tween_property(world.player, "global_position", center, pilot_swallow_duration)
+	tween.tween_property(world.player.sprites, "scale", Vector2.ONE * SWALLOW_MIN_SCALE, pilot_swallow_duration)
 	# Fades out at the very end, instead of staying tiny in the middle of the wormhole
-	tween.tween_property(world.player.sprites, "modulate:a", 0.0, PILOT_SWALLOW_DURATION * 0.3) \
-		.set_delay(PILOT_SWALLOW_DURATION * 0.7)
+	tween.tween_property(world.player.sprites, "modulate:a", 0.0, pilot_swallow_duration * 0.3) \
+		.set_delay(pilot_swallow_duration * 0.7)
 	tween.chain().tween_callback(Events.convoy_reached_wormhole.emit)
 
 ## The fleet is through, only the pilot is left to chase
@@ -297,7 +298,7 @@ func _update_swallowing(delta: float):
 		var ship: Node2D = entry.ship
 		var to_center = center - ship.global_position
 		var distance = to_center.length()
-		var speed = minf(entry.velocity.length() + SWALLOW_ACCELERATION * delta, SWALLOW_MAX_SPEED)
+		var speed = minf(entry.velocity.length() + swallow_acceleration * delta, swallow_max_speed)
 		entry.time += delta
 		# Reached the center (or circling around it for too long)
 		if distance <= maxf(speed * delta, 12.0) or entry.time > SWALLOW_MAX_DURATION:
@@ -306,7 +307,7 @@ func _update_swallowing(delta: float):
 			entry.on_swallowed.call()
 			continue
 		var direction = entry.velocity.normalized() if entry.velocity.length() > 1.0 else to_center / distance
-		direction = direction.slerp(to_center / distance, 1.0 - exp(-SWALLOW_TURN_RATE * delta))
+		direction = direction.slerp(to_center / distance, 1.0 - exp(-swallow_turn_rate * delta))
 		entry.velocity = direction * speed
 		ship.global_position += entry.velocity * delta
 		ship.rotation = lerp_angle(ship.rotation, direction.angle(), 1.0 - exp(-10.0 * delta))

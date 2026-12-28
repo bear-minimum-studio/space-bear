@@ -36,7 +36,7 @@ func _rows() -> Array:
 	return sector_info.objectives_list.get_children()
 
 func _wait_for_next_step():
-	await get_tree().create_timer(sector_info.STEP_DELAY + 0.1).timeout
+	await get_tree().create_timer(sector_info.step_delay + 0.1).timeout
 	await next_frame()
 
 func test_all_objectives_show_up_at_once_by_default():

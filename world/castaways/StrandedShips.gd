@@ -32,12 +32,13 @@ class_name StrandedShips
 	"Engines back online!",
 ]
 
+@export_group("Talk")
 ## A ship joining says something now and then. The first one always does, so that the player notices.
-const THANKS_CHANCE = 0.2
+@export_range(0.0, 1.0, 0.05) var thanks_chance = 0.2
 ## Now and then, a stranded ship not too far from the pilot calls for help,
 ## once the commander has been quiet for that long
-const CALL_INTERVAL = 5.5
-const CALL_RANGE = 1600.0
+@export_range(0.5, 30.0, 0.5, "suffix:s") var call_interval = 5.5
+@export_range(0.0, 5000.0, 50.0) var call_range = 1600.0
 ## At most that many ships talk at once
 const MAX_BUBBLES = 1
 
@@ -81,7 +82,7 @@ func _look_for_pilot(delta: float):
 		_call_timer = 0.0
 		return
 	_call_timer += delta
-	if _call_timer >= CALL_INTERVAL:
+	if _call_timer >= call_interval:
 		_call_timer = 0.0
 		_call_for_help(pilot)
 
@@ -91,13 +92,13 @@ func rescue(ship: AbstractCivilianShip, guarded := true, quiet := false):
 	ship.join_fleet()
 	_world.take_in(ship, guarded)
 	Events.ship_rescued.emit(ship)
-	if not quiet and not thanks.is_empty() and (not _thanked or randf() < THANKS_CHANCE) and _say(ship, thanks.pick_random()):
+	if not quiet and not thanks.is_empty() and (not _thanked or randf() < thanks_chance) and _say(ship, thanks.pick_random()):
 		_thanked = true
 
 ## A stranded ship in range of the pilot, but not right next to it, calls for help
 func _call_for_help(pilot: Node2D):
 	var callers = stranded().filter(func(ship):
-		return ship.global_position.distance_to(pilot.global_position) < CALL_RANGE)
+		return ship.global_position.distance_to(pilot.global_position) < call_range)
 	if not callers.is_empty() and not calls_for_help.is_empty():
 		_say(callers.pick_random(), calls_for_help.pick_random())
 

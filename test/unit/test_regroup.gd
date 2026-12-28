@@ -219,7 +219,7 @@ func test_stranded_ships_keep_quiet_while_the_commander_speaks():
 	var ship = _stranded()[0]
 	world.player.global_position = ship.global_position + Vector2(regroup.rescue_radius * 2.0, 0)
 	world.bark("Meteors to port!")
-	regroup._call_timer = regroup.CALL_INTERVAL
+	regroup._call_timer = regroup.call_interval
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	assert_true(world.is_barking())
