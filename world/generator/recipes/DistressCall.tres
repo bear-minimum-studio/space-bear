@@ -5,9 +5,9 @@
 [ext_resource type="Resource" path="res://world/generator/enemies/Base.tres" id="Base"]
 [ext_resource type="Resource" path="res://world/generator/enemies/Swarm.tres" id="Swarm"]
 [ext_resource type="Resource" path="res://world/generator/enemies/Heavy.tres" id="Heavy"]
-[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/CivilianShip.tscn" id="Civilian"]
-[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/TransportShip.tscn" id="Transport"]
-[ext_resource type="PackedScene" uid="uid://tems6a6m6bm3" path="res://ships/civilians/TurretShip.tscn" id="Turret"]
+[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/civilian-ship/CivilianShip.tscn" id="Civilian"]
+[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/transport-ship/TransportShip.tscn" id="Transport"]
+[ext_resource type="PackedScene" uid="uid://tems6a6m6bm3" path="res://ships/civilians/turret-ship/TurretShip.tscn" id="Turret"]
 
 [resource]
 script = ExtResource("recipe")

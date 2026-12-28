@@ -4,7 +4,7 @@ var ship: AbstractCivilianShip
 var bar: Control
 
 func before_each():
-	ship = load("res://ships/civilians/CivilianShip.tscn").instantiate()
+	ship = load("res://ships/civilians/civilian-ship/CivilianShip.tscn").instantiate()
 	add_child(ship)
 	bar = ship.health_bar
 	bar.hide_timer.wait_time = 0.1

@@ -1,28 +1,28 @@
 extends TestCase
 
-const TransportShipScene = preload("res://ships/civilians/TransportShip.tscn")
+const TransportShipScene = preload("res://ships/civilians/transport-ship/TransportShip.tscn")
 const TURRET_ICON = preload("res://weapons/turrets/tourelle_defense.png")
 const HEALING_ICON = preload("res://weapons/turrets/tourelle_soin.png")
 
 ## The ships that have the colors of their role, with the weapon they carry
 const SPECIALISTS = {
-	"res://ships/civilians/SmallShieldShip.tscn": null,
-	"res://ships/civilians/ShieldShip.tscn": null,
-	"res://ships/civilians/SmallHealingShip.tscn": HEALING_ICON,
-	"res://ships/civilians/HealingShip.tscn": HEALING_ICON,
-	"res://ships/civilians/TurretShip.tscn": TURRET_ICON,
-	"res://ships/civilians/DoubleTurretShip.tscn": TURRET_ICON,
-	"res://ships/civilians/LaserShip.tscn": TURRET_ICON,
-	"res://ships/civilians/SuperBulletShip.tscn": TURRET_ICON,
-	"res://ships/civilians/CruiserShip.tscn": TURRET_ICON,
-	"res://ships/civilians/CruiserShip2.tscn": TURRET_ICON,
-	"res://ships/civilians/ShieldShip2.tscn": null,
-	"res://ships/civilians/HealingShip2.tscn": HEALING_ICON,
-	"res://ships/civilians/SmallShieldShip2.tscn": null,
-	"res://ships/civilians/SmallHealingShip2.tscn": HEALING_ICON,
-	"res://ships/civilians/DoubleTurretShip2.tscn": TURRET_ICON,
-	"res://ships/civilians/LaserShip2.tscn": TURRET_ICON,
-	"res://ships/civilians/SuperBulletShip2.tscn": TURRET_ICON,
+	"res://ships/civilians/small-shield-ship/SmallShieldShip.tscn": null,
+	"res://ships/civilians/shield-ship/ShieldShip.tscn": null,
+	"res://ships/civilians/small-healing-ship/SmallHealingShip.tscn": HEALING_ICON,
+	"res://ships/civilians/healing-ship/HealingShip.tscn": HEALING_ICON,
+	"res://ships/civilians/turret-ship/TurretShip.tscn": TURRET_ICON,
+	"res://ships/civilians/double-turret-ship/DoubleTurretShip.tscn": TURRET_ICON,
+	"res://ships/civilians/laser-ship/LaserShip.tscn": TURRET_ICON,
+	"res://ships/civilians/super-bullet-ship/SuperBulletShip.tscn": TURRET_ICON,
+	"res://ships/civilians/cruiser-ship/CruiserShip.tscn": TURRET_ICON,
+	"res://ships/civilians/cruiser-ship/CruiserShip2.tscn": TURRET_ICON,
+	"res://ships/civilians/shield-ship/ShieldShip2.tscn": null,
+	"res://ships/civilians/healing-ship/HealingShip2.tscn": HEALING_ICON,
+	"res://ships/civilians/small-shield-ship/SmallShieldShip2.tscn": null,
+	"res://ships/civilians/small-healing-ship/SmallHealingShip2.tscn": HEALING_ICON,
+	"res://ships/civilians/double-turret-ship/DoubleTurretShip2.tscn": TURRET_ICON,
+	"res://ships/civilians/laser-ship/LaserShip2.tscn": TURRET_ICON,
+	"res://ships/civilians/super-bullet-ship/SuperBulletShip2.tscn": TURRET_ICON,
 }
 
 func _assert_contour_follows_selection(ship: AbstractCivilianShip, ship_name: String):

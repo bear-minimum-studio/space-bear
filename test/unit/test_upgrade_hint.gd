@@ -12,7 +12,7 @@ func before_each():
 	UpgradeHint._player_knows_how_to_upgrade = false
 	FlockResources.reset()
 	FlockResources.earn_resources(1000)
-	ship = load("res://ships/civilians/CivilianShip.tscn").instantiate()
+	ship = load("res://ships/civilians/civilian-ship/CivilianShip.tscn").instantiate()
 	add_child(ship)
 	hint = ship.get_node("UI/UpgradeHint")
 
@@ -62,7 +62,7 @@ func test_gone_for_good_after_the_first_upgrade():
 	await _wait()
 	Events.ship_upgraded.emit(ship)
 	assert_false(_shown(), "the player knows how to upgrade")
-	var other_ship = load("res://ships/civilians/CivilianShip.tscn").instantiate()
+	var other_ship = load("res://ships/civilians/civilian-ship/CivilianShip.tscn").instantiate()
 	add_child(other_ship)
 	hint = other_ship.get_node("UI/UpgradeHint")
 	other_ship.select()

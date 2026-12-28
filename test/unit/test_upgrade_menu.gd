@@ -34,7 +34,7 @@ func _on_ship_upgraded(new_ship):
 	upgraded.append(new_ship)
 
 func _spawn(ship_name: String) -> AbstractCivilianShip:
-	var new_ship = load("res://ships/civilians/%s.tscn" % ship_name).instantiate()
+	var new_ship = civilian_scene(ship_name).instantiate()
 	fleet.add_child(new_ship)
 	return new_ship
 

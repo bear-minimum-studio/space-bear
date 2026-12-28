@@ -141,6 +141,6 @@ func test_the_ships_know_their_role():
 		"SmallShieldShip2": SUPPORT, "SmallHealingShip2": SUPPORT,
 	}
 	for ship_name in roles:
-		var ship = load("res://ships/civilians/%s.tscn" % ship_name).instantiate()
+		var ship = civilian_scene(ship_name).instantiate()
 		assert_eq(ship.formation_role, roles[ship_name], ship_name)
 		ship.free()

@@ -9,7 +9,7 @@ func before_each():
 	world = load("res://world/World2.tscn").instantiate()
 	var flock = world.get_node("Flock")
 	for i in 22:
-		var ship = load("res://ships/civilians/CivilianShip.tscn").instantiate()
+		var ship = load("res://ships/civilians/civilian-ship/CivilianShip.tscn").instantiate()
 		add_child(ship)
 		remove_child(ship)
 		flock.add_child(ship)

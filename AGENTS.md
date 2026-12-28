@@ -91,6 +91,8 @@ A scene, its script, its images and its sounds stay side by side, in the folder 
 - `game/`: the game scene, and the autoloads in `game/autoload/`
 - `world/`: the sectors and what is in space (asteroids, backgrounds, wormhole, hyperspace, fleet formation)
 - `ships/`: every ship (pilot, civilians, enemies, mothership), their behaviors and upgrades
+  - `ships/civilians/`: one folder per ship, named after its scene (`laser-ship/LaserShip.tscn`), with its level 2, its sprite and its flames.
+    Next to them, only what they all share. If an image moves, update its path in `tools/game-sprites.txt`, in the assets repo
 - `weapons/`: turrets and projectiles
 - `ui/`: the menus, the HUD in `ui/hud/`, the theme and the portraits
 - `cinematics/`: the prologue and the title card

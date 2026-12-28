@@ -51,10 +51,10 @@ class_name SectorRecipe
 @export var castaway_ships = Vector2i(2, 4)
 ## Which ones: picked at random, put one several times to see it more often
 @export var castaway_scenes: Array[PackedScene] = [
-	preload("res://ships/civilians/CivilianShip.tscn"),
-	preload("res://ships/civilians/CivilianShip.tscn"),
-	preload("res://ships/civilians/CivilianShip.tscn"),
-	preload("res://ships/civilians/TransportShip.tscn"),
+	preload("res://ships/civilians/civilian-ship/CivilianShip.tscn"),
+	preload("res://ships/civilians/civilian-ship/CivilianShip.tscn"),
+	preload("res://ships/civilians/civilian-ship/CivilianShip.tscn"),
+	preload("res://ships/civilians/transport-ship/TransportShip.tscn"),
 ]
 ## What they are doing there, with their dialogues: a scene of Castaways without ships, one of them at random
 @export var castaway_groups: Array[PackedScene] = [

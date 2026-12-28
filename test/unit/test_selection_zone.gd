@@ -13,7 +13,7 @@ func before_each():
 	player.rotation_speed = 0.0
 	ships = []
 	for i in 2:
-		var ship = load("res://ships/civilians/TurretShip.tscn").instantiate()
+		var ship = load("res://ships/civilians/turret-ship/TurretShip.tscn").instantiate()
 		add_child(ship)
 		ships.append(ship)
 	_selections = 0

@@ -56,6 +56,10 @@ func assert_not_null(value, message := ""):
 func next_frame():
 	await get_tree().process_frame
 
+## The scene of a civilian ship, from its name ("ShieldShip2"): both levels of a ship are in the same folder
+func civilian_scene(ship_name: String) -> PackedScene:
+	return load("res://ships/civilians/%s/%s.tscn" % [ship_name.trim_suffix("2").to_kebab_case(), ship_name])
+
 func _prefix(message: String) -> String:
 	return "" if message == "" else message + ": "
 

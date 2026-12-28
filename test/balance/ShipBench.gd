@@ -11,7 +11,7 @@ extends Node
 
 const BASE = preload("res://ships/enemies/BaseEnemy.tscn")
 const HEAVY = preload("res://ships/enemies/Enemy.tscn")
-const CIVILIAN = preload("res://ships/civilians/CivilianShip.tscn")
+const CIVILIAN = preload("res://ships/civilians/civilian-ship/CivilianShip.tscn")
 const MOTHER_SHIP = preload("res://ships/mother-ship/MotherShip.tscn")
 
 ## The attacks, from a patrol to the worst waves of the campaign

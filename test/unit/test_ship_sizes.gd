@@ -2,7 +2,7 @@ extends TestCase
 
 ## Next to the mothership, a transport is as big as in the game, there and on the end screen
 func test_the_transports_have_the_same_size_as_in_the_game():
-	var transport = load("res://ships/civilians/TransportShip.tscn").instantiate()
+	var transport = load("res://ships/civilians/transport-ship/TransportShip.tscn").instantiate()
 	var mother_ship = load("res://ships/mother-ship/MotherShip.tscn").instantiate()
 	var texture = transport.get_node("Ship").texture
 	var ratio = transport.get_node("Ship").scale.x / mother_ship.get_node("Ship").scale.x

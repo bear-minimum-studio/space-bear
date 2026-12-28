@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ships/civilians/small-shield-ship/SmallShieldShip.tscn" id="1_level1"]
+
+[node name="SmallShieldShip2" instance=ExtResource("1_level1")]
+ship_model = 21
+
+[node name="Shield" parent="." index="7"]
+max_health = 75
+shield_size = 200.0
+recharge_delay_seconds = 7.0

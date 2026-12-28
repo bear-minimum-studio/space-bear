@@ -14,7 +14,7 @@ func before_each():
 	world = load("res://world/World2.tscn").instantiate()
 	var flock = world.get_node("Flock")
 	for i in 14:
-		var ship = load("res://ships/civilians/CivilianShip.tscn").instantiate()
+		var ship = load("res://ships/civilians/civilian-ship/CivilianShip.tscn").instantiate()
 		# As in the game, the ships are ready before the sector is
 		add_child(ship)
 		remove_child(ship)

@@ -7,8 +7,8 @@
 
 [ext_resource type="Script" path="res://world/SectorEvent.gd" id="90_event"]
 [ext_resource type="PackedScene" path="res://world/castaways/DriftingCastaways.tscn" id="castaways"]
-[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/CivilianShip.tscn" id="civilian"]
-[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/TransportShip.tscn" id="transport"]
+[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/civilian-ship/CivilianShip.tscn" id="civilian"]
+[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/transport-ship/TransportShip.tscn" id="transport"]
 
 [sub_resource type="Resource" id="SectorEvent_rear"]
 script = ExtResource("90_event")

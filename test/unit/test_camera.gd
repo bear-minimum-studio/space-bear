@@ -43,14 +43,14 @@ func _open_the_upgrades_of(path: String):
 	await get_tree().create_timer(camera.focus_zoom_animation_speed * 10).timeout
 
 func test_the_ship_to_upgrade_leaves_room_for_the_menu():
-	await _open_the_upgrades_of("res://ships/civilians/TransportShip.tscn")
+	await _open_the_upgrades_of("res://ships/civilians/transport-ship/TransportShip.tscn")
 	var place = target.get_global_transform_with_canvas().origin / camera.get_viewport_rect().size
 	assert_true(place.distance_to(camera.upgrade_screen_place) < 0.02, "it is at %s" % place)
 
 func test_the_small_ships_are_seen_closer():
-	await _open_the_upgrades_of("res://ships/civilians/TransportShip.tscn")
+	await _open_the_upgrades_of("res://ships/civilians/transport-ship/TransportShip.tscn")
 	var large_ship_zoom = camera.zoom.x
-	await _open_the_upgrades_of("res://ships/civilians/CivilianShip.tscn")
+	await _open_the_upgrades_of("res://ships/civilians/civilian-ship/CivilianShip.tscn")
 	assert_true(camera.zoom.x > large_ship_zoom)
 	assert_true(large_ship_zoom > 0.3)
 

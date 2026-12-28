@@ -37,15 +37,15 @@ func test_find_ship_in_tree_finds_nested_upgrades():
 		ship.free()
 
 func test_a_plain_civilian_ship_is_not_in_the_tree():
-	var ship = load("res://ships/civilians/CivilianShip.tscn").instantiate()
+	var ship = load("res://ships/civilians/civilian-ship/CivilianShip.tscn").instantiate()
 	assert_null(ShipCatalog.find_ship_in_tree(ship))
 	ship.free()
 
 ## Selecting a ship is only for upgrading it
 func test_only_ships_with_upgrades_left_are_upgradable():
 	var upgradable = {
-		"res://ships/civilians/CivilianShip.tscn": true,
-		"res://ships/civilians/TransportShip.tscn": true,
+		"res://ships/civilians/civilian-ship/CivilianShip.tscn": true,
+		"res://ships/civilians/transport-ship/TransportShip.tscn": true,
 		"res://ships/mother-ship/MotherShip.tscn": true,
 	}
 	for path in upgradable:
@@ -76,8 +76,8 @@ func test_every_second_level_shows_on_the_ship():
 			ship.free()
 
 func test_the_big_ships_come_from_the_transports_only():
-	var civilian = load("res://ships/civilians/CivilianShip.tscn").instantiate()
-	var transport = load("res://ships/civilians/TransportShip.tscn").instantiate()
+	var civilian = load("res://ships/civilians/civilian-ship/CivilianShip.tscn").instantiate()
+	var transport = load("res://ships/civilians/transport-ship/TransportShip.tscn").instantiate()
 	assert_eq(ShipCatalog.upgrades_of(civilian), ShipCatalog.catalog.ships)
 	assert_eq(ShipCatalog.upgrades_of(transport), ShipCatalog.catalog.transport_upgrades)
 	for element in _all_elements():

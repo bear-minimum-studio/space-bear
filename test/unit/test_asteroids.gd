@@ -73,7 +73,7 @@ func _shield(health: int) -> Shield:
 ## It crashes into the shield, which protects the ship inside but takes a lot more damage than the hull would
 func test_a_drifting_asteroid_crashes_into_a_shield():
 	var shield = _shield(200)
-	var ship = load("res://ships/civilians/CivilianShip.tscn").instantiate()
+	var ship = load("res://ships/civilians/civilian-ship/CivilianShip.tscn").instantiate()
 	_world.add_child(ship)
 	var ship_health = ship.get_node("HealthSystem")
 	var asteroid = ASTEROID_SCENE.instantiate()
@@ -160,7 +160,7 @@ func test_a_drifting_asteroid_does_not_stop_the_enemy_bullets():
 ## The ships waiting for the pilot are out of the fight: a meteor goes through them, and through their shield
 func test_a_drifting_asteroid_goes_through_the_ships_waiting_for_the_pilot():
 	for path in ["CivilianShip", "TransportShip", "TurretShip", "SmallShieldShip", "ShieldShip"]:
-		var ship = load("res://ships/civilians/%s.tscn" % path).instantiate()
+		var ship = civilian_scene(path).instantiate()
 		var stranded = StrandedShips.new()
 		stranded.add_child(ship)
 		_world.add_child(stranded)
