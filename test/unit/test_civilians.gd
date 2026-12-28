@@ -39,7 +39,7 @@ func test_the_count_goes_up_with_each_rescue():
 	var ship = regroup.stranded()[0]
 	regroup.rescue(ship)
 	assert_eq(_shown(), str(count + ship.number_of_passengers))
-	assert_eq(game.civilians_left.change_label.text, "+%d" % ship.number_of_passengers)
+	assert_eq(game.civilians_left.recent_change.label.text, "+%d" % ship.number_of_passengers)
 
 func test_ships_lost_in_the_same_frame_all_count():
 	var in_fleet = game._count_civilians()
@@ -48,7 +48,7 @@ func test_ships_lost_in_the_same_frame_all_count():
 		lost += ship.number_of_passengers
 		_kill(ship)
 	assert_eq(_shown(), str(in_fleet - lost))
-	assert_eq(game.civilians_left.change_label.text, "-%d" % lost)
+	assert_eq(game.civilians_left.recent_change.label.text, "-%d" % lost)
 	assert_eq(game._civilians_lost, lost)
 	await next_frame()
 

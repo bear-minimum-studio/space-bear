@@ -31,9 +31,7 @@ func open(upgrades: Array[ShipCatalogResourceElement], ore: int):
 		option.pressed.connect(_on_option_pressed.bind(option))
 		option.mouse_entered.connect(_on_option_hovered.bind(option))
 	show()
-	animation_player.play(&"open")
-	# Its first keys right away: play() alone would let a frame show the menu already open
-	animation_player.advance(0)
+	Helpers.restart_animation(animation_player, &"open")
 	var first = Helpers.find_in_array(options.get_children(), func(option): return option.affordable)
 	_select(first if first != null else options.get_child(0))
 

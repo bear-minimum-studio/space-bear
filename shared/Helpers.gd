@@ -42,3 +42,10 @@ static func screen_in_world(node: CanvasItem, margin := Vector2.ZERO) -> Rect2:
 	var screen = node.get_viewport().get_canvas_transform().affine_inverse() * node.get_viewport_rect()
 	var cut = screen.size * margin
 	return screen.grow_individual(-cut.x, -cut.y, -cut.x, -cut.y)
+
+## Plays the animation from its start, whatever was playing. Its first keys apply right away:
+## play() alone waits for the next frame, and would let one be drawn with what the last animation left.
+static func restart_animation(player: AnimationPlayer, animation: StringName, speed := 1.0):
+	player.stop()
+	player.play(animation, -1, speed)
+	player.advance(0)

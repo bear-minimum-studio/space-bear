@@ -6,7 +6,6 @@ signal completed
 ## Done, it faded away and no longer takes room in the list
 signal faded
 
-const COMPLETED_COLOR = Color(1.0, 0.85, 0.3)
 const POP_SCALE = 1.3
 const POP_DURATION = 0.3
 ## Once completed, how long it stays checked before fading away
@@ -69,8 +68,9 @@ func _update_text():
 func _complete():
 	is_completed = true
 	checkbox.add_theme_stylebox_override("panel", checkbox.get_theme_stylebox("panel").duplicate())
-	checkbox.get_theme_stylebox("panel").bg_color = COMPLETED_COLOR
-	label.modulate = COMPLETED_COLOR
+	var completed_color = Palette.feedback(&"gain")
+	checkbox.get_theme_stylebox("panel").bg_color = completed_color
+	label.modulate = completed_color
 
 	pivot_offset = Vector2(0, size.y / 2)
 	scale = Vector2.ONE * POP_SCALE

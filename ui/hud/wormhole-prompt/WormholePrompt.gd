@@ -11,4 +11,4 @@ func _ready():
 
 func _on_pilot_must_jump():
 	show()
-	animation_player.play("pulse")
+	Helpers.restart_animation(animation_player, &"pulse")

@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/dialogue/Dialogue.tscn" id="24_dialogue"]
 [ext_resource type="PackedScene" path="res://ui/hud/wormhole-prompt/WormholePrompt.tscn" id="25_wormholeprompt"]
 [ext_resource type="Script" path="res://world/arrival/SectorArrival.gd" id="29_arrival"]
+[ext_resource type="Texture2D" uid="uid://cb01gsygpivdm" path="res://ui/hud/health/mothership_ui.png" id="31_mothershipicon"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_minimap"]
 
@@ -111,6 +112,7 @@ theme_override_constants/separation = 2
 [node name="MothershipHealth" parent="CanvasLayer/HUD/BottomLeft/VBox/Health" instance=ExtResource("2_7pate")]
 layout_mode = 2
 player_or_mothership = 1
+icon = ExtResource("31_mothershipicon")
 health_bar_height = 6.0
 
 [node name="PlayerHealth" parent="CanvasLayer/HUD/BottomLeft/VBox/Health" instance=ExtResource("2_7pate")]

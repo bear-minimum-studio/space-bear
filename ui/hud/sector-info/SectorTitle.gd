@@ -20,5 +20,4 @@ func _on_dialogue(_text: String):
 
 func announce(sector_name: String):
 	title.text = sector_name
-	animation_player.stop()
-	animation_player.play(&"announce")
+	Helpers.restart_animation(animation_player, &"announce")

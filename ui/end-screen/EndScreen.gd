@@ -27,13 +27,6 @@ func _on_visibility_changed():
 	# Also called as a visible screen enters the tree, before it is ready
 	if not visible or not is_node_ready():
 		return
-	_play($AnimationPlayer, &"intro")
-	_play($HintAnimation, &"blink")
-
-## At its normal pace, even in the slow motion of the game over
-func _play(player: AnimationPlayer, animation: StringName):
-	player.stop()
-	player.play(animation, -1, 1.0 / Engine.time_scale)
-	# play() alone only applies the first keys at the next frame: until then,
-	# the screen would be drawn as it is at the end of its intro
-	player.advance(0)
+	# At their normal pace, even in the slow motion of the game over
+	Helpers.restart_animation($AnimationPlayer, &"intro", 1.0 / Engine.time_scale)
+	Helpers.restart_animation($HintAnimation, &"blink", 1.0 / Engine.time_scale)

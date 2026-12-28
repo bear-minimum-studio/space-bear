@@ -11,9 +11,6 @@ signal jumped
 
 const WORMHOLE_SPIN_SPEED = 1.2
 
-const LOSS_COLOR = Color(1.0, 0.45, 0.5)
-const NO_LOSS_COLOR = Color(0.55, 1.0, 0.7)
-
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var worm: Sprite2D = $Wormhole/Worm
 @onready var hole: Sprite2D = $Wormhole/Hole
@@ -57,7 +54,7 @@ func cover(cleared_sector: int, civilians_left: int, civilians_lost: int, civili
 	if civilians_lost > 0:
 		news.append("%d lost" % civilians_lost)
 	var losses_text = "No civilian lost!" if news.is_empty() else ", ".join(news) + " in this sector"
-	var losses_color = LOSS_COLOR if civilians_lost > 0 else NO_LOSS_COLOR
+	var losses_color = Palette.feedback(&"bad" if civilians_lost > 0 else &"good")
 	await cover_with(
 		"Sector %d cleared" % cleared_sector,
 		"Warping to %s" % (destination if destination != "" else "sector %d" % (cleared_sector + 1)),

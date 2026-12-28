@@ -57,5 +57,4 @@ func _draw_icon(look: ShipLook):
 
 ## Not enough ore
 func refuse():
-	animation_player.stop()
-	animation_player.play(&"refused")
+	Helpers.restart_animation(animation_player, &"refused")
