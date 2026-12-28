@@ -1,7 +1,7 @@
 extends VBoxContainer
 
 ## Under its ship, shows how to open the upgrade menu while the ship is selected, with its outline on,
-## until the player has opened it once. Even without the ore: the menu shows the prices.
+## as soon as the fleet has the ore for one of its upgrades, and until the player has made a first upgrade.
 ## Every upgradable ship has its own: when the selection jumps between nearby ships,
 ## one hint fades out while the other fades in, instead of a single one sliding around.
 
@@ -21,24 +21,27 @@ var _shown = false
 
 func _ready():
 	modulate.a = 0.0
+	if _player_knows_how_to_upgrade:
+		_remove()
+		return
 	if below:
 		position.y = below.position.y + below.size.y + GAP_BELOW
-	Events.opening_ship_upgrades.connect(_on_opening_ship_upgrades)
+	# Out of the way of the menu. No fade: the game is paused meanwhile.
+	Events.opening_ship_upgrades.connect(func(_ship): hide())
+	Events.closing_ship_upgrades.connect(show)
+	Events.ship_upgraded.connect(_on_ship_upgraded)
 
-func _on_opening_ship_upgrades(_ship):
+func _on_ship_upgraded(_new_ship):
 	_player_knows_how_to_upgrade = true
-	_fade(false)
+	_remove()
+
+## For good. Hidden at once: the menu that just closed has shown it again.
+func _remove():
+	hide()
+	queue_free()
 
 func _process(_delta):
-	if _player_knows_how_to_upgrade:
-		if not _shown:
-			set_process(false)
-		return
-
-	if ship.selected and ship.can_be_upgraded():
-		_fade(true)
-	else:
-		_fade(false)
+	_fade(ship.selected and ShipCatalog.can_afford_an_upgrade(ship))
 
 func _fade(show_hint: bool):
 	if show_hint == _shown:
