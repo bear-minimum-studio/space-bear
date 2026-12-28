@@ -98,6 +98,9 @@ func _ready():
 		Events.sector_objectives_completed.connect(_on_objectives_completed)
 	else:
 		_set_course(wormhole.global_position)
+	for node in get_children():
+		if node is Castaways:
+			node.begin(self, route_heading)
 	_progress_events.assign(events.filter(func(event): return event.after_step < 0))
 	_progress_events.sort_custom(func(a, b): return a.at_progress < b.at_progress)
 	Events.objective_step_shown.connect(_on_objective_step_shown)
@@ -121,6 +124,18 @@ func send_to_place(ship: AbstractCivilianShip):
 	var place = fleet_formation.place_of(ship, route_heading, not fleet_alert.on_alert) if fleet_formation.has_place(ship) \
 		else ship.global_position - mother_ship.global_position
 	ship.behavior.follow(mother_ship, place, route_heading)
+
+## A ship found on the way joins the fleet: it flies to the next free place behind the mothership,
+## or straight to the wormhole if the fleet is already going through.
+## The others may have to move to guard the rear, unless `guarded` is false.
+func take_in(ship: AbstractCivilianShip, guarded := true):
+	ship.reparent(flock)
+	if evacuation.is_active:
+		evacuation.send_through(ship)
+		return
+	fleet_formation.add_ship(ship, flock, guarded)
+	ship.behavior.join()
+	follow_mother_ship()
 
 ## Enemies are coming: the ships close ranks. No more of them: the ships spread out.
 ## Not once the fleet is going through the wormhole: nobody is in formation anymore.
@@ -254,7 +269,8 @@ func has_wormhole_ahead() -> bool:
 
 ## Brings back the ships that went through. Game then lines them up in the next sector (see welcome_fleet).
 func restore_jumped_ships():
-	for ship in get_tree().get_nodes_in_group(Groups.JUMPED):
+	# With the ones brought back at the last moment, that the pilot didn't wait for
+	for ship in get_tree().get_nodes_in_group(Groups.JUMPED) + civilians():
 		ship.unpark()
 	mother_ship.unpark()
 

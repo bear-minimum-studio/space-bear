@@ -17,6 +17,9 @@ class_name FleetShipBehavior
 ## Closer than that, it is in place
 @export_range(5.0, 100.0, 1.0) var in_place_distance = 20.0
 
+## A ship that joins from far away, even from ahead, flies back to the fleet until it is that close to its place
+@export_range(0.0, 1000.0, 10.0) var joining_distance = 150.0
+
 ## Slower than that, the mothership is considered to be waiting
 const LEADER_WAITING_SPEED = 5.0
 ## To park right on its place while the mothership waits, instead of getting there slower and slower
@@ -24,6 +27,8 @@ const PARKING_SPEED = 20.0
 
 ## Who it follows, null when out of the formation, or when it goes straight on
 var leader: AbstractShip = null
+## On its way to the fleet, that it has just joined
+var _joining = false
 ## Going straight on, without a leader (see go_straight)
 var _going_straight = false
 ## Then, where its place is, and how fast it moves
@@ -42,6 +47,10 @@ func follow(new_leader: AbstractShip, offset: Vector2, heading: Vector2):
 	_offset = offset
 	_heading = heading
 	_update()
+
+## The ship was away from the fleet: it goes back to it, rather than waiting ahead for it to come
+func join():
+	_joining = true
 
 ## Leaves the formation for that point
 func head_for(point: Vector2):
@@ -92,6 +101,8 @@ func _update():
 	var ship: AbstractShip = get_parent()
 	target_position = _place_position()
 	var to_place = _to_place()
+	if to_place.length() < joining_distance:
+		_joining = false
 	var place_velocity = _place_velocity()
 	if place_velocity.length() < LEADER_WAITING_SPEED:
 		formation_speed = clampf(to_place.length() * catch_up, PARKING_SPEED, catch_up_speed)
@@ -101,7 +112,7 @@ func _update():
 		return
 	var wanted = place_velocity + to_place * catch_up
 	var too_slow = place_velocity.length() * slowest_pace - wanted.dot(_heading)
-	if too_slow > 0.0:
+	if too_slow > 0.0 and not _joining:
 		wanted += _heading * too_slow
 	formation_speed = minf(wanted.length(), catch_up_speed)
 	# Far enough ahead, so that the ship never gets there and brakes

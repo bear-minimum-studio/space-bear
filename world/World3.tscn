@@ -1,10 +1,19 @@
-[gd_scene load_steps=8 format=3 uid="uid://cgkkbhp6eam8m"]
+[gd_scene format=3 uid="uid://cgkkbhp6eam8m"]
 
 [ext_resource type="PackedScene" uid="uid://ujm2pogbpnnp" path="res://world/AbstractWorld.tscn" id="1_tdmob"]
 [ext_resource type="PackedScene" uid="uid://cgjq1jul4iip3" path="res://ships/enemies/Enemy.tscn" id="6_m2i0p"]
 [ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://ships/enemies/BaseEnemy.tscn" id="6_q52vq"]
 
 [ext_resource type="Script" path="res://world/SectorEvent.gd" id="90_event"]
+[ext_resource type="Script" path="res://world/castaways/Castaways.gd" id="castaways"]
+[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/CivilianShip.tscn" id="civilian"]
+[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/TransportShip.tscn" id="transport"]
+[ext_resource type="PackedScene" path="res://world/castaways/DeadPlanet.tscn" id="dead_planet"]
+
+[sub_resource type="Resource" id="SectorEvent_castaways"]
+script = ExtResource("90_event")
+at_progress = 0.02
+message = "Ships circling a dead world, off to port. They wanted to settle there, but nothing lives on it. Go and get them, pilot!"
 
 [sub_resource type="Resource" id="SectorEvent_evacuation"]
 script = ExtResource("90_event")
@@ -34,7 +43,7 @@ asteroid_spread = 1100.0
 asteroid_scale = 0.5
 
 [node name="World" instance=ExtResource("1_tdmob")]
-events = Array[ExtResource("90_event")]([SubResource("SectorEvent_shower"), SubResource("SectorEvent_shower2")])
+events = Array[ExtResource("90_event")]([SubResource("SectorEvent_castaways"), SubResource("SectorEvent_shower"), SubResource("SectorEvent_shower2")])
 mission = "Survive the enemies"
 
 [node name="ParallaxBackground" parent="." index="0"]
@@ -86,3 +95,28 @@ speed = 70.0
 
 [node name="Evacuation" parent="." index="9"]
 wave = SubResource("SectorEvent_evacuation")
+
+[node name="Castaways" type="Node2D" parent="."]
+position = Vector2(621, -1879)
+script = ExtResource("castaways")
+orbit_speed = 40.0
+calls_for_help = Array[String](["We can't land, there's nothing left down there!", "This world is dead...", "We were going to settle here...", "The air down there is poison!", "Going round in circles here!", "Is anyone out there?"])
+thanks = Array[String](["Nothing left for us here. Lead the way!", "Goodbye, dead rock!", "A fleet! We're coming with you!", "We thought we were the last ones!"])
+
+[node name="DeadPlanet" parent="Castaways" instance=ExtResource("dead_planet")]
+
+[node name="Civilian1" parent="Castaways" instance=ExtResource("civilian")]
+position = Vector2(329, 120)
+rotation = 1.92
+
+[node name="Civilian2" parent="Castaways" instance=ExtResource("civilian")]
+position = Vector2(260, 234)
+rotation = 2.30
+
+[node name="Civilian3" parent="Castaways" instance=ExtResource("civilian")]
+position = Vector2(-338, 195)
+rotation = 4.19
+
+[node name="Transport1" parent="Castaways" instance=ExtResource("transport")]
+position = Vector2(-33, -379)
+rotation = 6.20

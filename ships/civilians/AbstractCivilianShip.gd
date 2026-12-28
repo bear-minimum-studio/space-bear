@@ -21,6 +21,9 @@ var formation_rank = -1
 ## The cells it takes in the formation (see FleetGrid). Empty until it has some.
 var formation_cells = Rect2i()
 
+## Its collision layer once it is not stranded anymore
+var _layer_in_fleet = 0
+
 var contour_material = preload("res://shared/materials/ContourMaterial.tres")
 
 var selected = false :
@@ -41,8 +44,19 @@ func unselect():
 	selected = false
 
 
+## Waiting for the pilot, away from the fleet: the enemies don't see it, and neither bullets
+## nor meteors hit it, until it joins the fleet
+func strand():
+	leave_fleet()
+	add_to_group(Groups.STRANDED)
+	_layer_in_fleet = collision_layer
+	collision_layer = 0
+
 ## Part of the fleet: it counts among its civilians, and the enemies chase it
 func join_fleet():
+	if is_in_group(Groups.STRANDED):
+		remove_from_group(Groups.STRANDED)
+		collision_layer = _layer_in_fleet
 	add_to_group(Groups.ALLY)
 	add_to_group(Groups.FLOCK)
 

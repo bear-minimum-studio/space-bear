@@ -6,6 +6,14 @@
 
 [ext_resource type="Script" path="res://world/SectorEvent.gd" id="90_event"]
 [ext_resource type="PackedScene" uid="uid://b5wrmenemy8sq" path="res://ships/enemies/SwarmEnemy.tscn" id="swarm"]
+[ext_resource type="Script" path="res://world/castaways/Castaways.gd" id="castaways"]
+[ext_resource type="PackedScene" uid="uid://cb8xhpqcuwf8r" path="res://ships/civilians/CivilianShip.tscn" id="civilian"]
+[ext_resource type="PackedScene" uid="uid://brx2iptg2gq3" path="res://ships/civilians/TransportShip.tscn" id="transport"]
+
+[sub_resource type="Resource" id="SectorEvent_castaways"]
+script = ExtResource("90_event")
+at_progress = 0.02
+message = "Someone is hiding out there, off to port. They need a fleet, and we need everyone we can save."
 
 [sub_resource type="Resource" id="SectorEvent_swarm"]
 script = ExtResource("90_event")
@@ -32,7 +40,7 @@ direction = 1
 distance = 1100.0
 
 [node name="World" instance=ExtResource("1_x28o6")]
-events = Array[ExtResource("90_event")]([SubResource("SectorEvent_swarm")])
+events = Array[ExtResource("90_event")]([SubResource("SectorEvent_castaways"), SubResource("SectorEvent_swarm")])
 enemy_strength = 1.25
 mission = "Mine the asteroids for resources
 Upgrade your ships"
@@ -83,3 +91,21 @@ position = Vector2(2053, -51)
 [node name="Evacuation" parent="." index="9"]
 wave = SubResource("SectorEvent_evacuation")
 horde = Array[ExtResource("90_event")]([SubResource("SectorEvent_last")])
+
+[node name="Castaways" type="Node2D" parent="."]
+position = Vector2(-186, -1219)
+script = ExtResource("castaways")
+calls_for_help = Array[String](["Help! Over here!", "Is anyone out there?", "Our engines are cold, we're keeping quiet...", "Don't leave us behind!", "Are they gone?"])
+thanks = Array[String](["Thank the stars!", "A fleet! We're coming with you!", "We thought we were the last ones!", "Right behind you, pilot!"])
+
+[node name="Civilian1" parent="Castaways" instance=ExtResource("civilian")]
+position = Vector2(-85, -30)
+rotation = 0.40
+
+[node name="Civilian2" parent="Castaways" instance=ExtResource("civilian")]
+position = Vector2(60, 90)
+rotation = -2.20
+
+[node name="Transport1" parent="Castaways" instance=ExtResource("transport")]
+position = Vector2(50, -50)
+rotation = 2.80

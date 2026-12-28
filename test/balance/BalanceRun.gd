@@ -456,6 +456,7 @@ func _fly_pilot(delta: float):
 	var target: Node2D = null
 	var destination = mother_ship.global_position + ESCORT_OFFSET.rotated(mother_ship.rotation)
 	var shoot = false
+	var rescuing = false
 	var health: HealthSystem = player.health_system
 	var health_ratio = float(health.health) / health.max_health
 	if health_ratio < RETREAT_HEALTH:
@@ -471,6 +472,13 @@ func _fly_pilot(delta: float):
 		destination = _healing_spot(world)
 	else:
 		target = _pick_target(world, player)
+		# Off the route: only when no enemy is around, and before the fleet leaves
+		var castaways = get_tree().get_nodes_in_group(Groups.STRANDED)
+		var is_free = (target == null or not target.is_in_group(Groups.ENEMY)) and not world.evacuation.is_active
+		if is_free and not castaways.is_empty():
+			target = null
+			rescuing = true
+			destination = Helpers.find_nearest_node(player, castaways).global_position
 		if target != null:
 			shoot = true
 			var away = (player.global_position - target.global_position).normalized()
@@ -478,7 +486,7 @@ func _fly_pilot(delta: float):
 				away = Vector2.RIGHT
 			destination = target.global_position + away * STANDOFF
 
-	_count_idle_time(delta, target == null and not _retreating and not _pilot_must_jump
+	_count_idle_time(delta, target == null and not rescuing and not _retreating and not _pilot_must_jump
 		and (world.regroup == null or world.regroup.stranded().is_empty()))
 	player.freeze_mode = RigidBody2D.FREEZE_MODE_KINEMATIC
 	player.freeze = true

@@ -1,0 +1,180 @@
+extends TestCase
+
+## The ships to save on the way, off the route: hidden from the enemies until the pilot goes and gets them
+
+## Around the castaways, no enemy shows up closer than that
+const ENEMY_CLEARANCE = 850.0
+## They are a detour, out of the screen when following the fleet
+const ROUTE_CLEARANCE = 1000.0
+
+var world: AbstractWorld
+var castaways: Castaways
+
+func after_each():
+	Engine.time_scale = 1.0
+	if world != null:
+		world.free()
+	world = null
+	WorldReference.current_world = null
+	FlockResources.reset()
+
+func _start(path := "res://world/World3.tscn"):
+	world = load(path).instantiate()
+	# Nobody else around, and nothing else to come
+	for enemy in world.get_node("Enemies").get_children():
+		enemy.free()
+	world.events = [] as Array[SectorEvent]
+	var evacuation = world.get_node("Evacuation")
+	evacuation.wave = null
+	evacuation.horde = [] as Array[SectorEvent]
+	add_child(world)
+	world.started = true
+	castaways = world.get_node("Castaways")
+	# Far from everyone
+	world.player.freeze = true
+	world.player.global_position = Vector2(-5000, 5000)
+
+func _physics_frames(count: int):
+	for i in count:
+		await get_tree().physics_frame
+
+func _worlds_with_castaways() -> Array:
+	var game = load("res://game/Game.tscn").instantiate()
+	var paths = game.worlds.map(func(scene): return scene.resource_path)
+	game.free()
+	return paths.filter(func(path):
+		var sector = load(path).instantiate()
+		var found = sector.has_node("Castaways")
+		sector.free()
+		return found)
+
+func test_several_sectors_have_castaways_and_some_circle_a_planet():
+	var paths = _worlds_with_castaways()
+	assert_true(paths.size() >= 3)
+	var planets = 0
+	for path in paths:
+		var sector = load(path).instantiate()
+		if sector.has_node("Castaways/DeadPlanet"):
+			planets += 1
+			assert_ne(sector.get_node("Castaways").orbit_speed, 0.0, path)
+		sector.free()
+	assert_true(planets >= 1 and planets < paths.size(), "only some of them")
+
+func test_the_enemies_never_show_up_near_the_castaways():
+	for path in _worlds_with_castaways():
+		world = load(path).instantiate()
+		add_child(world)
+		var file = path.get_file()
+		var site: Vector2 = world.get_node("Castaways").global_position
+		var start: Vector2 = world.mother_ship.global_position
+		var heading = world.route_heading
+		assert_true(absf((site - start).dot(heading.orthogonal())) >= ROUTE_CLEARANCE, "%s: too close to the route" % file)
+		var places = {}
+		for enemy in world.enemies.get_children():
+			places[enemy.name] = enemy.global_position
+		var speed: float = world.mother_ship.speed
+		for event in world.events:
+			var travelled = event.delay * speed if event.after_step >= 0 \
+				else event.at_progress * (world.initial_distance_to_wormhole - world.wormhole.get_collision_size())
+			_add_wave(places, event, start + heading * travelled)
+		if world.has_wormhole_ahead():
+			var last_stand = world.wormhole.global_position - heading * world.evacuation.start_distance
+			for event in [world.evacuation.wave] + world.evacuation.horde:
+				_add_wave(places, event, last_stand)
+		for place in places:
+			var distance = places[place].distance_to(site)
+			assert_true(distance >= ENEMY_CLEARANCE, "%s: %s shows up %d away" % [file, place, distance])
+		world.free()
+	world = null
+
+## The ones jumping in come out on screen, around the pilot: their place is not known in advance
+func _add_wave(places: Dictionary, event: SectorEvent, mother_ship: Vector2):
+	if event != null and not event.enemies.is_empty() and not event.warp_in:
+		places["wave %d" % places.size()] = mother_ship + world.event_spawner._event_direction(event) * event.distance
+
+func test_the_enemies_ignore_the_castaways():
+	_start()
+	var ship = castaways.stranded()[0]
+	var enemy = load("res://ships/enemies/BaseEnemy.tscn").instantiate()
+	world.enemies.add_child(enemy)
+	enemy.global_position = ship.global_position + Vector2(150, 0)
+	await _physics_frames(10)
+	assert_ne(enemy.behavior.target, ship, "it chases the fleet, even far away")
+	assert_not_null(enemy.behavior.target)
+	assert_eq(ship.collision_layer, 0, "and nothing hits the castaways by accident")
+	castaways.rescue(ship)
+	assert_ne(ship.collision_layer, 0, "until they join the fleet")
+
+func test_a_stray_bullet_goes_through_them():
+	_start()
+	var ship = castaways.stranded()[0]
+	for target in [ship, world.civilians()[0] if not world.civilians().is_empty() else world.mother_ship]:
+		var shape = PhysicsPointQueryParameters2D.new()
+		await _physics_frames(2)
+		shape.position = target.global_position
+		shape.collision_mask = 9
+		var hits = world.get_world_2d().direct_space_state.intersect_point(shape)
+		assert_eq(hits.any(func(hit): return hit.collider == target), target != ship, target.name)
+
+func test_they_circle_around_their_planet():
+	_start()
+	var ships = castaways.stranded()
+	var center = castaways.global_position
+	var before = ships.map(func(ship): return ship.global_position - center)
+	await _physics_frames(60 * 10)
+	for i in ships.size():
+		var now = ships[i].global_position - center
+		assert_almost_eq(now.length(), before[i].length(), 15.0, "it stays on its orbit")
+		# 10 s at that speed, less a little to get going
+		var turned = before[i].angle_to(now) * before[i].length()
+		assert_true(turned > 300.0 and turned < 420.0, "it flew %d along its orbit" % turned)
+
+func test_the_pilot_brings_them_back_to_the_moving_fleet():
+	_start()
+	var ships = castaways.stranded()
+	for ship in ships:
+		world.player.global_position = ship.global_position
+		await _physics_frames(2)
+		assert_true(ship.is_in_group(Groups.FLOCK))
+		assert_eq(ship.get_parent(), world.flock)
+		assert_false(ship.is_in_group(Groups.STRANDED))
+	Engine.time_scale = 4.0
+	# Even the ones that were ahead of it: they don't wait for the fleet to come
+	for i in 60 * 20:
+		await get_tree().physics_frame
+		if ships.all(func(ship): return ship.behavior.is_in_place()) or world.evacuation.is_active:
+			break
+	assert_true(ships.all(func(ship): return ship.behavior.is_in_place()), "in formation 20 s later")
+
+func test_a_ship_brought_back_during_the_evacuation_goes_through_too():
+	_start()
+	var mother_ship = world.mother_ship
+	mother_ship.global_position = world.wormhole.global_position - world.route_heading * 600.0
+	world.wormhole.is_open = true
+	world.wormhole.scale = Vector2.ONE
+	world.wormhole.monitoring = true
+	# Somebody left to wait for
+	var ships = castaways.stranded()
+	castaways.rescue(ships[0])
+	await _physics_frames(2)
+	assert_true(world.evacuation.is_active)
+	castaways.rescue(ships[1])
+	Engine.time_scale = 4.0
+	for i in 60 * 40:
+		await get_tree().physics_frame
+		if ships[1].is_in_group(Groups.JUMPED):
+			break
+	assert_true(ships[1].is_in_group(Groups.JUMPED), "it is through")
+	world.restore_jumped_ships()
+	assert_eq(ships[1].speed, 45.0, "back to its normal speed")
+
+func test_a_ship_the_pilot_did_not_wait_for_is_ready_for_the_next_sector():
+	_start()
+	var ship = castaways.stranded()[0]
+	castaways.rescue(ship)
+	ship.boost_speed(5.0)
+	ship.enter_wormhole()
+	world.restore_jumped_ships()
+	assert_eq(ship.process_mode, Node.PROCESS_MODE_INHERIT)
+	assert_true(ship.is_in_group(Groups.FLOCK))
+	assert_eq(ship.speed, 45.0)

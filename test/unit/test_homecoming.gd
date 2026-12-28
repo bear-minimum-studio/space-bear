@@ -22,6 +22,7 @@ func after_each():
 
 func test_the_fleet_flies_home_before_the_end_screen():
 	var civilians = game._count_civilians()
+	var left_behind = game._count_left_behind()
 	await game._level_change()
 	var home = game.world
 	assert_true(home is Homecoming)
@@ -45,7 +46,8 @@ func test_the_fleet_flies_home_before_the_end_screen():
 	home.arrival_distance = 100000.0
 	while not game.level_end.visible:
 		await next_frame()
-	assert_eq(game.level_end.saved_label.text, "%d civilians saved" % civilians)
+	assert_eq(game.level_end.saved_label.text, "%d civilians saved, %d left behind" % [civilians, left_behind],
+		"the pilot didn't go and get the castaways of the last sector")
 	assert_true(game.is_run_over)
 
 func test_a_fleet_without_civilians_gets_home_too():

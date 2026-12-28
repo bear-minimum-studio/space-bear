@@ -1,20 +1,17 @@
-extends Node2D
+extends StrandedShips
 class_name FleetRegroup
 
 ## The fleet came out of the jump scattered. The ships already in the Flock are with the mothership:
 ## they start at their place in the formation. The stranded ones, children of this node, drift
-## where they are, out of the fleet, until the pilot flies close to them. Each one then takes
+## where they are, out of the fleet, until the pilot flies close to them (see StrandedShips). Each one then takes
 ## the next free place behind the mothership, which waits (see FleetFormation).
 ## Once they are all back, the latecomers, children of the Latecomers node, jump in near the pilot
 ## and join on their own. The fleet then sets off right away, the last ones catching up on the way:
 ## the pilot has nothing left to do, so nobody waits for them to be in place.
-## Some of them talk, in a bubble above them: calls for help, then thanks.
 
 ## Every ship is back: the fleet can set off
 signal fleet_regrouped
 
-## How close the pilot must fly to a stranded ship to bring it back
-@export var rescue_radius = 320.0
 ## Said by the commander when the latecomers jump in
 @export_multiline var latecomers_message = "Wait, more ships are jumping in! It's the rest of the fleet!"
 ## Said by the commander once every ship is back
@@ -22,12 +19,6 @@ signal fleet_regrouped
 
 ## Pause once every ship is back, before setting off
 const SET_OFF_DELAY = 0.5
-## A ship joining says something now and then. The first one always does, so that the player notices.
-const THANKS_CHANCE = 0.2
-## Now and then, a stranded ship not too far from the pilot calls for help,
-## once the commander has been quiet for that long
-const CALL_INTERVAL = 5.5
-const CALL_RANGE = 1600.0
 ## Pause between the last stranded ship found and the latecomers jumping in
 const LATECOMERS_DELAY = 1.0
 ## Where the latecomers come out: that far from the pilot, so that they show up on screen,
@@ -40,46 +31,14 @@ const LATECOMERS_ROOM = 500.0
 const LATECOMERS_SPREAD = 1.8
 ## They come out one after the other
 const LATECOMERS_STAGGER = 0.5
-## At most that many ships talk at once
-const MAX_BUBBLES = 1
 
-const CALLS_FOR_HELP = [
-	"Help! Over here!",
-	"Mayday, mayday!",
-	"Our engines are dead...",
-	"Is anyone out there?",
-	"Mothership, do you read?",
-	"Don't leave us behind!",
-	"We lost everyone in the jump!",
-	"Running on fumes here...",
-]
-const THANKS = [
-	"Thank the stars!",
-	"Falling in line!",
-	"Right behind you!",
-	"We thought we were lost!",
-	"Good to see you, pilot!",
-	"Following the Mothership.",
-	"Phew... that was close.",
-	"Engines back online!",
-]
-
-var _world: AbstractWorld
-var _stranded_at_start = 0
-var _rescued = 0
-var _thanked = false
-## Time since the commander last spoke
-var _call_timer = 0.0
 var _regrouped = false
 ## Latecomers still to jump in and join, once the stranded ships are all back
 var _latecomers: Array[Node] = []
 var _latecomers_called = false
 
 func _ready():
-	_stranded_at_start = stranded().size()
-	for ship in stranded():
-		ship.leave_fleet()
-		ship.add_to_group(Groups.STRANDED)
+	super()
 	var latecomers = get_node_or_null("Latecomers")
 	if latecomers != null:
 		_latecomers.assign(latecomers.get_children())
@@ -89,22 +48,12 @@ func _ready():
 		ship.visible = false
 		ship.process_mode = Node.PROCESS_MODE_DISABLED
 
-## Stranded ships still waiting for the pilot
-func stranded() -> Array:
-	return get_children().filter(func(child): return child is AbstractCivilianShip)
-
-## How many ships are out there to bring back, from the start. The latecomers are a surprise.
-func stranded_count() -> int:
-	return _stranded_at_start
-
 ## Called by the world: the mothership waits, the ships with it go to their place in the formation,
 ## the stranded ships drift where they are
 func begin(world: AbstractWorld, heading: Vector2):
-	_world = world
+	super(world, heading)
 	world.fleet_formation.line_up(world.flock, heading)
 	world.follow_mother_ship()
-	for ship in stranded():
-		ship.behavior.head_for(ship.global_position)
 
 func is_regrouped() -> bool:
 	return _regrouped
@@ -113,34 +62,8 @@ func _physics_process(delta):
 	# Nothing happens until the sector has started and the player has control
 	if _world == null or _regrouped or not _world.started:
 		return
-	var pilot: Node2D = _world.player
-	for ship in stranded():
-		if ship.global_position.distance_to(pilot.global_position) < rescue_radius:
-			rescue(ship)
+	_look_for_pilot(delta)
 	_update_regroup()
-	# Nobody calls while the commander speaks
-	if _world.intro_pending or Events.radio_playing:
-		_call_timer = 0.0
-		return
-	_call_timer += delta
-	if _call_timer >= CALL_INTERVAL:
-		_call_timer = 0.0
-		_call_for_help(pilot)
-
-## The ship joins the fleet and flies to the next free place behind the mothership.
-## It may say one of the lines, if any. The others may have to move to guard the rear, unless `guarded` is false.
-func rescue(ship: AbstractCivilianShip, lines: Array = THANKS, guarded := true):
-	ship.remove_from_group(Groups.STRANDED)
-	ship.join_fleet()
-	ship.reparent(_world.flock)
-
-	_world.fleet_formation.add_ship(ship, _world.flock, guarded)
-	_world.follow_mother_ship()
-
-	_rescued += 1
-	Events.ship_rescued.emit(ship)
-	if not lines.is_empty() and (not _thanked or randf() < THANKS_CHANCE) and _say(ship, lines.pick_random()):
-		_thanked = true
 
 func _update_regroup():
 	if not stranded().is_empty():
@@ -204,7 +127,7 @@ func _jump_in(ship: AbstractCivilianShip, destination: Vector2, heading: Vector2
 	_latecomers.erase(ship)
 	# The commander announced them: they say nothing on top of it. The fleet is about to set off:
 	# nobody goes back to guard the rear, a ship sent there would be left alone behind.
-	rescue(ship, [], false)
+	rescue(ship, false, true)
 
 func _set_off():
 	_regrouped = true
@@ -214,20 +137,3 @@ func _set_off():
 	if set_off_message != "":
 		Events.radio_message.emit(set_off_message)
 	fleet_regrouped.emit()
-
-## A stranded ship in range of the pilot, but not right next to it, calls for help
-func _call_for_help(pilot: Node2D):
-	var callers = stranded().filter(func(ship):
-		return ship.global_position.distance_to(pilot.global_position) < CALL_RANGE)
-	if not callers.is_empty():
-		_say(callers.pick_random(), CALLS_FOR_HELP.pick_random())
-
-## The ship says the line, unless the commander is speaking or too many ships already talk
-func _say(ship: Node2D, line: String) -> bool:
-	if Events.radio_playing:
-		return false
-	var talking = get_tree().get_nodes_in_group(SpeechBubble.GROUP).size()
-	if talking < MAX_BUBBLES or ship.get_node_or_null("UI/SpeechBubble") != null:
-		SpeechBubble.say(ship, line)
-		return true
-	return false
