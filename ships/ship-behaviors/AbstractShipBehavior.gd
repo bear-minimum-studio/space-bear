@@ -4,10 +4,8 @@ class_name AbstractShipBehavior
 
 var previous_target_position = null
 
-@onready var target_position : Vector2:
+var target_position : Vector2:
 	set(new_target_position):
-		if new_target_position == null:
-			return
 		target_position = new_target_position
 		get_parent().movement_target = target_position
 

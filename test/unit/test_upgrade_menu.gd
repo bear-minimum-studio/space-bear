@@ -68,7 +68,7 @@ func test_the_menu_stays_closed_without_an_upgradable_ship():
 	await _press("upgrade")
 	assert_false(menu.visible, "no ship selected")
 	Events.selected_ship_changed.emit(ship)
-	ship.enter_wormhole()
+	ship.take_out_of_play()
 	await _press("upgrade")
 	assert_false(menu.visible, "the ship is going through the wormhole")
 	assert_false(get_tree().paused)

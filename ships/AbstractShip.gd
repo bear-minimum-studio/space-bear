@@ -11,12 +11,14 @@ class_name AbstractShip
 @export_range(0.0,200.0,1.0,"or_greater") var position_tolerance: float = 5.0
 @export var default_behavior_scene: PackedScene
 @export var debug_enabled : bool = false
-## How much the ship swells for an instant when hit
-@export_range(0.0, 0.3, 0.01) var hit_punch = 0.06
 
-@onready var ship = $Ship
-@onready var flammes = $Flammes
-@onready var hurt_animation = $HurtAnimation
+## The nodes every ship has, from AbstractShip.tscn: its hull, its flames, its weapons,
+## its health, and what is written around it, which never turns with it
+@onready var ship: Sprite2D = $Ship
+@onready var flammes: Sprite2D = $Flammes
+@onready var turrets: Turrets = $Turrets
+@onready var health_system: HealthSystem = $HealthSystem
+@onready var ui: Node2D = $UI
 @onready var health_bar = $UI/HealthBar
 @onready var rotation_target: float = rotation
 
@@ -26,10 +28,7 @@ var behavior : AbstractShipBehavior
 func _ready():
 	if default_behavior_scene != null and behavior == null:
 		set_behavior(default_behavior_scene.instantiate())
-	var turrets = get_node_or_null('Turrets')
-	if turrets != null:
-		for turret in turrets.get_children():
-			turret.init(self)
+	turrets.init(self)
 
 func _process(_delta):
 	if debug_enabled:
@@ -42,6 +41,22 @@ func _physics_process(delta):
 	rotation = lerp_angle(rotation, rotation_target, rotation_speed * delta)
 	_set_velocity(delta)
 	move_and_slide()
+
+## Coming out of a wormhole or going into one: moved by something else, no damage, no health bar.
+## Also works before the ship enters the tree.
+func take_out_of_play():
+	_set_in_play(false)
+
+func put_in_play():
+	_set_in_play(true)
+
+func is_in_play() -> bool:
+	return process_mode != Node.PROCESS_MODE_DISABLED
+
+func _set_in_play(in_play: bool):
+	process_mode = Node.PROCESS_MODE_INHERIT if in_play else Node.PROCESS_MODE_DISABLED
+	$HealthSystem.invulnerable = not in_play
+	$UI.visible = in_play
 
 func remove_behavior():
 	if behavior != null:
@@ -59,9 +74,6 @@ func _movement_target_reached():
 	return _distance_to_target() < position_tolerance
 
 func _set_rotation_target():
-	if movement_target == null:
-		return
-	
 	if _movement_target_reached():
 		return
 	
@@ -87,13 +99,7 @@ func _on_health_system_dead():
 	_on_dead()
 
 func _on_health_system_hp_changed(_health, _max_health, difference):
-	if difference == 0:
-		return
-	elif difference > 0:
-		hurt_animation.animate_heal($Ship)
-	else:
-		hurt_animation.animate_hurt($Ship)
-		hurt_animation.punch($Ship, hit_punch)
+	if difference < 0:
 		Events.ship_hurt.emit(self)
 
 func _draw():

@@ -72,10 +72,10 @@ func test_a_messed_up_fleet_is_back_in_formation_in_the_next_sector():
 		ship.behavior.target_position = game.world.wormhole.global_position
 	for ship in ships:
 		ship.global_position += Vector2.from_angle(randf() * TAU) * 400.0
-		ship.enter_wormhole()
+		ship.take_out_of_play()
 		ship.rotation = randf() * TAU
 		ship.park_after_jump()
-	game.world.mother_ship.enter_wormhole()
+	game.world.mother_ship.take_out_of_play()
 	game.world.mother_ship.rotation += 2.0
 
 	await game._level_change()

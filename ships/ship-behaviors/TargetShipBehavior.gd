@@ -4,23 +4,18 @@ class_name TargetShipBehavior
 
 @export_range(0.0, 500.0, 25.0, "or_greater") var distance_to_target : float = 0.0:
 	set(new_distance_to_target):
-		if new_distance_to_target == null:
-			return
 		distance_to_target = new_distance_to_target
 		_update_target_position_offset()
 
-@onready var target: Node2D = null:
+## Once it has one, it keeps it until it gets another
+var target: Node2D = null:
 	set(new_target):
 		if new_target == null || target == new_target:
 			return
 		target = new_target
 		_update_target_position()
 
-var _target_position_offset: Vector2 = Vector2.ZERO:
-	set(new_target_position_offset):
-		if new_target_position_offset == null:
-			return
-		_target_position_offset = new_target_position_offset
+var _target_position_offset = Vector2.ZERO
 
 func _process(_delta):
 	_update_target_position()

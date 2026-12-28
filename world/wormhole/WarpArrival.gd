@@ -19,6 +19,17 @@ const STREAK_DURATION = 0.45
 const GLOW = 3.0
 const GLOW_DURATION = 0.8
 
+## Brings a ship in play that way: it can't act nor be hurt until it is out.
+## Returns false if it was gone before the end.
+static func bring_in(ship: AbstractShip, destination: Vector2, parent: Node) -> bool:
+	ship.take_out_of_play()
+	ship.visible = true
+	await play(ship, ship, destination, parent)
+	if not is_instance_valid(ship):
+		return false
+	ship.put_in_play()
+	return true
+
 ## Plays the whole arrival and returns once the ship is out, at its destination.
 ## `ship` moves from the wormhole to `destination`, heading along its rotation (+x).
 ## `visual` is what gets stretched and glows: the ship itself, or its sprites only.

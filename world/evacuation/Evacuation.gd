@@ -169,7 +169,7 @@ func _catch_passing_ships():
 
 func _on_ship_entered_wormhole(ship: Node2D):
 	# Already being swallowed
-	if ship.process_mode == Node.PROCESS_MODE_DISABLED:
+	if ship is AbstractShip and not ship.is_in_play():
 		return
 	if ship is MotherShip:
 		if _mothership_jumping:
@@ -278,7 +278,7 @@ func _check_done():
 
 func _swallow(ship: Node2D, on_swallowed: Callable):
 	var velocity = ship.velocity
-	ship.enter_wormhole()
+	ship.take_out_of_play()
 	_swallowing.append({
 		"ship": ship,
 		"velocity": velocity,

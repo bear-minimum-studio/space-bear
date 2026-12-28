@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://b1a6w4bh4br5v" path="res://shared/health/HurtAnimation.tscn" id="3_e5uby"]
 [ext_resource type="PackedScene" path="res://shared/health/ShipHealthBar.tscn" id="4_t6fe4"]
 [ext_resource type="PackedScene" path="res://shared/visual/Halo.tscn" id="7_halo"]
+[ext_resource type="Script" path="res://weapons/turrets/Turrets.gd" id="8_turrets"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_q60kr"]
 
@@ -25,7 +26,10 @@ shape = SubResource("CircleShape2D_q60kr")
 [node name="HealthSystem" parent="." node_paths=PackedStringArray("hurtable_body") instance=ExtResource("2_butel")]
 hurtable_body = NodePath("..")
 
-[node name="HurtAnimation" parent="." instance=ExtResource("3_e5uby")]
+[node name="HurtAnimation" parent="." node_paths=PackedStringArray("health_system", "target") instance=ExtResource("3_e5uby")]
+health_system = NodePath("../HealthSystem")
+target = NodePath("../Ship")
+punch_ratio = 0.06
 
 [node name="UI" type="Node2D" parent="."]
 top_level = true
@@ -49,6 +53,9 @@ fit_to = NodePath("../Ship")
 [node name="UIAnchor" type="RemoteTransform2D" parent="."]
 remote_path = NodePath("../UI")
 update_rotation = false
+
+[node name="Turrets" type="Node2D" parent="."]
+script = ExtResource("8_turrets")
 
 [connection signal="dead" from="HealthSystem" to="." method="_on_health_system_dead"]
 [connection signal="hp_changed" from="HealthSystem" to="." method="_on_health_system_hp_changed"]

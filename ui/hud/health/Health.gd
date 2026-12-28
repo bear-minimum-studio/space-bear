@@ -51,12 +51,7 @@ func _on_hp_changed(health, max_health, difference):
 	health_bar.value = health
 	_update_low_health_warning(float(health) / float(max_health))
 
-	if difference == 0:
-		return
-	elif difference > 0:
-		hurt_animation.animate_heal(ship_icon)
-	else:
-		hurt_animation.animate_hurt(ship_icon)
+	hurt_animation.react(difference)
 
 func _on_shield_hp_changed(health, max_health, _difference):
 	shield_health_bar.max_value = max_health

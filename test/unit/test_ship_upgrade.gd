@@ -81,7 +81,7 @@ func test_a_ship_going_through_the_wormhole_cannot_be_upgraded():
 	var ship = _spawn("res://ships/civilians/CivilianShip.tscn")
 	FlockResources.earn_resources(1000)
 	assert_true(ShipCatalog.is_upgradable(ship))
-	ship.enter_wormhole()
+	ship.take_out_of_play()
 	assert_false(ship.can_be_upgraded())
 	assert_false(ShipCatalog.is_upgradable(ship))
 	assert_false(ShipCatalog.can_afford_an_upgrade(ship))

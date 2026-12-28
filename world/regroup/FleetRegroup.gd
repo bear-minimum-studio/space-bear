@@ -46,7 +46,7 @@ func _ready():
 	for ship in _latecomers:
 		ship.leave_fleet()
 		ship.visible = false
-		ship.process_mode = Node.PROCESS_MODE_DISABLED
+		ship.take_out_of_play()
 
 ## Called by the world: the mothership waits, the ships with it go to their place in the formation,
 ## the stranded ships drift where they are
@@ -116,14 +116,8 @@ func _jump_in(ship: AbstractCivilianShip, destination: Vector2, heading: Vector2
 		return
 	ship.rotation = heading.angle()
 	ship.rotation_target = ship.rotation
-	ship.visible = true
-	var ui = ship.get_node("UI")
-	ui.visible = false
-	await WarpArrival.play(ship, ship, destination, self)
-	if not is_instance_valid(ship) or not is_inside_tree():
+	if not await WarpArrival.bring_in(ship, destination, self) or not is_inside_tree():
 		return
-	ui.visible = true
-	ship.process_mode = Node.PROCESS_MODE_INHERIT
 	_latecomers.erase(ship)
 	# The commander announced them: they say nothing on top of it. The fleet is about to set off:
 	# nobody goes back to guard the rear, a ship sent there would be left alone behind.

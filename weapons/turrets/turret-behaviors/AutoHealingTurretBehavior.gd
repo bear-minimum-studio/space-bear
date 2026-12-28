@@ -1,33 +1,9 @@
 extends AutoTurretBehavior
 
-func _set_target():
-	if turret.shooter == null:
-		push_warning("AbstractTurretBehavior's turret has no shooter")
-		return
-	
-	if is_instance_valid(shoot_target):
-		var health_system = HealthSystem.get_health_system(shoot_target)
+## Aims at the nearest ship that needs to be healed, never at the one that carries the turret
 
-		var distance_to_target = turret.shooter.global_position.distance_to(shoot_target.global_position)
-		if distance_to_target < turret.turret_range and health_system.is_hurt():
-			return
-
-	var bodies: Array[Node2D] = turret.get_overlapping_bodies()
-	var potential_targets = bodies.filter(
-		func(body):
-			if not body.is_in_group(Groups.ALLY):
-				return false
-			
-			if body == turret.shooter:
-				return false
-
-			var health_system = HealthSystem.get_health_system(body)
-			if health_system == null:
-				return false
-
-			if health_system.is_hurt():
-				return true
-
-			return false
-	)
-	shoot_target = Helpers.find_nearest_node(turret.shooter, potential_targets)
+func _is_target(body: Node) -> bool:
+	if body == turret.shooter or not body.is_in_group(Groups.ALLY):
+		return false
+	var health_system = HealthSystem.get_health_system(body)
+	return health_system != null and health_system.is_hurt()

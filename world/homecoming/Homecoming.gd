@@ -34,7 +34,7 @@ func _ready():
 	wormhole.visible = false
 	mother_ship.boost_speed(speed_boost)
 	# Still calling to battle stations from the last sector
-	var last_words = mother_ship.get_node_or_null("UI/SpeechBubble")
+	var last_words = SpeechBubble.of(mother_ship)
 	if last_words != null:
 		last_words.queue_free()
 

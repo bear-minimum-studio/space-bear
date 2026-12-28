@@ -1,7 +1,15 @@
 extends Node
+class_name HurtAnimation
 
-# TODO: Maybe these should all be global helpers
-# The functions don't use the tree and need to be plugged manually anyway
+## Makes a node flash when it is hurt or healed. Set in the inspector what flashes, and whose health it follows:
+## nothing to call then. Without a health system, call react() (see the bars of the HUD).
+
+## Its hits and heals play the animation on their own
+@export var health_system: HealthSystem
+## What flashes: a sprite, or anything drawn
+@export var target: CanvasItem
+## How much the target swells for an instant when hit. 0: it only flashes
+@export_range(0.0, 0.3, 0.01) var punch_ratio = 0.0
 
 ## How bright the sprite gets the instant it is hit: above 1, the modulate washes it out toward white
 const HIT_FLASH = Color(2.4, 2.4, 2.4)
@@ -19,33 +27,43 @@ const RECOVER_DURATION = 0.14
 ## instead of piling up tweens that fight over its modulate
 var _color_tween: Tween
 var _punch_tween: Tween
-var _punched_sprite: Node2D
-var _punched_sprite_scale: Vector2
+## The scale the target rests at, taken before the first punch
+var _rest_scale = Vector2.INF
+
+func _ready():
+	if health_system != null:
+		health_system.hp_changed.connect(func(_health, _max_health, difference): react(difference))
+
+## The health changed by that much
+func react(difference: int):
+	if difference < 0:
+		animate_hurt()
+	elif difference > 0:
+		animate_heal()
 
 ## A white flash fading through hurt_tint
-func animate_hurt(sprite: CanvasItem):
+func animate_hurt():
 	_restart_color_tween()
-	sprite.modulate = HIT_FLASH
-	_color_tween.tween_property(sprite, "modulate", hurt_tint, FLASH_DURATION)
-	_color_tween.tween_property(sprite, "modulate", Color.WHITE, RECOVER_DURATION)
+	target.modulate = HIT_FLASH
+	_color_tween.tween_property(target, "modulate", hurt_tint, FLASH_DURATION)
+	_color_tween.tween_property(target, "modulate", Color.WHITE, RECOVER_DURATION)
+	if punch_ratio > 0.0:
+		_punch()
 
-## The node swells by that ratio and shrinks back: a jolt that reads even when the flash
-## is small on screen. Always the same node for one HurtAnimation.
-func punch(node: Node2D, ratio: float):
-	# The scale it rests at is taken once, before any punch has touched it
-	if _punched_sprite != node:
-		_punched_sprite = node
-		_punched_sprite_scale = node.scale
+## The target swells and shrinks back: a jolt that reads even when the flash is small on screen
+func _punch():
+	if _rest_scale == Vector2.INF:
+		_rest_scale = target.scale
 	if _punch_tween != null:
 		_punch_tween.kill()
-	node.scale = _punched_sprite_scale * (1.0 + ratio)
+	target.scale = _rest_scale * (1.0 + punch_ratio)
 	_punch_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_punch_tween.tween_property(node, "scale", _punched_sprite_scale, RECOVER_DURATION)
+	_punch_tween.tween_property(target, "scale", _rest_scale, RECOVER_DURATION)
 
-func animate_heal(sprite: Node):
+func animate_heal():
 	_restart_color_tween()
-	_color_tween.tween_property(sprite, "modulate", heal_tint, 0.1)
-	_color_tween.tween_property(sprite, "modulate", Color.WHITE, 0.1)
+	_color_tween.tween_property(target, "modulate", heal_tint, 0.1)
+	_color_tween.tween_property(target, "modulate", Color.WHITE, 0.1)
 
 func _restart_color_tween():
 	if _color_tween != null:

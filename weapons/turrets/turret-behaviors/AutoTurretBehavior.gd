@@ -8,8 +8,7 @@ const turret_target_mapping = {
 
 var shoot_target : PhysicsBody2D = null
 
-func _process(delta):
-	super._process(delta)
+func _process(_delta):
 	_set_rotation_target()
 	if is_instance_valid(shoot_target) and turret._is_in_angle_range(turret.rotation_target):
 		turret.shoot()
@@ -24,10 +23,10 @@ func _set_target():
 			and turret.shooter.global_position.distance_to(shoot_target.global_position) < turret.turret_range:
 		return
 	
-	var bodies: Array[Node2D] = turret.get_overlapping_bodies()
-	var potential_targets = bodies.filter(_is_target)
+	var potential_targets = turret.get_overlapping_bodies().filter(_is_target)
 	shoot_target = Helpers.find_nearest_node(turret.shooter, potential_targets)
 	
+## Who it shoots at, among the bodies in range. Override it to aim at something else.
 ## Ally turrets also break up the asteroids drifting toward the fleet
 func _is_target(body: Node) -> bool:
 	if body.is_in_group(turret_target_mapping[turret.turret_allegiance]):

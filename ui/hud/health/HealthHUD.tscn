@@ -18,7 +18,8 @@ texture = ExtResource("2_hgpfo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="HurtAnimation" parent="ShipIcon" instance=ExtResource("3_rp61y")]
+[node name="HurtAnimation" parent="ShipIcon" node_paths=PackedStringArray("target") instance=ExtResource("3_rp61y")]
+target = NodePath("..")
 
 [node name="Bars" type="VBoxContainer" parent="."]
 layout_mode = 2

@@ -148,7 +148,9 @@ libraries = {
 max_health = 30
 should_free_on_death = false
 
-[node name="HurtAnimation" parent="." instance=ExtResource("4_v1u7x")]
+[node name="HurtAnimation" parent="." node_paths=PackedStringArray("health_system", "target") instance=ExtResource("4_v1u7x")]
+health_system = NodePath("../HealthSystem")
+target = NodePath("../SpriteContainer")
 
 [node name="MineralParticles" type="GPUParticles2D" parent="."]
 emitting = false

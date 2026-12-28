@@ -34,11 +34,8 @@ var _rest_position = Vector2.ZERO
 ## The ship says the line. A line it was still saying goes away.
 ## An important line can stay on screen even if the ship is far from the pilot.
 static func say(ship: Node2D, line: String, stays_on_screen := false) -> SpeechBubble:
-	# The ship's UI never turns with it: the bubble stays upright
-	var holder: Node = ship.get_node_or_null("UI")
-	if holder == null:
-		holder = ship
-	var previous = holder.get_node_or_null("SpeechBubble")
+	var holder = _holder_of(ship)
+	var previous = of(ship)
 	if previous != null:
 		previous.free()
 	# Loaded here: the scene's own script cannot preload it
@@ -51,6 +48,14 @@ static func say(ship: Node2D, line: String, stays_on_screen := false) -> SpeechB
 		bubble.position = anchor.position
 	holder.add_child(bubble)
 	return bubble
+
+## What the ship is saying, null if it is quiet
+static func of(ship: Node2D) -> SpeechBubble:
+	return _holder_of(ship).get_node_or_null("SpeechBubble")
+
+## The ship's UI never turns with it: the bubble stays upright. The ships of the cinematics have none.
+static func _holder_of(ship: Node2D) -> Node:
+	return ship.get_node("UI") if ship.has_node("UI") else ship
 
 func _ready():
 	label.text = text

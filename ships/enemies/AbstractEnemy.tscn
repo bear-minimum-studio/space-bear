@@ -45,6 +45,4 @@ colors = Dictionary[String, StringName]({
 [node name="Halo" parent="." index="6"]
 modulate = Color(0.06, 0, 0.1, 0.25)
 
-[node name="Turrets" type="Node2D" parent="." index="6"]
-
 [editable path="UI/HealthBar"]

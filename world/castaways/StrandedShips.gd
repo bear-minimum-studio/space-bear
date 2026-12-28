@@ -106,7 +106,7 @@ func _say(ship: Node2D, line: String) -> bool:
 	if _world.is_barking():
 		return false
 	var talking = get_tree().get_nodes_in_group(SpeechBubble.GROUP).size()
-	if talking < MAX_BUBBLES or ship.get_node_or_null("UI/SpeechBubble") != null:
+	if talking < MAX_BUBBLES or SpeechBubble.of(ship) != null:
 		SpeechBubble.say(ship, line)
 		return true
 	return false

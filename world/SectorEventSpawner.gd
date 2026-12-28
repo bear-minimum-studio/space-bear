@@ -166,7 +166,7 @@ func _warp_in_enemy(enemy: AbstractShip, angle: float, delay: float):
 	if world.mother_ship == null:
 		enemy.queue_free()
 		return
-	enemy.process_mode = Node.PROCESS_MODE_DISABLED
+	enemy.take_out_of_play()
 	world.enemies.add_child(enemy)
 	# Known once it is in the tree
 	var clearance = enemy.behavior.distance_to_target * WARP_IN_CLEARANCE if enemy.behavior is TargetShipBehavior else 0.0
@@ -174,16 +174,7 @@ func _warp_in_enemy(enemy: AbstractShip, angle: float, delay: float):
 	var destination = _warp_in_destination(origin)
 	enemy.global_position = destination
 	enemy.rotation = origin.angle_to_point(destination)
-	var ui = enemy.get_node("UI")
-	ui.visible = false
-	enemy.health_system.invulnerable = true
-
-	await WarpArrival.play(enemy, enemy, destination, world)
-	if not is_instance_valid(enemy):
-		return
-	enemy.process_mode = Node.PROCESS_MODE_INHERIT
-	enemy.health_system.invulnerable = false
-	ui.visible = true
+	WarpArrival.bring_in(enemy, destination, world)
 
 ## A cloud of asteroids drifting toward the route, timed to cross it right where the fleet will be
 func _spawn_drifting_asteroids(event: SectorEvent):

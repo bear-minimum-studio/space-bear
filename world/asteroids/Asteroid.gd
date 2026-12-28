@@ -47,7 +47,6 @@ var _drift_origin = Vector2.ZERO
 @onready var sprite = $SpriteContainer/Sprite
 @onready var sprite_container = $SpriteContainer
 @onready var animation_player = $AnimationPlayer
-@onready var hurt_animation = $HurtAnimation
 @onready var minerals = $SpriteContainer/Minerals
 @onready var mineral_particles = $MineralParticles
 ## Crashes into the fleet and the pilot, once drifting
@@ -121,7 +120,6 @@ func _on_impact(victim: Node2D):
 
 
 func _on_health_system_hp_changed(_health, _max_health, difference):
-	hurt_animation.animate_hurt(sprite_container)
 	if difference < 0:
 		_shake_rock()
 

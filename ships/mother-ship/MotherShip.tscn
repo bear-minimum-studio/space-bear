@@ -20,7 +20,6 @@ script = ExtResource("2_0k21p")
 number_of_passengers = 0
 ship_model = 14
 explosion_scale = 3.0
-hit_punch = 0.03
 
 [node name="Ship" parent="." index="0"]
 scale = Vector2(2, 2)
@@ -43,6 +42,9 @@ shape = SubResource("CapsuleShape2D_tks0q")
 max_health = 500
 should_free_on_death = false
 
+[node name="HurtAnimation" parent="." index="4"]
+punch_ratio = 0.03
+
 [node name="HealthBar" parent="UI" index="0"]
 offset_left = -94.0
 offset_top = 118.0
@@ -56,8 +58,6 @@ position = Vector2(0, -130)
 position = Vector2(-1, 0)
 max_health = 50
 shield_size = 150.0
-
-[node name="Turrets" type="Node2D" parent="." index="8"]
 
 [node name="Turret" parent="Turrets" index="0" instance=ExtResource("5_vqqiw")]
 position = Vector2(32, 83)

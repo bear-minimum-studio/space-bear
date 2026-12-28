@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" path="res://ships/mother-ship/modules/MotherShipModule.gd" id="1_module"]
 [ext_resource type="PackedScene" path="res://ships/mother-ship/modules/ArtilleryTurret.tscn" id="2_turret"]
+[ext_resource type="Script" path="res://weapons/turrets/Turrets.gd" id="3_turrets"]
 
 [node name="ArtilleryModule" type="Node2D"]
 script = ExtResource("1_module")
 
 [node name="Turrets" type="Node2D" parent="."]
+script = ExtResource("3_turrets")
 
 [node name="Turret1" parent="Turrets" instance=ExtResource("2_turret")]
 position = Vector2(70, -28)

@@ -202,7 +202,7 @@ func test_a_ship_the_pilot_did_not_wait_for_is_ready_for_the_next_sector():
 	var ship = castaways.stranded()[0]
 	castaways.rescue(ship)
 	ship.boost_speed(5.0)
-	ship.enter_wormhole()
+	ship.take_out_of_play()
 	world.restore_jumped_ships()
 	assert_eq(ship.process_mode, Node.PROCESS_MODE_INHERIT)
 	assert_true(ship.is_in_group(Groups.FLOCK))

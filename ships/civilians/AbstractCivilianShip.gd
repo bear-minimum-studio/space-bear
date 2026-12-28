@@ -73,22 +73,16 @@ func leave_fleet():
 	remove_from_group(Groups.ALLY)
 	remove_from_group(Groups.FLOCK)
 
-## Going into a wormhole: no more control, no damage, no health bar
-func enter_wormhole():
-	process_mode = Node.PROCESS_MODE_DISABLED
-	$HealthSystem.invulnerable = true
-	$UI.visible = false
-
 ## Not while it goes through a wormhole: it would vanish in the middle of it
 func can_be_upgraded() -> bool:
-	return is_ship_upgradable and process_mode != Node.PROCESS_MODE_DISABLED
+	return is_ship_upgradable and is_in_play()
 
 ## Once through a wormhole, the ship waits out of play until the fleet reaches the next sector
 func park_after_jump():
 	leave_fleet()
 	add_to_group(Groups.JUMPED)
 	visible = false
-	process_mode = Node.PROCESS_MODE_DISABLED
+	take_out_of_play()
 
 ## Full throttle, to rush through the wormhole
 func boost_speed(factor: float):
@@ -108,9 +102,7 @@ func unpark():
 	join_fleet()
 	visible = true
 	scale = Vector2.ONE
-	process_mode = Node.PROCESS_MODE_INHERIT
-	$HealthSystem.invulnerable = false
-	$UI.visible = true
+	put_in_play()
 
 ## In the formation, as fast as it takes to be at its place. Out of it, it slows down when it gets to its target:
 ## at full speed, it would go past it, turn back, and go round and round.

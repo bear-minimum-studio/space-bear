@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" uid="uid://ba06loe142qwy" path="res://ships/player/SelectionZone.tscn" id="13_n8rio"]
 [ext_resource type="PackedScene" uid="uid://dvf582hv62snf" path="res://weapons/turrets/bullet-turrets/BulletTurret.tscn" id="14_0m4ls"]
 [ext_resource type="Texture2D" uid="uid://837ubqfblgba" path="res://ships/player/damage/vaisseau_joueur_degats1-1.png" id="15_mwcnb"]
+[ext_resource type="Script" path="res://weapons/turrets/Turrets.gd" id="turrets_script"]
 [ext_resource type="Script" uid="uid://5fr8s3dpelas" path="res://ships/player/damage/DamageSprites.gd" id="15_yty34"]
 [ext_resource type="Texture2D" uid="uid://cpri2qtaygvjt" path="res://ships/player/damage/vaisseau_joueur_degats1-2.png" id="16_51tfr"]
 [ext_resource type="Texture2D" uid="uid://k10e0oq4dlvg" path="res://ships/player/damage/vaisseau_joueur_degats3-2.png" id="16_d77lt"]
@@ -158,12 +159,15 @@ healable = true
 max_health = 100
 should_free_on_death = false
 
-[node name="HurtAnimation" parent="." unique_id=449991712 instance=ExtResource("12_uwy2g")]
+[node name="HurtAnimation" parent="." unique_id=449991712 node_paths=PackedStringArray("health_system", "target") instance=ExtResource("12_uwy2g")]
+health_system = NodePath("../HealthSystem")
+target = NodePath("../Sprites/Player")
 
 [node name="SelectionZone" parent="." unique_id=2002817335 instance=ExtResource("13_n8rio")]
 
 [node name="Turrets" type="Node2D" parent="Sprites" unique_id=894002578]
 position = Vector2(-7.5, 0)
+script = ExtResource("turrets_script")
 
 [node name="Turret" parent="Sprites/Turrets" unique_id=366336442 instance=ExtResource("14_0m4ls")]
 position = Vector2(33, 0)

@@ -27,7 +27,5 @@ max_health = 100
 offset_top = 27.0
 offset_bottom = 43.0
 
-[node name="Turrets" type="Node2D" parent="." index="7"]
-
 [node name="AutoLaserTurret" parent="Turrets" index="0" instance=ExtResource("4_k6707")]
 position = Vector2(15, 0)

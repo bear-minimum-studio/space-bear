@@ -29,9 +29,7 @@ var controls_enabled = true
 @onready var health_system = $HealthSystem
 @onready var shield = $Shield
 @onready var collision_shape = $CollisionShape2D
-@onready var hurt_animation = $HurtAnimation
 @onready var selection_zone = $SelectionZone
-@onready var player_sprite = $Sprites/Player
 @onready var damage_sprites = $Sprites/DamageSprites
 @onready var sprites = $Sprites
 
@@ -43,9 +41,7 @@ var controls_enabled = true
 const flamme_overlap_angle = 5 * PI / 9
 
 func _ready():
-	var turrets = $Sprites/Turrets.get_children()
-	for auto_turret in turrets:
-		auto_turret.init(self)
+	$Sprites/Turrets.init(self)
 	_deactivate_flammes()
 
 ## Out of the player's hands and of the physics: it is moved by a tween, through anything on its way
@@ -157,12 +153,6 @@ func _physics_process(_delta):
 		_shoot()
 
 func _on_health_system_hp_changed(health, max_health, difference):
-	if difference == 0:
-		return
-	elif difference > 0:
-		hurt_animation.animate_heal(player_sprite)
-	else:
-		hurt_animation.animate_hurt(player_sprite)
 	Events.player_hp_changed.emit(health, max_health, difference)
 	damage_sprites.show_sprite_for_damage_level(float(health) / float(max_health))
 

@@ -30,8 +30,6 @@ max_health = 110
 offset_top = 31.0
 offset_bottom = 47.0
 
-[node name="Turrets" type="Node2D" parent="." index="7"]
-
 [node name="AutoBulltetTurret" parent="Turrets" index="0" instance=ExtResource("4_gi8e1")]
 position = Vector2(20, 20)
 shots_per_second = 10.0

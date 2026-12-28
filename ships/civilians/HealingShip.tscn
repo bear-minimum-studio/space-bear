@@ -37,8 +37,6 @@ offset_top = 50.0
 offset_right = 46.0
 offset_bottom = 66.0
 
-[node name="Turrets" type="Node2D" parent="." index="7"]
-
 [node name="AutoHealingTurret" parent="Turrets" index="0" instance=ExtResource("4_rqyc8")]
 position = Vector2(32, -20)
 damage_or_heal = 3
