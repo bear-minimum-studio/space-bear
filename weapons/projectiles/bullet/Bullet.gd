@@ -2,6 +2,8 @@ extends Area2D
 
 @export var bullet_range = 1000
 @export var damage = 1
+## Digs the ore out of the asteroids. Otherwise they only stop it.
+@export var mines = true
 
 @onready var bullet_impact = $BulletImpact
 
@@ -49,7 +51,8 @@ func _hit():
 	# If no shield has been hit, just take the first victim of the array
 	var victim = shield_victim if shield_victim != null else _colliding_objects[0]
 	
-	HealthSystem.hit_health_system(victim, damage)
+	if mines or not victim.is_in_group(Groups.RESOURCES_DEPOSIT):
+		HealthSystem.hit_health_system(victim, damage)
 	
 	_colliding_objects = []
 	_disable_bullet()

@@ -116,7 +116,7 @@ scale_max = 2.0
 scale_curve = SubResource("CurveTexture_w27hm")
 
 [node name="Asteroid" type="RigidBody2D" groups=["resources-deposit"]]
-collision_layer = 4
+collision_layer = 68
 collision_mask = 0
 mass = 1.72
 script = ExtResource("1_81esk")

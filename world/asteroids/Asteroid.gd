@@ -37,6 +37,9 @@ const IMPACT_RING_COLOR = Color(1.0, 0.45, 0.2)
 ## Drifting asteroids are tinted, so that they stand out from the harmless ones
 const DRIFTING_TINT = Color(1.0, 0.78, 0.72)
 
+## The rocks that stay in place stop the bullets of both sides, with or without ore: a wall to hide behind
+const WALL_LAYER = 7
+
 var _drifting = false
 var _size_scale = 1.0
 var _drift_origin = Vector2.ZERO
@@ -87,6 +90,7 @@ func resize(size_scale: float):
 func drift(velocity: Vector2):
 	_drifting = true
 	_drift_origin = global_position
+	set_collision_layer_value(WALL_LAYER, false)
 	add_to_group(Groups.DRIFTING_ASTEROIDS)
 	meteor_effect.ignite()
 	sprite.modulate = DRIFTING_TINT
@@ -197,8 +201,9 @@ func _throw_chunks():
 
 func _remove_resources():
 	minerals.texture = null
-	collision_layer = 0
-	collision_mask = 0
+	# Once empty, a rock that stays in place still stops the bullets
+	if _drifting:
+		collision_layer = 0
 	has_resources = false
 	self.remove_from_group(Groups.RESOURCES_DEPOSIT)
 	remove_from_group(Groups.DRIFTING_ASTEROIDS)

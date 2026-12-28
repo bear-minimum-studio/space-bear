@@ -115,3 +115,44 @@ func test_a_shower_does_not_vanish_on_its_way():
 			assert_true(event.asteroid_distance * 1.35 + 1000.0 < asteroid.drift_range, scene.resource_path.get_file())
 		sector.free()
 	game.free()
+
+func _shoot_at_origin(side: String) -> Node2D:
+	var bullet = load("res://weapons/projectiles/bullet/%sBullet.tscn" % side).instantiate()
+	bullet.position = Vector2(-150, 0)
+	bullet.damage = 5
+	bullet.velocity = Vector2(500, 0)
+	_world.add_child(bullet)
+	return bullet
+
+## Did it stop there? It is still for the time of its impact, then gone.
+func _is_stopped(bullet) -> bool:
+	for i in 36:
+		await get_tree().physics_frame
+		if not is_instance_valid(bullet) or bullet.velocity == Vector2.ZERO:
+			return true
+	return false
+
+## With its ore or without, a still rock is a wall for everyone's bullets
+func test_a_still_asteroid_stops_the_bullets_even_empty():
+	var asteroid = ASTEROID_SCENE.instantiate()
+	_world.add_child(asteroid)
+	var health_system = asteroid.get_node("HealthSystem")
+	assert_true(await _is_stopped(_shoot_at_origin("Enemy")))
+	assert_true(health_system.is_full_hp(), "the enemies don't mine it for us")
+	assert_true(await _is_stopped(_shoot_at_origin("Player")))
+	assert_false(health_system.is_full_hp())
+	HealthSystem.hit_health_system(asteroid, 100000)
+	assert_false(asteroid.is_in_group(Groups.RESOURCES_DEPOSIT))
+	var ore = FlockResources.get_resources()
+	assert_true(await _is_stopped(_shoot_at_origin("Enemy")), "empty, it still hides the pilot")
+	assert_true(await _is_stopped(_shoot_at_origin("Player")), "and the enemies")
+	assert_eq(FlockResources.get_resources(), ore, "nothing more to mine")
+
+## The meteors are no wall
+func test_a_drifting_asteroid_does_not_stop_the_enemy_bullets():
+	var asteroid = ASTEROID_SCENE.instantiate()
+	_world.add_child(asteroid)
+	asteroid.drift(Vector2.ZERO)
+	assert_false(await _is_stopped(_shoot_at_origin("Enemy")))
+	HealthSystem.hit_health_system(asteroid, 100000)
+	assert_false(await _is_stopped(_shoot_at_origin("Player")), "broken apart, nothing is left of it")
