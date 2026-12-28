@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://weapons/turrets/bullet-turrets/FleetBulletTurret.tscn" id="1_turret"]
+
+[node name="FleetHeavyTurret" instance=ExtResource("1_turret")]
+editor_description = "A bigger gun of the fleet, for the big ships."
+bullet_damage = 2
+bullet_size = 1.3
+
+[node name="Icon" parent="." index="1"]
+position = Vector2(14, 0)
+scale = Vector2(2, 2)
+
+[node name="Nozzle" parent="." index="2"]
+position = Vector2(34, 0)

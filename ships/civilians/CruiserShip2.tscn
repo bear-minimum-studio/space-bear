@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://ships/civilians/CruiserShip.tscn" id="1_level1"]
-[ext_resource type="PackedScene" uid="uid://cd5agnegfannm" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.tscn" id="2_turret"]
-[ext_resource type="Texture2D" uid="uid://nwasyxfctj80" path="res://weapons/turrets/tourelle_defense.png" id="turret_icon"]
+[ext_resource type="PackedScene" path="res://weapons/turrets/bullet-turrets/FleetHeavyTurret.tscn" id="2_turret"]
 
 [node name="CruiserShip2" instance=ExtResource("1_level1")]
 ship_model = 13
@@ -25,13 +24,10 @@ turret_range = 650.0
 bullet_spread = 2.0
 bullet_damage = 12
 bullet_size = 2.6
-turret_allegiance = 1
 shots_per_second = 2.0
 
 [node name="Icon" parent="Turrets/Turret5" index="1"]
-position = Vector2(14, 0)
 scale = Vector2(3, 3)
-texture = ExtResource("turret_icon")
 
 [node name="Nozzle" parent="Turrets/Turret5" index="2"]
 position = Vector2(44, 0)

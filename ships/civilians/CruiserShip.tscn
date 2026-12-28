@@ -3,8 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://etyatu5407jp" path="res://ships/civilians/AbstractCivilianShip.tscn" id="1_kvjgw"]
 [ext_resource type="Texture2D" uid="uid://dgt7qmm0nrcku" path="res://ships/civilians/vaisseau_transport.png" id="2_gv10f"]
 [ext_resource type="Texture2D" uid="uid://dwpdmpa4tnvdp" path="res://ships/civilians/vaisseau_transport_flammes.png" id="3_spp3y"]
-[ext_resource type="PackedScene" uid="uid://cd5agnegfannm" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.tscn" id="4_turret"]
-[ext_resource type="Texture2D" uid="uid://nwasyxfctj80" path="res://weapons/turrets/tourelle_defense.png" id="turret_icon"]
+[ext_resource type="PackedScene" path="res://weapons/turrets/bullet-turrets/FleetHeavyTurret.tscn" id="4_turret"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_j2u7h"]
 radius = 51.0
@@ -42,73 +41,12 @@ offset_bottom = 78.0
 
 [node name="Turret1" parent="Turrets" index="0" instance=ExtResource("4_turret")]
 position = Vector2(17, -47)
-turret_range = 500.0
-bullet_spread = 4.0
-bullet_damage = 2
-bullet_size = 1.3
-turret_allegiance = 1
-shots_per_second = 5.0
-
-[node name="Icon" parent="Turrets/Turret1" index="1"]
-position = Vector2(14, 0)
-scale = Vector2(2, 2)
-texture = ExtResource("turret_icon")
-
-[node name="Nozzle" parent="Turrets/Turret1" index="2"]
-position = Vector2(34, 0)
 
 [node name="Turret2" parent="Turrets" index="1" instance=ExtResource("4_turret")]
 position = Vector2(17, 47)
-turret_range = 500.0
-bullet_spread = 4.0
-bullet_damage = 2
-bullet_size = 1.3
-turret_allegiance = 1
-shots_per_second = 5.0
-
-[node name="Icon" parent="Turrets/Turret2" index="1"]
-position = Vector2(14, 0)
-scale = Vector2(2, 2)
-texture = ExtResource("turret_icon")
-
-[node name="Nozzle" parent="Turrets/Turret2" index="2"]
-position = Vector2(34, 0)
 
 [node name="Turret3" parent="Turrets" index="2" instance=ExtResource("4_turret")]
 position = Vector2(43, -29)
-turret_range = 500.0
-bullet_spread = 4.0
-bullet_damage = 2
-bullet_size = 1.3
-turret_allegiance = 1
-shots_per_second = 5.0
-
-[node name="Icon" parent="Turrets/Turret3" index="1"]
-position = Vector2(14, 0)
-scale = Vector2(2, 2)
-texture = ExtResource("turret_icon")
-
-[node name="Nozzle" parent="Turrets/Turret3" index="2"]
-position = Vector2(34, 0)
 
 [node name="Turret4" parent="Turrets" index="3" instance=ExtResource("4_turret")]
 position = Vector2(43, 29)
-turret_range = 500.0
-bullet_spread = 4.0
-bullet_damage = 2
-bullet_size = 1.3
-turret_allegiance = 1
-shots_per_second = 5.0
-
-[node name="Icon" parent="Turrets/Turret4" index="1"]
-position = Vector2(14, 0)
-scale = Vector2(2, 2)
-texture = ExtResource("turret_icon")
-
-[node name="Nozzle" parent="Turrets/Turret4" index="2"]
-position = Vector2(34, 0)
-
-[editable path="Turrets/Turret1"]
-[editable path="Turrets/Turret2"]
-[editable path="Turrets/Turret3"]
-[editable path="Turrets/Turret4"]

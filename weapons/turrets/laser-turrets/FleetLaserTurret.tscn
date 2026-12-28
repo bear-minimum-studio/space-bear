@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://myhvoxif2wyo" path="res://weapons/turrets/laser-turrets/AutoLaserTurret.tscn" id="1_turret"]
+[ext_resource type="Texture2D" uid="uid://nwasyxfctj80" path="res://weapons/turrets/tourelle_defense.png" id="2_icon"]
+
+[node name="FleetLaserTurret" instance=ExtResource("1_turret")]
+editor_description = "The laser of the ships of the fleet."
+turret_range = 580.0
+laser_range = 580.0
+damage_or_heal = 22
+turret_allegiance = 1
+shots_per_second = 1.0
+
+[node name="Icon" parent="." index="1"]
+texture = ExtResource("2_icon")

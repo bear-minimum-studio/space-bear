@@ -3,8 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://etyatu5407jp" path="res://ships/civilians/AbstractCivilianShip.tscn" id="1_7n75x"]
 [ext_resource type="Texture2D" uid="uid://cforb8e6k8j1i" path="res://ships/civilians/vaisseau_tourelle_double.png" id="2_4q3yd"]
 [ext_resource type="Texture2D" uid="uid://nev7qlkacryn" path="res://ships/civilians/vaisseau_tourelle_double_flammes.png" id="3_ccds7"]
-[ext_resource type="PackedScene" uid="uid://cd5agnegfannm" path="res://weapons/turrets/bullet-turrets/AutoBulletTurret.tscn" id="4_gi8e1"]
-[ext_resource type="Texture2D" uid="uid://nwasyxfctj80" path="res://weapons/turrets/tourelle_defense.png" id="turret_icon"]
+[ext_resource type="PackedScene" path="res://weapons/turrets/bullet-turrets/FleetBulletTurret.tscn" id="4_gi8e1"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_i0ujp"]
 radius = 29.1548
@@ -35,23 +34,8 @@ offset_bottom = 47.0
 
 [node name="AutoBulltetTurret" parent="Turrets" index="0" instance=ExtResource("4_gi8e1")]
 position = Vector2(20, 20)
-turret_range = 500.0
-bullet_spread = 4.0
-turret_allegiance = 1
 shots_per_second = 10.0
-
-[node name="Icon" parent="Turrets/AutoBulltetTurret" index="1"]
-texture = ExtResource("turret_icon")
 
 [node name="AutoBulltetTurret2" parent="Turrets" index="1" instance=ExtResource("4_gi8e1")]
 position = Vector2(19, -21)
-turret_range = 500.0
-bullet_spread = 4.0
-turret_allegiance = 1
 shots_per_second = 10.0
-
-[node name="Icon" parent="Turrets/AutoBulltetTurret2" index="1"]
-texture = ExtResource("turret_icon")
-
-[editable path="Turrets/AutoBulltetTurret"]
-[editable path="Turrets/AutoBulltetTurret2"]

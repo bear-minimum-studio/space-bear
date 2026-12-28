@@ -3,8 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://etyatu5407jp" path="res://ships/civilians/AbstractCivilianShip.tscn" id="1_5ynrm"]
 [ext_resource type="Texture2D" uid="uid://dy3bpltseck0v" path="res://ships/civilians/vaisseau_laser.png" id="2_6yxko"]
 [ext_resource type="Texture2D" uid="uid://bv1u6t45s2sua" path="res://ships/civilians/vaisseau_laser_flammes.png" id="3_u2rsm"]
-[ext_resource type="PackedScene" uid="uid://myhvoxif2wyo" path="res://weapons/turrets/laser-turrets/AutoLaserTurret.tscn" id="4_k6707"]
-[ext_resource type="Texture2D" uid="uid://nwasyxfctj80" path="res://weapons/turrets/tourelle_defense.png" id="turret_icon"]
+[ext_resource type="PackedScene" path="res://weapons/turrets/laser-turrets/FleetLaserTurret.tscn" id="4_k6707"]
 
 [node name="LaserShip" instance=ExtResource("1_5ynrm")]
 ship_model = 7
@@ -32,13 +31,3 @@ offset_bottom = 43.0
 
 [node name="AutoLaserTurret" parent="Turrets" index="0" instance=ExtResource("4_k6707")]
 position = Vector2(15, 0)
-turret_range = 580.0
-laser_range = 580.0
-damage_or_heal = 22
-turret_allegiance = 1
-shots_per_second = 1.0
-
-[node name="Icon" parent="Turrets/AutoLaserTurret" index="1"]
-texture = ExtResource("turret_icon")
-
-[editable path="Turrets/AutoLaserTurret"]

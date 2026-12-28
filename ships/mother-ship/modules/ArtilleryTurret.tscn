@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://weapons/turrets/bullet-turrets/FleetHeavyTurret.tscn" id="1_turret"]
+
+[node name="ArtilleryTurret" instance=ExtResource("1_turret")]
+editor_description = "The gun of the artillery modules of the mothership."
+turret_range = 700.0
+bullet_spread = 2.0
+bullet_speed = 900.0
+bullet_damage = 5
+bullet_size = 1.6
+rotation_speed = 10.0
+shots_per_second = 3.0
