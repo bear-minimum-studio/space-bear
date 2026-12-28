@@ -38,6 +38,8 @@ const SWALLOW_ACCELERATION = 350.0
 const SWALLOW_MAX_SPEED = 900.0
 const SWALLOW_TURN_RATE = 6.0
 const SWALLOW_MIN_SCALE = 0.05
+## How long the pilot takes to aim at the center of the wormhole, when it faces away from it. Less when it has less to turn.
+const PILOT_AIM_DURATION = 0.4
 ## How long the pilot takes to be sucked into the wormhole
 const PILOT_SWALLOW_DURATION = 0.9
 const SWALLOW_MAX_DURATION = 2.5
@@ -173,7 +175,7 @@ func _on_player_reached_wormhole():
 	if _waiting_for_pilot:
 		_swallow_pilot()
 
-## The pilot is sucked in like the fleet, then the sector ends
+## The pilot aims at the center of the wormhole, dives straight into it, then the sector ends
 func _swallow_pilot():
 	if _pilot_jumping:
 		return
@@ -182,9 +184,13 @@ func _swallow_pilot():
 	world.player.start_scripted_flight()
 	world.player.health_system.invulnerable = true
 	var center = world.wormhole.global_position
+	var to_center = center - world.player.global_position
+	# Right in the middle already: nowhere to aim at
+	var turn = 0.0 if to_center.length() < 1.0 else angle_difference(world.player.rotation, to_center.angle())
 	var tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tween.tween_property(world.player, "global_position", center, PILOT_SWALLOW_DURATION)
-	tween.tween_property(world.player, "rotation", world.player.rotation + TAU, PILOT_SWALLOW_DURATION)
+	tween.tween_property(world.player, "rotation", world.player.rotation + turn, PILOT_AIM_DURATION * absf(turn) / PI) \
+		.set_ease(Tween.EASE_IN_OUT)
+	tween.chain().tween_property(world.player, "global_position", center, PILOT_SWALLOW_DURATION)
 	tween.tween_property(world.player.sprites, "scale", Vector2.ONE * SWALLOW_MIN_SCALE, PILOT_SWALLOW_DURATION)
 	# Fades out at the very end, instead of staying tiny in the middle of the wormhole
 	tween.tween_property(world.player.sprites, "modulate:a", 0.0, PILOT_SWALLOW_DURATION * 0.3) \

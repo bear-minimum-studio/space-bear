@@ -103,3 +103,32 @@ func test_a_ship_far_off_its_line_still_goes_through():
 	assert_eq(ship.behavior.target_position, center)
 	await _wait(35.0)
 	assert_true(ship.is_in_group(Groups.JUMPED))
+
+func test_the_pilot_aims_at_the_center_then_dives_straight_into_it():
+	Engine.time_scale = 1.0
+	var player = world.player
+	var start = center + Vector2(-120.0, 60.0)
+	var aim = (center - start).angle()
+	# Facing almost away from it
+	player.start_scripted_flight()
+	player.global_position = start
+	player.rotation = aim + 2.5
+	await _wait(0.1)
+	var jumped = [false]
+	var on_jumped = func(): jumped[0] = true
+	Events.convoy_reached_wormhole.connect(on_jumped)
+	world.evacuation._swallow_pilot()
+	var turned = 0.0
+	var last_rotation = player.rotation
+	for i in 180:
+		await get_tree().physics_frame
+		turned += absf(angle_difference(last_rotation, player.rotation))
+		last_rotation = player.rotation
+		if player.global_position.distance_to(start) > 2.0:
+			assert_almost_eq(angle_difference(player.rotation, aim), 0.0, 0.02, "it aims at the center before it moves")
+		if jumped[0] or not _failures.is_empty():
+			break
+	Events.convoy_reached_wormhole.disconnect(on_jumped)
+	assert_true(jumped[0], "the sector ends")
+	assert_almost_eq(turned, 2.5, 0.05, "the shortest way, no full turn")
+	assert_true(player.global_position.distance_to(center) < 1.0, "in the middle of the wormhole")
