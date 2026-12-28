@@ -7,7 +7,7 @@ extends Node
 ## With "-- 1 1 4" on the command line, these keys are pressed on their own.
 
 const M = ShipCatalog.ShipModels
-const WAVE = [preload("res://ships/enemies/Enemy.tscn"), preload("res://ships/enemies/BaseEnemy.tscn")]
+const WAVE = [preload("res://ships/enemies/enemy/Enemy.tscn"), preload("res://ships/enemies/base-enemy/BaseEnemy.tscn")]
 const WAVE_SIZE = 4
 const HULL_DAMAGE = 0.5
 

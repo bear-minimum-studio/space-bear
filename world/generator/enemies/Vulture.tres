@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyOption" format=3]
 
-[ext_resource type="PackedScene" uid="uid://483wj65cn18a" path="res://ships/enemies/VultureEnemy.tscn" id="1_scene"]
+[ext_resource type="PackedScene" uid="uid://483wj65cn18a" path="res://ships/enemies/vulture-enemy/VultureEnemy.tscn" id="1_scene"]
 [ext_resource type="Script" path="res://world/generator/EnemyOption.gd" id="2_option"]
 
 [resource]

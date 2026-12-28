@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b5wrmenemy8sq"]
 
-[ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://ships/enemies/BaseEnemy.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://ships/enemies/base-enemy/BaseEnemy.tscn" id="1_base"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_swarm"]
 radius = 11.0

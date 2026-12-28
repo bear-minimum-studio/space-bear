@@ -140,7 +140,7 @@ func _enemies() -> Array:
 func _attack_with(count: int):
 	var wave = SectorEvent.new()
 	for i in count:
-		wave.enemies.append(load("res://ships/enemies/BaseEnemy.tscn"))
+		wave.enemies.append(load("res://ships/enemies/base-enemy/BaseEnemy.tscn"))
 	world.evacuation.wave = wave
 
 ## Killing everybody gives no peace to go and get the ships to save

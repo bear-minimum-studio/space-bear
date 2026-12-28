@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c83hqlsby8aii"
-path="res://.godot/imported/bad_guy_3_flammes.png-b35e9b2b45cf4f4690a1678d331f40a2.ctex"
+uid="uid://cx4q5chna3esj"
+path="res://.godot/imported/bad_guy_flammes.png-a34f82094ff6f4141d9f13c690d7c6b3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ships/enemies/bad_guy_3_flammes.png"
-dest_files=["res://.godot/imported/bad_guy_3_flammes.png-b35e9b2b45cf4f4690a1678d331f40a2.ctex"]
+source_file="res://ships/enemies/enemy/bad_guy_flammes.png"
+dest_files=["res://.godot/imported/bad_guy_flammes.png-a34f82094ff6f4141d9f13c690d7c6b3.ctex"]
 
 [params]
 

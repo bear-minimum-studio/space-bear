@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyOption" format=3]
 
-[ext_resource type="PackedScene" uid="uid://cgjq1jul4iip3" path="res://ships/enemies/Enemy.tscn" id="1_scene"]
+[ext_resource type="PackedScene" uid="uid://cgjq1jul4iip3" path="res://ships/enemies/enemy/Enemy.tscn" id="1_scene"]
 [ext_resource type="Script" path="res://world/generator/EnemyOption.gd" id="2_option"]
 
 [resource]

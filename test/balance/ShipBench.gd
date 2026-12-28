@@ -9,8 +9,8 @@ extends Node
 ## - firepower: damage per second on an enemy that circles around the fleet, as in the game
 ## - protection: damage per second that the fleet does not take thanks to a shield or a healer
 
-const BASE = preload("res://ships/enemies/BaseEnemy.tscn")
-const HEAVY = preload("res://ships/enemies/Enemy.tscn")
+const BASE = preload("res://ships/enemies/base-enemy/BaseEnemy.tscn")
+const HEAVY = preload("res://ships/enemies/enemy/Enemy.tscn")
 const CIVILIAN = preload("res://ships/civilians/civilian-ship/CivilianShip.tscn")
 const MOTHER_SHIP = preload("res://ships/mother-ship/MotherShip.tscn")
 

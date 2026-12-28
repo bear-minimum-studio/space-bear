@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcah24tcljjxh"
-path="res://.godot/imported/bad_guy_2.png-bd856bd127365d2228934ea44f9443b2.ctex"
+path="res://.godot/imported/bad_guy_2.png-9a4c4889489b3f70b6360120d633e657.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ships/enemies/bad_guy_2.png"
-dest_files=["res://.godot/imported/bad_guy_2.png-bd856bd127365d2228934ea44f9443b2.ctex"]
+source_file="res://ships/enemies/vulture-enemy/bad_guy_2.png"
+dest_files=["res://.godot/imported/bad_guy_2.png-9a4c4889489b3f70b6360120d633e657.ctex"]
 
 [params]
 

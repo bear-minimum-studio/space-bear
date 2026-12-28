@@ -124,7 +124,7 @@ func _add_wave(places: Dictionary, event: SectorEvent, mother_ship: Vector2):
 func test_the_enemies_ignore_the_castaways():
 	_start()
 	var ship = castaways.stranded()[0]
-	var enemy = load("res://ships/enemies/BaseEnemy.tscn").instantiate()
+	var enemy = load("res://ships/enemies/base-enemy/BaseEnemy.tscn").instantiate()
 	world.enemies.add_child(enemy)
 	enemy.global_position = ship.global_position + Vector2(150, 0)
 	await _physics_frames(10)

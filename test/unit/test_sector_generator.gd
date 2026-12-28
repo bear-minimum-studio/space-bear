@@ -147,7 +147,7 @@ func test_the_fleet_goes_from_a_random_sector_to_the_next():
 ## For the fleets full of upgrades: not only more enemies, stronger ones, and after the civilians
 func test_the_late_sectors_have_elite_enemies():
 	assert_eq(SectorGenerator.strength_for(SectorGenerator.ELITE_DIFFICULTY), 1.0)
-	var normal = load("res://ships/enemies/BaseEnemy.tscn").instantiate()
+	var normal = load("res://ships/enemies/base-enemy/BaseEnemy.tscn").instantiate()
 	for recipe in _recipes():
 		for i in 10:
 			var plan = SectorGenerator.plan(recipe, 8, i + 1)

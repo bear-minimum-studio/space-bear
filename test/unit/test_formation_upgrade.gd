@@ -140,7 +140,7 @@ func test_the_announcement_stays_on_screen_when_the_mothership_is_not():
 
 ## An enemy that far ahead of the mothership. It neither moves nor shoots.
 func _add_enemy(scene_name: String, distance: float) -> Node2D:
-	var enemy = load("res://ships/enemies/%s.tscn" % scene_name).instantiate()
+	var enemy = load("res://ships/enemies/%s/%s.tscn" % [scene_name.to_kebab_case(), scene_name]).instantiate()
 	enemy.process_mode = Node.PROCESS_MODE_DISABLED
 	world.enemies.add_child(enemy)
 	enemy.global_position = world.mother_ship.global_position + world.route_heading * distance
@@ -195,7 +195,7 @@ func _ambush(delay: float) -> SectorEvent:
 	event.after_step = 0
 	event.delay = delay
 	event.warp_in = true
-	event.enemies = [load("res://ships/enemies/BaseEnemy.tscn")] as Array[PackedScene]
+	event.enemies = [load("res://ships/enemies/base-enemy/BaseEnemy.tscn")] as Array[PackedScene]
 	return event
 
 func test_the_fleet_is_ready_before_a_wave_shows_up():

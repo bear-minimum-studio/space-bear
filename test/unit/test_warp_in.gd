@@ -39,7 +39,7 @@ func test_enemies_never_jump_in_among_the_fleet():
 	var event = SectorEvent.new()
 	event.warp_in = true
 	for i in 4:
-		event.enemies.append(load("res://ships/enemies/BaseEnemy.tscn"))
+		event.enemies.append(load("res://ships/enemies/base-enemy/BaseEnemy.tscn"))
 	var last = world.civilians()[-1].global_position
 	for offset in [Vector2.ZERO, Vector2(1500, 0), Vector2(-1500, 0), Vector2(0, 1000), Vector2(0, -1000), Vector2(2400, 1300)]:
 		world.player.global_position = last + offset
@@ -73,7 +73,7 @@ func _swarm(direction: SectorEvent.Direction) -> SectorEvent:
 	event.distance = 1100.0
 	event.spacing = 80.0
 	for i in 5:
-		event.enemies.append(load("res://ships/enemies/SwarmEnemy.tscn"))
+		event.enemies.append(load("res://ships/enemies/swarm-enemy/SwarmEnemy.tscn"))
 	return event
 
 ## Even when the mothership, that the distance is counted from, is far from the screen or from its fleet
