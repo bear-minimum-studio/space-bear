@@ -24,7 +24,7 @@ at_progress = 0.2
 message = "Meteors to starboard! They're full of ore!"
 direction = 3
 drifting_asteroids = 10
-asteroid_speed = 90.0
+asteroid_speed = 130.0
 asteroid_spread = 900.0
 asteroid_scale = 0.55
 
@@ -34,7 +34,7 @@ at_progress = 0.55
 message = "More meteors, to port!"
 direction = 2
 drifting_asteroids = 12
-asteroid_speed = 90.0
+asteroid_speed = 130.0
 asteroid_spread = 1100.0
 asteroid_scale = 0.5
 

@@ -19,60 +19,60 @@ at_progress = 0.0
 message = "Debris to port! Shoot it down!"
 direction = 2
 drifting_asteroids = 3
-asteroid_speed = 130.0
+asteroid_speed = 170.0
 asteroid_spread = 450.0
 asteroid_scale = 0.4
 asteroid_ore = 1
 asteroid_aim_along_fleet = 0.6
-asteroid_distance = 1300.0
+asteroid_distance = 2000.0
 
 [sub_resource type="Resource" id="SectorEvent_debris2"]
 script = ExtResource("90_event")
 at_progress = 0.03
 direction = 3
 drifting_asteroids = 2
-asteroid_speed = 130.0
+asteroid_speed = 170.0
 asteroid_spread = 450.0
 asteroid_scale = 0.4
 asteroid_ore = 1
 asteroid_aim_along_fleet = 0.6
-asteroid_distance = 1300.0
+asteroid_distance = 2000.0
 
 [sub_resource type="Resource" id="SectorEvent_debris3"]
 script = ExtResource("90_event")
 at_progress = 0.2
 direction = 2
 drifting_asteroids = 2
-asteroid_speed = 130.0
+asteroid_speed = 170.0
 asteroid_spread = 450.0
 asteroid_scale = 0.4
 asteroid_ore = 1
 asteroid_aim_along_fleet = 0.6
-asteroid_distance = 1300.0
+asteroid_distance = 2000.0
 
 [sub_resource type="Resource" id="SectorEvent_debris4"]
 script = ExtResource("90_event")
 at_progress = 0.4
 direction = 3
 drifting_asteroids = 3
-asteroid_speed = 130.0
+asteroid_speed = 170.0
 asteroid_spread = 450.0
 asteroid_scale = 0.4
 asteroid_ore = 1
 asteroid_aim_along_fleet = 0.6
-asteroid_distance = 1300.0
+asteroid_distance = 2000.0
 
 [sub_resource type="Resource" id="SectorEvent_debris5"]
 script = ExtResource("90_event")
 at_progress = 0.6
 direction = 2
 drifting_asteroids = 2
-asteroid_speed = 130.0
+asteroid_speed = 170.0
 asteroid_spread = 450.0
 asteroid_scale = 0.4
 asteroid_ore = 1
 asteroid_aim_along_fleet = 0.6
-asteroid_distance = 1300.0
+asteroid_distance = 2000.0
 
 [node name="World" instance=ExtResource("1_world")]
 objectives = Array[ExtResource("5_objective")]([SubResource("Objective_rescue")])

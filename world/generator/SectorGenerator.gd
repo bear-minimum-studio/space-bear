@@ -178,7 +178,7 @@ func _meteor_shower() -> SectorEvent:
 	event.direction = _pick(SHOWER_MESSAGES.keys())
 	event.message = _pick(SHOWER_MESSAGES[event.direction])
 	event.drifting_asteroids = _range(_plan.recipe.meteors_per_shower)
-	event.asteroid_speed = 90.0
+	event.asteroid_speed = 130.0
 	event.asteroid_spread = 1000.0
 	event.asteroid_scale = 0.55
 	return event

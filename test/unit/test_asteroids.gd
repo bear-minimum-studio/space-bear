@@ -63,3 +63,55 @@ func test_ally_turrets_shoot_drifting_asteroids():
 	turret.turret_allegiance = AbstractTurret.Allegiance.ENEMY
 	assert_false(behavior._is_target(drifting), "enemies don't care")
 	turret.free()
+
+func _shield(health: int) -> Shield:
+	var shield: Shield = load("res://shared/shield/Shield.tscn").instantiate()
+	shield.max_health = health
+	_world.add_child(shield)
+	return shield
+
+## It crashes into the shield, which protects the ship inside but takes a lot more damage than the hull would
+func test_a_drifting_asteroid_crashes_into_a_shield():
+	var shield = _shield(200)
+	var ship = load("res://ships/civilians/CivilianShip.tscn").instantiate()
+	_world.add_child(ship)
+	var ship_health = ship.get_node("HealthSystem")
+	var asteroid = ASTEROID_SCENE.instantiate()
+	asteroid.position = Vector2(400, 0)
+	_world.add_child(asteroid)
+	asteroid.drift(Vector2.LEFT * 170.0)
+	for i in 60 * 4:
+		await get_tree().physics_frame
+		if not asteroid.has_resources:
+			break
+	assert_false(asteroid.has_resources, "it shattered")
+	assert_true(asteroid.position.x > shield.shield_size, "on the edge of the shield")
+	assert_eq(200 - shield.health_system.health, roundi(asteroid.impact_damage * asteroid.shield_damage_factor))
+	assert_true(shield.health_system.max_health - shield.health_system.health > asteroid.impact_damage * 2)
+	assert_true(ship_health.is_full_hp(), "the ship is safe")
+
+## A broken shield stops nothing
+func test_a_drifting_asteroid_goes_through_a_broken_shield():
+	var shield = _shield(10)
+	HealthSystem.hit_health_system(shield, 10)
+	var asteroid = ASTEROID_SCENE.instantiate()
+	asteroid.position = Vector2(200, 0)
+	_world.add_child(asteroid)
+	asteroid.drift(Vector2.LEFT * 170.0)
+	for i in 60 * 2:
+		await get_tree().physics_frame
+	assert_true(asteroid.has_resources)
+	assert_true(asteroid.position.x < 0.0)
+
+## The rocks of a shower must live long enough to reach the fleet, from as far as they come
+func test_a_shower_does_not_vanish_on_its_way():
+	var asteroid = ASTEROID_SCENE.instantiate()
+	_world.add_child(asteroid)
+	var game = load("res://game/Game.tscn").instantiate()
+	for scene in game.worlds:
+		var sector = scene.instantiate()
+		for event in sector.events + sector.get_node("Evacuation").horde:
+			# The last ones are 35% further, then they cross the fleet
+			assert_true(event.asteroid_distance * 1.35 + 1000.0 < asteroid.drift_range, scene.resource_path.get_file())
+		sector.free()
+	game.free()

@@ -8,8 +8,10 @@ extends RigidBody2D
 @export_group("Drift")
 ## Damage dealt to a ship of the fleet (or the pilot) it crashes into, when drifting
 @export_range(0, 100, 1) var impact_damage = 15
+## A shield stops it, at a high cost: the damage of the impact is multiplied by that much
+@export_range(1.0, 10.0, 0.5) var shield_damage_factor = 4.0
 ## Once it drifted that far without being mined, it is gone
-@export var drift_range = 3500.0
+@export var drift_range = 6000.0
 
 const BURST_SCENE = preload("res://shared/explosion/ExplosionBurst.tscn")
 
@@ -98,10 +100,11 @@ func _physics_process(_delta):
 	if _drifting and global_position.distance_to(_drift_origin) > drift_range:
 		queue_free()
 
-func _on_impact(body: Node2D):
+## A ship, or the shield around it, that it meets first
+func _on_impact(victim: Node2D):
 	if not has_resources:
 		return
-	HealthSystem.hit_health_system(body, impact_damage)
+	HealthSystem.hit_health_system(victim, roundi(impact_damage * (shield_damage_factor if victim is Shield else 1.0)))
 	# Shattered on the hull: the ore is lost
 	_remove_resources()
 	_burst(IMPACT_FLASH_COLOR, IMPACT_RING_COLOR)

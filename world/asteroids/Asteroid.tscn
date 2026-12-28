@@ -172,3 +172,4 @@ shape = SubResource("CircleShape2D_ncwxg")
 [connection signal="dead" from="HealthSystem" to="." method="_on_health_system_dead"]
 [connection signal="hp_changed" from="HealthSystem" to="." method="_on_health_system_hp_changed"]
 [connection signal="body_entered" from="ImpactArea" to="." method="_on_impact"]
+[connection signal="area_entered" from="ImpactArea" to="." method="_on_impact"]

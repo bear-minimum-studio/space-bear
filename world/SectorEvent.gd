@@ -31,7 +31,7 @@ enum Direction { AHEAD, BEHIND, LEFT, RIGHT }
 ## Asteroids full of ore drifting toward the fleet's route, from the event's direction.
 ## They are aimed at where the fleet will be when they get there.
 @export_range(0, 20) var drifting_asteroids = 0
-@export var asteroid_speed = 70.0
+@export var asteroid_speed = 130.0
 ## How spread out the drifting asteroids are, along the fleet's route
 @export var asteroid_spread = 500.0
 ## Size of the rocks: small ones make a rain, with less ore and lighter impacts
@@ -43,4 +43,4 @@ enum Direction { AHEAD, BEHIND, LEFT, RIGHT }
 @export_range(0.0, 1.0, 0.05) var asteroid_aim_along_fleet = 0.75
 ## How far from the route the asteroids start, instead of the event's distance:
 ## far enough to leave time to intercept them
-@export var asteroid_distance = 1900.0
+@export var asteroid_distance = 2800.0
