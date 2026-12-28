@@ -42,7 +42,7 @@ func _draw():
 func _group_by_direction(center: Vector2) -> Dictionary:
 	var screen = Rect2(Vector2.ZERO, size)
 	var canvas_transform = get_viewport().get_canvas_transform()
-	var screen_in_world = canvas_transform.affine_inverse() * screen
+	var screen_in_world = Helpers.screen_in_world(self)
 	var groups = {}
 	for threat in _threats():
 		if not threat is Node2D or threat.is_queued_for_deletion():

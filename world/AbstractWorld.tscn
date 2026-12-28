@@ -21,8 +21,19 @@ glow_bloom = 0.42
 glow_blend_mode = 0
 adjustment_brightness = 1.57
 
-[node name="AbstractWorld" type="Node2D"]
+[node name="AbstractWorld" type="Node2D" node_paths=PackedStringArray("player", "camera", "flock", "mother_ship", "wormhole", "asteroids", "enemies", "background", "event_spawner", "evacuation", "fleet_alert")]
 script = ExtResource("1_oipqh")
+player = NodePath("Player")
+camera = NodePath("Player/Camera2D")
+flock = NodePath("Flock")
+mother_ship = NodePath("Flock/MotherShip")
+wormhole = NodePath("Wormhole")
+asteroids = NodePath("Asteroids")
+enemies = NodePath("Enemies")
+background = NodePath("ParallaxBackground")
+event_spawner = NodePath("EventSpawner")
+evacuation = NodePath("Evacuation")
+fleet_alert = NodePath("FleetAlert")
 
 [node name="ParallaxBackground" parent="." instance=ExtResource("2_v0g8j")]
 scale = Vector2(0.3, 0.3)

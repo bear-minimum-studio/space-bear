@@ -1,4 +1,5 @@
 extends Area2D
+class_name Wormhole
 
 const CLOSED_SCALE = 0.3
 const CLOSED_OPACITY = 0.6

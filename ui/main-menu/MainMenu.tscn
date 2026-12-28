@@ -122,6 +122,7 @@ size_flags_horizontal = 4
 theme_override_constants/separation = 8
 
 [node name="Play" type="Button" parent="CenterContainer/VBoxContainer/Buttons"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(95, 0)
 layout_mode = 2
 focus_neighbor_top = NodePath("../Quit")
@@ -129,6 +130,7 @@ focus_neighbor_bottom = NodePath("../Quit")
 text = "Play"
 
 [node name="Quit" type="Button" parent="CenterContainer/VBoxContainer/Buttons"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(95, 0)
 layout_mode = 2
 focus_neighbor_top = NodePath("../Play")

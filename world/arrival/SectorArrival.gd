@@ -91,8 +91,7 @@ func play_from_prologue(world: AbstractWorld):
 	var camera: Camera2D = world.camera
 	var initial_zoom = camera.zoom
 	camera.zoom = initial_zoom * establishing_close_zoom
-	for ui in gameplay_ui:
-		ui.modulate.a = 0.0
+	hide_gameplay_ui()
 	prepare(world)
 
 	level_change.reveal(false)
@@ -104,7 +103,7 @@ func play_from_prologue(world: AbstractWorld):
 	await _play_establishing_shot(initial_zoom)
 	world.player.controls_enabled = true
 
-## No more HUD until the end: the fleet is safe, it is only about looking around
+## For the establishing shot, or until the end in the homecoming: the fleet is safe, it is only about looking around
 func hide_gameplay_ui():
 	for ui in gameplay_ui:
 		ui.modulate.a = 0.0
@@ -153,24 +152,20 @@ func _fly():
 ## Pulls back until the fleet and what is around it are on screen, the title shows up,
 ## then back to the pilot while the HUD comes in
 func _play_establishing_shot(initial_zoom: Vector2):
-	var camera: Camera2D = _world.camera
 	var wide_shot = _establishing_shot_rect()
 	var viewport_size = get_viewport().get_visible_rect().size
 	var framed_height = viewport_size.y * (1.0 - establishing_title_space)
 	var wide_zoom = minf(viewport_size.x / wide_shot.size.x, framed_height / wide_shot.size.y) * establishing_margin
 	# Aim above the shot, so that it sits below the title
 	var wide_center = wide_shot.get_center() - Vector2(0, viewport_size.y * establishing_title_space / 2.0 / wide_zoom)
-	var pull_back = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	pull_back.tween_property(camera, "zoom", Vector2.ONE * wide_zoom, establishing_pull_back_duration)
-	pull_back.tween_property(camera, "focus_offset", wide_center - _world.player.global_position, establishing_pull_back_duration)
+	var pull_back = _move_camera(Vector2.ONE * wide_zoom, wide_center - _world.player.global_position,
+		establishing_pull_back_duration)
 	pull_back.chain().tween_interval(establishing_hold_duration)
 	get_tree().create_timer(establishing_pull_back_duration * 0.5).timeout.connect(
 		title_card.play.bind(establishing_hold_duration + 0.6))
 	await pull_back.finished
 
-	var back = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	back.tween_property(camera, "zoom", initial_zoom, establishing_return_duration)
-	back.tween_property(camera, "focus_offset", Vector2.ZERO, establishing_return_duration)
+	var back = _move_camera(initial_zoom, Vector2.ZERO, establishing_return_duration)
 	for ui in gameplay_ui:
 		back.tween_property(ui, "modulate:a", 1.0, 0.6).set_delay(establishing_return_duration * 0.6)
 	await back.finished

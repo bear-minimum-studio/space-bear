@@ -72,6 +72,7 @@ mouse_filter = 2
 script = ExtResource("27_minimap")
 
 [node name="SectorLabel" type="Label" parent="CanvasLayer/HUD/TopLeft/VBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
 theme_override_font_sizes/font_size = 8
@@ -93,6 +94,7 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="CiviliansLeft" parent="CanvasLayer/HUD/BottomLeft/VBox/Counters" instance=ExtResource("5_5vxw4")]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
@@ -120,6 +122,7 @@ size_flags_horizontal = 4
 size_flags_vertical = 0
 
 [node name="SectorInfo" parent="CanvasLayer/HUD/TopMiddle" instance=ExtResource("6_ixfnp")]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -130,6 +133,7 @@ size_flags_horizontal = 8
 size_flags_vertical = 0
 
 [node name="FleetProgression" parent="CanvasLayer/HUD/TopRight" instance=ExtResource("12_v6rqd")]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="ObjectiveIndicator" type="Control" parent="CanvasLayer"]

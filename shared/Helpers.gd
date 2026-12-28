@@ -36,3 +36,9 @@ static func find_in_array(arr: Array, find_method: Callable):
 		if find_method.call(elem) == true:
 			return elem
 	return null
+
+## The part of the world on screen, without that proportion of it along its edges
+static func screen_in_world(node: CanvasItem, margin := Vector2.ZERO) -> Rect2:
+	var screen = node.get_viewport().get_canvas_transform().affine_inverse() * node.get_viewport_rect()
+	var cut = screen.size * margin
+	return screen.grow_individual(-cut.x, -cut.y, -cut.x, -cut.y)

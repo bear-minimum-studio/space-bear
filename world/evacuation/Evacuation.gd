@@ -117,8 +117,7 @@ func _is_attacked() -> bool:
 ## The mothership steps aside, the civilians go straight on without it
 func _start():
 	is_active = true
-	if guard_announcement != "":
-		world.bark(guard_announcement)
+	world.bark(guard_announcement)
 	if wave != null:
 		world.event_spawner.trigger(wave)
 	_reinforcements_timer = reinforcements_delay
@@ -269,8 +268,7 @@ func _check_done():
 	if not is_active or _mothership_jumping or world.mother_ship == null or not world.civilians().is_empty():
 		return
 	_mothership_jumping = true
-	if mothership_jump_message != "":
-		world.bark(mothership_jump_message)
+	world.bark(mothership_jump_message)
 	world.mother_ship.behavior.head_for(world.wormhole.global_position)
 	# Already in the wormhole: it will not enter it again
 	if world.wormhole.overlaps_body(world.mother_ship):

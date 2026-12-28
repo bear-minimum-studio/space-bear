@@ -80,8 +80,7 @@ func _bring_latecomers():
 	await get_tree().create_timer(LATECOMERS_DELAY, false).timeout
 	if not is_inside_tree() or _world.mother_ship == null:
 		return
-	if latecomers_message != "":
-		_world.bark(latecomers_message)
+	_world.bark(latecomers_message)
 	var arrival = _latecomers_arrival()
 	var toward_fleet = (_world.mother_ship.global_position - arrival).normalized()
 	# They keep their places from the scene, spread around where they come out
@@ -128,6 +127,5 @@ func _set_off():
 	await get_tree().create_timer(SET_OFF_DELAY, false).timeout
 	if not is_inside_tree():
 		return
-	if set_off_message != "":
-		_world.bark(set_off_message)
+	_world.bark(set_off_message)
 	fleet_regrouped.emit()

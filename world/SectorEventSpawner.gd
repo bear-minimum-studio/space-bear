@@ -35,8 +35,7 @@ var _flight_times = {}
 
 ## Everything the event holds, at once
 func trigger(event: SectorEvent):
-	if event.message != "":
-		world.bark(event.message)
+	world.bark(event.message)
 	_spawn_wave(event)
 	_spawn_drifting_asteroids(event)
 
@@ -120,7 +119,7 @@ func _is_on_screen(place: Vector2) -> bool:
 
 func _is_out_of_sight(place: Vector2) -> bool:
 	return not _is_on_screen(place) \
-		and ([world.mother_ship] + world.civilians()).all(func(ship):
+		and world.fleet().all(func(ship):
 			return ship.global_position.distance_to(place) >= SPAWN_FLEET_DISTANCE)
 
 ## Enemies jumping in come out spread around the screen, so that their wormholes don't pile up:
@@ -152,7 +151,7 @@ func _warp_in_destination(origin: Vector2) -> Vector2:
 ## Whether an enemy flying out of a wormhole stays that far from every ship, which keep moving meanwhile
 func _is_clear_of_fleet(origin: Vector2, destination: Vector2, clearance: float) -> bool:
 	var duration = WarpArrival.OPEN_DURATION + WarpArrival.EMERGE_DURATION
-	return ([world.mother_ship] + world.civilians()).all(func(ship):
+	return world.fleet().all(func(ship):
 		var ship_position = ship.global_position
 		var closest = Geometry2D.get_closest_points_between_segments(
 			origin, destination, ship_position, ship_position + ship.velocity * duration)
@@ -206,10 +205,9 @@ func _past_stranded_ships(place: Vector2, direction: Vector2) -> Vector2:
 	var side = direction.orthogonal()
 	# Where the ships are sideways: {at, reach}
 	var blocked = []
-	for node in world.get_children():
-		if node is StrandedShips:
-			for footprint in node.footprints():
-				blocked.append({"at": footprint.center.dot(side), "reach": footprint.radius + STRANDED_CLEARANCE})
+	for group in world.stranded_groups():
+		for footprint in group.footprints():
+			blocked.append({"at": footprint.center.dot(side), "reach": footprint.radius + STRANDED_CLEARANCE})
 	var is_free = func(at): return blocked.all(func(ship): return absf(at - ship.at) >= ship.reach - 0.1)
 
 	var wanted = place.dot(side)

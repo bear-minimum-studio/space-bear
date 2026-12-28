@@ -1,5 +1,6 @@
 @tool
 extends ParallaxBackground
+class_name SectorBackground
 
 ## The starry background. Each sector has its own mood: its tint, and its place in space,
 ## which moves the nebulae and the planets elsewhere.

@@ -29,6 +29,8 @@ const MINED_FLASH_COLOR = Color(0.6, 0.8, 1.0)
 const MINED_RING_COLOR = Color(0.45, 0.6, 1.0)
 const MINED_BURST_SIZE = 1.3
 const MINED_PUNCH_SCALE = 1.15
+## In seconds
+const PARTICLES_DURATION = 2.0
 ## Screen shake when mined, in screen pixels
 const MINED_SHAKE = 3.0
 ## A drifting asteroid crashing into a ship bursts in fire
@@ -114,10 +116,8 @@ func _on_impact(victim: Node2D):
 	_throw_chunks()
 	_throw_chunks()
 	GameCamera.shake_from(self, MINED_SHAKE * 2.0 * _size_scale)
-	sprite_container.visible = false
 	mineral_particles.emitting = true
-	get_tree().create_timer(2.0, false).timeout.connect(queue_free)
-
+	_vanish()
 
 func _on_health_system_hp_changed(_health, _max_health, difference):
 	if difference < 0:
@@ -146,14 +146,18 @@ func _on_health_system_dead():
 	# A drifting rock breaks apart for good
 	if _drifting:
 		_throw_chunks()
-		sprite_container.visible = false
-		get_tree().create_timer(2.0, false).timeout.connect(queue_free)
+		_vanish()
 		return
 
 	# What is left of the rock takes the blow
 	sprite_container.scale = Vector2.ONE * MINED_PUNCH_SCALE
 	create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT) \
 		.tween_property(sprite_container, "scale", Vector2.ONE, 0.3)
+
+## Nothing left of the rock, which is freed once its particles are gone
+func _vanish():
+	sprite_container.visible = false
+	get_tree().create_timer(PARTICLES_DURATION, false).timeout.connect(queue_free)
 
 func _burst(flash_color: Color, ring_color: Color):
 	var burst = BURST_SCENE.instantiate()

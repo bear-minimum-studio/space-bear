@@ -73,9 +73,7 @@ func _process(_delta):
 
 func _stay_on_screen():
 	var wanted: Vector2 = get_parent().to_global(_rest_position)
-	var screen = get_canvas_transform().affine_inverse() * get_viewport_rect()
-	screen = screen.grow_individual(-screen.size.x * SCREEN_MARGIN.x, -screen.size.y * SCREEN_MARGIN.y,
-		-screen.size.x * SCREEN_MARGIN.x, -screen.size.y * SCREEN_MARGIN.y)
+	var screen = Helpers.screen_in_world(self, SCREEN_MARGIN)
 	# The bubble is above and around the point of its tail
 	var first = screen.position + Vector2(panel.size.x / 2.0, panel.size.y + TAIL_HEIGHT)
 	global_position = wanted.clamp(first, Vector2(maxf(screen.end.x - panel.size.x / 2.0, first.x), maxf(screen.end.y, first.y)))

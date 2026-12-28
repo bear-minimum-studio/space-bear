@@ -4,8 +4,8 @@ const PROLOGUE_SCENE = "res://cinematics/prologue/Prologue.tscn"
 const BACKGROUND_DRIFT_SPEED = Vector2(-12.0, -4.0)
 
 @onready var background: ParallaxBackground = $ParallaxBackground
-@onready var play_button: Button = $CenterContainer/VBoxContainer/Buttons/Play
-@onready var quit_button: Button = $CenterContainer/VBoxContainer/Buttons/Quit
+@onready var play_button: Button = %Play
+@onready var quit_button: Button = %Quit
 ## Fades in on its own, fades out to leave: keyed in the scene
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 

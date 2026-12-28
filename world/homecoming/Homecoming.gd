@@ -57,9 +57,7 @@ func fade_out():
 func _on_greeting_timer_timeout():
 	if greetings.is_empty() or not player.controls_enabled:
 		return
-	var screen = camera.get_canvas_transform().affine_inverse() * get_viewport_rect()
-	screen = screen.grow_individual(-screen.size.x * GREETING_MARGIN, -screen.size.y * GREETING_MARGIN,
-		-screen.size.x * GREETING_MARGIN, -screen.size.y * GREETING_MARGIN)
+	var screen = Helpers.screen_in_world(self, Vector2.ONE * GREETING_MARGIN)
 	var ships = convoys.find_children("*", "CinematicShip").filter(func(ship):
 		return ship != _last_greeter and screen.has_point(ship.global_position))
 	if ships.is_empty():

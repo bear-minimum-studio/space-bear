@@ -301,24 +301,22 @@ func _pick(choices: Array):
 
 ## Puts what is planned in the sector. Before it enters the tree.
 static func build(plan: SectorPlan, world: AbstractWorld):
-	var mother_ship: Node2D = world.get_node("Flock/MotherShip")
-	var start = mother_ship.position
-	mother_ship.rotation = plan.route.angle()
-	world.get_node("Wormhole").position = start + plan.route
-	world.get_node("Player").position = start - plan.route.normalized() * PLAYER_DISTANCE
-	var background = world.get_node("ParallaxBackground")
-	background.tint = plan.tint
-	background.place = plan.background_place
+	var start = world.mother_ship.position
+	world.mother_ship.rotation = plan.route.angle()
+	world.wormhole.position = start + plan.route
+	world.player.position = start - plan.route.normalized() * PLAYER_DISTANCE
+	world.background.tint = plan.tint
+	world.background.place = plan.background_place
 
 	world.mission = plan.recipe.mission
 	world.intro_message = plan.intro
 	world.events = plan.events
 	world.enemy_strength = strength_for(plan.difficulty)
-	world.get_node("Evacuation").wave = plan.evacuation_wave
+	world.evacuation.wave = plan.evacuation_wave
 	for place in plan.asteroids:
-		_add(world.get_node("Asteroids"), ASTEROID_SCENE, start + place)
+		_add(world.asteroids, ASTEROID_SCENE, start + place)
 	for patrol in plan.patrols:
-		var enemy = _add(world.get_node("Enemies"), patrol.option.scene, start + patrol.position)
+		var enemy = _add(world.enemies, patrol.option.scene, start + patrol.position)
 		enemy.rotation = (-patrol.position).angle()
 		enemy.strengthen(world.enemy_strength)
 	if not plan.stranded.is_empty():

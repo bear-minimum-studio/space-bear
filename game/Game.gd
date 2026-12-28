@@ -1,14 +1,14 @@
 extends Node2D
 
 var world: AbstractWorld
-@onready var civilians_left = $CanvasLayer/HUD/BottomLeft/VBox/Counters/CiviliansLeft
+@onready var civilians_left = %CiviliansLeft
 @onready var game_over = $CanvasLayer/GameOver
 @onready var level_end = $CanvasLayer/LevelEnd
 @onready var pause_menu = $CanvasLayer/PauseMenu
 @onready var level_change = $CanvasLayer/LevelChange
-@onready var sector_info = $CanvasLayer/HUD/TopMiddle/SectorInfo
-@onready var sector_label = $CanvasLayer/HUD/TopLeft/VBox/SectorLabel
-@onready var fleet_progression = $CanvasLayer/HUD/TopRight/FleetProgression
+@onready var sector_info = %SectorInfo
+@onready var sector_label = %SectorLabel
+@onready var fleet_progression = %FleetProgression
 ## The pilot flying into each sector, before the player takes over
 @onready var arrival: SectorArrival = $Arrival
 
@@ -92,13 +92,12 @@ func _start_sector():
 	sector_info.show_sector_objectives(world)
 
 ## Moves the ships of start_fleet into the world's fleet, lined up behind the mothership, before it starts
-func _add_start_fleet(new_world: Node2D):
+func _add_start_fleet(new_world: AbstractWorld):
 	if start_fleet == null:
 		return
-	var flock = new_world.get_node("Flock")
 	for ship in start_fleet.get_children():
 		start_fleet.remove_child(ship)
-		flock.add_child(ship)
+		new_world.flock.add_child(ship)
 	new_world.line_up_fleet()
 	start_fleet.queue_free()
 
@@ -123,24 +122,10 @@ func _level_change():
 	_lost_in_sector = 0
 	_rescued_in_sector = 0
 
-	# Create a new world
-	var new_world = homecoming.instantiate() if is_over else _new_world(current_world)
-	
-	# The fleet and the pilot go to the new sector, where they replace the ones of its scene
-	world.restore_jumped_ships()
-	var current_flock = world.get_node("Flock")
-	var current_player = world.get_node("Player")
-	var new_player = new_world.get_node("Player")
-	current_player.position = new_player.position
-	new_world.remove_child(new_player)
-	new_player.queue_free()
-
-	# Delete the old world, add the new one after seeing the between-sectors screen
-	world.remove_child(current_flock)
-	world.remove_child(current_player)
+	# The old sector is replaced behind the between-sectors screen. The fleet and the pilot go on to the new one.
+	var new_world: AbstractWorld = homecoming.instantiate() if is_over else _new_world(current_world)
+	new_world.welcome(world)
 	world.free()
-	new_world.welcome_fleet(current_flock)
-	new_world.add_child(current_player)
 	self.add_child(new_world)
 	world = new_world
 	arrival.prepare(world)

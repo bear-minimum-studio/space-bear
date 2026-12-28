@@ -25,7 +25,8 @@ func test_focus_moves_toward_the_node_without_piling_up_tweens():
 	camera.do_focus_animation(target)
 	for i in 10:
 		await next_frame()
-	assert_eq(_tweens_on_camera(), tweens_before, "no tween created while following")
+	# Fewer when the ones of the previous tests end meanwhile
+	assert_true(_tweens_on_camera() <= tweens_before, "no tween created while following")
 	await get_tree().create_timer(camera.focus_zoom_animation_speed * 5).timeout
 	assert_true(camera.focus_offset.distance_to(target.global_position) < 40.0,
 		"the camera reached the node, offset %s" % camera.focus_offset)

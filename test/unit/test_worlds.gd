@@ -10,13 +10,14 @@ func _worlds() -> Array:
 func test_the_game_has_sectors():
 	assert_true(_worlds().size() > 0)
 
-## Game moves the fleet and the player from one sector to the next with these paths
-func test_every_sector_has_what_the_level_change_needs():
+## The "Nodes" of AbstractWorld are there before the sector enters the tree: the level change and the generator need them
+func test_every_sector_has_its_nodes():
 	for world_scene in _worlds():
 		var world = world_scene.instantiate()
 		var sector = world_scene.resource_path.get_file()
-		for path in ["Flock", "Flock/MotherShip", "Player", "Player/Camera2D", "Wormhole", "Asteroids", "Enemies", "EventSpawner", "Evacuation"]:
-			assert_not_null(world.get_node_or_null(path), "%s has no %s" % [sector, path])
+		for node in ["player", "camera", "flock", "mother_ship", "wormhole", "asteroids", "enemies", "background",
+				"event_spawner", "evacuation", "fleet_alert"]:
+			assert_not_null(world.get(node), "%s has no %s" % [sector, node])
 		world.free()
 
 func test_sector_events_are_valid():

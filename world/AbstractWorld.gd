@@ -2,25 +2,16 @@ extends Node2D
 
 class_name AbstractWorld
 
-# Do not rename, used publicly
-@onready var player = $Player
-# Do not rename, used publicly
-@onready var camera = $Player/Camera2D
-# Do not rename, used publicly
-@onready var mother_ship = $Flock/MotherShip
+## Base of the sectors: scenes inherited from AbstractWorld.tscn.
+## The nodes every sector has are the ones of the "Nodes" group below, set in AbstractWorld.tscn: everyone uses
+## them through these properties, never by their path. They can be used before the sector enters the tree.
+## A sector may also have, as children of its root:
+## - one FleetRegroup, for a fleet that starts scattered;
+## - any number of Castaways, for the ships met on the way.
 
-@onready var flock = $Flock
-@onready var wormhole = $Wormhole
-@onready var asteroids = $Asteroids
-@onready var enemies = $Enemies
-## Sends the enemies, asteroids and messages of the sector's events
-@onready var event_spawner: SectorEventSpawner = $EventSpawner
-## The fleet going through the wormhole, once it is close
-@onready var evacuation: Evacuation = $Evacuation
-## Tells when enemies are coming: the fleet closes ranks
-@onready var fleet_alert: FleetAlert = $FleetAlert
-## The fleet came out of the jump scattered: it waits until the pilot brings every ship back
-@onready var regroup: FleetRegroup = get_node_or_null("Regroup")
+## The fleet came out of the jump scattered: it waits until the pilot brings every ship back.
+## null in the sectors where the fleet starts complete.
+@onready var regroup: FleetRegroup = Helpers.find_in_array(get_children(), func(node): return node is FleetRegroup)
 @onready var initial_distance_to_wormhole = (wormhole.global_position - mother_ship.global_position).length()
 
 ## Objectives tracked during the sector. When empty, the mission text is shown instead, one objective per line
@@ -37,6 +28,27 @@ class_name AbstractWorld
 
 ## How strong the enemies of the waves are, compared to normal (see AbstractEnemy.strengthen)
 @export_range(1.0, 5.0, 0.05) var enemy_strength = 1.0
+
+## Already set in AbstractWorld.tscn: nothing to do in the sectors
+@export_group("Nodes")
+@export var player: Player
+## Travels with the pilot, as its child
+@export var camera: GameCamera
+## The ships of the fleet, the mothership included, are its children
+@export var flock: Node2D
+@export var mother_ship: MotherShip
+@export var wormhole: Wormhole
+## The asteroids and the enemies of the sector are their children, the ones put in the scene
+## as well as the ones that come later
+@export var asteroids: Node2D
+@export var enemies: Node2D
+@export var background: SectorBackground
+## Sends the enemies, asteroids and messages of the sector's events
+@export var event_spawner: SectorEventSpawner
+## The fleet going through the wormhole, once it is close
+@export var evacuation: Evacuation
+## Tells when enemies are coming: the fleet closes ranks
+@export var fleet_alert: FleetAlert
 
 @export_group("Story")
 ## Shown instead of "Sector N"
@@ -103,9 +115,8 @@ func _ready():
 		Events.sector_objectives_completed.connect(_on_objectives_completed)
 	else:
 		_set_course(wormhole.global_position)
-	for node in get_children():
-		if node is Castaways:
-			node.begin(self, route_heading)
+	for castaways in _castaways():
+		castaways.begin(self, route_heading)
 	_progress_events.assign(events.filter(func(event): return event.after_step < 0))
 	_progress_events.sort_custom(func(a, b): return a.at_progress < b.at_progress)
 	Events.objective_step_shown.connect(_on_objective_step_shown)
@@ -173,7 +184,10 @@ func _on_ship_upgraded(ship: AbstractCivilianShip):
 
 ## Something short said in the middle of the action, in a bubble that stays on screen: the game goes on.
 ## Said by the mothership, or by someone else as in a dialogue. One at a time, the next ones wait for their turn.
+## Nothing happens without a text.
 func bark(text: String):
+	if text == "":
+		return
 	_barks.append(text)
 	if _barks.size() > MAX_WAITING_BARKS:
 		_barks.pop_front()
@@ -213,12 +227,7 @@ func start_sector():
 func _play_intro():
 	if intro_delay > 0.0:
 		await get_tree().create_timer(intro_delay, false).timeout
-	var dialogues = []
-	if intro_message != "":
-		dialogues.append(intro_message)
-	for node in get_children():
-		if node is Castaways:
-			dialogues.append(node.intro())
+	var dialogues = [intro_message] + _castaways().map(func(castaways): return castaways.intro())
 	dialogues = dialogues.filter(func(text): return text != "")
 	if not dialogues.is_empty():
 		Events.dialogue.emit("\n\n".join(dialogues))
@@ -240,8 +249,7 @@ func _on_objectives_completed():
 	if _rift_appeared or mother_ship == null:
 		return
 	_rift_appeared = true
-	if rift_open_message != "":
-		bark(rift_open_message)
+	bark(rift_open_message)
 	wormhole.global_position = mother_ship.global_position + route_heading * rift_distance
 	initial_distance_to_wormhole = rift_distance
 	_set_course(wormhole.global_position)
@@ -308,33 +316,53 @@ func civilians() -> Array:
 	return get_tree().get_nodes_in_group(Groups.FLOCK).filter(
 		func(ship): return ship is AbstractCivilianShip and not ship is MotherShip)
 
+## The whole fleet: the mothership, unless it was destroyed, and the civilians
+func fleet() -> Array:
+	return ([mother_ship] if mother_ship != null else []) + civilians()
+
+## The groups of ships out of the fleet, that wait for the pilot: the Regroup and the Castaways
+func stranded_groups() -> Array:
+	return get_children().filter(func(node): return node is StrandedShips)
+
+func _castaways() -> Array:
+	return stranded_groups().filter(func(group): return group is Castaways)
+
 ## The wormhole is somewhere on the route: not while the rift that the objectives open is still to come
 func has_wormhole_ahead() -> bool:
 	return not rift_appears_on_objectives or _rift_appeared
 
-## Brings back the ships that went through. Game then lines them up in the next sector (see welcome_fleet).
+## Brings back the ships that went through, before they go to the next sector (see welcome)
 func restore_jumped_ships():
 	# With the ones brought back at the last moment, that the pilot didn't wait for
 	for ship in get_tree().get_nodes_in_group(Groups.JUMPED) + civilians():
 		ship.unpark()
 	mother_ship.unpark()
 
-## Replaces the fleet of the scene, only a mothership, by the one coming from the previous sector:
-## it starts from the same spot, in formation, heading for this sector's wormhole.
-## Called before the sector enters the tree.
-func welcome_fleet(fleet: Node2D):
-	var scene_fleet: Node2D = get_node("Flock")
-	fleet.position = scene_fleet.position
-	fleet.get_node("MotherShip").position = scene_fleet.get_node("MotherShip").position
-	remove_child(scene_fleet)
-	scene_fleet.queue_free()
-	add_child(fleet)
+## The fleet and the pilot come from the previous sector, which is left without them. They replace the ones
+## of the scene, only a mothership and a pilot, and start from the same spots: the fleet in formation,
+## heading for this sector's wormhole. Called before this sector enters the tree.
+func welcome(previous: AbstractWorld):
+	previous.restore_jumped_ships()
+	previous.mother_ship.position = mother_ship.position
+	_replace(flock, previous.flock)
+	_replace(player, previous.player)
+	flock = previous.flock
+	mother_ship = previous.mother_ship
+	player = previous.player
+	camera = previous.camera
 	line_up_fleet()
+
+## The newcomer leaves its sector and takes the place of that node of the scene
+func _replace(node: Node2D, newcomer: Node2D):
+	newcomer.position = node.position
+	newcomer.get_parent().remove_child(newcomer)
+	remove_child(node)
+	node.queue_free()
+	add_child(newcomer)
 
 ## Puts the fleet in formation behind the mothership. Works before the sector enters the tree.
 func line_up_fleet():
-	fleet_formation.line_up(get_node("Flock"), _heading_to_wormhole())
+	fleet_formation.line_up(flock, _heading_to_wormhole())
 
 func _heading_to_wormhole() -> Vector2:
-	var fleet: Node2D = get_node("Flock")
-	return (get_node("Wormhole").position - fleet.position - fleet.get_node("MotherShip").position).normalized()
+	return (wormhole.position - flock.position - mother_ship.position).normalized()
