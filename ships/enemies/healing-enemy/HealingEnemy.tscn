@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cxxrm5lvp7lfs" path="res://ships/enemies/AbstractEnemy.tscn" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://ships/ship-behaviors/EscortShipBehavior.tscn" id="2_escort"]
+[ext_resource type="Texture2D" uid="uid://dcah24tcljjxh" path="res://ships/enemies/vulture-enemy/bad_guy_2.png" id="3_hull"]
+[ext_resource type="Texture2D" uid="uid://d1xfryswpwhff" path="res://ships/enemies/vulture-enemy/bad_guy_2_flammes.png" id="4_flames"]
+[ext_resource type="PackedScene" path="res://ships/enemies/EnemyHealingTurret.tscn" id="5_turret"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hull"]
+radius = 22.0
+
+[node name="HealingEnemy" instance=ExtResource("1_enemy")]
+editor_description = "Repairs the enemies around it. Unarmed, it hardly moves: the first one to shoot down."
+proximity_ratio = 1.5
+kill_bonus = 12
+speed = 90.0
+rotation_speed = 2.0
+default_behavior_scene = ExtResource("2_escort")
+
+[node name="Ship" parent="." index="0"]
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("3_hull")
+
+[node name="Flammes" parent="." index="1"]
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("4_flames")
+
+[node name="CollisionShape2D" parent="." index="2"]
+shape = SubResource("CircleShape2D_hull")
+
+[node name="HealthSystem" parent="." index="3"]
+max_health = 140
+
+[node name="HealingTurret" parent="Turrets" index="0" instance=ExtResource("5_turret")]
+position = Vector2(6, 0)
+damage_or_heal = 8

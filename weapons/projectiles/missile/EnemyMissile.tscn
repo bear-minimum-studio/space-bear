@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://weapons/projectiles/missile/Missile.tscn" id="1_missile"]
+[ext_resource type="Texture2D" uid="uid://c7p4b7ih5h1e5" path="res://weapons/projectiles/bullet/projectile_ennemi.png" id="2_texture"]
+
+[node name="EnemyMissile" instance=ExtResource("1_missile")]
+editor_description = "Slower to turn than the ones of the fleet: the pilot can dodge it."
+collision_mask = 73
+target_group = &"ally"
+turn_rate = 1.6
+lifetime = 5.0
+blast_flash_color = Color(1, 0.6, 0.5, 1)
+blast_ring_color = Color(1, 0.25, 0.25, 1)
+mines = false
+
+[node name="Trail" parent="." index="0"]
+color = Color(1, 0.5, 0.45, 1)
+
+[node name="Sprite" parent="." index="2"]
+texture = ExtResource("2_texture")
+
+[node name="BulletImpact" parent="." index="4"]
+modulate = Color(1, 0.45, 0.42, 1)
+hit_ship_color = Color(1, 0.45, 0.42, 1)
+hit_shield_color = Color(1, 0.16, 0.22, 1)

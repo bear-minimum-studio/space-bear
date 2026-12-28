@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://muoegcv2qwhy" path="res://ships/enemies/base-enemy/BaseEnemy.tscn" id="2_gvp05"]
 [ext_resource type="PackedScene" uid="uid://483wj65cn18a" path="res://ships/enemies/vulture-enemy/VultureEnemy.tscn" id="3_06oy0"]
 [ext_resource type="PackedScene" uid="uid://cgjq1jul4iip3" path="res://ships/enemies/enemy/Enemy.tscn" id="4_xgq5p"]
+[ext_resource type="PackedScene" path="res://ships/enemies/missile-enemy/MissileEnemy.tscn" id="missile"]
+[ext_resource type="PackedScene" path="res://ships/enemies/shield-enemy/ShieldEnemy.tscn" id="shield"]
+[ext_resource type="PackedScene" path="res://ships/enemies/healing-enemy/HealingEnemy.tscn" id="healing"]
 
 [ext_resource type="Script" path="res://world/SectorEvent.gd" id="90_event"]
 [ext_resource type="PackedScene" path="res://world/castaways/DriftingCastaways.tscn" id="castaways"]
@@ -13,15 +16,15 @@
 [sub_resource type="Resource" id="SectorEvent_rear"]
 script = ExtResource("90_event")
 at_progress = 0.3
-message = "Bandits on our six!"
-enemies = Array[PackedScene]([ExtResource("2_gvp05"), ExtResource("4_xgq5p"), ExtResource("2_gvp05")])
+message = "Bandits on our six, with a healer!"
+enemies = Array[PackedScene]([ExtResource("2_gvp05"), ExtResource("4_xgq5p"), ExtResource("healing")])
 direction = 1
 
 [sub_resource type="Resource" id="SectorEvent_ambush"]
 script = ExtResource("90_event")
 at_progress = 0.6
 message = "Rifts to port! It's an ambush!"
-enemies = Array[PackedScene]([ExtResource("2_gvp05"), ExtResource("3_06oy0"), ExtResource("2_gvp05")])
+enemies = Array[PackedScene]([ExtResource("2_gvp05"), ExtResource("3_06oy0"), ExtResource("missile")])
 direction = 2
 distance = 650.0
 spacing = 200.0
@@ -30,7 +33,7 @@ warp_in = true
 [sub_resource type="Resource" id="SectorEvent_evacuation"]
 script = ExtResource("90_event")
 message = "A whole squadron behind us!"
-enemies = Array[PackedScene]([ExtResource("2_gvp05"), ExtResource("4_xgq5p"), ExtResource("4_xgq5p"), ExtResource("2_gvp05")])
+enemies = Array[PackedScene]([ExtResource("missile"), ExtResource("4_xgq5p"), ExtResource("shield"), ExtResource("healing"), ExtResource("2_gvp05")])
 direction = 1
 distance = 1300.0
 

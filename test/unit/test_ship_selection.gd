@@ -23,6 +23,8 @@ const SPECIALISTS = {
 	"res://ships/civilians/double-turret-ship/DoubleTurretShip2.tscn": TURRET_ICON,
 	"res://ships/civilians/laser-ship/LaserShip2.tscn": TURRET_ICON,
 	"res://ships/civilians/super-bullet-ship/SuperBulletShip2.tscn": TURRET_ICON,
+	"res://ships/civilians/missile-ship/MissileShip.tscn": TURRET_ICON,
+	"res://ships/civilians/missile-ship/MissileShip2.tscn": TURRET_ICON,
 }
 
 func _assert_contour_follows_selection(ship: AbstractCivilianShip, ship_name: String):

@@ -12,7 +12,7 @@ enum Allegiance { ENEMY, ALLY }
 ## Useful for precision turrets. Ignores rotation speed completely.
 @export var instant_rotation = false
 
-@export_range(0.5,50.0) var shots_per_second = 5.0
+@export_range(0.1,50.0) var shots_per_second = 5.0
 @onready var shooting_speed = 1.0 / shots_per_second
 var _reloading = false
 
@@ -28,6 +28,8 @@ var _reloading = false
 @onready var rotation_target: float = default_rotation
 
 var shooter : PhysicsBody2D = null
+## What it aims at, for the weapons that follow it. Null when nothing aims for it, as for the pilot's.
+var target: PhysicsBody2D = null
 
 func _ready():
 	_update_range()

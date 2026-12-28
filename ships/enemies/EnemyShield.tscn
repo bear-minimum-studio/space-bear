@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://djo7oaxj6obr3" path="res://shared/shield/Shield.tscn" id="1_shield"]
+
+[node name="EnemyShield" instance=ExtResource("1_shield")]
+editor_description = "Stops the bullets, the lasers and the missiles of the fleet, until it breaks. Red, as everything of the enemies."
+collision_layer = 2
+shield_color = Color(1, 0.2, 0.25, 1)
+
+[node name="PaletteColors" parent="." index="5"]
+colors = Dictionary[String, StringName]({})

@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SECTORS = 6
 STRATEGIES = ["balanced", "turrets", "support", "minimal"]
 # All the ore in one kind of ship: with --strategies mono
-MONO = ["shields", "healers", "black_bears", "lasers", "kodiaks", "grizzlies"]
+MONO = ["shields", "healers", "black_bears", "lasers", "kodiaks", "sun_bears", "grizzlies"]
 
 # What a balanced game looks like, for a bot that plays well ("balanced")
 # or does not upgrade beyond what the first sector asks ("minimal").

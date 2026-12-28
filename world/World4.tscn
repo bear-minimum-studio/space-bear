@@ -6,6 +6,7 @@
 
 [ext_resource type="Script" path="res://world/SectorEvent.gd" id="90_event"]
 [ext_resource type="PackedScene" uid="uid://b5wrmenemy8sq" path="res://ships/enemies/swarm-enemy/SwarmEnemy.tscn" id="swarm"]
+[ext_resource type="PackedScene" path="res://ships/enemies/shield-enemy/ShieldEnemy.tscn" id="shield"]
 
 [sub_resource type="Resource" id="SectorEvent_swarm"]
 script = ExtResource("90_event")
@@ -18,8 +19,8 @@ scatter = 80.0
 
 [sub_resource type="Resource" id="SectorEvent_evacuation"]
 script = ExtResource("90_event")
-message = "Three bandits, to port!"
-enemies = Array[PackedScene]([ExtResource("3_8fx1y"), ExtResource("3_8fx1y"), ExtResource("3_8fx1y")])
+message = "Bandits to port, with a shield! Break it!"
+enemies = Array[PackedScene]([ExtResource("3_8fx1y"), ExtResource("shield"), ExtResource("3_8fx1y")])
 direction = 2
 distance = 1300.0
 

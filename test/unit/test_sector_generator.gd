@@ -58,6 +58,22 @@ func test_enemies_wait_for_their_difficulty():
 		for patrol in plan.patrols:
 			assert_true(patrol.option.min_difficulty <= plan.difficulty, str(plan)))
 
+## The shields and the healers never come alone, and only late
+func test_the_supports_come_with_enemies_that_fight():
+	var supports = [preload("res://ships/enemies/shield-enemy/ShieldEnemy.tscn"), preload("res://ships/enemies/healing-enemy/HealingEnemy.tscn")]
+	var seen = {"count": 0}
+	_for_each_plan(func(plan):
+		var groups = plan.events.map(func(event): return event.enemies)
+		groups.append(plan.patrols.map(func(patrol): return patrol.option.scene))
+		if plan.evacuation_wave != null:
+			groups.append(plan.evacuation_wave.enemies)
+		for enemies in groups:
+			var count = enemies.filter(func(enemy): return enemy in supports).size()
+			seen.count += count
+			assert_true(count == 0 or plan.difficulty >= 5, "%s: too early" % plan)
+			assert_true(count * 2 <= enemies.size() - count, "%s: %d supports among %d" % [plan, count, enemies.size()]))
+	assert_true(seen.count > 0, "there are some")
+
 func test_everything_has_room():
 	_for_each_plan(func(plan):
 		for i in plan.asteroids.size():

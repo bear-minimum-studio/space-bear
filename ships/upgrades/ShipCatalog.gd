@@ -29,6 +29,8 @@ enum ShipModels {
 	DOUBLE_TURRET_2,
 	LASER_TURRET_2,
 	SUPER_BULLET_TURRET_2,
+	MISSILE,
+	MISSILE_2,
 }
 
 func _find_ship_in_tree_recursive(ship: AbstractCivilianShip, upgrades_array: Array[ShipCatalogResourceElement]):

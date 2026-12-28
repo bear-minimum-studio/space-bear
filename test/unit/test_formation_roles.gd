@@ -138,6 +138,7 @@ func test_the_ships_know_their_role():
 		"SmallShieldShip": SUPPORT, "ShieldShip": SUPPORT, "SmallHealingShip": SUPPORT, "HealingShip": SUPPORT,
 		"ShieldShip2": SUPPORT, "HealingShip2": SUPPORT,
 		"DoubleTurretShip2": MILITARY, "LaserShip2": MILITARY, "SuperBulletShip2": MILITARY,
+		"MissileShip": MILITARY, "MissileShip2": MILITARY,
 		"SmallShieldShip2": SUPPORT, "SmallHealingShip2": SUPPORT,
 	}
 	for ship_name in roles:

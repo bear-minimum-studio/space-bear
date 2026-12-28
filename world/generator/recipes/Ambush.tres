@@ -5,6 +5,9 @@
 [ext_resource type="Resource" path="res://world/generator/enemies/Base.tres" id="Base"]
 [ext_resource type="Resource" path="res://world/generator/enemies/Swarm.tres" id="Swarm"]
 [ext_resource type="Resource" path="res://world/generator/enemies/Vulture.tres" id="Vulture"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Missile.tres" id="Missile"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Shield.tres" id="Shield"]
+[ext_resource type="Resource" path="res://world/generator/enemies/Healing.tres" id="Healing"]
 
 [resource]
 script = ExtResource("recipe")
@@ -13,7 +16,7 @@ mission = "Watch your back!"
 intros = Array[String](["Nothing on the scanners. I don't like it.", "Too quiet. Keep your guns warm, pilot."])
 tints = Array[Color]([Color(0.8, 0.55, 1.2, 1), Color(0.6, 0.6, 0.9, 1)])
 threat = 0.85
-enemies = Array[ExtResource("option")]([ExtResource("Base"), ExtResource("Swarm"), ExtResource("Vulture")])
+enemies = Array[ExtResource("option")]([ExtResource("Base"), ExtResource("Swarm"), ExtResource("Vulture"), ExtResource("Missile"), ExtResource("Shield"), ExtResource("Healing")])
 patrols_share = 0.0
 waves_share = 2.0
 waves = Vector2i(2, 3)

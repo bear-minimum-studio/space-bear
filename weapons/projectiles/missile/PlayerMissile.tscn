@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://weapons/projectiles/missile/Missile.tscn" id="1_missile"]
+
+[node name="PlayerMissile" instance=ExtResource("1_missile")]
+editor_description = "The missiles of the fleet. They also break up the asteroids, as its bullets do."
+collision_mask = 6
+target_group = &"enemy"
+
+[node name="Sprite" parent="." index="2"]
+modulate = Color(1.25, 1.1, 0.3, 1)
+
+[node name="BulletImpact" parent="." index="4"]
+modulate = Color(1, 0.92, 0.55, 1)
+hit_ship_color = Color(1, 0.92, 0.55, 1)
+hit_shield_color = Color(1, 0.82, 0.2, 1)

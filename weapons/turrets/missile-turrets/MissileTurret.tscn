@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cgwkvr3qwd5pj" path="res://weapons/turrets/AbstractTurret.tscn" id="1_turret"]
+[ext_resource type="Script" path="res://weapons/turrets/missile-turrets/MissileTurret.gd" id="2_script"]
+
+[node name="MissileTurret" instance=ExtResource("1_turret")]
+script = ExtResource("2_script")
+shots_per_second = 0.5
+
+[node name="Icon" parent="." index="0"]
+scale = Vector2(1.6, 1.2)

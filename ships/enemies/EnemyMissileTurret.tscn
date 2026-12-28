@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://weapons/turrets/missile-turrets/AutoMissileTurret.tscn" id="1_turret"]
+[ext_resource type="PackedScene" path="res://weapons/projectiles/missile/EnemyMissile.tscn" id="2_missile"]
+[ext_resource type="Texture2D" uid="uid://kslykca441eg" path="res://weapons/turrets/tourelle_ennemie.png" id="3_icon"]
+
+[node name="EnemyMissileTurret" instance=ExtResource("1_turret")]
+missile_scene = ExtResource("2_missile")
+missile_speed = 300.0
+missile_damage = 22
+shots_per_second = 0.25
+
+[node name="Icon" parent="." index="1"]
+texture = ExtResource("3_icon")

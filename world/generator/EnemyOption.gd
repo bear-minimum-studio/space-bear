@@ -10,3 +10,5 @@ class_name EnemyOption
 @export_range(0.0, 10.0, 0.1) var weight = 1.0
 ## Never before that difficulty
 @export_range(1, 10) var min_difficulty = 1
+## It only supports the others (shield, repairs): never alone, at least two enemies that fight for each one
+@export var support = false

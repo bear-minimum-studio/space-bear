@@ -81,6 +81,8 @@ Scenes to look at one part of the game on its own, run them from the editor or w
   a cruiser, a giant shield ship, 6: without enough ore, 7: the mothership, R: start over).
 - `TestMotherShipUpgrades.tscn`: the upgrades of the mothership, in the real game (keys 1 and 2: the next level of the
   shield or the guns, 3: every ship of the fleet goes up one level, 4: a wave from ahead, 5: damages the hull of the fleet, R: start over).
+- `TestLateEnemies.tscn`: the enemies of the last sectors, in the real game (keys 1 to 4: a wave with a shield, with a healer,
+  with missiles, with all of them, 5: the turret ships of the fleet get missiles, R: start over).
 - `TestRegroup.tscn`: the first sector, with an autopilot bringing the scattered fleet back
   (A: autopilot on/off, G: gather everyone at once, R: start over).
 - `TestInputPrompts.tscn`: the controls of the game with their button images (`ui/input-prompts/`), and the other images available.

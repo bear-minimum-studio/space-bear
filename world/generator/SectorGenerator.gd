@@ -136,7 +136,8 @@ func _buy(threat: float, max_count := 100) -> Array[EnemyOption]:
 	var bought: Array[EnemyOption] = []
 	while bought.size() < max_count:
 		var affordable = _plan.recipe.enemies.filter(func(option):
-			return option.threat <= threat and option.min_difficulty <= _plan.difficulty and option.weight > 0.0)
+			return option.threat <= threat and option.min_difficulty <= _plan.difficulty and option.weight > 0.0 \
+				and (not option.support or _has_room_for_support(bought)))
 		if affordable.is_empty():
 			break
 		var weights = PackedFloat32Array(affordable.map(func(option): return option.weight))
@@ -145,6 +146,10 @@ func _buy(threat: float, max_count := 100) -> Array[EnemyOption]:
 		threat -= option.threat
 		_plan.threat += option.threat
 	return bought
+
+func _has_room_for_support(bought: Array[EnemyOption]) -> bool:
+	var supports = bought.filter(func(option): return option.support).size()
+	return (supports + 1) * 2 <= bought.size() - supports
 
 ## Small groups coming from everywhere, one after the other
 func _place_patrols(options: Array[EnemyOption]):

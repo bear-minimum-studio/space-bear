@@ -25,6 +25,8 @@
 [ext_resource type="PackedScene" path="res://ships/civilians/double-turret-ship/DoubleTurretShip2.tscn" id="12_DoubleTurretShip2"]
 [ext_resource type="PackedScene" path="res://ships/civilians/laser-ship/LaserShip2.tscn" id="12_LaserShip2"]
 [ext_resource type="PackedScene" path="res://ships/civilians/super-bullet-ship/SuperBulletShip2.tscn" id="12_SuperBulletShip2"]
+[ext_resource type="PackedScene" path="res://ships/civilians/missile-ship/MissileShip.tscn" id="13_MissileShip"]
+[ext_resource type="PackedScene" path="res://ships/civilians/missile-ship/MissileShip2.tscn" id="13_MissileShip2"]
 
 [sub_resource type="Resource" id="Resource_rampart3"]
 script = ExtResource("3_tdsxw")
@@ -152,6 +154,24 @@ scene = ExtResource("6_07oa1")
 ship_model = 8
 upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_super2")])
 
+[sub_resource type="Resource" id="Resource_missile2"]
+script = ExtResource("3_tdsxw")
+price = 34
+display_name = "Sun Bear II"
+description = "A second launcher"
+scene = ExtResource("13_MissileShip2")
+ship_model = 27
+upgrades = Array[ExtResource("3_tdsxw")]([])
+
+[sub_resource type="Resource" id="Resource_missile"]
+script = ExtResource("3_tdsxw")
+price = 24
+display_name = "Sun Bear"
+description = "Homing, breaks shields"
+scene = ExtResource("13_MissileShip")
+ship_model = 26
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_missile2")])
+
 [sub_resource type="Resource" id="Resource_7h2th"]
 script = ExtResource("3_tdsxw")
 price = 8
@@ -159,7 +179,7 @@ display_name = "Cub"
 description = "A small turret"
 scene = ExtResource("4_ivmn8")
 ship_model = 1
-upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_gmxpj"), SubResource("Resource_u44jx"), SubResource("Resource_yd3y6")])
+upgrades = Array[ExtResource("3_tdsxw")]([SubResource("Resource_gmxpj"), SubResource("Resource_u44jx"), SubResource("Resource_yd3y6"), SubResource("Resource_missile")])
 
 [sub_resource type="Resource" id="Resource_acwjv"]
 script = ExtResource("3_tdsxw")

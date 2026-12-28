@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cxxrm5lvp7lfs" path="res://ships/enemies/AbstractEnemy.tscn" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://ships/ship-behaviors/EscortShipBehavior.tscn" id="2_escort"]
+[ext_resource type="Texture2D" uid="uid://brnjul1rmrmr6" path="res://ships/enemies/base-enemy/bad_guy_3.png" id="3_hull"]
+[ext_resource type="Texture2D" uid="uid://c83hqlsby8aii" path="res://ships/enemies/base-enemy/bad_guy_3_flammes.png" id="4_flames"]
+[ext_resource type="PackedScene" path="res://ships/enemies/EnemyShield.tscn" id="5_shield"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hull"]
+radius = 30.0
+
+[node name="ShieldEnemy" instance=ExtResource("1_enemy")]
+editor_description = "Covers the enemies around it with its shield. Unarmed, it hardly moves. Break its shield, then shoot it before the shield comes back."
+kill_bonus = 12
+speed = 90.0
+rotation_speed = 2.0
+explosion_scale = 2.0
+default_behavior_scene = ExtResource("2_escort")
+
+[node name="Ship" parent="." index="0"]
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("3_hull")
+
+[node name="Flammes" parent="." index="1"]
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("4_flames")
+
+[node name="CollisionShape2D" parent="." index="2"]
+shape = SubResource("CircleShape2D_hull")
+
+[node name="HealthSystem" parent="." index="3"]
+max_health = 160
+
+[node name="Shield" parent="." index="8" instance=ExtResource("5_shield")]
+recharge_delay_seconds = 8.0
+recharge_duration = 3.0
+max_health = 260
+shield_size = 190.0

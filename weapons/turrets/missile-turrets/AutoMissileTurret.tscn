@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://weapons/turrets/missile-turrets/MissileTurret.tscn" id="1_turret"]
+[ext_resource type="PackedScene" uid="uid://b1g15na57uki6" path="res://weapons/turrets/turret-behaviors/AutoTurretBehavior.tscn" id="2_behavior"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_range"]
+resource_local_to_scene = true
+radius = 600.0
+
+[node name="AutoMissileTurret" instance=ExtResource("1_turret")]
+turret_range = 600.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." index="0"]
+shape = SubResource("CircleShape2D_range")
+debug_color = Color(0.7, 0.45, 0, 0.0431373)
+
+[node name="AutoTurretBehavior" parent="." index="3" instance=ExtResource("2_behavior")]

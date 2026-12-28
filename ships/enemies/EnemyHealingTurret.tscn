@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://pdwe57bo3bq7" path="res://weapons/turrets/healing-turrets/AutoHealingTurret.tscn" id="1_turret"]
+[ext_resource type="PackedScene" path="res://weapons/projectiles/laser/EnemyHealingLaser.tscn" id="2_laser"]
+[ext_resource type="Texture2D" uid="uid://kslykca441eg" path="res://weapons/turrets/tourelle_ennemie.png" id="3_icon"]
+
+[node name="EnemyHealingTurret" instance=ExtResource("1_turret")]
+laser_scene = ExtResource("2_laser")
+
+[node name="Icon" parent="." index="1"]
+texture = ExtResource("3_icon")

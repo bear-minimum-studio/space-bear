@@ -43,6 +43,7 @@ func _set_rotation_target():
 		return
 	
 	_set_target()
+	turret.target = shoot_target
 	if shoot_target == null:
 		turret.rotation_target = turret.default_rotation
 		return

@@ -5,6 +5,7 @@ const ENEMIES = {
 	"res://ships/enemies/enemy/Enemy.tscn": 0.8,
 	"res://ships/enemies/vulture-enemy/VultureEnemy.tscn": 1.35,
 	"res://ships/enemies/swarm-enemy/SwarmEnemy.tscn": 0.8,
+	"res://ships/enemies/missile-enemy/MissileEnemy.tscn": 0.8,
 }
 
 const ENEMY_TURRET_ICON = preload("res://weapons/turrets/tourelle_ennemie.png")

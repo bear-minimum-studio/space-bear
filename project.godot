@@ -703,6 +703,7 @@ debug2={
 2d_physics/layer_6="level end"
 2d_physics/layer_7="wall"
 2d_physics/layer_8="healable"
+2d_physics/layer_9="healable enemy"
 
 [physics]
 

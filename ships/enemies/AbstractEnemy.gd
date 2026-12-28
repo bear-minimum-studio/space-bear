@@ -13,7 +13,7 @@ func _ready():
 	if not turrets.all().is_empty():
 		behavior.distance_to_target = proximity_ratio * turrets.all()[0].turret_range
 
-## An elite version of the enemy: that many times sturdier, and faster to shoot by half as much.
+## An elite version of the enemy: that many times sturdier, its shield too, and faster to shoot by half as much.
 ## Before it enters the tree.
 func strengthen(strength: float):
 	if strength <= 1.0:
@@ -21,6 +21,9 @@ func strengthen(strength: float):
 	kill_bonus = maxi(1, roundi(kill_bonus * ELITE_ORE))
 	var health: HealthSystem = $HealthSystem
 	health.max_health = roundi(health.max_health * strength)
+	for child in get_children():
+		if child is Shield:
+			child.max_health = roundi(child.max_health * strength)
 	for turret in $Turrets.all():
 		turret.shots_per_second *= 1.0 + (strength - 1.0) / 2.0
 

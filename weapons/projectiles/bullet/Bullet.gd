@@ -52,13 +52,17 @@ func _hit():
 	var victim = shield_victim if shield_victim != null else _colliding_objects[0]
 	
 	if mines or not victim.is_in_group(Groups.RESOURCES_DEPOSIT):
-		HealthSystem.hit_health_system(victim, damage)
+		HealthSystem.hit_health_system(victim, _damage_to(victim))
 	
 	_colliding_objects = []
 	_disable_bullet()
 	bullet_impact.adapt_style_then_play(victim)
 	await bullet_impact.animation_done
 	self.queue_free()
+
+## Override it to hurt some victims more than others
+func _damage_to(_victim: Node) -> int:
+	return damage
 
 # Computes new bullet speed using player orientation and velocity
 # Ensures that no bullet is slower than the minimal bullet speed
