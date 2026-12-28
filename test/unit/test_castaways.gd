@@ -48,9 +48,10 @@ func _worlds_with_castaways() -> Array:
 		sector.free()
 		return found)
 
-func test_several_sectors_have_castaways_and_some_circle_a_planet():
+## Now and then, not in every sector
+func test_some_sectors_have_castaways_and_some_circle_a_planet():
 	var paths = _worlds_with_castaways()
-	assert_true(paths.size() >= 3)
+	assert_true(paths.size() >= 2 and paths.size() <= 3)
 	var planets = 0
 	for path in paths:
 		var sector = load(path).instantiate()

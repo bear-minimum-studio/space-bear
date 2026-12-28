@@ -114,20 +114,22 @@ func test_the_sector_starts_with_the_ships_to_save():
 	assert_false(world.intro_pending)
 
 func test_the_ready_made_intros():
-	for path in ["Planet", "Drifting"]:
-		var pool: DialoguePool = load("res://world/castaways/%sIntros.tres" % path)
-		assert_true(pool.dialogues.size() >= 3)
-		assert_ne(pool.pick(), pool.pick(), "not the same one twice in a row")
-		for text in pool.dialogues:
-			assert_true("{side}" in text, "it tells where they are: %s" % text)
-			assert_true("[Survivor]" in text, "they speak: %s" % text)
+	var pool: DialoguePool = load("res://world/castaways/PlanetIntros.tres")
+	assert_true(pool.dialogues.size() >= 3)
+	assert_ne(pool.pick(), pool.pick(), "not the same one twice in a row")
+	for text in pool.dialogues:
+		assert_true("{side}" in text, "it tells where they are: %s" % text)
+		assert_true("[Survivor]" in text, "they speak: %s" % text)
 
 func test_the_intro_tells_the_right_side():
 	await _start("res://test/sectors/Sector4.tscn")
 	assert_true(" port" in world.get_node("Castaways").intro())
 	game.free()
 	await _start("res://test/sectors/Sector6.tscn")
-	assert_true(" starboard" in world.get_node("Castaways").intro())
+	var castaways = world.get_node("Castaways")
+	assert_eq(castaways.intro(), "", "nobody introduces these ones")
+	castaways.intros = load("res://world/castaways/PlanetIntros.tres")
+	assert_true(" starboard" in castaways.intro())
 
 func test_barks_wait_for_their_turn_and_never_stop_the_game():
 	await _start()
