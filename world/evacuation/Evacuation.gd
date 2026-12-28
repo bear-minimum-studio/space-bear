@@ -15,6 +15,17 @@ class_name Evacuation
 ## Each wave comes once that share of the civilians is through, its progress from 0 to 1.
 ## The last ones are the safest to make big: few civilians are left to protect by then.
 @export var horde: Array[SectorEvent] = []
+## Then more enemies like the ones of the wave keep coming, without end, until the pilot jumps: going back
+## for ships to save is a race. Nobody comes if the sector has no wave.
+## The first ones come that many seconds after the wave: right after a fleet that nobody delays is through
+@export_range(5.0, 120.0, 1.0) var reinforcements_delay = 40.0
+## Seconds between the next ones
+@export_range(5.0, 60.0, 1.0) var reinforcements_interval = 14.0
+## Each time, they are that many more than the time before
+@export_range(0, 5) var reinforcements_growth = 1
+## No reinforcements while that many enemies are around: the game would slow down
+@export_range(1, 60) var max_enemies = 30
+@export var reinforcements_message = "More of them! They just keep coming!"
 ## The mothership hurries to step aside, then to jump: its speed is multiplied by that much.
 ## The civilians keep the pace of the fleet.
 @export_range(1.0, 10.0, 0.5) var speed_boost = 2.5
@@ -38,6 +49,8 @@ const SWALLOW_ACCELERATION = 350.0
 const SWALLOW_MAX_SPEED = 900.0
 const SWALLOW_TURN_RATE = 6.0
 const SWALLOW_MIN_SCALE = 0.05
+## The reinforcements show up at least that far from the ships waiting for the pilot, if they can
+const STRANDED_CLEARANCE = 850.0
 ## How long the pilot takes to aim at the center of the wormhole, when it faces away from it. Less when it has less to turn.
 const PILOT_AIM_DURATION = 0.4
 ## How long the pilot takes to be sucked into the wormhole
@@ -54,6 +67,10 @@ var _guard_facing = Vector2.ZERO
 var _civilians_at_start = 0
 ## Waves of the evacuation horde still to come, in order
 var _horde: Array[SectorEvent] = []
+## Before the next reinforcements
+var _reinforcements_timer = 0.0
+## How many times some came
+var _reinforcements_sent = 0
 var _mothership_jumping = false
 ## The fleet is through, the sector ends once the pilot is
 var _waiting_for_pilot = false
@@ -72,6 +89,8 @@ func _physics_process(delta):
 	if is_active and not _mothership_jumping:
 		_hold_the_line()
 		_catch_passing_ships()
+	if is_active and not _pilot_jumping:
+		_send_reinforcements(delta)
 	# The last ship may be destroyed on its way instead of going through
 	_check_done()
 
@@ -102,6 +121,7 @@ func _start():
 		world.bark(guard_announcement)
 	if wave != null:
 		world.event_spawner.trigger(wave)
+	_reinforcements_timer = reinforcements_delay
 	_civilians_at_start = world.civilians().size()
 	_horde.assign(horde)
 	_horde.sort_custom(func(a, b): return a.at_progress < b.at_progress)
@@ -164,6 +184,8 @@ func _on_ship_entered_wormhole(ship: Node2D):
 func _on_mothership_through():
 	# Gone through: not left tiny in the middle of the wormhole. It comes back with unpark().
 	world.mother_ship.visible = false
+	# The enemies turn to the pilot, and to the ships brought back late, instead of circling around an empty place
+	world.mother_ship.remove_from_group(Groups.ALLY)
 	_waiting_for_pilot = true
 	world.kills_pay = false
 	Events.pilot_must_jump.emit()
@@ -196,6 +218,44 @@ func _swallow_pilot():
 	tween.tween_property(world.player.sprites, "modulate:a", 0.0, PILOT_SWALLOW_DURATION * 0.3) \
 		.set_delay(PILOT_SWALLOW_DURATION * 0.7)
 	tween.chain().tween_callback(Events.convoy_reached_wormhole.emit)
+
+## The fleet is through, only the pilot is left to chase
+func is_waiting_for_pilot() -> bool:
+	return _waiting_for_pilot
+
+func _send_reinforcements(delta: float):
+	if wave == null or wave.enemies.is_empty():
+		return
+	_reinforcements_timer -= delta
+	if _reinforcements_timer > 0.0 or get_tree().get_nodes_in_group(Groups.ENEMY).size() >= max_enemies:
+		return
+	_reinforcements_timer = reinforcements_interval
+	world.event_spawner.trigger(_next_reinforcements())
+	_reinforcements_sent += 1
+
+## The enemies of the wave, and a few more each time
+func _next_reinforcements() -> SectorEvent:
+	var event = SectorEvent.new()
+	for i in wave.enemies.size() + _reinforcements_sent * reinforcements_growth:
+		event.enemies.append(wave.enemies[i % wave.enemies.size()])
+	event.distance = wave.distance
+	event.spacing = wave.spacing
+	event.scatter = maxf(wave.scatter, 80.0)
+	event.direction = _reinforcements_direction(event.distance)
+	# Nobody left to say it once the mothership is through
+	if _reinforcements_sent == 0 and not _waiting_for_pilot:
+		event.message = reinforcements_message
+	return event
+
+## From any side but the wormhole's, not right on the ships waiting for the pilot
+func _reinforcements_direction(distance: float) -> SectorEvent.Direction:
+	var directions = [SectorEvent.Direction.BEHIND, SectorEvent.Direction.LEFT, SectorEvent.Direction.RIGHT]
+	var stranded = get_tree().get_nodes_in_group(Groups.STRANDED)
+	var clear = directions.filter(func(direction):
+		var place = world.event_spawner.wave_target().global_position \
+			+ SectorEventSpawner.direction_vector(direction, world.route_heading) * distance
+		return stranded.all(func(ship): return ship.global_position.distance_to(place) >= STRANDED_CLEARANCE))
+	return (directions if clear.is_empty() else clear).pick_random()
 
 ## Sends the horde's waves whose share of the civilians is through
 func _trigger_horde():

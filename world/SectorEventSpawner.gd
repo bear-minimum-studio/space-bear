@@ -53,6 +53,10 @@ func flight_time(event: SectorEvent) -> float:
 		_flight_times[event] = times.min()
 	return _flight_times[event]
 
+## Who the waves come at: the mothership, or the pilot once the fleet is through the wormhole
+func wave_target() -> Node2D:
+	return world.player if world.evacuation.is_waiting_for_pilot() else world.mother_ship
+
 func _event_direction(event: SectorEvent) -> Vector2:
 	return direction_vector(event.direction, world.route_heading)
 
@@ -91,10 +95,10 @@ func _spawn_wave(event: SectorEvent):
 		enemy.rotation = (-direction).angle()
 
 ## Where the enemies of the wave show up, side by side: at the event's distance, or further away
-## if the player would see them appear out of nowhere there. The mothership may be away from its fleet.
+## if the player would see them appear out of nowhere there. The one they come at may be away from its fleet.
 ## Empty when there is no such place, right in front of the wormhole: they have to jump in.
 func _places_out_of_sight(event: SectorEvent, direction: Vector2) -> Array[Vector2]:
-	var center = _before_wormhole(world.mother_ship.global_position + direction * event.distance)
+	var center = _before_wormhole(wave_target().global_position + direction * event.distance)
 	var places: Array[Vector2] = []
 	for i in event.enemies.size():
 		var offset = (i - (event.enemies.size() - 1) / 2.0) * event.spacing
@@ -143,7 +147,7 @@ func _warp_in_origin(angle: float, clearance: float) -> Vector2:
 	return center
 
 func _warp_in_destination(origin: Vector2) -> Vector2:
-	return origin + origin.direction_to(world.mother_ship.global_position) * WarpArrival.DISTANCE
+	return origin + origin.direction_to(wave_target().global_position) * WarpArrival.DISTANCE
 
 ## Whether an enemy flying out of a wormhole stays that far from every ship, which keep moving meanwhile
 func _is_clear_of_fleet(origin: Vector2, destination: Vector2, clearance: float) -> bool:

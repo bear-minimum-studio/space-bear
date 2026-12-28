@@ -132,3 +132,60 @@ func test_the_pilot_aims_at_the_center_then_dives_straight_into_it():
 	assert_true(jumped[0], "the sector ends")
 	assert_almost_eq(turned, 2.5, 0.05, "the shortest way, no full turn")
 	assert_true(player.global_position.distance_to(center) < 1.0, "in the middle of the wormhole")
+
+func _enemies() -> Array:
+	return get_tree().get_nodes_in_group(Groups.ENEMY)
+
+func _attack_with(count: int):
+	var wave = SectorEvent.new()
+	for i in count:
+		wave.enemies.append(load("res://ships/enemies/BaseEnemy.tscn"))
+	world.evacuation.wave = wave
+
+## Killing everybody gives no peace to go and get the ships to save
+func test_the_enemies_keep_coming_more_and_more_until_the_pilot_jumps():
+	var evacuation = world.evacuation
+	_attack_with(2)
+	world.player.health_system.invulnerable = true
+	for expected in [2, 3, 4]:
+		evacuation._reinforcements_timer = 0.1
+		await _wait(1.0)
+		assert_eq(_enemies().size(), expected)
+		for enemy in _enemies():
+			enemy.free()
+	evacuation._reinforcements_timer = 0.1
+	evacuation._pilot_jumping = true
+	await _wait(1.0)
+	assert_eq(_enemies().size(), 0, "the pilot is gone")
+
+func test_the_reinforcements_wait_while_there_are_too_many_enemies():
+	_attack_with(2)
+	world.evacuation.max_enemies = 2
+	for i in 3:
+		world.evacuation._reinforcements_timer = 0.1
+		await _wait(1.0)
+		assert_eq(_enemies().size(), 2)
+
+func test_no_reinforcements_in_a_quiet_sector():
+	world.evacuation._reinforcements_timer = 0.1
+	await _wait(1.0)
+	assert_eq(_enemies().size(), 0)
+
+func test_the_enemies_chase_the_pilot_once_the_fleet_is_through():
+	_attack_with(2)
+	world.player.freeze = true
+	world.player.global_position = center - heading * 1500.0
+	world.player.health_system.invulnerable = true
+	world.mother_ship.global_position = center
+	world.evacuation._on_mothership_through()
+	world.evacuation._reinforcements_timer = 0.1
+	await _wait(1.0)
+	assert_eq(_enemies().size(), 2)
+	for ship in world.civilians():
+		ship.leave_fleet()
+	await _wait(0.5)
+	for enemy in _enemies():
+		assert_eq(enemy.behavior.target, world.player, "not the mothership, gone")
+		assert_true(enemy.global_position.distance_to(world.player.global_position) < 2000.0, "they come at the pilot")
+	world.mother_ship.unpark()
+	assert_true(world.mother_ship.is_in_group(Groups.ALLY), "back in the next sector")

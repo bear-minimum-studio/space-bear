@@ -76,6 +76,21 @@ func test_the_enemies_never_show_up_near_the_castaways_of_a_random_sector():
 				_check_clearance(GeneratedWorld.from_plan(plan), str(plan))
 	assert_eq(checked.size(), 4, "every kind of sector may have some: %s" % checked)
 
+## Otherwise the pilot can go and get them in peace once the fleet is through
+func test_the_fleet_is_attacked_at_the_end_of_every_sector_with_castaways():
+	var attacks = {}
+	for path in _worlds_with_castaways():
+		var sector = load(path).instantiate()
+		attacks[path] = sector.get_node("Evacuation").wave
+		sector.free()
+	for recipe in ["AsteroidField", "EnemyPatrols", "MeteorStorm", "Ambush"]:
+		for i in 60:
+			var plan = SectorGenerator.plan(load("res://world/generator/recipes/%s.tres" % recipe), i % 6 + 1, i + 1)
+			if plan.castaway_group != null:
+				attacks[str(plan)] = plan.evacuation_wave
+	for sector in attacks:
+		assert_true(attacks[sector] != null and not attacks[sector].enemies.is_empty(), sector)
+
 func _check_clearance(sector: AbstractWorld, file: String):
 	world = sector
 	add_child(world)
