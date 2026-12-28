@@ -39,6 +39,12 @@ func _physics_process(delta):
 	if _world.started and _world.mother_ship != null:
 		_look_for_pilot(delta)
 
+## The whole orbit, for the ones that circle around
+func footprints() -> Array:
+	if _orbits.is_empty():
+		return super()
+	return [{"center": global_position, "radius": _orbits.values().max()}]
+
 ## Nobody goes back to guard the rear: the fleet is on its way, that ship would be left alone behind
 func rescue(ship: AbstractCivilianShip, _guarded := false, quiet := false):
 	_orbits.erase(ship)

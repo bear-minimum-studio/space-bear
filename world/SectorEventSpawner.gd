@@ -24,6 +24,10 @@ const WARP_IN_CLEARANCE = 1.1
 ## then further out by steps of this proportion of the screen
 const WARP_IN_ANGLE_STEP = TAU / 24.0
 const WARP_IN_SCREEN_STEP = 0.2
+## The meteors pass at least that far from the ships waiting for the pilot, from center to center,
+## and the ones moved aside for that are spread over that much, not all on the same line
+const STRANDED_CLEARANCE = 130.0
+const STRANDED_DETOUR_SPREAD = 200.0
 
 @onready var world: AbstractWorld = get_parent()
 ## By event: the enemies must be made to know their speed
@@ -195,12 +199,35 @@ func _spawn_drifting_asteroids(event: SectorEvent):
 		world.asteroids.add_child(asteroid)
 		if event.asteroid_ore > 0:
 			asteroid.kill_bonus = event.asteroid_ore
-		asteroid.global_position = center + world.route_heading * along_route + direction * behind
+		asteroid.global_position = _past_stranded_ships(center + world.route_heading * along_route + direction * behind, direction)
 		for step in SPAWN_MAX_STEPS:
 			if not _is_on_screen(asteroid.global_position):
 				break
 			asteroid.global_position += direction * SPAWN_STEP
 		asteroid.drift(-direction * event.asteroid_speed * randf_range(0.85, 1.15))
+
+## The nearest place, sideways, from which a rock flying along that direction meets no ship waiting for the pilot
+func _past_stranded_ships(place: Vector2, direction: Vector2) -> Vector2:
+	var side = direction.orthogonal()
+	# Where the ships are sideways: {at, reach}
+	var blocked = []
+	for node in world.get_children():
+		if node is StrandedShips:
+			for footprint in node.footprints():
+				blocked.append({"at": footprint.center.dot(side), "reach": footprint.radius + STRANDED_CLEARANCE})
+	var is_free = func(at): return blocked.all(func(ship): return absf(at - ship.at) >= ship.reach - 0.1)
+
+	var wanted = place.dot(side)
+	if is_free.call(wanted):
+		return place
+	var best = INF
+	for ship in blocked:
+		for way in [-1.0, 1.0]:
+			var edge = ship.at + ship.reach * way
+			if is_free.call(edge) and absf(edge - wanted) < absf(best - wanted):
+				var further = edge + randf() * STRANDED_DETOUR_SPREAD * way
+				best = further if is_free.call(further) else edge
+	return place + side * (best - wanted)
 
 ## Where that part of the convoy will be by then, from its head (0) to its tail (1)
 func _fleet_place(along_fleet: float, seconds: float) -> Vector2:

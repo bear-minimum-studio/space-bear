@@ -192,3 +192,39 @@ func test_a_ship_the_pilot_did_not_wait_for_is_ready_for_the_next_sector():
 	assert_eq(ship.process_mode, Node.PROCESS_MODE_INHERIT)
 	assert_true(ship.is_in_group(Groups.FLOCK))
 	assert_eq(ship.speed, 45.0)
+
+## The meteors would go through them, but it would look like a crash: their way passes beside them
+func test_the_meteor_showers_pass_beside_the_ships_waiting_for_the_pilot():
+	var showers = 0
+	var sectors = _worlds_with_castaways()
+	var plan = Helpers.find_in_array(range(1, 200).map(func(i):
+		return SectorGenerator.plan(load("res://world/generator/recipes/MeteorStorm.tres"), 1, i)),
+		func(candidate): return candidate.castaway_group != null)
+	for sector in sectors.map(func(path): return load(path).instantiate()) + [GeneratedWorld.from_plan(plan)]:
+		world = sector
+		add_child(world)
+		var stranded = get_tree().get_nodes_in_group(Groups.STRANDED)
+		assert_false(stranded.is_empty(), world.name)
+		for event in world.events.filter(func(e): return e.drifting_asteroids > 0):
+			showers += 1
+			world.event_spawner._spawn_drifting_asteroids(event)
+		for rock in get_tree().get_nodes_in_group(Groups.DRIFTING_ASTEROIDS):
+			for ship in stranded:
+				# Wherever it is on its orbit
+				var holder: StrandedShips = ship.get_parent()
+				var orbits = holder is Castaways and holder.orbit_speed != 0.0
+				var center = holder.global_position if orbits else ship.global_position
+				var reach = ship.position.length() if orbits else 0.0
+				var aside = absf((center - rock.global_position).cross(rock.linear_velocity.normalized()))
+				assert_true(aside >= reach + 125.0, "%s: a meteor passes %d from %s" % [world.scene_file_path, aside - reach, ship.name])
+		world.free()
+	world = null
+	assert_true(showers >= 4, "%d showers" % showers)
+
+func test_the_meteors_do_not_avoid_the_ships_already_brought_back():
+	_start()
+	var place = castaways.global_position + Vector2(0, -1500)
+	assert_ne(world.event_spawner._past_stranded_ships(place, Vector2.UP), place)
+	for ship in castaways.stranded():
+		castaways.rescue(ship)
+	assert_eq(world.event_spawner._past_stranded_ships(place, Vector2.UP), place)

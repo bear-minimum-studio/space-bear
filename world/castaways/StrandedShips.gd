@@ -56,6 +56,10 @@ func _ready():
 func stranded() -> Array:
 	return get_children().filter(func(child): return child is AbstractCivilianShip)
 
+## The places the ships still waiting take: {center, radius}. The meteors are sent past them.
+func footprints() -> Array:
+	return stranded().map(func(ship): return {"center": ship.global_position, "radius": 0.0})
+
 ## How many ships are out there to bring back, from the start
 func stranded_count() -> int:
 	return _stranded_at_start
