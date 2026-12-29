@@ -29,8 +29,6 @@ class_name Evacuation
 ## The mothership hurries to step aside, then to jump: its speed is multiplied by that much.
 ## The civilians keep the pace of the fleet.
 @export_range(1.0, 10.0, 0.5) var speed_boost = 2.5
-## A ship brought back while the fleet is going through rushes to the wormhole: its speed is multiplied by that much
-@export_range(1.0, 10.0, 0.5) var late_speed_boost = 5.0
 @export_multiline var mothership_jump_message = "We're jumping! Follow us, pilot!"
 
 ## Said by the mothership, in a bubble above it, when it steps aside
@@ -133,10 +131,10 @@ func _start():
 	world.mother_ship.boost_speed(speed_boost)
 	_check_done()
 
-## A ship that the pilot brings back that late has no place to take: it goes through on its own
+## A ship that the pilot brings back that late has no place to take: it goes through on its own,
+## at its normal speed
 func send_through(ship: AbstractCivilianShip):
-	ship.boost_speed(late_speed_boost)
-	ship.behavior.head_for(world.wormhole.global_position)
+	ship.behavior.fly_alone_to(world.wormhole.global_position)
 
 ## The mothership leaves the way free: it goes and waits next to the wormhole, on the side where it has the least to move
 func _step_aside():

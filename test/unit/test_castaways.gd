@@ -193,6 +193,9 @@ func test_a_ship_brought_back_during_the_evacuation_goes_through_too():
 		await get_tree().physics_frame
 		if ships[1].is_in_group(Groups.JUMPED):
 			break
+		assert_true(ships[1].velocity.length() < 46.0, "no faster than the other ships: %d" % ships[1].velocity.length())
+		if not _failures.is_empty():
+			return
 	assert_true(ships[1].is_in_group(Groups.JUMPED), "it is through")
 	world.restore_jumped_ships()
 	assert_eq(ships[1].speed, 45.0, "back to its normal speed")

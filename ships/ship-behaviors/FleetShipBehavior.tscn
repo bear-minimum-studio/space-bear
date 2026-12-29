@@ -1,6 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ships/ship-behaviors/FleetShipBehavior.gd" id="1_fleet"]
+[ext_resource type="Script" path="res://ships/ship-behaviors/MeteorDodger.gd" id="2_dodger"]
 
 [node name="FleetShipBehavior" type="Node2D"]
 script = ExtResource("1_fleet")
+
+[node name="MeteorDodger" type="Node" parent="."]
+script = ExtResource("2_dodger")

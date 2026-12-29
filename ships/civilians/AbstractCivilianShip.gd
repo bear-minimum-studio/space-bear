@@ -104,10 +104,19 @@ func unpark():
 	scale = Vector2.ONE
 	put_in_play()
 
-## In the formation, as fast as it takes to be at its place. Out of it, it slows down when it gets to its target:
+## In the formation or flying alone, as fast as its behavior asks. Otherwise, it slows down when it gets to its target:
 ## at full speed, it would go past it, turn back, and go round and round.
 func _wanted_speed() -> float:
-	return behavior.formation_speed if behavior.is_in_formation() else minf(speed, _distance_to_target() * ARRIVAL_PACE)
+	return behavior.wanted_speed if behavior.is_in_formation() or behavior.is_flying_alone() else minf(speed, _distance_to_target() * ARRIVAL_PACE)
+
+## From its center to the farthest point that a meteor can crash into: its hull, or its shield while it is up
+func impact_radius() -> float:
+	var hull: Vector2 = $CollisionShape2D.shape.get_rect().size
+	var radius = maxf(hull.x, hull.y) / 2.0
+	for child in get_children():
+		if child is Shield and child.collision_layer != 0:
+			radius = maxf(radius, child.shield_size + Shield.COLLISION_MARGIN)
+	return radius
 
 func animate_construction():
 	construction_particles.emitting = true

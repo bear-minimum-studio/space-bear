@@ -88,6 +88,9 @@ func _apply_size():
 func resize(size_scale: float):
 	_size_scale = size_scale
 
+func radius() -> float:
+	return $CollisionShape2D.shape.radius
+
 ## Sends the asteroid across space: it crashes into the first ship of the fleet
 ## it meets, unless it is mined before
 func drift(velocity: Vector2):
