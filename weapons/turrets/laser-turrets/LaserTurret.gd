@@ -6,6 +6,14 @@ extends AbstractTurret
 @export var laser_scene: PackedScene = preload("res://weapons/projectiles/laser/Laser.tscn")
 @export var laser_range = 300.0
 @export_range(1, 30) var damage_or_heal = 1
+## Its laser_scene heals what it hits
+@export var heals = false
+
+func shot_power() -> int:
+	return damage_or_heal
+
+func is_healing() -> bool:
+	return heals
 
 func _on_shoot():
 	var new_laser: Node2D = laser_scene.instantiate()

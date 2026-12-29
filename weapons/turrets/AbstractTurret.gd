@@ -6,6 +6,8 @@ class_name AbstractTurret
 enum Allegiance { ENEMY, ALLY }
 
 @export var turret_allegiance: Allegiance = Allegiance.ENEMY
+## What the player reads in the upgrade menu, for one of them
+@export var display_name = "Turret"
 
 @export_range(0, PI, PI/32) var rotation_range: float = PI
 @export_range(0.1,10.0,0.1,"or_greater") var rotation_speed = 5.0
@@ -75,6 +77,18 @@ func _physics_process(delta):
 		rotation = rotation_target
 	else:
 		rotation = lerp_angle(rotation, _clamp_to_angle_range(rotation_target), rotation_speed * delta)
+
+## The health each shot takes, or gives back for the turrets that heal. Override it with the weapon.
+func shot_power() -> int:
+	return 0
+
+## The same on a shield, for the weapons that hurt them more
+func shot_power_on_shields() -> int:
+	return shot_power()
+
+## It repairs its side instead of hurting the other one
+func is_healing() -> bool:
+	return false
 
 # Overload with shooting behavior
 func _on_shoot():

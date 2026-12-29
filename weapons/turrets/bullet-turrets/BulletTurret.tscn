@@ -5,6 +5,7 @@
 
 [node name="BulletTurret" instance=ExtResource("1_d2kce")]
 script = ExtResource("2_4n7jk")
+display_name = "Gun"
 bullet_spread = 10.0
 bullet_speed = 500.0
 bullet_damage = 1

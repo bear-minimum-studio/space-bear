@@ -4,6 +4,7 @@
 
 [node name="FleetHeavyTurret" instance=ExtResource("1_turret")]
 editor_description = "A bigger gun of the fleet, for the big ships."
+display_name = "Heavy gun"
 bullet_damage = 2
 bullet_size = 1.3
 

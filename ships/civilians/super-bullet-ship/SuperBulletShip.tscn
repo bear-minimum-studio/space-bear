@@ -25,6 +25,7 @@ offset_top = 22.0
 offset_bottom = 38.0
 
 [node name="AutoBulltetTurret" parent="Turrets" index="0" instance=ExtResource("4_fyy57")]
+display_name = "Cannon"
 bullet_spread = 5.0
 bullet_speed = 400.0
 bullet_damage = 6

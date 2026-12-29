@@ -3,6 +3,7 @@ extends Control
 
 ## The list of what a ship can become, on the right of the screen. One line is always selected: the arrows,
 ## the stick or the mouse over a line change it, OK or a click picks it, back or the upgrade button closes the menu.
+## The numbers of the selected one are under the ship, on the left.
 ## With a finger, the first touch selects a line and the second one picks it, to see its preview in between.
 ## It only says what the player does: see ShipUpgradeHandler for the pause, the preview and the purchase.
 
@@ -15,6 +16,7 @@ const CLOSING_ACTIONS: Array[StringName] = [&"ui_cancel", &"pause", &"upgrade"]
 @export var option_scene: PackedScene
 
 @onready var options: Container = $Content/Options
+@onready var details: UpgradeDetails = $Details
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 var selected: UpgradeOption = null
@@ -72,6 +74,7 @@ func _select(option: UpgradeOption):
 	if option == selected:
 		return
 	selected = option
+	details.show_upgrade(option.upgrade, option.affordable)
 	upgrade_selected.emit(option.upgrade)
 
 func _pick(option: UpgradeOption):

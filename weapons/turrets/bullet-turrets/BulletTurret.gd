@@ -14,6 +14,9 @@ const bullet_type_scene = {
 	Allegiance.ALLY: preload("res://weapons/projectiles/bullet/PlayerBullet.tscn"),
 }
 
+func shot_power() -> int:
+	return bullet_damage
+
 func _on_shoot():
 	var shooter_velocity = Helpers.get_velocity(shooter)
 	var imprecision = randf_range(-bullet_spread_angle, bullet_spread_angle)

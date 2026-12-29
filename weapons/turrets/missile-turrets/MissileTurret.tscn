@@ -5,6 +5,7 @@
 
 [node name="MissileTurret" instance=ExtResource("1_turret")]
 script = ExtResource("2_script")
+display_name = "Missile launcher"
 shots_per_second = 0.5
 
 [node name="Icon" parent="." index="0"]

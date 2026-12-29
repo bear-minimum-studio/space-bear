@@ -2,6 +2,7 @@ class_name UpgradeOption
 extends Button
 
 ## A line of the upgrade menu: what the ship can become, and its price.
+## What it does and its numbers are in UpgradeDetails.
 ## Pressed (toggled) while it is the selected one.
 
 var upgrade: ShipCatalogResourceElement
@@ -10,10 +11,8 @@ var affordable = true
 @onready var icon_place: Control = $Content/Icon
 ## For the upgrades with nothing to draw
 @onready var default_icon: TextureRect = $Content/Icon/Default
-@onready var name_label: Label = $Content/Texts/Name
-@onready var description_label: Label = $Content/Texts/Description
-@onready var price: Control = $Content/Texts/Price/ResourcesCount
-@onready var not_enough: Label = $Content/Texts/Price/NotEnough
+@onready var name_label: Label = $Content/Name
+@onready var price: Control = $Content/Price
 @onready var content: Control = $Content
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
@@ -26,9 +25,9 @@ func setup(new_upgrade: ShipCatalogResourceElement, is_affordable: bool):
 	upgrade = new_upgrade
 	affordable = is_affordable
 	name_label.text = upgrade.display_name
-	description_label.text = upgrade.description
 	price.amount = upgrade.price
-	not_enough.visible = not affordable
+	if not affordable:
+		price.label.add_theme_color_override(&"font_color", Palette.feedback(&"bad"))
 	content.modulate.a = 1.0 if affordable else unaffordable_opacity
 	if upgrade.icon != null:
 		default_icon.texture = upgrade.icon

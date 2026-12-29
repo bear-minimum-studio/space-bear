@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ships/upgrades/ui/upgrade-menu/UpgradeMenu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://ships/upgrades/ui/upgrade-menu/UpgradeOption.tscn" id="2_option"]
+[ext_resource type="PackedScene" path="res://ships/upgrades/ui/upgrade-details/UpgradeDetails.tscn" id="3_details"]
 [ext_resource type="Script" path="res://ui/theme/PaletteColors.gd" id="palette_colors"]
 [ext_resource type="Script" path="res://ui/input-prompts/InputPrompt.gd" id="prompt"]
 [ext_resource type="Texture2D" path="res://ui/input-prompts/keyboard/up.png" id="up"]
@@ -13,7 +14,7 @@
 [ext_resource type="Texture2D" path="res://ui/input-prompts/xbox/b.png" id="b"]
 
 [sub_resource type="Gradient" id="Gradient_shade"]
-offsets = PackedFloat32Array(0, 0.14, 0.17, 0.6)
+offsets = PackedFloat32Array(0, 0.11, 0.14, 0.6)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0.75, 1, 1, 1, 0.95)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_shade"]
@@ -75,9 +76,9 @@ texture_filter = 2
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.27
-anchor_top = 0.5
+anchor_top = 0.28
 anchor_right = 0.27
-anchor_bottom = 0.5
+anchor_bottom = 0.28
 offset_left = -600.0
 offset_top = -600.0
 offset_right = 600.0
@@ -87,6 +88,18 @@ grow_vertical = 2
 mouse_filter = 2
 texture = SubResource("GradientTexture2D_shade")
 expand_mode = 1
+
+[node name="Details" parent="." instance=ExtResource("3_details")]
+editor_description = "Under the ship (see Shade), above the counters of the HUD."
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.27
+anchor_top = 0.52
+anchor_right = 0.27
+anchor_bottom = 0.52
+offset_left = -115.0
+offset_right = 115.0
+grow_horizontal = 2
 
 [node name="Content" type="VBoxContainer" parent="."]
 layout_mode = 1

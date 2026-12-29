@@ -4,6 +4,7 @@
 
 [node name="ArtilleryTurret" instance=ExtResource("1_turret")]
 editor_description = "The gun of the artillery modules of the mothership."
+display_name = "Artillery gun"
 turret_range = 700.0
 bullet_spread = 2.0
 bullet_speed = 900.0

@@ -238,19 +238,137 @@ func test_the_hole_of_the_shade_is_where_the_camera_puts_the_ship():
 	assert_eq(shade.size.x, shade.size.y, "a round hole")
 	camera.free()
 
-func test_every_name_and_description_fits_in_its_line():
+func _every_upgrade() -> Array:
+	var found = []
 	var elements = ShipCatalog.catalog.ships + ShipCatalog.catalog.transport_upgrades + ShipCatalog.catalog.mother_ship_upgrades
 	while not elements.is_empty():
 		var element = elements.pop_back()
 		elements.append_array(element.upgrades)
+		found.append(element)
+	return found
+
+func test_every_name_and_price_fits_in_its_line():
+	for element in _every_upgrade():
 		var option: UpgradeOption = menu.option_scene.instantiate()
 		menu.options.add_child(option)
 		option.setup(element, false)
 		await next_frame()
 		# Its margins
-		var room = option.custom_minimum_size.x - 12.0
-		assert_true(option.content.get_combined_minimum_size().x <= room, element.display_name)
+		var room = option.custom_minimum_size - Vector2(12, 0)
+		var needed = option.content.get_combined_minimum_size()
+		assert_true(needed.x <= room.x and needed.y <= room.y, element.display_name)
 		option.free()
+
+## Under the ship, above the counters of the HUD, on the left of the list
+func test_the_details_of_every_upgrade_fit_in_their_place():
+	var game = load("res://game/Game.tscn").instantiate()
+	var counters: Control = game.get_node("CanvasLayer/HUD/BottomLeft")
+	counters.get_parent().remove_child(counters)
+	counters.owner = null
+	add_child(counters)
+	await next_frame()
+	var hud_top = menu.size.y - 8.0 - counters.get_combined_minimum_size().y
+	menu.show()
+	for element in _every_upgrade():
+		menu.details.show_upgrade(element, false)
+		await next_frame()
+		var needed = menu.details.get_combined_minimum_size()
+		assert_eq(needed.x, menu.details.custom_minimum_size.x, "%s is too wide" % element.display_name)
+		var place = Rect2(menu.details.position, needed)
+		assert_true(place.position.x >= 0.0 and place.end.x < menu.get_node("Content").position.x, element.display_name)
+		assert_true(place.end.y <= hud_top, "%s: %s goes over %s" % [element.display_name, place.end.y, hud_top])
+	counters.free()
+	game.free()
+
+func _show_details_of(model: int) -> UpgradeDetails:
+	menu.details.show_upgrade(Helpers.find_in_array(_every_upgrade(),
+		func(upgrade): return upgrade.ship_model == model), true)
+	return menu.details
+
+func _rows() -> Array:
+	return menu.details.weapon_rows.get_children().map(func(row):
+		return [row.weapon_name.text, row.power.text, row.rate.text, row.turret_range.text])
+
+## The numbers the game plays with, whatever the balance
+func test_the_details_show_the_guns_of_the_scene():
+	var details = _show_details_of(M.DOUBLE_TURRET)
+	var source = civilian_scene("DoubleTurretShip").instantiate()
+	var turret = source.get_node("Turrets").get_child(0)
+	assert_eq(_rows(), [["2 x Gun", str(turret.bullet_damage), UpgradeStats.write(turret.shots_per_second) + "/s",
+		str(int(turret.turret_range))]])
+	assert_eq(details.header.power.text, "Damage")
+	assert_eq(details.hull.value.text, str(source.get_node("HealthSystem").max_health))
+	assert_false(details.shield.visible or details.shield_radius.visible or details.shield_recharge.visible, "no shield")
+	assert_false(details.on_shields.visible)
+	source.free()
+
+func test_the_details_tell_the_different_guns_apart():
+	_show_details_of(M.CRUISER_2)
+	assert_eq(_rows().map(func(row): return row[0]), ["4 x Heavy gun", "1 x Heavy cannon"])
+	_show_details_of(M.LASER_TURRET)
+	assert_eq(_rows().map(func(row): return row[0]), ["1 x Laser"], "the rows of the previous one are gone")
+
+func test_the_details_of_the_missiles_show_what_they_do_to_shields():
+	var details = _show_details_of(M.MISSILE)
+	var turret = load("res://weapons/turrets/missile-turrets/FleetMissileTurret.tscn").instantiate()
+	var missile = turret.missile_scene.instantiate()
+	assert_true(details.on_shields.visible)
+	assert_eq(details.on_shields.value.text, str(roundi(turret.missile_damage * missile.shield_damage_factor)))
+	missile.free()
+	turret.free()
+
+func test_the_details_of_the_healers_show_what_they_repair():
+	var details = _show_details_of(M.HEAL)
+	var source = civilian_scene("HealingShip").instantiate()
+	assert_eq(details.header.power.text, "Repair")
+	assert_eq(_rows()[0][1], str(source.get_node("Turrets").get_child(0).damage_or_heal))
+	source.free()
+
+func test_the_details_of_the_shields_replace_the_guns():
+	var details = _show_details_of(M.SHIELD)
+	var source = civilian_scene("ShieldShip").instantiate()
+	var shield = source.get_node("Shield")
+	assert_false(details.weapons.visible)
+	assert_eq(details.shield.value.text, str(shield.max_health))
+	assert_eq(details.shield_radius.value.text, UpgradeStats.write(shield.shield_size))
+	assert_eq(details.shield_recharge.value.text, UpgradeStats.write(shield.recharge_delay_seconds) + " s")
+	source.free()
+
+func test_the_details_of_the_modules_of_the_mothership():
+	var details = _show_details_of(M.RAMPART)
+	var source = load("res://ships/mother-ship/modules/RampartModule.tscn").instantiate()
+	assert_false(details.hull.visible, "it does not change its hull")
+	assert_false(details.weapons.visible)
+	assert_eq(details.shield.value.text, str(source.shield_max_health))
+	source.free()
+	_show_details_of(M.ARTILLERY)
+	assert_eq(_rows().map(func(row): return row[0]), ["2 x Artillery gun"])
+	assert_false(details.shield.visible)
+
+func test_every_upgrade_has_numbers_and_named_turrets():
+	for element in _every_upgrade():
+		var stats = UpgradeStats.of_scene(element.scene)
+		assert_true(stats.shield > 0 or not stats.weapons.is_empty(), element.display_name)
+		for weapon in stats.weapons:
+			assert_ne(weapon.display_name, "Turret", element.display_name)
+			assert_true(weapon.power > 0, element.display_name)
+
+func test_the_details_follow_the_selection():
+	await _open(10)
+	assert_eq(menu.details.description.text, _options()[0].upgrade.description)
+	assert_false(menu.details.not_enough.visible)
+	await _press("ui_down")
+	assert_eq(menu.details.description.text, _options()[1].upgrade.description)
+	assert_true(menu.details.not_enough.visible)
+
+## A turret that says it heals must have a laser that does, and the other way around
+func test_the_turrets_that_heal_say_so():
+	for path in ["healing-turrets/HealingTurret", "laser-turrets/LaserTurret"]:
+		var turret = load("res://weapons/turrets/%s.tscn" % path).instantiate()
+		var laser = turret.laser_scene.instantiate()
+		assert_eq(turret.is_healing(), laser.get_script().resource_path.ends_with("HealingLaser.gd"), path)
+		laser.free()
+		turret.free()
 
 func test_the_menu_opens_without_showing_its_end_first():
 	Events.selected_ship_changed.emit(ship)

@@ -20,6 +20,7 @@ shots_per_second = 7.0
 
 [node name="Turret5" parent="Turrets" index="4" instance=ExtResource("2_turret")]
 position = Vector2(0, 0)
+display_name = "Heavy cannon"
 turret_range = 650.0
 bullet_spread = 2.0
 bullet_damage = 12
