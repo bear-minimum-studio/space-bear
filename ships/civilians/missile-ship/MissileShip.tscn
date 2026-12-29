@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" uid="uid://etyatu5407jp" path="res://ships/civilians/AbstractCivilianShip.tscn" id="1_ship"]
-[ext_resource type="Texture2D" uid="uid://876ifecl54ww" path="res://ships/civilians/super-bullet-ship/vaisseau_super_tourelle.png" id="2_hull"]
-[ext_resource type="Texture2D" uid="uid://dg1k0isxxsv4q" path="res://ships/civilians/super-bullet-ship/vaisseau_super_tourelle_flammes.png" id="3_flames"]
+[ext_resource type="Texture2D" uid="uid://d3h5shk2twssl" path="res://ships/civilians/missile-ship/vaisseau_missile.png" id="2_hull"]
+[ext_resource type="Texture2D" uid="uid://bgnfo0tmugn0g" path="res://ships/civilians/missile-ship/vaisseau_missile_flammes.png" id="3_flames"]
 [ext_resource type="PackedScene" path="res://weapons/turrets/missile-turrets/FleetMissileTurret.tscn" id="4_turret"]
 
 [node name="MissileShip" instance=ExtResource("1_ship")]
@@ -25,4 +25,4 @@ offset_top = 22.0
 offset_bottom = 38.0
 
 [node name="MissileTurret" parent="Turrets" index="0" instance=ExtResource("4_turret")]
-position = Vector2(4, -14)
+position = Vector2(6, 0)
