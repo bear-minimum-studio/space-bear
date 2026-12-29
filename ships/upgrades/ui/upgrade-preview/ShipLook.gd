@@ -50,14 +50,18 @@ func has_new_hull() -> bool:
 func is_empty() -> bool:
 	return get_child_count() == 0
 
-## The room it takes, around its origin. The shield only counts when there is nothing else to see.
+## The room it takes, around its origin: what is drawn, not the empty margins of the images. The shield only counts when there is nothing else to see.
 func bounds() -> Rect2:
 	var solid = get_children().filter(func(sprite): return not sprite in shields)
 	var room = Rect2()
 	for sprite in (shields if solid.is_empty() else solid):
-		var sprite_room = sprite.transform * sprite.get_rect()
+		var sprite_room = sprite.transform * (sprite.get_rect() if sprite in shields else _drawn_rect(sprite))
 		room = room.merge(sprite_room) if room.has_area() else sprite_room
 	return room
+
+func _drawn_rect(sprite: Sprite2D) -> Rect2:
+	var drawn = Rect2(sprite.texture.get_image().get_used_rect())
+	return Rect2(sprite.get_rect().position + drawn.position, drawn.size)
 
 func _add_equipment_of(node: Node, from_ship: Transform2D):
 	for child in node.get_children():

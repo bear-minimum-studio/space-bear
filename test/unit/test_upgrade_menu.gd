@@ -191,6 +191,16 @@ func test_every_upgrade_has_an_icon():
 		assert_true(look.bounds().has_area(), element.display_name)
 		look.free()
 
+## The turret of the missile ship is on a side: it must not push the ship aside, nor the empty margins of its image shrink it
+func test_the_icon_of_a_ship_is_centered_on_its_hull():
+	await _open(1000, _spawn("TurretShip"))
+	for option in _options():
+		var place = option.icon_place.custom_minimum_size
+		var look = option.icon_place.get_children().filter(func(node): return node is ShipLook)[0]
+		assert_almost_eq(look.position.x, place.x / 2, 0.01, option.upgrade.display_name)
+		var drawn = look.transform * look.bounds()
+		assert_almost_eq(maxf(drawn.size.x, drawn.size.y), place.x, 0.01, option.upgrade.display_name)
+
 func test_the_buttons_of_the_controller():
 	for expected in [[JOY_BUTTON_A, "ui_accept"], [JOY_BUTTON_B, "ui_cancel"], [JOY_BUTTON_RIGHT_SHOULDER, "upgrade"]]:
 		var event = InputEventJoypadButton.new()

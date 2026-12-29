@@ -41,10 +41,14 @@ func _draw_icon(look: ShipLook):
 		look.free()
 		return
 	var room = look.bounds()
+	var center = room.get_center()
+	if look.has_new_hull():
+		# On the axis of the hull: a turret can stick out on one side
+		center.y = 0.0
 	var place = icon_place.custom_minimum_size
 	look.rotation = -PI / 2
 	look.scale = Vector2.ONE * minf(place.x, place.y) / maxf(room.size.x, room.size.y)
-	look.position = place / 2 - look.transform.basis_xform(room.get_center())
+	look.position = place / 2 - look.transform.basis_xform(center)
 	icon_place.add_child(look)
 	if look.has_new_hull():
 		# Around the ship, it would cover the whole line
