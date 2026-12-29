@@ -4,6 +4,8 @@ extends Control
 ## which shows a preview of the selected upgrade. Then buys the upgrade the player picks.
 
 @export var preview_scene: PackedScene
+## Out of the way of the menu while it is open
+@export var hud: CanvasItem
 
 @onready var menu: UpgradeMenu = $UpgradeMenu
 
@@ -32,11 +34,13 @@ func _open():
 	_preview = preview_scene.instantiate()
 	_preview.ship = selected_ship
 	selected_ship.add_child(_preview)
+	_show_hud(false)
 	menu.open(ShipCatalog.upgrades_of(selected_ship), FlockResources.get_resources())
 	Events.opening_ship_upgrades.emit(selected_ship)
 
 func _close():
 	menu.close()
+	_show_hud(true)
 	_preview.remove()
 	selected_ship.z_index = _initial_z_index
 	get_tree().paused = false
@@ -50,3 +54,7 @@ func _on_upgrade_picked(upgrade: ShipCatalogResourceElement):
 	_close()
 	FlockResources.spend_resource(upgrade.price)
 	ship.upgrade(upgrade)
+
+func _show_hud(shown: bool):
+	if hud != null:
+		hud.visible = shown

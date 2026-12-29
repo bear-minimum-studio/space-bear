@@ -6,8 +6,8 @@ class_name AbstractTurret
 enum Allegiance { ENEMY, ALLY }
 
 @export var turret_allegiance: Allegiance = Allegiance.ENEMY
-## What the player reads in the upgrade menu, for one of them
-@export var display_name = "Turret"
+## What it shoots, in the upgrade menu
+@export var menu_icon: Texture2D
 
 @export_range(0, PI, PI/32) var rotation_range: float = PI
 @export_range(0.1,10.0,0.1,"or_greater") var rotation_speed = 5.0

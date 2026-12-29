@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Turrets that are all the same
 class Weapon:
-	var display_name: String
+	var icon: Texture2D
 	var count = 1
 	## Taken by each shot, or given back when healing
 	var power: int
@@ -16,7 +16,7 @@ class Weapon:
 	var turret_range: float
 
 	func _init(turret: AbstractTurret):
-		display_name = turret.display_name
+		icon = turret.menu_icon
 		power = turret.shot_power()
 		power_on_shields = turret.shot_power_on_shields()
 		healing = turret.is_healing()
@@ -24,7 +24,7 @@ class Weapon:
 		turret_range = turret.turret_range
 
 	func is_same(other: Weapon) -> bool:
-		return display_name == other.display_name and power == other.power \
+		return icon == other.icon and power == other.power \
 			and power_on_shields == other.power_on_shields and healing == other.healing \
 			and shots_per_second == other.shots_per_second and turret_range == other.turret_range
 

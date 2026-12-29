@@ -202,7 +202,8 @@ hidden_ui = [NodePath("../HUD"), NodePath("../ObjectiveIndicator"), NodePath("..
 
 [node name="SectorTitle" parent="CanvasLayer" instance=ExtResource("26_sectortitle")]
 
-[node name="ShipUpgradeHandler" parent="CanvasLayer" instance=ExtResource("15_h3hr7")]
+[node name="ShipUpgradeHandler" parent="CanvasLayer" node_paths=PackedStringArray("hud") instance=ExtResource("15_h3hr7")]
+hud = NodePath("../HUD")
 
 [node name="HurtIndicator" parent="CanvasLayer" instance=ExtResource("16_6torn")]
 visible = false

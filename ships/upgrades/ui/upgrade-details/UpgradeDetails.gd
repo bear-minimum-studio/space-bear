@@ -1,45 +1,33 @@
 class_name UpgradeDetails
 extends PanelContainer
 
-## Under the ship in the upgrade menu, what the selected upgrade does, in words and in numbers: a line for each
-## kind of turret it has, then its hull and its shield. Only what the upgrade has is shown.
+## Under the ship in the upgrade menu, what the selected upgrade does: a few words, and its numbers as icons.
+## A line for each kind of turret it has, and one for its shield. Only what the upgrade has is shown.
 
 @export var weapon_row_scene: PackedScene
 
 @onready var description: Label = $Lines/Top/Description
-@onready var not_enough: Label = $Lines/Top/NotEnough
-## The titles of the columns, and under them a row for each kind of turret
+@onready var hull: UpgradeStat = $Lines/Top/Hull
+## A row for each kind of turret
 @onready var weapons: Container = $Lines/Weapons
-@onready var header: WeaponRow = $Lines/Weapons/Header
-@onready var weapon_rows: Container = $Lines/Weapons/Rows
-@onready var hull: UpgradeFact = $Lines/Facts/Hull
-@onready var on_shields: UpgradeFact = $Lines/Facts/OnShields
-@onready var shield: UpgradeFact = $Lines/Facts/Shield
-@onready var shield_radius: UpgradeFact = $Lines/Facts/ShieldRadius
-@onready var shield_recharge: UpgradeFact = $Lines/Facts/ShieldRecharge
+@onready var shield_row: Container = $Lines/Shield
+@onready var shield: UpgradeStat = $Lines/Shield/Health
+@onready var shield_radius: UpgradeStat = $Lines/Shield/Radius
+@onready var shield_recharge: UpgradeStat = $Lines/Shield/Recharge
 
-func show_upgrade(upgrade: ShipCatalogResourceElement, affordable: bool):
-	description.text = upgrade.description
-	not_enough.visible = not affordable
+func show_upgrade(upgrade: ShipCatalogResourceElement):
 	var stats = UpgradeStats.of_scene(upgrade.scene)
-	_show_weapons(stats.weapons)
+	description.text = upgrade.description
 	hull.show_value(stats.hull)
+	for row in weapons.get_children():
+		weapons.remove_child(row)
+		row.queue_free()
+	for weapon in stats.weapons:
+		var row: WeaponRow = weapon_row_scene.instantiate()
+		weapons.add_child(row)
+		row.show_weapon(weapon)
+	weapons.visible = not stats.weapons.is_empty()
+	shield_row.visible = stats.shield > 0
 	shield.show_value(stats.shield)
 	shield_radius.show_value(stats.shield_radius)
 	shield_recharge.show_value(stats.shield_recharge_delay)
-
-func _show_weapons(all: Array[UpgradeStats.Weapon]):
-	for row in weapon_rows.get_children():
-		weapon_rows.remove_child(row)
-		row.queue_free()
-	weapons.visible = not all.is_empty()
-	var power_on_shields = 0
-	for weapon in all:
-		var row: WeaponRow = weapon_row_scene.instantiate()
-		weapon_rows.add_child(row)
-		row.show_weapon(weapon)
-		if weapon.power_on_shields != weapon.power:
-			power_on_shields = weapon.power_on_shields
-	on_shields.show_value(power_on_shields)
-	if weapons.visible:
-		header.power.text = "Repair" if all.all(func(weapon): return weapon.healing) else "Damage"

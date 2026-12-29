@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3 uid="uid://p7jl7a2um85x"]
+[gd_scene format=3 uid="uid://p7jl7a2um85x"]
 
 [ext_resource type="PackedScene" uid="uid://etyatu5407jp" path="res://ships/civilians/AbstractCivilianShip.tscn" id="1_xgdrx"]
 [ext_resource type="Texture2D" uid="uid://876ifecl54ww" path="res://ships/civilians/super-bullet-ship/vaisseau_super_tourelle.png" id="2_5fapw"]
 [ext_resource type="Texture2D" uid="uid://dg1k0isxxsv4q" path="res://ships/civilians/super-bullet-ship/vaisseau_super_tourelle_flammes.png" id="3_ewqat"]
 [ext_resource type="PackedScene" path="res://weapons/turrets/bullet-turrets/FleetBulletTurret.tscn" id="4_fyy57"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/shell.png" id="menu_icon"]
 
 [node name="SuperBulletShip" instance=ExtResource("1_xgdrx")]
 ship_model = 8
@@ -25,7 +26,7 @@ offset_top = 22.0
 offset_bottom = 38.0
 
 [node name="AutoBulltetTurret" parent="Turrets" index="0" instance=ExtResource("4_fyy57")]
-display_name = "Cannon"
+menu_icon = ExtResource("menu_icon")
 bullet_spread = 5.0
 bullet_speed = 400.0
 bullet_damage = 6

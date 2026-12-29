@@ -2,11 +2,15 @@
 
 [ext_resource type="Script" path="res://ships/upgrades/ui/upgrade-details/UpgradeDetails.gd" id="1_details"]
 [ext_resource type="PackedScene" path="res://ships/upgrades/ui/upgrade-details/WeaponRow.tscn" id="2_row"]
-[ext_resource type="PackedScene" path="res://ships/upgrades/ui/upgrade-details/UpgradeFact.tscn" id="3_fact"]
 [ext_resource type="StyleBox" path="res://ships/upgrades/ui/upgrade-details/UpgradeDetailsStyle.tres" id="4_panel"]
+[ext_resource type="PackedScene" path="res://ships/upgrades/ui/upgrade-details/UpgradeStat.tscn" id="stat"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/hull.png" id="hull"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/shield.png" id="shield"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/radius.png" id="radius"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/recharge.png" id="recharge"]
 
 [node name="UpgradeDetails" type="PanelContainer"]
-custom_minimum_size = Vector2(230, 0)
+custom_minimum_size = Vector2(190, 0)
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("4_panel")
 script = ExtResource("1_details")
@@ -15,7 +19,7 @@ weapon_row_scene = ExtResource("2_row")
 [node name="Lines" type="VBoxContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 3
 
 [node name="Top" type="HBoxContainer" parent="Lines"]
 layout_mode = 2
@@ -27,80 +31,31 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 8
 text = "Two fast turrets"
 
-[node name="NotEnough" type="Label" parent="Lines/Top"]
+[node name="Hull" parent="Lines/Top" instance=ExtResource("stat")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
-text = "Not enough ore"
+icon = ExtResource("hull")
+icon_color = &"rose"
 
 [node name="Weapons" type="VBoxContainer" parent="Lines"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 2
 
-[node name="Header" parent="Lines/Weapons" instance=ExtResource("2_row")]
-layout_mode = 2
-
-[node name="Name" parent="Lines/Weapons/Header" index="0"]
-theme_type_variation = &"AccentLabel"
-text = "Turrets"
-
-[node name="Power" parent="Lines/Weapons/Header" index="1"]
-theme_type_variation = &"AccentLabel"
-text = "Damage"
-
-[node name="Rate" parent="Lines/Weapons/Header" index="2"]
-theme_type_variation = &"AccentLabel"
-text = "Rate"
-
-[node name="Range" parent="Lines/Weapons/Header" index="3"]
-theme_type_variation = &"AccentLabel"
-text = "Range"
-
-[node name="Rows" type="VBoxContainer" parent="Lines/Weapons"]
+[node name="Shield" type="HBoxContainer" parent="Lines"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 14
 
-[node name="Facts" type="HFlowContainer" parent="Lines"]
+[node name="Health" parent="Lines/Shield" instance=ExtResource("stat")]
 layout_mode = 2
-mouse_filter = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 0
+icon = ExtResource("shield")
+icon_color = &"shield"
 
-[node name="Hull" parent="Lines/Facts" instance=ExtResource("3_fact")]
+[node name="Radius" parent="Lines/Shield" instance=ExtResource("stat")]
 layout_mode = 2
+icon = ExtResource("radius")
 
-[node name="Name" parent="Lines/Facts/Hull" index="0"]
-text = "Hull"
-
-[node name="OnShields" parent="Lines/Facts" instance=ExtResource("3_fact")]
+[node name="Recharge" parent="Lines/Shield" instance=ExtResource("stat")]
 layout_mode = 2
-
-[node name="Name" parent="Lines/Facts/OnShields" index="0"]
-text = "Damage on shields"
-
-[node name="Shield" parent="Lines/Facts" instance=ExtResource("3_fact")]
-layout_mode = 2
-
-[node name="Name" parent="Lines/Facts/Shield" index="0"]
-text = "Shield"
-
-[node name="ShieldRadius" parent="Lines/Facts" instance=ExtResource("3_fact")]
-layout_mode = 2
-
-[node name="Name" parent="Lines/Facts/ShieldRadius" index="0"]
-text = "Radius"
-
-[node name="ShieldRecharge" parent="Lines/Facts" instance=ExtResource("3_fact")]
-layout_mode = 2
+icon = ExtResource("recharge")
 unit = " s"
-
-[node name="Name" parent="Lines/Facts/ShieldRecharge" index="0"]
-text = "Recharges after"
-
-[editable path="Lines/Weapons/Header"]
-[editable path="Lines/Facts/Hull"]
-[editable path="Lines/Facts/OnShields"]
-[editable path="Lines/Facts/Shield"]
-[editable path="Lines/Facts/ShieldRadius"]
-[editable path="Lines/Facts/ShieldRecharge"]

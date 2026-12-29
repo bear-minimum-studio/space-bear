@@ -1,11 +1,12 @@
-[gd_scene load_steps=3 format=3 uid="uid://dvf582hv62snf"]
+[gd_scene format=3 uid="uid://dvf582hv62snf"]
 
 [ext_resource type="PackedScene" uid="uid://cgwkvr3qwd5pj" path="res://weapons/turrets/AbstractTurret.tscn" id="1_d2kce"]
 [ext_resource type="Script" path="res://weapons/turrets/bullet-turrets/BulletTurret.gd" id="2_4n7jk"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/bullet.png" id="menu_icon"]
 
 [node name="BulletTurret" instance=ExtResource("1_d2kce")]
 script = ExtResource("2_4n7jk")
-display_name = "Gun"
+menu_icon = ExtResource("menu_icon")
 bullet_spread = 10.0
 bullet_speed = 500.0
 bullet_damage = 1

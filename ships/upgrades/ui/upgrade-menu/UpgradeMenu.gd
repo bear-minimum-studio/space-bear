@@ -16,6 +16,8 @@ const CLOSING_ACTIONS: Array[StringName] = [&"ui_cancel", &"pause", &"upgrade"]
 @export var option_scene: PackedScene
 
 @onready var options: Container = $Content/Options
+## The ore of the fleet
+@onready var ore_count = $Content/Top/Ore
 @onready var details: UpgradeDetails = $Details
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
@@ -23,6 +25,7 @@ var selected: UpgradeOption = null
 
 func open(upgrades: Array[ShipCatalogResourceElement], ore: int):
 	_remove_options()
+	ore_count.amount = ore
 	# Of the previous opening: nothing is toggled in it
 	var group = ButtonGroup.new()
 	for upgrade in upgrades:
@@ -74,7 +77,7 @@ func _select(option: UpgradeOption):
 	if option == selected:
 		return
 	selected = option
-	details.show_upgrade(option.upgrade, option.affordable)
+	details.show_upgrade(option.upgrade)
 	upgrade_selected.emit(option.upgrade)
 
 func _pick(option: UpgradeOption):

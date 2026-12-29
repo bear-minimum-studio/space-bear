@@ -1,35 +1,45 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ships/upgrades/ui/upgrade-details/WeaponRow.gd" id="1_row"]
+[ext_resource type="PackedScene" path="res://ships/upgrades/ui/upgrade-details/UpgradeStat.tscn" id="stat"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/bullet.png" id="bullet"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/damage.png" id="damage"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/hull.png" id="hull"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/shield_break.png" id="shield_break"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/rate.png" id="rate"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/range.png" id="range"]
 
 [node name="WeaponRow" type="HBoxContainer"]
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 script = ExtResource("1_row")
+damage_icon = ExtResource("damage")
+repair_icon = ExtResource("hull")
 
-[node name="Name" type="Label" parent="."]
+[node name="Turrets" parent="." instance=ExtResource("stat")]
+custom_minimum_size = Vector2(28, 0)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 8
-text = "2 x Heavy gun"
+icon = ExtResource("bullet")
+icon_color = &"turret"
+prefix = "x"
 
-[node name="Power" type="Label" parent="."]
-custom_minimum_size = Vector2(38, 0)
+[node name="Power" parent="." instance=ExtResource("stat")]
+custom_minimum_size = Vector2(28, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
-text = "12"
-horizontal_alignment = 2
+icon = ExtResource("damage")
 
-[node name="Rate" type="Label" parent="."]
-custom_minimum_size = Vector2(38, 0)
+[node name="OnShields" parent="." instance=ExtResource("stat")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
-text = "5/s"
-horizontal_alignment = 2
+icon = ExtResource("shield_break")
+icon_color = &"shield"
 
-[node name="Range" type="Label" parent="."]
+[node name="Rate" parent="." instance=ExtResource("stat")]
 custom_minimum_size = Vector2(34, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
-text = "500"
-horizontal_alignment = 2
+icon = ExtResource("rate")
+unit = "/s"
+
+[node name="Range" parent="." instance=ExtResource("stat")]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+icon = ExtResource("range")

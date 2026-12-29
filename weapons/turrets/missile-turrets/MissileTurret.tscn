@@ -2,10 +2,11 @@
 
 [ext_resource type="PackedScene" uid="uid://cgwkvr3qwd5pj" path="res://weapons/turrets/AbstractTurret.tscn" id="1_turret"]
 [ext_resource type="Script" path="res://weapons/turrets/missile-turrets/MissileTurret.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/missile.png" id="menu_icon"]
 
 [node name="MissileTurret" instance=ExtResource("1_turret")]
 script = ExtResource("2_script")
-display_name = "Missile launcher"
+menu_icon = ExtResource("menu_icon")
 shots_per_second = 0.5
 
 [node name="Icon" parent="." index="0"]

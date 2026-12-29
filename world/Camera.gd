@@ -9,8 +9,8 @@ class_name GameCamera
 @onready var focus_zoom_animation_vector = focus_zoom_animation_relative_value * Vector2.ONE
 
 ## Where the ship being upgraded goes on the screen, from its top left corner (0) to the bottom right one (1):
-## on the left, the menu is on the right, and high enough for the details of the upgrade under it
-@export var upgrade_screen_place = Vector2(0.27, 0.28)
+## on the left, the menu is on the right
+@export var upgrade_screen_place = Vector2(0.27, 0.5)
 ## How much of the height of the screen it takes, as far as the zoom allows: the small ships get closer
 @export_range(0.05, 1.0, 0.05) var upgrade_ship_height = 0.3
 ## The closest zoom on it. The widest is focus_zoom_animation_value.

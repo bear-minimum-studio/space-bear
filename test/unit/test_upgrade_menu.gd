@@ -259,69 +259,76 @@ func test_every_name_and_price_fits_in_its_line():
 		assert_true(needed.x <= room.x and needed.y <= room.y, element.display_name)
 		option.free()
 
-## Under the ship, above the counters of the HUD, on the left of the list
+## Under the ship, on the left of the list
 func test_the_details_of_every_upgrade_fit_in_their_place():
-	var game = load("res://game/Game.tscn").instantiate()
-	var counters: Control = game.get_node("CanvasLayer/HUD/BottomLeft")
-	counters.get_parent().remove_child(counters)
-	counters.owner = null
-	add_child(counters)
-	await next_frame()
-	var hud_top = menu.size.y - 8.0 - counters.get_combined_minimum_size().y
 	menu.show()
 	for element in _every_upgrade():
-		menu.details.show_upgrade(element, false)
+		menu.details.show_upgrade(element)
 		await next_frame()
 		var needed = menu.details.get_combined_minimum_size()
 		assert_eq(needed.x, menu.details.custom_minimum_size.x, "%s is too wide" % element.display_name)
 		var place = Rect2(menu.details.position, needed)
 		assert_true(place.position.x >= 0.0 and place.end.x < menu.get_node("Content").position.x, element.display_name)
-		assert_true(place.end.y <= hud_top, "%s: %s goes over %s" % [element.display_name, place.end.y, hud_top])
-	counters.free()
+		assert_true(place.end.y <= menu.size.y, "%s goes out of the screen" % element.display_name)
+
+func test_the_menu_takes_the_place_of_the_hud():
+	var game = load("res://game/Game.tscn").instantiate()
+	assert_eq(game.get_node("CanvasLayer/ShipUpgradeHandler").hud, game.get_node("CanvasLayer/HUD"))
 	game.free()
+	handler.hud = Control.new()
+	await _open(42)
+	assert_false(handler.hud.visible)
+	assert_eq(menu.ore_count.amount, 42, "the ore is in the menu instead")
+	await _press("ui_cancel")
+	assert_true(handler.hud.visible)
+	handler.hud.free()
 
 func _show_details_of(model: int) -> UpgradeDetails:
 	menu.details.show_upgrade(Helpers.find_in_array(_every_upgrade(),
-		func(upgrade): return upgrade.ship_model == model), true)
+		func(upgrade): return upgrade.ship_model == model))
 	return menu.details
 
 func _rows() -> Array:
-	return menu.details.weapon_rows.get_children().map(func(row):
-		return [row.weapon_name.text, row.power.text, row.rate.text, row.turret_range.text])
+	return menu.details.weapons.get_children()
 
 ## The numbers the game plays with, whatever the balance
 func test_the_details_show_the_guns_of_the_scene():
 	var details = _show_details_of(M.DOUBLE_TURRET)
 	var source = civilian_scene("DoubleTurretShip").instantiate()
 	var turret = source.get_node("Turrets").get_child(0)
-	assert_eq(_rows(), [["2 x Gun", str(turret.bullet_damage), UpgradeStats.write(turret.shots_per_second) + "/s",
-		str(int(turret.turret_range))]])
-	assert_eq(details.header.power.text, "Damage")
+	assert_eq(_rows().size(), 1)
+	var row: WeaponRow = _rows()[0]
+	assert_eq(row.turrets.value.text, "x2")
+	assert_eq(row.turrets.icon_rect.texture, turret.menu_icon)
+	assert_eq(row.power.value.text, str(turret.bullet_damage))
+	assert_eq(row.power.icon, row.damage_icon)
+	assert_eq(row.rate.value.text, UpgradeStats.write(turret.shots_per_second) + "/s")
+	assert_eq(row.turret_range.value.text, str(int(turret.turret_range)))
+	assert_false(row.on_shields.visible)
 	assert_eq(details.hull.value.text, str(source.get_node("HealthSystem").max_health))
-	assert_false(details.shield.visible or details.shield_radius.visible or details.shield_recharge.visible, "no shield")
-	assert_false(details.on_shields.visible)
+	assert_false(details.shield_row.visible, "no shield")
 	source.free()
 
 func test_the_details_tell_the_different_guns_apart():
 	_show_details_of(M.CRUISER_2)
-	assert_eq(_rows().map(func(row): return row[0]), ["4 x Heavy gun", "1 x Heavy cannon"])
+	assert_eq(_rows().map(func(row): return row.turrets.value.text), ["x4", "x1"])
 	_show_details_of(M.LASER_TURRET)
-	assert_eq(_rows().map(func(row): return row[0]), ["1 x Laser"], "the rows of the previous one are gone")
+	assert_eq(_rows().map(func(row): return row.turrets.value.text), ["x1"], "the rows of the previous one are gone")
 
 func test_the_details_of_the_missiles_show_what_they_do_to_shields():
-	var details = _show_details_of(M.MISSILE)
+	_show_details_of(M.MISSILE)
 	var turret = load("res://weapons/turrets/missile-turrets/FleetMissileTurret.tscn").instantiate()
 	var missile = turret.missile_scene.instantiate()
-	assert_true(details.on_shields.visible)
-	assert_eq(details.on_shields.value.text, str(roundi(turret.missile_damage * missile.shield_damage_factor)))
+	assert_true(_rows()[0].on_shields.visible)
+	assert_eq(_rows()[0].on_shields.value.text, str(roundi(turret.missile_damage * missile.shield_damage_factor)))
 	missile.free()
 	turret.free()
 
 func test_the_details_of_the_healers_show_what_they_repair():
-	var details = _show_details_of(M.HEAL)
+	_show_details_of(M.HEAL)
 	var source = civilian_scene("HealingShip").instantiate()
-	assert_eq(details.header.power.text, "Repair")
-	assert_eq(_rows()[0][1], str(source.get_node("Turrets").get_child(0).damage_or_heal))
+	assert_eq(_rows()[0].power.icon, _rows()[0].repair_icon)
+	assert_eq(_rows()[0].power.value.text, str(source.get_node("Turrets").get_child(0).damage_or_heal))
 	source.free()
 
 func test_the_details_of_the_shields_replace_the_guns():
@@ -342,24 +349,22 @@ func test_the_details_of_the_modules_of_the_mothership():
 	assert_eq(details.shield.value.text, str(source.shield_max_health))
 	source.free()
 	_show_details_of(M.ARTILLERY)
-	assert_eq(_rows().map(func(row): return row[0]), ["2 x Artillery gun"])
-	assert_false(details.shield.visible)
+	assert_eq(_rows().map(func(row): return row.turrets.value.text), ["x2"])
+	assert_false(details.shield_row.visible)
 
-func test_every_upgrade_has_numbers_and_named_turrets():
+func test_every_upgrade_has_numbers_and_turrets_with_an_icon():
 	for element in _every_upgrade():
 		var stats = UpgradeStats.of_scene(element.scene)
 		assert_true(stats.shield > 0 or not stats.weapons.is_empty(), element.display_name)
 		for weapon in stats.weapons:
-			assert_ne(weapon.display_name, "Turret", element.display_name)
+			assert_not_null(weapon.icon, element.display_name)
 			assert_true(weapon.power > 0, element.display_name)
 
 func test_the_details_follow_the_selection():
-	await _open(10)
+	await _open(100)
 	assert_eq(menu.details.description.text, _options()[0].upgrade.description)
-	assert_false(menu.details.not_enough.visible)
 	await _press("ui_down")
 	assert_eq(menu.details.description.text, _options()[1].upgrade.description)
-	assert_true(menu.details.not_enough.visible)
 
 ## A turret that says it heals must have a laser that does, and the other way around
 func test_the_turrets_that_heal_say_so():

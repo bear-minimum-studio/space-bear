@@ -1,10 +1,11 @@
-[gd_scene load_steps=3 format=3 uid="uid://d1b8f237n7j3e"]
+[gd_scene format=3 uid="uid://d1b8f237n7j3e"]
 
 [ext_resource type="PackedScene" uid="uid://cgwkvr3qwd5pj" path="res://weapons/turrets/AbstractTurret.tscn" id="1_clfbt"]
 [ext_resource type="Script" path="res://weapons/turrets/laser-turrets/LaserTurret.gd" id="2_bk67q"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/laser.png" id="menu_icon"]
 
 [node name="LaserTurret" instance=ExtResource("1_clfbt")]
 script = ExtResource("2_bk67q")
-display_name = "Laser"
+menu_icon = ExtResource("menu_icon")
 laser_range = 300.0
 damage_or_heal = 1

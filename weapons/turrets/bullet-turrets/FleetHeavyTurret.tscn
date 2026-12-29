@@ -1,10 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://weapons/turrets/bullet-turrets/FleetBulletTurret.tscn" id="1_turret"]
+[ext_resource type="Texture2D" path="res://ships/upgrades/ui/upgrade-details/icons/shell.png" id="menu_icon"]
 
 [node name="FleetHeavyTurret" instance=ExtResource("1_turret")]
 editor_description = "A bigger gun of the fleet, for the big ships."
-display_name = "Heavy gun"
+menu_icon = ExtResource("menu_icon")
 bullet_damage = 2
 bullet_size = 1.3
 
