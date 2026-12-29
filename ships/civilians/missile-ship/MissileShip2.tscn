@@ -6,8 +6,5 @@
 [node name="MissileShip2" instance=ExtResource("1_level1")]
 ship_model = 27
 
-[node name="MissileTurret" parent="Turrets" index="0"]
-position = Vector2(-2, -12)
-
 [node name="MissileTurret2" parent="Turrets" index="1" instance=ExtResource("2_turret")]
-position = Vector2(-2, 12)
+position = Vector2(-3, 11)

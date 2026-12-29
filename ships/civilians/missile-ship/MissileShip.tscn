@@ -25,4 +25,4 @@ offset_top = 22.0
 offset_bottom = 38.0
 
 [node name="MissileTurret" parent="Turrets" index="0" instance=ExtResource("4_turret")]
-position = Vector2(6, 0)
+position = Vector2(-3, -11)
